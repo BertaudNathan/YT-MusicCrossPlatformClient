@@ -1,20 +1,51 @@
 # CI/CD (GitHub Actions)
 
-Pipeline sur chaque PR :
+Un workflow par projet, exécuté seulement quand ses fichiers changent, avec
+`working-directory` sur son dossier. Les actions sont épinglées par SHA.
+
+| Workflow | Déclencheurs | Rôle |
+|---|---|---|
+| `repo.yml` | PR vers `develop`/`main`, push sur `develop`, `release/*`, `hotfix/*` | point d'entrée : `gitleaks`, lint Markdown de `docs/`, détection des dossiers modifiés, appel de `app.yml` si `app/**` change et de `server.yml` si `server/**` change, job `ci-ok` |
+| `app.yml` | appelé par `repo.yml` | CI du client Flutter |
+| `server.yml` | appelé par `repo.yml` | CI du serveur Python |
+| `contract.yml` | planifié quotidien + manuel | tests de contrat YouTube |
+| `release.yml` | tag `vX.Y.Z` sur `main` | builds signés et publication |
+
+## `app.yml`
+Sur chaque PR :
 1. `dart format --set-exit-if-changed .`
 2. `flutter analyze --fatal-infos`
-3. Vérification taille des fonctions/fichiers (script `tool/check_metrics.dart`)
+3. Vérification taille des fonctions/fichiers (script `app/tool/check_metrics.dart`)
 4. `flutter test --coverage` + seuil de couverture
 5. Tests golden et accessibilité
-6. `osv-scanner` (dépendances) + `gitleaks` (secrets)
-7. Builds : web, Android (apk/aab), Windows, Linux, macOS + iOS sur runner macOS
-8. E2E : web (Chrome headless) et Android (émulateur, y compris scénarios réseau coupé) sur
-   `main` et les tags
-9. Serveur : `ruff`, `mypy --strict`, `pytest --cov`, `pip-audit`, image Docker scannée
+6. `osv-scanner` sur `app/pubspec.lock`
+7. Build web + Android (rapide) ; builds complets (Windows, Linux, macOS, iOS sur runner macOS)
+   sur `develop`, `release/*` et `hotfix/*`
 
-Workflow planifié (quotidien) : tests de contrat contre YouTube réel (résolution de flux,
-endpoints `ytmusicapi` utilisés, écoute remontée dans l'historique d'un compte de test
-dédié) ; un échec ouvre une issue automatiquement.
+E2E : web (Chrome headless) et Android (émulateur, y compris scénarios réseau coupé) sur
+`develop`, `release/*` et `hotfix/*`.
 
-Release (tag `vX.Y.Z`) : builds signés, changelog généré depuis les commits, artefacts publiés
-(GitHub Releases ; stores via fastlane plus tard). Branche `main` protégée, PR obligatoire.
+## `server.yml`
+`ruff check`, `ruff format --check`, `mypy --strict`, `pytest --cov` + seuil, `pip-audit`,
+build de l'image Docker et scan de l'image. Vérification que le schéma OpenAPI généré est à
+jour (changement de contrat visible en revue).
+
+## `contract.yml` (quotidien)
+Tests de contrat contre YouTube réel : résolution de flux, endpoints `ytmusicapi` utilisés,
+écoute remontée dans l'historique d'un compte de test dédié. Un échec ouvre une issue
+automatiquement.
+
+## `release.yml`
+Sur tag `vX.Y.Z` posé sur `main` (voir [git.md](git.md)) : builds signés de l'app, image
+Docker du serveur taguée avec la version, `CHANGELOG.md` généré depuis les commits, artefacts
+publiés (GitHub Releases ; stores via fastlane plus tard).
+
+## Protection des branches
+`main` et `develop` : PR obligatoire, workflows requis verts (ceux concernés par les
+fichiers modifiés + `repo.yml`), pas de push direct ni de force-push.
+
+Attention : un workflow ignoré par un filtre `paths` reste « en attente » s'il est marqué
+requis, ce qui bloque la PR. Pour l'éviter, `app.yml` et `server.yml` sont des workflows
+réutilisables (`workflow_call`) appelés par `repo.yml` : celui-ci détecte les dossiers
+modifiés (`dorny/paths-filter`), appelle seulement les workflows concernés, puis un job final
+`ci-ok` agrège les résultats. `ci-ok` est le **seul check requis** par la protection de branche.
