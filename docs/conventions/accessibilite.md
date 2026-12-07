@@ -1,6 +1,6 @@
 # Ergonomie et accessibilité (RGAA 4.1 / WCAG 2.2 AA)
 
-**Design system** (`lib/core/ui/`) : toutes les couleurs, tailles, espacements et durées
+**Design system** (`app/lib/core/ui/`) : toutes les couleurs, tailles, espacements et durées
 viennent des tokens. Aucune valeur en dur (`Color(0x...)`, `EdgeInsets.all(13)`) hors tokens.
 Chaque paire couleur texte/fond des tokens est vérifiée par un test unitaire de contraste.
 

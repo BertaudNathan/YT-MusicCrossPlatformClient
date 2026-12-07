@@ -6,8 +6,8 @@
 | A02 Crypto / stockage | Tokens en `flutter_secure_storage` ; HTTPS uniquement ; pas de cleartext (`android:usesCleartextTraffic="false"`, ATS iOS actif) ; base locale chiffrée (SQLCipher) et téléchargements chiffrés AES-256-GCM, exclus des sauvegardes cloud |
 | A03 Injection | Requêtes `drift` paramétrées ; échappement des données affichées en WebView ; aucune construction d'URL par concaténation (utiliser `Uri`) |
 | A04 Conception | Modélisation des menaces par feature dans l'ADR correspondant |
-| A05 Configuration | CSP stricte sur le web (`web/index.html`), build release avec `--obfuscate --split-debug-info`, `debugPrint` désactivé en release |
-| A06 Composants vulnérables | `osv-scanner` + Dependabot en CI, versions verrouillées (`pubspec.lock` commité) |
+| A05 Configuration | CSP stricte sur le web (`app/web/index.html`), build release avec `--obfuscate --split-debug-info`, `debugPrint` désactivé en release |
+| A06 Composants vulnérables | `osv-scanner` + Dependabot en CI, versions verrouillées (`app/pubspec.lock` et `server/uv.lock` commités) |
 | A07 Authentification | OAuth 2.0 Google, flux « appareil » (code saisi sur la page Google dans le navigateur système, jamais en WebView), jetons uniquement côté client, déconnexion qui révoque et supprime les jetons et verrouille l'espace local chiffré du compte |
 | A08 Intégrité | Signature des builds, secrets CI dans GitHub Secrets, actions GitHub épinglées par SHA |
 | A09 Journalisation | Logger centralisé qui expurge tokens, emails, IDs utilisateur ; aucun `print` |

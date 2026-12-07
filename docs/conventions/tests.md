@@ -21,7 +21,7 @@ vert → refactor → relancer. Ne jamais modifier un test pour le faire passer 
 
 - Nommage : `test('should <résultat> when <condition>')`, structure Arrange / Act / Assert.
 - Un test = un comportement. Pas de logique (if/boucle) dans les tests.
-- Fixtures réseau dans `test/fixtures/`, anonymisées.
+- Fixtures réseau dans `app/test/fixtures/` (et `server/tests/fixtures/`), anonymisées.
 - Couverture globale minimale en CI : **90 %** (fichiers générés `*.g.dart`, `*.freezed.dart` exclus).
 
 ## Cahier de recette (`docs/recette/`)
@@ -29,7 +29,7 @@ Chaque scénario suit ce format et porte un identifiant référencé dans le tes
 
 ```
 ## REC-PLAYER-001 — Lancer la lecture d'un titre depuis la recherche
-Priorité : critique | Plateformes : toutes | Test auto : integration_test/player/rec_player_001_test.dart
+Priorité : critique | Plateformes : toutes | Test auto : app/integration_test/player/rec_player_001_test.dart
 Préconditions : utilisateur connecté, réseau disponible
 Étapes : 1. ... 2. ...
 Résultat attendu : ...
