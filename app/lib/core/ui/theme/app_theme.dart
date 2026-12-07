@@ -1,0 +1,42 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/tokens/app_palette.dart';
+import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
+
+/// Thèmes clair et sombre construits uniquement à partir des tokens.
+abstract final class AppTheme {
+  static ThemeData light() => _build(AppPalette.light);
+
+  static ThemeData dark() => _build(AppPalette.dark);
+
+  static ThemeData _build(AppPalette palette) {
+    return ThemeData(
+      colorScheme: _colorScheme(palette),
+      scaffoldBackgroundColor: palette.background,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.square(AppSizes.minTapTarget),
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: AppSizes.spaceLg,
+          ),
+        ),
+      ),
+    );
+  }
+
+  static ColorScheme _colorScheme(AppPalette palette) {
+    return ColorScheme(
+      brightness: palette.brightness,
+      primary: palette.primary,
+      onPrimary: palette.onPrimary,
+      secondary: palette.primary,
+      onSecondary: palette.onPrimary,
+      error: palette.error,
+      onError: palette.onError,
+      surface: palette.background,
+      onSurface: palette.onBackground,
+      surfaceContainer: palette.surface,
+      onSurfaceVariant: palette.textSecondary,
+    );
+  }
+}

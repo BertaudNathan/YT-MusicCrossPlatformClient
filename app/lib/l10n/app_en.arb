@@ -1,0 +1,15 @@
+{
+  "@@locale": "en",
+  "appTitle": "YT Music Client",
+  "@appTitle": {
+    "description": "Application name, shown in the window title and on the welcome screen."
+  },
+  "welcomeTagline": "Your YouTube Music library, everywhere, even offline.",
+  "@welcomeTagline": {
+    "description": "Short sentence under the application name on the welcome screen."
+  },
+  "welcomeSignInButton": "Sign in with YouTube Music",
+  "@welcomeSignInButton": {
+    "description": "Main button of the welcome screen that starts the sign-in flow."
+  }
+}

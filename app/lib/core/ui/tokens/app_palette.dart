@@ -1,0 +1,65 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Couleurs du design system. Aucune couleur ne doit être écrite en dur
+/// ailleurs ; chaque paire texte/fond est vérifiée (≥ 4.5:1) par les tests.
+enum AppPalette {
+  light._(
+    brightness: Brightness.light,
+    background: Color(0xFFFFFFFF),
+    surface: Color(0xFFF3F3F3),
+    onBackground: Color(0xFF121212),
+    onSurface: Color(0xFF121212),
+    textSecondary: Color(0xFF5C5C5C),
+    primary: Color(0xFFC4000F),
+    onPrimary: Color(0xFFFFFFFF),
+    error: Color(0xFFB00020),
+    onError: Color(0xFFFFFFFF),
+  ),
+  dark._(
+    brightness: Brightness.dark,
+    background: Color(0xFF121212),
+    surface: Color(0xFF1E1E1E),
+    onBackground: Color(0xFFFFFFFF),
+    onSurface: Color(0xFFFFFFFF),
+    textSecondary: Color(0xFFB3B3B3),
+    primary: Color(0xFFFF6B63),
+    onPrimary: Color(0xFF000000),
+    error: Color(0xFFFF8A80),
+    onError: Color(0xFF000000),
+  );
+
+  new _({
+    required this.brightness,
+    required this.background,
+    required this.surface,
+    required this.onBackground,
+    required this.onSurface,
+    required this.textSecondary,
+    required this.primary,
+    required this.onPrimary,
+    required this.error,
+    required this.onError,
+  });
+
+  final Brightness brightness;
+  final Color background;
+  final Color surface;
+  final Color onBackground;
+  final Color onSurface;
+  final Color textSecondary;
+  final Color primary;
+  final Color onPrimary;
+  final Color error;
+  final Color onError;
+
+  /// Paires (nom, texte, fond) devant respecter le contraste minimal.
+  List<(String, Color, Color)> get textPairs => [
+    ('onBackground/background', onBackground, background),
+    ('onSurface/surface', onSurface, surface),
+    ('textSecondary/background', textSecondary, background),
+    ('textSecondary/surface', textSecondary, surface),
+    ('onPrimary/primary', onPrimary, primary),
+    ('primary/background', primary, background),
+    ('onError/error', onError, error),
+  ];
+}
