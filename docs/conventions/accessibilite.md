@@ -1,0 +1,30 @@
+# Ergonomie et accessibilité (RGAA 4.1 / WCAG 2.2 AA)
+
+**Design system** (`lib/core/ui/`) : toutes les couleurs, tailles, espacements et durées
+viennent des tokens. Aucune valeur en dur (`Color(0x...)`, `EdgeInsets.all(13)`) hors tokens.
+Chaque paire couleur texte/fond des tokens est vérifiée par un test unitaire de contraste.
+
+Exigences :
+- Contraste ≥ 4.5:1 texte normal, ≥ 3:1 gros texte (≥ 18.66 px gras / 24 px) et icônes/bordures
+  de composants. Thèmes clair **et** sombre conformes, + mode contraste élevé.
+- Cibles tactiles ≥ **48×48 dp** (y compris boutons icône du lecteur).
+- `Semantics` / `tooltip` / `semanticLabel` sur tout élément interactif ou image porteuse de sens ;
+  images décoratives exclues (`excludeSemantics`).
+- Texte redimensionnable jusqu'à 200 % sans perte d'information ni débordement.
+- Navigation complète au clavier sur desktop/web (ordre de focus logique, focus visible,
+  raccourcis : espace = lecture/pause, flèches = seek/volume) ; aucun piège au clavier.
+- Respect de `MediaQuery.disableAnimations` (réduction des animations).
+- L'information n'est jamais portée par la couleur seule.
+- Annonces lecteur d'écran (`SemanticsService.announce`) pour les changements d'état
+  (piste suivante, ajout à la playlist, erreurs).
+- Web : sémantique activée (`SemanticsBinding.instance.ensureSemantics()`), `lang` défini.
+
+Test obligatoire pour chaque page :
+```dart
+final handle = tester.ensureSemantics();
+await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+await expectLater(tester, meetsGuideline(textContrastGuideline));
+handle.dispose();
+```
