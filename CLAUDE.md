@@ -93,7 +93,7 @@ release), licence compatible et absence de vulnérabilité connue (`osv-scanner`
 
 Le dépôt contient deux projets indépendants et la documentation commune :
 
-```
+```text
 app/                        # client Flutter (projet Dart autonome : pubspec.yaml ici)
   lib/
     core/                   # transverse, sans logique métier
@@ -142,6 +142,7 @@ docs/                       # commun aux deux projets
 `package:flutter`, `dio`, `drift`, ni une autre feature (passer par `core` ou un événement).
 
 **Conventions DDD**
+
 - Value objects auto-validés via factory renvoyant `Result` (`TrackId.create(raw)`), constructeur
   privé : un objet invalide ne peut pas exister.
 - Entités identifiées par un value object, jamais par `String` brut.
@@ -163,7 +164,8 @@ docs/                       # commun aux deux projets
   atomiques test + code.
 - **ADR** : toute décision structurante (choix de lib, source de données, schéma de cache)
   donne un fichier `docs/adr/NNNN-titre.md` (contexte, décision, conséquences).
-- **Hooks pré-commit** (`lefthook`) : format + analyze + tests du package modifié.
+- **Hooks pré-commit** (`lefthook.yml`) : format + analyze + métriques + tests du projet modifié,
+  et format Conventional Commits du message. Installer une fois : `npx lefthook install`.
 - Code généré (`build_runner`) non modifié à la main ; régénérer avec
   `dart run build_runner build --delete-conflicting-outputs`.
 - Pas de `// ignore:` sans commentaire justificatif. Pas de `dynamic`, pas de `!` sur un nullable
@@ -174,22 +176,26 @@ docs/                       # commun aux deux projets
 ## 6. Commandes utiles
 
 Application (depuis `app/`) :
+
 ```powershell
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs
 dart format .
 flutter analyze
+dart run tool/check_metrics.dart
 flutter test --coverage
 flutter test integration_test -d chrome
 flutter run -d windows
 ```
 
 Serveur (depuis `server/`) :
+
 ```powershell
 uv sync
 uv run ruff check .
 uv run mypy --strict src tests
-uv run pytest --cov
+uv run pytest
+uv run python -m ytmusic_server.api.openapi_export openapi.json
 uv run uvicorn ytmusic_server.api.main:app --reload --no-server-header
 ```
 

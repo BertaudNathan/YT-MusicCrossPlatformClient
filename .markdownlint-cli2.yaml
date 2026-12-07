@@ -1,0 +1,17 @@
+# Lint Markdown de la documentation (repo.yml, docs/conventions/ci-cd.md).
+config:
+  default: true
+  # Prose française : les lignes longues et les tableaux alignés à la main
+  # nuisent plus à la relecture qu'ils ne l'aident.
+  MD013: false
+  MD060: false
+  # Les paragraphes en gras servent d'intertitres légers (CLAUDE.md).
+  MD036: false
+  # Les titres répètent volontairement « Recette » dans chaque fichier.
+  MD024:
+    siblings_only: true
+globs:
+  - "*.md"
+  - "docs/**/*.md"
+  - "app/README.md"
+  - "server/README.md"

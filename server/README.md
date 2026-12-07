@@ -4,6 +4,7 @@ API serveur du client YouTube Music multiplateforme (FastAPI). Règles du projet
 [CLAUDE.md](../CLAUDE.md) et [sources-donnees.md](../docs/conventions/sources-donnees.md).
 
 ## Prérequis
+
 - Python ≥ 3.12
 - [uv](https://docs.astral.sh/uv/)
 

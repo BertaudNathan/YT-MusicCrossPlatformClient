@@ -12,7 +12,9 @@ Un workflow par projet, exécuté seulement quand ses fichiers changent, avec
 | `release.yml` | tag `vX.Y.Z` sur `main` | builds signés et publication |
 
 ## `app.yml`
+
 Sur chaque PR :
+
 1. `dart format --set-exit-if-changed .`
 2. `flutter analyze --fatal-infos`
 3. Vérification taille des fonctions/fichiers (script `app/tool/check_metrics.dart`)
@@ -26,21 +28,25 @@ E2E : web (Chrome headless) et Android (émulateur, y compris scénarios réseau
 `develop`, `release/*` et `hotfix/*`.
 
 ## `server.yml`
+
 `ruff check`, `ruff format --check`, `mypy --strict`, `pytest --cov` + seuil, `pip-audit`,
 build de l'image Docker et scan de l'image. Vérification que le schéma OpenAPI généré est à
 jour (changement de contrat visible en revue).
 
 ## `contract.yml` (quotidien)
+
 Tests de contrat contre YouTube réel : résolution de flux, endpoints `ytmusicapi` utilisés,
 écoute remontée dans l'historique d'un compte de test dédié. Un échec ouvre une issue
 automatiquement.
 
 ## `release.yml`
+
 Sur tag `vX.Y.Z` posé sur `main` (voir [git.md](git.md)) : builds signés de l'app, image
 Docker du serveur taguée avec la version, `CHANGELOG.md` généré depuis les commits, artefacts
 publiés (GitHub Releases ; stores via fastlane plus tard).
 
 ## Protection des branches
+
 `main` et `develop` : PR obligatoire, workflows requis verts (ceux concernés par les
 fichiers modifiés + `repo.yml`), pas de push direct ni de force-push.
 
@@ -49,3 +55,16 @@ requis, ce qui bloque la PR. Pour l'éviter, `app.yml` et `server.yml` sont des 
 réutilisables (`workflow_call`) appelés par `repo.yml` : celui-ci détecte les dossiers
 modifiés (`dorny/paths-filter`), appelle seulement les workflows concernés, puis un job final
 `ci-ok` agrège les résultats. `ci-ok` est le **seul check requis** par la protection de branche.
+
+## État de mise en place
+
+En place : `repo.yml`, `app.yml`, `server.yml` (dont le contrôle du schéma OpenAPI commité
+`server/openapi.json`), Dependabot (`.github/dependabot.yml`), hooks `lefthook.yml`.
+Décisions : [ADR 0002](../adr/0002-ci-workflows-reutilisables.md).
+
+À ajouter avec la fonctionnalité qui les rend utiles :
+
+- tests golden et E2E dans `app.yml` (dès les premiers composants et scénarios de recette) ;
+- image Docker du serveur et son scan (dès le premier `Dockerfile`) ;
+- `contract.yml` (dès l'intégration de `ytmusicapi`) ;
+- `release.yml` (avant la première `release/X.Y.Z`).

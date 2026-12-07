@@ -23,6 +23,7 @@ dependencies:
   meta: ^1.19.0
 
 dev_dependencies:
+  analyzer: ^14.7.0
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.5

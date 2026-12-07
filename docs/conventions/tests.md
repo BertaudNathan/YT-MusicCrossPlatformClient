@@ -23,11 +23,17 @@ vert → refactor → relancer. Ne jamais modifier un test pour le faire passer 
 - Un test = un comportement. Pas de logique (if/boucle) dans les tests.
 - Fixtures réseau dans `app/test/fixtures/` (et `server/tests/fixtures/`), anonymisées.
 - Couverture globale minimale en CI : **90 %** (fichiers générés `*.g.dart`, `*.freezed.dart` exclus).
+- Taille du code : `dart run tool/check_metrics.dart` (depuis `app/`). La limite de 30 lignes
+  par fonction ne s'applique pas aux fichiers de `test/` (voir ADR 0002).
+- Contrat serveur : `server/openapi.json` est comparé au schéma généré par un test ; après un
+  changement d'API ou de version (branche release/*), le régénérer avec
+  `uv run python -m ytmusic_server.api.openapi_export openapi.json`.
 
 ## Cahier de recette (`docs/recette/`)
+
 Chaque scénario suit ce format et porte un identifiant référencé dans le test E2E :
 
-```
+```text
 ## REC-PLAYER-001 — Lancer la lecture d'un titre depuis la recherche
 Priorité : critique | Plateformes : toutes | Test auto : app/integration_test/player/rec_player_001_test.dart
 Préconditions : utilisateur connecté, réseau disponible

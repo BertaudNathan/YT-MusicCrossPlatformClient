@@ -5,6 +5,7 @@ les écrans de connexion, de mentions légales, de politique de confidentialité
 déclaration d'accessibilité sont publics.
 
 **Parcours**
+
 - Premier lancement : écran de connexion → flux OAuth « appareil » Google (code affiché dans
   l'app, saisi sur la page Google ouverte dans le navigateur système ; bouton « Copier le
   code » et ouverture automatique de la page) → sélection du compte si plusieurs comptes ou
@@ -14,6 +15,7 @@ déclaration d'accessibilité sont publics.
 - Lancements suivants : session restaurée depuis `flutter_secure_storage`, sans réseau requis.
 
 **Garde de navigation**
+
 - `go_router` `redirect` central : toute route hors liste publique redirige vers la connexion
   si `AuthState` n'est pas `Authenticated`. Pas de vérification dispersée dans les pages.
 - La route demandée (deep link) est mémorisée et rouverte après connexion, après validation.
@@ -21,6 +23,7 @@ déclaration d'accessibilité sont publics.
   `Unauthenticated`, `Authenticated(Account)`, `SessionExpired(Account)`.
 
 **Session et hors-ligne**
+
 - Hors-ligne, une session déjà ouverte reste valide : le contenu local est utilisable même
   si le jeton d'accès a expiré ; il sera rafraîchi au retour du réseau.
 - Rafraîchissement refusé (jeton révoqué, mot de passe changé) → `SessionExpired` : écran
@@ -31,6 +34,7 @@ déclaration d'accessibilité sont publics.
 - Un seul compte actif à la fois. Changer de compte = verrouiller un espace, en ouvrir un autre.
 
 **Espaces locaux par compte (données conservées à la déconnexion)**
+
 - Chaque compte a son **espace local** sur l'appareil : base `drift` dédiée (historique
   d'écoute, statistiques, bibliothèque en cache, outbox) + dossier de téléchargements dédié,
   chiffrés avec une clé propre à l'espace (`SpaceKey`, 256 bits, en stockage sécurisé).
@@ -43,7 +47,7 @@ déclaration d'accessibilité sont publics.
 - L'écran de déconnexion propose une case **« Supprimer aussi mes données de cet appareil »**,
   décochée par défaut, avec la taille occupée (droit à l'effacement).
 - Paramètres → Stockage : liste des espaces verrouillés présents sur l'appareil, affichés
-  **sans identité** (« Autre session — dernière utilisation : <date> — <taille> ») et
+  **sans identité** (« Autre session — dernière utilisation : `<date>` — `<taille>` ») et
   supprimables pour libérer de la place.
 - Espace non ouvert depuis plus longtemps que la durée de conservation choisie → supprimé
   automatiquement ([rgpd.md](rgpd.md)).
@@ -57,6 +61,7 @@ caractère par caractère, avec un délai d'expiration affiché et un bouton pou
 nouveau.
 
 ## Scénarios de recette obligatoires
+
 - `REC-AUTH-001` premier lancement sans compte : aucun contenu accessible, y compris par deep link.
 - `REC-AUTH-002` connexion complète par code appareil.
 - `REC-AUTH-003` premier lancement hors-ligne : message + réessayer.

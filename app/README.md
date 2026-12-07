@@ -4,6 +4,7 @@ Client Flutter (Web, Windows, macOS, Linux, Android, iOS). Règles du projet :
 [CLAUDE.md](../CLAUDE.md) et [docs/conventions/](../docs/conventions/).
 
 ## Prérequis
+
 - Flutter stable (Dart ≥ 3.14)
 
 ## Commandes (depuis `app/`)
@@ -17,6 +18,7 @@ flutter run -d windows             # ou chrome, android, ...
 ```
 
 ## État actuel
+
 - Socle DDD : `Result` / `Failure`, langue de l'app (`AppLocale`, `ResolveLocale`).
 - Design system : palette clair/sombre vérifiée en contraste (≥ 4.5:1), tailles,
   thème, `AppButton` (cible ≥ 48 dp).
