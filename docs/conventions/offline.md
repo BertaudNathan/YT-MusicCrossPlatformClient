@@ -1,0 +1,64 @@
+# Mode hors-ligne (offline-first)
+
+**Principe** : la base locale (`drift`) est la **source de vérité de l'interface**. Les
+repositories exposent des `Stream` lus depuis la base ; un service de synchronisation
+rafraîchit la base depuis le serveur quand le réseau est là. L'UI ne sait pas d'où viennent
+les données.
+
+**Ce qui fonctionne sans réseau**
+
+| Fonctionnalité | Comportement hors-ligne |
+|---|---|
+| Lecture | Titres et playlists téléchargés ; file d'attente filtrée sur le contenu disponible |
+| Bibliothèque, playlists, albums, artistes | Consultation des dernières données synchronisées |
+| Créer/modifier une playlist, liker, ajouter à la bibliothèque | Appliqué localement tout de suite, mis en file d'envoi |
+| Paroles | Téléchargées avec le titre (synchronisées si disponibles) |
+| Pochettes | Cache disque persistant |
+| Recherche | Dans le contenu local uniquement, avec mention explicite |
+| Accueil / recommandations | Dernière version en cache, datée |
+| Historique d'écoute | Enregistré localement, envoyé au retour du réseau |
+| Indisponible | Recherche catalogue, radio, streaming non téléchargé, sync temps réel |
+
+**Écritures hors-ligne (pattern outbox)**
+- Toute modification produit un `PendingChange` persistant (opération, cible, horodatage,
+  identifiant d'idempotence) appliqué immédiatement en local (mise à jour optimiste).
+- Au retour du réseau, la file est rejouée dans l'ordre ; chaque opération est idempotente.
+- Les playlists sont synchronisées par **opérations** (ajout, retrait, déplacement), pas par
+  écrasement de la liste complète. Conflit (ex. playlist supprimée ailleurs) : l'opération
+  est abandonnée et l'utilisateur est prévenu, jamais de perte silencieuse.
+- Erreur temporaire : nouvel essai avec backoff exponentiel. Erreur définitive : marquée en
+  échec et visible dans l'UI.
+
+**Téléchargements**
+- Uniquement en ligne ; les URL de flux expirent (quelques heures) : **ne jamais persister
+  une URL de flux**, seulement le fichier.
+- Fichiers chiffrés AES-256-GCM, clé dans `flutter_secure_storage`, stockés dans le dossier
+  privé de l'app (exclu des sauvegardes cloud). Lisibles uniquement par l'app.
+- Options : qualité, Wi-Fi uniquement, quota de stockage avec éviction LRU, suppression
+  par titre/playlist, espace occupé affiché.
+- Les téléchargements appartiennent à l'espace local du compte ([auth.md](auth.md)) : **conservés à la
+  déconnexion**, de nouveau lisibles à la reconnexion du même compte, invisibles des autres.
+- Vérification d'intégrité (tag GCM) à la lecture ; fichier corrompu → re-téléchargement.
+
+**Connectivité**
+- `connectivity_plus` ne garantit pas l'accès à Internet : l'état « en ligne » est confirmé
+  par une sonde vers le serveur. État exposé dans le domaine (`ConnectivityStatus`).
+- Jeton expiré hors-ligne : le contenu local reste accessible ; rafraîchissement au retour.
+
+**Web** : hors-ligne limité. Service worker pour le shell de l'app, base `drift` WASM, mais
+pas de téléchargement audio (quota navigateur, pas de stockage sécurisé fiable). L'UI
+l'indique clairement.
+
+**UX hors-ligne**
+- Bandeau persistant « Hors connexion » (icône + texte, annoncé au lecteur d'écran à chaque
+  changement d'état).
+- Contenu non disponible : désactivé **et** expliqué (texte, pas seulement grisé).
+- Indicateur de modifications en attente de synchronisation, avec détail consultable.
+
+## Scénarios de recette obligatoires
+Exécutés en mode avion sur appareil réel.
+- `REC-OFFLINE-001` lecture d'une playlist téléchargée.
+- `REC-OFFLINE-002` modification de playlist hors-ligne puis synchronisation au retour du réseau.
+- `REC-OFFLINE-003` perte de réseau pendant la lecture d'un titre non téléchargé (message clair, pas de crash).
+- `REC-OFFLINE-004` bandeau hors connexion annoncé au lecteur d'écran.
+- `REC-OFFLINE-005` déconnexion puis reconnexion hors-ligne au même compte : les téléchargements sont de nouveau lisibles.
