@@ -15,7 +15,7 @@ def render_openapi() -> str:
 
 
 def main(argv: Sequence[str]) -> None:
-    Path(argv[0]).write_text(render_openapi(), encoding="utf-8")
+    Path(argv[0]).write_text(render_openapi(), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":  # pragma: no cover
