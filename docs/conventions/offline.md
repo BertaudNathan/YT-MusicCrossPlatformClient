@@ -20,6 +20,7 @@ les données.
 | Indisponible | Recherche catalogue, radio, streaming non téléchargé, sync temps réel |
 
 **Écritures hors-ligne (pattern outbox)**
+
 - Toute modification produit un `PendingChange` persistant (opération, cible, horodatage,
   identifiant d'idempotence) appliqué immédiatement en local (mise à jour optimiste).
 - Au retour du réseau, la file est rejouée dans l'ordre ; chaque opération est idempotente.
@@ -30,6 +31,7 @@ les données.
   échec et visible dans l'UI.
 
 **Téléchargements**
+
 - Uniquement en ligne ; les URL de flux expirent (quelques heures) : **ne jamais persister
   une URL de flux**, seulement le fichier.
 - Fichiers chiffrés AES-256-GCM, clé dans `flutter_secure_storage`, stockés dans le dossier
@@ -41,6 +43,7 @@ les données.
 - Vérification d'intégrité (tag GCM) à la lecture ; fichier corrompu → re-téléchargement.
 
 **Connectivité**
+
 - `connectivity_plus` ne garantit pas l'accès à Internet : l'état « en ligne » est confirmé
   par une sonde vers le serveur. État exposé dans le domaine (`ConnectivityStatus`).
 - Jeton expiré hors-ligne : le contenu local reste accessible ; rafraîchissement au retour.
@@ -50,13 +53,16 @@ pas de téléchargement audio (quota navigateur, pas de stockage sécurisé fiab
 l'indique clairement.
 
 **UX hors-ligne**
+
 - Bandeau persistant « Hors connexion » (icône + texte, annoncé au lecteur d'écran à chaque
   changement d'état).
 - Contenu non disponible : désactivé **et** expliqué (texte, pas seulement grisé).
 - Indicateur de modifications en attente de synchronisation, avec détail consultable.
 
 ## Scénarios de recette obligatoires
+
 Exécutés en mode avion sur appareil réel.
+
 - `REC-OFFLINE-001` lecture d'une playlist téléchargée.
 - `REC-OFFLINE-002` modification de playlist hors-ligne puis synchronisation au retour du réseau.
 - `REC-OFFLINE-003` perte de réseau pendant la lecture d'un titre non téléchargé (message clair, pas de crash).
