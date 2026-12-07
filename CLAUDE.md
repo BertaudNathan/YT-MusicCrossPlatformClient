@@ -188,9 +188,9 @@ Serveur (depuis `server/`) :
 ```powershell
 uv sync
 uv run ruff check .
-uv run mypy --strict src
+uv run mypy --strict src tests
 uv run pytest --cov
-uv run fastapi dev src/ytmusic_server/api/main.py
+uv run uvicorn ytmusic_server.api.main:app --reload --no-server-header
 ```
 
 ## 7. Checklist avant de déclarer une tâche terminée

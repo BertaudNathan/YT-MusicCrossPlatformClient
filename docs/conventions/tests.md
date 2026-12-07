@@ -17,7 +17,7 @@ vert → refactor → relancer. Ne jamais modifier un test pour le faire passer 
 | Statistiques | `QualifiedPlay`, minutes, tops (égalités, multi-artistes, changement d'année et de fuseau, année bissextile) | `test` + horloge simulée | 100 % |
 | Chiffrement coffre | aller-retour chiffrement, nonce unique, rejet si tag GCM altéré, aucune donnée de compte dans les requêtes | `test` | 100 % |
 | Contrat | flux YouTube (résolution d'URL) et endpoints `ytmusicapi` réels | CI planifiée quotidienne | alerte si échec |
-| Serveur | domaine, cas d'usage, API | `pytest`, `httpx` | ≥ 90 % |
+| Serveur | domaine, cas d'usage, API | `pytest`, `httpx2` (TestClient) | ≥ 90 % |
 
 - Nommage : `test('should <résultat> when <condition>')`, structure Arrange / Act / Assert.
 - Un test = un comportement. Pas de logique (if/boucle) dans les tests.
