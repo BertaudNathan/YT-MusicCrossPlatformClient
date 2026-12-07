@@ -1,0 +1,41 @@
+# Hooks Git locaux (CLAUDE.md §5) : mêmes vérifications que la CI, limitées au
+# projet dont des fichiers sont indexés. Installation : voir README.md.
+pre-commit:
+  parallel: true
+  commands:
+    app-format:
+      root: app/
+      glob: "*.dart"
+      run: dart format --set-exit-if-changed {staged_files}
+    app-analyze:
+      root: app/
+      glob: "*.{dart,yaml,arb}"
+      run: flutter analyze --fatal-infos
+    app-metrics:
+      root: app/
+      glob: "*.dart"
+      run: dart run tool/check_metrics.dart
+    app-test:
+      root: app/
+      glob: "*.{dart,yaml,arb}"
+      run: flutter test
+    server-lint:
+      root: server/
+      glob: "*.py"
+      run: uv run ruff check {staged_files} && uv run ruff format --check {staged_files}
+    server-types:
+      root: server/
+      glob: "*.py"
+      run: uv run mypy --strict src tests
+    server-test:
+      root: server/
+      glob: "*.{py,toml,lock}"
+      run: uv run pytest -q
+
+commit-msg:
+  commands:
+    conventional-commit:
+      run: >-
+        head -n 1 {1} | grep -Eq
+        '^((feat|fix|refactor|test|docs|ci|build|chore|perf|style|revert)(\([a-z0-9-]+\))?!?: .+|Merge .+|Revert .+)$'
+        || { echo "Message hors Conventional Commits (docs/conventions/git.md)"; exit 1; }
