@@ -6,7 +6,7 @@ Client YouTube Music multiplateforme (web, Windows, macOS, Linux, Android, iOS).
 |---|---|
 | [`app/`](app/README.md) | client Flutter |
 | [`server/`](server/README.md) | serveur Python (FastAPI, `ytmusicapi`) |
-| [`docs/`](docs/) | conventions, ADR, cahier de recette, RGPD |
+| [`docs/`](docs/) | [cahier des charges](docs/cahier-des-charges/README.md), conventions, ADR, [glossaire](docs/glossaire.md), cahier de recette, RGPD |
 
 ## Démarrer
 
