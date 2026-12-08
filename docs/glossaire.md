@@ -1,0 +1,27 @@
+# Glossaire (langage ubiquitaire)
+
+Termes métier utilisés dans le code (en anglais) et la documentation. Un nouveau terme est
+ajouté ici dans la PR qui l'introduit ([CLAUDE.md](../CLAUDE.md) §4).
+
+| Terme | Définition |
+|---|---|
+| **Account** | Compte YouTube Music connecté (compte Google ou compte de marque). Un seul actif à la fois. |
+| **AccountSpace** | Espace local d'un compte sur l'appareil : base chiffrée et dossier de téléchargements, identifiés par un HMAC sans identité en clair. Verrouillé, pas supprimé, à la déconnexion. |
+| **Album** | Ensemble de titres publié par un ou plusieurs artistes. |
+| **Artist** | Artiste ou groupe crédité sur des titres. |
+| **AuthState** | État de connexion : `Unknown`, `Unauthenticated`, `Authenticated`, `SessionExpired`. |
+| **ConnectivityStatus** | Accès réel au serveur, confirmé par une sonde, et pas seulement présence d'un réseau. |
+| **Download** | Titre téléchargé et chiffré, lisible uniquement par l'app, rattaché à un `AccountSpace`. |
+| **Library** | Bibliothèque du compte : playlists, albums, artistes et titres aimés. |
+| **ListeningEvent** | Une écoute enregistrée localement : titre, artistes, début, durée réellement écoutée. Aucune donnée d'appareil, de lieu ou de compte. |
+| **PendingChange** | Modification faite localement et en attente d'envoi au serveur (outbox). Idempotente. |
+| **PlaybackSession** | Lecture en cours : titre, position, état, file d'attente. Synchronisable entre appareils. |
+| **Playlist** | Liste ordonnée de titres créée par un utilisateur ou par YouTube. |
+| **QualifiedPlay** | Écoute qui compte : au moins 30 s écoutées, ou le titre entier s'il dure moins. Seules celles-ci sont envoyées à YouTube et comptent dans les tops de titres. |
+| **Queue** | File d'attente de lecture. |
+| **Retrospective** | « Mon année en musique » : minutes écoutées, top 5 artistes, top 5 titres, calculés sur l'appareil. |
+| **StatsKey** | Clé aléatoire de 256 bits qui chiffre le coffre de statistiques ; ne transite jamais par le serveur. |
+| **SyncState** | État de synchronisation des données locales avec le serveur (à jour, en attente, en échec). |
+| **Track** | Titre musical, identifié par un `TrackId`. Peut avoir un clip vidéo. |
+| **VaultId** | Identifiant aléatoire du coffre de statistiques chiffré, sans lien avec le compte Google. |
+| **YearlyStats** | Statistiques d'une année civile, dans le fuseau local de chaque écoute. |
