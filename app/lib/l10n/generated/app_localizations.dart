@@ -112,6 +112,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in with YouTube Music'**
   String get welcomeSignInButton;
+
+  /// Screen reader label of the progress indicator shown at launch while the saved session is restored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring your session'**
+  String get authStartingLabel;
+
+  /// Title of the home page, the first content page after signing in.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeTitle;
 }
 
 class _AppLocalizationsDelegate

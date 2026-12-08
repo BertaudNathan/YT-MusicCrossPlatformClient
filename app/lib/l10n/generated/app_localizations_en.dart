@@ -18,4 +18,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeSignInButton => 'Sign in with YouTube Music';
+
+  @override
+  String get authStartingLabel => 'Restoring your session';
+
+  @override
+  String get homeTitle => 'Home';
 }

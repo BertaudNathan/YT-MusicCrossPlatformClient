@@ -11,5 +11,13 @@
   "welcomeSignInButton": "Sign in with YouTube Music",
   "@welcomeSignInButton": {
     "description": "Main button of the welcome screen that starts the sign-in flow."
+  },
+  "authStartingLabel": "Restoring your session",
+  "@authStartingLabel": {
+    "description": "Screen reader label of the progress indicator shown at launch while the saved session is restored."
+  },
+  "homeTitle": "Home",
+  "@homeTitle": {
+    "description": "Title of the home page, the first content page after signing in."
   }
 }

@@ -1,25 +1,44 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ytmusic_client/core/routing/app_routes.dart';
+import 'package:ytmusic_client/core/routing/auth_redirect.dart';
+import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
+import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
+import 'package:ytmusic_client/features/auth/presentation/starting_page.dart';
 import 'package:ytmusic_client/features/auth/presentation/welcome_page.dart';
+import 'package:ytmusic_client/features/home/presentation/home_page.dart';
 
-/// Chemins des routes, centralisés.
-abstract final class AppRoutes {
-  static const welcome = '/';
-}
-
-/// Routeur de l'app. La garde d'authentification (`redirect`) sera ajoutée
-/// avec la feature auth (docs/conventions/auth.md).
+/// Routeur de l'app. Toutes les routes passent par la garde centrale
+/// [authRedirect] (docs/conventions/auth.md) : aucune vérification dans les
+/// pages.
 final appRouterProvider = Provider<GoRouter>((ref) {
+  // Le routeur n'est pas recréé à chaque changement d'état : il réévalue la
+  // garde quand cet écouteur change.
+  final authState = ValueNotifier<AuthState>(ref.read(authStateProvider));
+  ref.listen(authStateProvider, (_, next) => authState.value = next);
   final router = GoRouter(
     initialLocation: AppRoutes.welcome,
-    routes: [
-      GoRoute(
-        path: AppRoutes.welcome,
-        // Le flux de connexion n'existe pas encore : il sera branché ici.
-        builder: (context, state) => WelcomePage(onSignIn: () {}),
-      ),
-    ],
+    refreshListenable: authState,
+    redirect: (context, state) => authRedirect(authState.value, state.uri),
+    routes: _routes,
   );
-  ref.onDispose(router.dispose);
+  ref.onDispose(() {
+    router.dispose();
+    authState.dispose();
+  });
   return router;
 });
+
+final _routes = [
+  GoRoute(
+    path: AppRoutes.welcome,
+    // Le flux de connexion par code sera branché ici (ADR 0003).
+    builder: (context, state) => WelcomePage(onSignIn: () {}),
+  ),
+  GoRoute(
+    path: AppRoutes.starting,
+    builder: (context, state) => const StartingPage(),
+  ),
+  GoRoute(path: AppRoutes.home, builder: (context, state) => const HomePage()),
+];

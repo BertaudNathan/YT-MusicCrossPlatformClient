@@ -2,5 +2,7 @@
   "@@locale": "fr",
   "appTitle": "YT Music Client",
   "welcomeTagline": "Votre bibliothèque YouTube Music, partout, même hors connexion.",
-  "welcomeSignInButton": "Se connecter avec YouTube Music"
+  "welcomeSignInButton": "Se connecter avec YouTube Music",
+  "authStartingLabel": "Restauration de votre session",
+  "homeTitle": "Accueil"
 }
