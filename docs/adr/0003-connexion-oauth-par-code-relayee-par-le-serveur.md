@@ -1,6 +1,6 @@
 # ADR 0003 — Connexion OAuth Google par code, relayée par le serveur
 
-- Statut : proposé
+- Statut : accepté
 - Date : 2026-12-08
 
 ## Contexte
