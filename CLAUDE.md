@@ -196,7 +196,7 @@ uv run ruff check .
 uv run mypy --strict src tests
 uv run pytest
 uv run python -m ytmusic_server.api.openapi_export openapi.json
-uv run uvicorn ytmusic_server.api.main:app --reload --no-server-header
+uv run uvicorn ytmusic_server.api.main:app --reload --no-server-header --env-file .env
 ```
 
 ## 7. Checklist avant de déclarer une tâche terminée
