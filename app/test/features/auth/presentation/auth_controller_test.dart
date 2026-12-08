@@ -1,39 +1,60 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ytmusic_client/features/auth/domain/account.dart';
-import 'package:ytmusic_client/features/auth/domain/account_id.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
+import 'package:ytmusic_client/features/auth/domain/session_store.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
+import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 
-final _account = Account(
-  id: AccountId.create('abc').fold((id) => id, (f) => throw StateError(f.code)),
-  name: AccountName.create('Léa')
-      .fold((n) => n, (f) => throw StateError(f.code)),
-);
+import '../application/auth_fakes.dart';
 
-ProviderContainer _container() {
-  final container = ProviderContainer();
+ProviderContainer _container(FakeSessionStore store) {
+  final container = ProviderContainer(
+    overrides: [sessionStoreProvider.overrideWithValue(store)],
+  );
   addTearDown(container.dispose);
   return container;
 }
 
 void main() {
   group('AuthController', () {
-    test('should start unauthenticated until session restore exists', () {
-      expect(_container().read(authStateProvider), const Unauthenticated());
+    test('should start unknown while the session is being restored', () {
+      expect(
+        _container(FakeSessionStore()).read(authStateProvider),
+        const Unknown(),
+      );
     });
 
-    test('should become authenticated when an account signs in', () {
-      final container = _container();
+    test('should restore the stored account at launch', () async {
+      final store = FakeSessionStore()
+        ..stored = StoredSession(account: testAccount, tokens: testTokens);
+      final container = _container(store)..read(authStateProvider);
 
-      container.read(authStateProvider.notifier).signedIn(_account);
+      await pumpEventQueue();
 
-      expect(container.read(authStateProvider), Authenticated(_account));
+      expect(container.read(authStateProvider), Authenticated(testAccount));
     });
 
-    test('should become unauthenticated when the account signs out', () {
-      final container = _container();
-      container.read(authStateProvider.notifier).signedIn(_account);
+    test('should be unauthenticated when no session is stored', () async {
+      final container = _container(FakeSessionStore())..read(authStateProvider);
+
+      await pumpEventQueue();
+
+      expect(container.read(authStateProvider), const Unauthenticated());
+    });
+
+    test('should become authenticated when an account signs in', () async {
+      final container = _container(FakeSessionStore())..read(authStateProvider);
+      await pumpEventQueue();
+
+      container.read(authStateProvider.notifier).signedIn(testAccount);
+
+      expect(container.read(authStateProvider), Authenticated(testAccount));
+    });
+
+    test('should become unauthenticated when the account signs out', () async {
+      final container = _container(FakeSessionStore())..read(authStateProvider);
+      await pumpEventQueue();
+      container.read(authStateProvider.notifier).signedIn(testAccount);
 
       container.read(authStateProvider.notifier).signedOut();
 

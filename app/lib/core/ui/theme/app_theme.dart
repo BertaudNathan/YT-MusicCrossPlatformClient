@@ -15,14 +15,23 @@ abstract final class AppTheme {
       materialTapTargetSize: MaterialTapTargetSize.padded,
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size.square(AppSizes.minTapTarget),
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: AppSizes.spaceLg,
-          ),
+          minimumSize: _minButtonSize,
+          padding: _buttonPadding,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: _minButtonSize,
+          padding: _buttonPadding,
         ),
       ),
     );
   }
+
+  static const _minButtonSize = Size.square(AppSizes.minTapTarget);
+  static const _buttonPadding = EdgeInsetsDirectional.symmetric(
+    horizontal: AppSizes.spaceLg,
+  );
 
   static ColorScheme _colorScheme(AppPalette palette) {
     return ColorScheme(

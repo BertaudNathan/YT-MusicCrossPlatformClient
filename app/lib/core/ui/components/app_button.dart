@@ -1,15 +1,40 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Bouton d'action principal. La taille minimale (48 dp) et les couleurs
-/// viennent du thème ; le libellé sert aussi de label au lecteur d'écran.
+/// Importance visuelle d'un [AppButton].
+enum AppButtonVariant {
+  /// Action principale de l'écran (bouton plein).
+  primary,
+
+  /// Action secondaire (bouton contour).
+  secondary,
+}
+
+/// Bouton d'action. La taille minimale (48 dp) et les couleurs viennent du
+/// thème ; le libellé sert aussi de label au lecteur d'écran.
 class AppButton extends StatelessWidget {
-  const new({required this.label, required this.onPressed, super.key});
+  const new({
+    required this.label,
+    required this.onPressed,
+    this.variant = AppButtonVariant.primary,
+    super.key,
+  });
 
   final String label;
   final VoidCallback onPressed;
+  final AppButtonVariant variant;
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton(onPressed: onPressed, child: Text(label));
+    final child = Text(label, textAlign: TextAlign.center);
+    return switch (variant) {
+      AppButtonVariant.primary => FilledButton(
+        onPressed: onPressed,
+        child: child,
+      ),
+      AppButtonVariant.secondary => OutlinedButton(
+        onPressed: onPressed,
+        child: child,
+      ),
+    };
   }
 }

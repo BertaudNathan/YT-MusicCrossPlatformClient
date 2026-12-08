@@ -5,6 +5,7 @@ import 'package:ytmusic_client/core/routing/app_routes.dart';
 import 'package:ytmusic_client/core/routing/auth_redirect.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
+import 'package:ytmusic_client/features/auth/presentation/sign_in_page.dart';
 import 'package:ytmusic_client/features/auth/presentation/starting_page.dart';
 import 'package:ytmusic_client/features/auth/presentation/welcome_page.dart';
 import 'package:ytmusic_client/features/home/presentation/home_page.dart';
@@ -33,8 +34,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 final _routes = [
   GoRoute(
     path: AppRoutes.welcome,
-    // Le flux de connexion par code sera branché ici (ADR 0003).
-    builder: (context, state) => WelcomePage(onSignIn: () {}),
+    builder: (context, state) =>
+        WelcomePage(onSignIn: () => context.go(signInLocation(state.uri))),
+  ),
+  GoRoute(
+    path: AppRoutes.signIn,
+    builder: (context, state) => const SignInPage(),
   ),
   GoRoute(
     path: AppRoutes.starting,

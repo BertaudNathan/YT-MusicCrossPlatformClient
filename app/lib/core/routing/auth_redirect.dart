@@ -10,9 +10,19 @@ String? authRedirect(AuthState state, Uri location) {
   return switch (state) {
     Authenticated() => _leaveGate(location),
     Unknown() => _enterGate(AppRoutes.starting, location),
-    Unauthenticated() ||
-    SessionExpired() => _enterGate(AppRoutes.welcome, location),
+    Unauthenticated() || SessionExpired() =>
+      AppRoutes.isSignInGate(location.path)
+          ? null
+          : _enterGate(AppRoutes.welcome, location),
   };
+}
+
+/// Route de la connexion par code, depuis l'accueil [welcome] : la route
+/// demandée avant connexion suit, si elle est sûre.
+String signInLocation(Uri welcome) {
+  final from = _requestedRoute(welcome);
+  final query = from == null ? null : {AppRoutes.fromParameter: from};
+  return Uri(path: AppRoutes.signIn, queryParameters: query).toString();
 }
 
 String? _enterGate(String gate, Uri location) {

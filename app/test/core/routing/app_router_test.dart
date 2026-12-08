@@ -10,6 +10,7 @@ import 'package:ytmusic_client/features/auth/domain/account.dart';
 import 'package:ytmusic_client/features/auth/domain/account_id.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
+import 'package:ytmusic_client/features/auth/presentation/sign_in_controller.dart';
 
 final _account = Account(
   id: AccountId.create('abc').fold((id) => id, (f) => throw StateError(f.code)),
@@ -26,6 +27,12 @@ final class _InitialAuthController extends AuthController {
   AuthState build() => _initial;
 }
 
+/// Écran de code figé sur le chargement : le routeur seul est testé ici.
+final class _LoadingSignInController extends SignInController {
+  @override
+  SignInState build() => const SignInLoading();
+}
+
 Future<ProviderContainer> _pumpApp(
   WidgetTester tester,
   AuthState initial,
@@ -35,6 +42,7 @@ Future<ProviderContainer> _pumpApp(
   final container = ProviderContainer(
     overrides: [
       authStateProvider.overrideWith(() => _InitialAuthController(initial)),
+      signInControllerProvider.overrideWith(_LoadingSignInController.new),
     ],
   );
   addTearDown(container.dispose);
@@ -107,6 +115,24 @@ void main() {
       await tester.pump();
 
       expect(_currentPath(container), AppRoutes.welcome);
+    });
+
+    testWidgets('should open the code page from the welcome button', (
+      tester,
+    ) async {
+      final container = await _pumpApp(tester, const Unauthenticated());
+      await _openDeepLink(tester, container, AppRoutes.home);
+
+      await tester.tap(find.text('Sign in with YouTube Music'));
+      await tester.pump();
+      await tester.pump();
+
+      final uri = container
+          .read(appRouterProvider)
+          .routerDelegate
+          .currentConfiguration
+          .uri;
+      expect(uri.toString(), '/sign-in?from=%2Fhome');
     });
 
     testWidgets('should show the starting page while restoring the session', (

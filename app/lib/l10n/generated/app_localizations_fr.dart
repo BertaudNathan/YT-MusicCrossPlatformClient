@@ -24,4 +24,68 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeTitle => 'Accueil';
+
+  @override
+  String get signInTitle => 'Connexion';
+
+  @override
+  String get signInLoadingLabel => 'Obtention d\'un code de connexion';
+
+  @override
+  String signInInstructions(String url) {
+    return 'Dans votre navigateur, allez sur $url, connectez-vous à votre compte Google, puis saisissez ce code :';
+  }
+
+  @override
+  String signInCodeSemantics(String code) {
+    return 'Code de connexion : $code';
+  }
+
+  @override
+  String signInCodeExpiresAt(String time) {
+    return 'Ce code expire à $time.';
+  }
+
+  @override
+  String get signInOpenGoogleButton => 'Ouvrir la page Google';
+
+  @override
+  String get signInCopyCodeButton => 'Copier le code';
+
+  @override
+  String get signInCodeCopied => 'Code copié';
+
+  @override
+  String get signInWaiting => 'En attente de la saisie du code sur Google…';
+
+  @override
+  String get signInNewCodeButton => 'Obtenir un nouveau code';
+
+  @override
+  String get signInFailureNetwork =>
+      'Pas de connexion au serveur. Vérifiez votre réseau, puis demandez un nouveau code.';
+
+  @override
+  String get signInFailureExpired =>
+      'Le code a expiré avant d\'être saisi. Demandez un nouveau code pour réessayer.';
+
+  @override
+  String get signInFailureDenied =>
+      'L\'accès a été refusé sur la page Google. Demandez un nouveau code pour réessayer.';
+
+  @override
+  String get signInFailureNoChannel =>
+      'Ce compte Google n\'a pas de chaîne YouTube. Choisissez un compte qui en a une, ou créez-en une sur YouTube.';
+
+  @override
+  String get signInFailureUnavailable =>
+      'La connexion est temporairement indisponible. Réessayez dans quelques minutes.';
+
+  @override
+  String get signInFailureStorage =>
+      'Votre session n\'a pas pu être enregistrée sur cet appareil. Demandez un nouveau code pour réessayer.';
+
+  @override
+  String get signInFailureUnexpected =>
+      'Une erreur est survenue. Demandez un nouveau code pour réessayer.';
 }

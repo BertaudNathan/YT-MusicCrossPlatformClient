@@ -41,6 +41,17 @@ void main() {
         '/?from=%2Fhome',
       );
     });
+
+    test('should allow the code sign-in page', () {
+      expect(
+        _redirect(const Unauthenticated(), '/sign-in?from=%2Fhome'),
+        isNull,
+      );
+    });
+
+    test('should allow the code sign-in page after expiry', () {
+      expect(_redirect(SessionExpired(_account), '/sign-in'), isNull);
+    });
   });
 
   group('authRedirect while the session is being restored', () {
@@ -55,10 +66,37 @@ void main() {
     test('should stay on the starting page', () {
       expect(_redirect(const Unknown(), '/starting'), isNull);
     });
+
+    test('should leave the code sign-in page for the starting page', () {
+      expect(
+        _redirect(const Unknown(), '/sign-in?from=%2Fhome'),
+        '/starting?from=%2Fhome',
+      );
+    });
+  });
+
+  group('signInLocation', () {
+    test('should carry the requested route to the code sign-in page', () {
+      expect(
+        signInLocation(Uri.parse('/?from=%2Flibrary')),
+        '/sign-in?from=%2Flibrary',
+      );
+    });
+
+    test('should drop an unsafe requested route', () {
+      expect(
+        signInLocation(Uri.parse('/?from=https://evil.example')),
+        '/sign-in',
+      );
+    });
   });
 
   group('authRedirect when signed in', () {
     final state = Authenticated(_account);
+
+    test('should leave the code sign-in page for the requested route', () {
+      expect(_redirect(state, '/sign-in?from=%2Flibrary'), '/library');
+    });
 
     test('should allow content routes', () {
       expect(_redirect(state, '/home'), isNull);
