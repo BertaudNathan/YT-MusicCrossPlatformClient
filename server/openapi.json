@@ -79,6 +79,24 @@
         "title": "InfoResponse",
         "type": "object"
       },
+      "MeResponse": {
+        "properties": {
+          "channelId": {
+            "title": "Channelid",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channelId",
+          "name"
+        ],
+        "title": "MeResponse",
+        "type": "object"
+      },
       "PollStatus": {
         "description": "Réponses de Google tant que l'utilisateur n'a pas validé le code.",
         "enum": [
@@ -223,6 +241,12 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "scheme": "bearer",
+        "type": "http"
       }
     }
   },
@@ -372,6 +396,38 @@
           }
         },
         "summary": "Info"
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "operationId": "me_v1_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "missing_token | token_rejected"
+          },
+          "409": {
+            "description": "no_channel"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Me",
+        "tags": [
+          "auth"
+        ]
       }
     }
   }
