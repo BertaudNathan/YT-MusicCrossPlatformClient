@@ -117,6 +117,29 @@ void main() {
       expect(_currentPath(container), AppRoutes.welcome);
     });
 
+    testWidgets('should ask to sign in again when the session expires', (
+      tester,
+    ) async {
+      final container = await _pumpApp(tester, Authenticated(_account));
+      await _openDeepLink(tester, container, AppRoutes.home);
+
+      container.read(authStateProvider.notifier).sessionExpired(_account);
+      await tester.pump();
+      await tester.pump();
+
+      expect(_currentPath(container), AppRoutes.welcome);
+      expect(find.textContaining('Your session has expired'), findsOneWidget);
+      expect(find.textContaining('Léa'), findsOneWidget);
+    });
+
+    testWidgets('should not mention an expiry on a first sign-in', (
+      tester,
+    ) async {
+      await _pumpApp(tester, const Unauthenticated());
+
+      expect(find.textContaining('Your session has expired'), findsNothing);
+    });
+
     testWidgets('should open the code page from the welcome button', (
       tester,
     ) async {
@@ -154,6 +177,16 @@ void main() {
       await _openDeepLink(tester, container, AppRoutes.home);
 
       expect(find.text('Home'), findsOneWidget);
+      await _expectAccessible(tester);
+      handle.dispose();
+    });
+
+    testWidgets('should meet accessibility guidelines after an expiry', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pumpApp(tester, SessionExpired(_account));
+
       await _expectAccessible(tester);
       handle.dispose();
     });

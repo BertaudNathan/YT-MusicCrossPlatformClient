@@ -1,15 +1,28 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
+import 'package:ytmusic_client/features/auth/domain/session_failure.dart';
 import 'package:ytmusic_client/features/auth/domain/session_store.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 
 import '../application/auth_fakes.dart';
 
-ProviderContainer _container(FakeSessionStore store) {
+ProviderContainer _container(
+  FakeSessionStore store, {
+  FakeSessionProbe? probe,
+  FakeTokenRefresher? refresher,
+}) {
   final container = ProviderContainer(
-    overrides: [sessionStoreProvider.overrideWithValue(store)],
+    overrides: [
+      sessionStoreProvider.overrideWithValue(store),
+      clockProvider.overrideWithValue(FakeClock()),
+      sessionProbeProvider.overrideWithValue(probe ?? FakeSessionProbe()),
+      tokenRefresherProvider.overrideWithValue(
+        refresher ?? FakeTokenRefresher(),
+      ),
+    ],
   );
   addTearDown(container.dispose);
   return container;
@@ -59,6 +72,82 @@ void main() {
       container.read(authStateProvider.notifier).signedOut();
 
       expect(container.read(authStateProvider), const Unauthenticated());
+    });
+  });
+  group('AuthController with a stored session', () {
+    StoredSession session() =>
+        StoredSession(account: testAccount, tokens: testTokens);
+
+    test('should confirm the restored session online', () async {
+      final probe = FakeSessionProbe();
+      _container(
+        FakeSessionStore()..stored = session(),
+        probe: probe,
+      ).read(authStateProvider);
+
+      await pumpEventQueue();
+
+      expect(probe.confirmations, 1);
+    });
+
+    test('should not confirm anything without a session', () async {
+      final probe = FakeSessionProbe();
+      _container(FakeSessionStore(), probe: probe).read(authStateProvider);
+
+      await pumpEventQueue();
+
+      expect(probe.confirmations, 0);
+    });
+
+    test('should expire when Google refuses to renew the token', () async {
+      final refresher = FakeTokenRefresher()
+        ..result = const Err(SessionFailure.expired);
+      final container = _container(
+        FakeSessionStore()..stored = session(),
+        refresher: refresher,
+      )..read(authStateProvider);
+      await pumpEventQueue();
+
+      await container
+          .read(sessionKeeperProvider)
+          .renewAfterRejection('ya29.access');
+
+      expect(container.read(authStateProvider), SessionExpired(testAccount));
+    });
+
+    test('should ignore an expiry for another account', () async {
+      final container = _container(FakeSessionStore())..read(authStateProvider);
+      await pumpEventQueue();
+      container.read(authStateProvider.notifier).signedIn(testAccount);
+
+      container.read(authStateProvider.notifier).sessionExpired(otherAccount);
+
+      expect(container.read(authStateProvider), Authenticated(testAccount));
+    });
+
+    test('should ignore an expiry when signed out', () async {
+      final container = _container(FakeSessionStore())..read(authStateProvider);
+      await pumpEventQueue();
+
+      container.read(authStateProvider.notifier).sessionExpired(testAccount);
+
+      expect(container.read(authStateProvider), const Unauthenticated());
+    });
+
+    test('should use the new session after signing in again', () async {
+      final store = FakeSessionStore()..stored = session();
+      final container = _container(store)..read(authStateProvider);
+      await pumpEventQueue();
+      await container.read(sessionKeeperProvider).accessToken();
+      store.stored = StoredSession(
+        account: testAccount,
+        tokens: testFreshTokens,
+      );
+
+      container.read(authStateProvider.notifier).signedIn(testAccount);
+
+      final token = await container.read(sessionKeeperProvider).accessToken();
+      expect(token.fold((t) => t, (_) => null), 'ya29.fresh');
     });
   });
 }

@@ -88,4 +88,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get signInFailureUnexpected =>
       'Something went wrong. Get a new code to try again.';
+
+  @override
+  String welcomeSessionExpired(String name) {
+    return 'Your session has expired. Sign in again with $name to pick up where you left off: nothing has been lost.';
+  }
 }

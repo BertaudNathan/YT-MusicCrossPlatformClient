@@ -6,9 +6,13 @@ import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 /// Écran public d'accueil : point d'entrée unique vers la connexion
 /// (connexion obligatoire, voir docs/conventions/auth.md).
 class WelcomePage extends StatelessWidget {
-  const new({required this.onSignIn, super.key});
+  const new({required this.onSignIn, this.expiredAccountName, super.key});
 
   final VoidCallback onSignIn;
+
+  /// Nom du compte dont la session a expiré : un message invite alors à se
+  /// reconnecter, sans rien perdre (US-AUTH-06).
+  final String? expiredAccountName;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +25,10 @@ class WelcomePage extends StatelessWidget {
               constraints: const BoxConstraints(
                 maxWidth: AppSizes.maxContentWidth,
               ),
-              child: _WelcomeContent(onSignIn: onSignIn),
+              child: _WelcomeContent(
+                onSignIn: onSignIn,
+                expiredAccountName: expiredAccountName,
+              ),
             ),
           ),
         ),
@@ -31,9 +38,10 @@ class WelcomePage extends StatelessWidget {
 }
 
 class _WelcomeContent extends StatelessWidget {
-  const new({required this.onSignIn});
+  const new({required this.onSignIn, required this.expiredAccountName});
 
   final VoidCallback onSignIn;
+  final String? expiredAccountName;
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +60,14 @@ class _WelcomeContent extends StatelessWidget {
           textAlign: TextAlign.center,
           style: textTheme.bodyLarge?.copyWith(color: colors.onSurfaceVariant),
         ),
+        if (expiredAccountName case final name?) ...[
+          const SizedBox(height: AppSizes.spaceLg),
+          Text(
+            context.l10n.welcomeSessionExpired(name),
+            textAlign: TextAlign.center,
+            style: textTheme.bodyLarge,
+          ),
+        ],
         const SizedBox(height: AppSizes.spaceXl),
         AppButton(label: context.l10n.welcomeSignInButton, onPressed: onSignIn),
       ],

@@ -93,3 +93,53 @@ Critères d'accessibilité : chaque message d'échec est annoncé par le lecteur
 bouton « Obtenir un nouveau code » reste atteignable au clavier.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-AUTH-004 — Relance hors-ligne avec une session existante
+
+Priorité : critique | Plateformes : toutes | Test auto : app/test/features/auth/application/session_keeper_test.dart, app/test/features/auth/presentation/auth_controller_test.dart
+
+Préconditions : un compte connecté (REC-AUTH-002), connexion faite depuis plus d'une heure
+(jeton d'accès expiré).
+
+Étapes :
+
+1. Fermer l'app, couper le réseau (ou arrêter le serveur).
+2. Relancer l'app.
+3. Rétablir le réseau, fermer et relancer l'app.
+
+Résultat attendu :
+
+- Étape 2 : l'app ouvre directement l'accueil, sans message d'erreur ni demande de
+  reconnexion.
+- Étape 3 : l'app ouvre l'accueil ; le serveur reçoit `POST /v1/auth/refresh` puis
+  `GET /v1/me`, tous deux en 200 : le jeton a été rafraîchi sans rien demander.
+- Aucun jeton n'apparaît dans les journaux de l'app ni du serveur.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-AUTH-005 — Jeton révoqué : reconnexion au même compte sans perte
+
+Priorité : critique | Plateformes : toutes | Test auto : app/test/features/auth/application/session_keeper_test.dart, app/test/core/routing/app_router_test.dart
+
+Préconditions : un compte connecté (REC-AUTH-002), app fermée, réseau disponible.
+
+Étapes :
+
+1. Sur <https://myaccount.google.com/permissions>, retirer l'accès accordé à l'application.
+2. Relancer l'app, à condition que la connexion date de plus d'une heure (sinon, attendre
+   l'expiration du jeton d'accès, ou relancer après une heure).
+3. Appuyer sur « Se connecter avec YouTube Music » et valider le code avec le même compte.
+
+Résultat attendu :
+
+- Étape 2 : l'app affiche l'écran de connexion avec « Votre session a expiré. Reconnectez-vous
+  avec `<nom de la chaîne>` pour reprendre là où vous en étiez : rien n'a été perdu. » Aucun
+  écran de contenu n'est accessible, y compris par lien profond.
+- Étape 3 : l'app rouvre l'accueil (ou la page demandée avant l'expiration).
+- Un serveur injoignable pendant l'étape 2 ne provoque jamais l'expiration : seul un refus
+  de Google la déclenche.
+
+Critères d'accessibilité : le message d'expiration est lu par le lecteur d'écran avant le
+bouton de connexion.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur

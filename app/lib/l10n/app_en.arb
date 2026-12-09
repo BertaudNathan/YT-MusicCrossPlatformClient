@@ -102,5 +102,14 @@
   "signInFailureUnexpected": "Something went wrong. Get a new code to try again.",
   "@signInFailureUnexpected": {
     "description": "Sign-in error: unexpected answer from the server."
+  },
+  "welcomeSessionExpired": "Your session has expired. Sign in again with {name} to pick up where you left off: nothing has been lost.",
+  "@welcomeSessionExpired": {
+    "description": "Shown on the welcome screen when Google refused to renew the session. {name} is the display name of the YouTube channel that was signed in.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }
