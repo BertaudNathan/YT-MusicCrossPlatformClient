@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.165.2",
+    "httpx2>=2.18.0",
     "uvicorn[standard]>=0.55.0",
 ]
 
@@ -31,7 +32,8 @@ select = [
 max-complexity = 8
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "PLR2004"]
+# S106 : les tests manipulent de faux jetons et secrets, jamais de vrais.
+"tests/**" = ["S101", "S106", "PLR2004"]
 
 [tool.mypy]
 strict = true
