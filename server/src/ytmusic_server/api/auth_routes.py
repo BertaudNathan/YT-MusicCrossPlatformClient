@@ -16,6 +16,7 @@ from pydantic.alias_generators import to_camel
 from ytmusic_server.application.oauth_relay import (
     PollDeviceSignIn,
     RefreshAccessToken,
+    RevokeToken,
     StartDeviceSignIn,
 )
 from ytmusic_server.domain.oauth import (
@@ -43,11 +44,15 @@ class OAuthRelay:
     start: StartDeviceSignIn
     poll: PollDeviceSignIn
     refresh: RefreshAccessToken
+    revoke: RevokeToken
 
     @classmethod
     def of(cls, gateway: OAuthGateway) -> Self:
         return cls(
-            StartDeviceSignIn(gateway), PollDeviceSignIn(gateway), RefreshAccessToken(gateway)
+            StartDeviceSignIn(gateway),
+            PollDeviceSignIn(gateway),
+            RefreshAccessToken(gateway),
+            RevokeToken(gateway),
         )
 
 
@@ -80,6 +85,10 @@ class TokenPollResponse(_CamelModel):
 
 class RefreshRequest(_CamelModel):
     refresh_token: OpaqueCode
+
+
+class RevokeRequest(_CamelModel):
+    token: OpaqueCode
 
 
 def get_oauth_relay(request: Request) -> OAuthRelay:
@@ -122,6 +131,12 @@ def refresh(body: RefreshRequest, relay: Relay) -> TokensResponse:
     if isinstance(outcome, RefreshRejected):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="refresh_rejected")
     return _tokens(outcome)
+
+
+@router.post("/revoke", status_code=status.HTTP_204_NO_CONTENT)
+def revoke(body: RevokeRequest, relay: Relay) -> None:
+    """Déconnexion (US-AUTH-05) : Google retire à l'app l'accès au compte."""
+    relay.revoke(body.token)
 
 
 async def oauth_unavailable_handler(request: Request, error: Exception) -> JSONResponse:

@@ -189,3 +189,44 @@ def test_should_read_credentials_from_the_environment() -> None:
 )
 def test_should_have_no_credentials_when_the_environment_is_incomplete(env: dict[str, str]) -> None:
     assert OAuthClientCredentials.from_env(env) is None
+
+
+def test_should_revoke_the_token_at_google_without_the_client_secret() -> None:
+    sent: list[httpx2.Request] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        sent.append(request)
+        return httpx2.Response(200)
+
+    _gateway(handler).revoke("1//refresh")
+
+    assert str(sent[0].url) == "https://oauth2.googleapis.com/revoke"
+    assert _form(sent[0]) == {"token": "1//refresh"}
+
+
+def test_should_accept_a_token_that_google_no_longer_knows() -> None:
+    gateway, _ = _replying(400, {"error": "invalid_token"})
+
+    gateway.revoke("1//already-revoked")
+
+
+@pytest.mark.parametrize(
+    ("status", "payload"), [(500, {"error": "backend_error"}), (400, {"error": "invalid_request"})]
+)
+def test_should_fail_technically_when_the_revocation_fails(
+    status: int, payload: dict[str, str]
+) -> None:
+    gateway, _ = _replying(status, payload)
+
+    with pytest.raises(OAuthUnavailableError) as error:
+        gateway.revoke("1//refresh")
+
+    assert "1//" not in str(error.value)
+
+
+def test_should_fail_technically_when_the_revocation_cannot_reach_google() -> None:
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        raise httpx2.ConnectError("unreachable", request=request)
+
+    with pytest.raises(OAuthUnavailableError):
+        _gateway(handler).revoke("1//refresh")

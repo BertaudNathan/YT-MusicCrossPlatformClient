@@ -25,6 +25,7 @@ from ytmusic_server.domain.oauth import (
 
 DEVICE_CODE_URL: Final = "https://oauth2.googleapis.com/device/code"
 TOKEN_URL: Final = "https://oauth2.googleapis.com/token"  # noqa: S105 - URL publique, pas un secret
+REVOKE_URL: Final = "https://oauth2.googleapis.com/revoke"
 YOUTUBE_SCOPE: Final = "https://www.googleapis.com/auth/youtube"
 DEVICE_GRANT_TYPE: Final = "urn:ietf:params:oauth:grant-type:device_code"
 _TIMEOUT_SECONDS: Final = 10.0
@@ -111,6 +112,21 @@ class GoogleOAuthGateway:
             return RefreshRejected()
         raise OAuthUnavailableError(f"Refresh request failed (HTTP {status}, {error})")
 
+    def revoke(self, token: str) -> None:
+        # Le point de révocation n'exige pas le secret du client ; Google répond 200 sans
+        # corps JSON garanti, d'où un appel sans `_post`.
+        try:
+            response = self._http.post(REVOKE_URL, data={"token": token}, timeout=_TIMEOUT_SECONDS)
+        except httpx2.HTTPError as error:
+            message = f"Google OAuth unreachable ({type(error).__name__})"
+            raise OAuthUnavailableError(message) from None
+        if response.status_code == _HTTP_OK:
+            return
+        error_code = _error_code(_json_or_none(response))
+        if error_code != "invalid_token":
+            message = f"Revoke request failed (HTTP {response.status_code}, {error_code})"
+            raise OAuthUnavailableError(message)
+
     def _authenticated(self, form: dict[str, str]) -> dict[str, str]:
         credentials = {
             "client_id": self._credentials.client_id,
@@ -142,6 +158,14 @@ def _parse[M: BaseModel](model: type[M], payload: object) -> M:
 def _grant(payload: object) -> TokenGrant:
     body = _parse(_TokenBody, payload)
     return TokenGrant(body.access_token, body.expires_in, body.refresh_token)
+
+
+def _json_or_none(response: httpx2.Response) -> object:
+    try:
+        payload: object = response.json()
+    except ValueError:
+        return None
+    return payload
 
 
 def _error_code(payload: object) -> str | None:

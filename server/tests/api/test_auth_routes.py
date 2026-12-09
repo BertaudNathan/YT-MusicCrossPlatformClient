@@ -36,6 +36,7 @@ class FakeGateway:
         self._poll = poll
         self._refresh = refresh
         self._unavailable = unavailable
+        self.revoked: list[str] = []
 
     def request_device_code(self) -> DeviceAuthorization:
         self._fail_if_unavailable()
@@ -48,6 +49,10 @@ class FakeGateway:
     def refresh(self, refresh_token: str) -> RefreshOutcome:
         self._fail_if_unavailable()
         return self._refresh
+
+    def revoke(self, token: str) -> None:
+        self._fail_if_unavailable()
+        self.revoked.append(token)
 
     def _fail_if_unavailable(self) -> None:
         if self._unavailable:
@@ -119,6 +124,7 @@ def test_should_answer_401_when_google_rejects_the_refresh_token() -> None:
         ("/v1/auth/device-code", None),
         ("/v1/auth/token", {"deviceCode": "AH-device"}),
         ("/v1/auth/refresh", {"refreshToken": "1//refresh"}),
+        ("/v1/auth/revoke", {"token": "1//refresh"}),
     ],
 )
 def test_should_answer_502_when_google_is_unavailable(
@@ -136,6 +142,7 @@ def test_should_answer_502_when_google_is_unavailable(
         ("/v1/auth/device-code", None),
         ("/v1/auth/token", {"deviceCode": "AH-device"}),
         ("/v1/auth/refresh", {"refreshToken": "1//refresh"}),
+        ("/v1/auth/revoke", {"token": "1//refresh"}),
     ],
 )
 def test_should_answer_503_when_no_oauth_client_is_configured(
@@ -157,6 +164,8 @@ def test_should_answer_503_when_no_oauth_client_is_configured(
         ("/v1/auth/token", {"deviceCode": "AH device"}),
         ("/v1/auth/token", {"deviceCode": "A" * 2049}),
         ("/v1/auth/refresh", {"refreshToken": "1//<script>"}),
+        ("/v1/auth/revoke", {}),
+        ("/v1/auth/revoke", {"token": "1// space"}),
     ],
 )
 def test_should_reject_malformed_input(path: str, body: dict[str, str]) -> None:
@@ -182,3 +191,21 @@ def test_should_enable_the_relay_when_the_oauth_client_is_configured() -> None:
     app = create_app(env=env)
 
     assert app.state.oauth_relay is not None
+
+
+def test_should_revoke_the_token_and_answer_204() -> None:
+    gateway = FakeGateway()
+
+    response = _client(gateway).post("/v1/auth/revoke", json={"token": "1//refresh"})
+
+    assert response.status_code == 204
+    assert response.content == b""
+    assert gateway.revoked == ["1//refresh"]
+
+
+def test_should_never_log_the_revoked_token(caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.DEBUG)
+
+    _client(FakeGateway()).post("/v1/auth/revoke", json={"token": "1//refresh"})
+
+    assert "1//refresh" not in caplog.text
