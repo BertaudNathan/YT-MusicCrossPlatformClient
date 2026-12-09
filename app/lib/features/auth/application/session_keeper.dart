@@ -29,6 +29,10 @@ final class SessionKeeper implements AccessTokenSource {
   StoredSession? _session;
   Future<_Renewal>? _renewal;
 
+  // Incrémenté par [forget] : un rafraîchissement lancé avant ne doit ni
+  // réécrire l'ancienne session ni l'expirer (déconnexion, autre compte).
+  int _generation = 0;
+
   @override
   Future<Result<String, SessionFailure>> accessToken() async {
     final session = _session ??= await _store.read();
@@ -53,15 +57,29 @@ final class SessionKeeper implements AccessTokenSource {
   }
 
   /// Oublie la session en mémoire : elle sera relue (connexion, déconnexion).
-  void forget() => _session = null;
+  void forget() {
+    _generation++;
+    _session = null;
+    _renewal = null;
+  }
 
-  Future<_Renewal> _renew(StoredSession session) =>
-      _renewal ??= _refresh(session).whenComplete(() => _renewal = null);
+  Future<_Renewal> _renew(StoredSession session) {
+    if (_renewal case final pending?) return pending;
+    late final Future<_Renewal> renewal;
+    renewal = _refresh(session).whenComplete(() {
+      if (identical(_renewal, renewal)) _renewal = null;
+    });
+    return _renewal = renewal;
+  }
 
   Future<_Renewal> _refresh(StoredSession session) async {
     final refreshToken = session.tokens.refreshToken;
     if (refreshToken == null) return _expire(session);
-    switch (await _refresher.refresh(refreshToken)) {
+    final generation = _generation;
+    final outcome = await _refresher.refresh(refreshToken);
+    // Session oubliée pendant le rafraîchissement : résultat périmé.
+    if (generation != _generation) return const Err(SessionFailure.expired);
+    switch (outcome) {
       case Err(failure: SessionFailure.expired):
         return _expire(session);
       case Err(:final failure):

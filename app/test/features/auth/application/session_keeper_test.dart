@@ -130,6 +130,49 @@ void main() {
       expect(keeper.expired, isEmpty);
     });
 
+    test('should drop a renewal finished after a sign-out', () async {
+      final keeper = _Keeper()..expireAccessToken();
+      keeper.refresher.gate = Completer<void>();
+      final pending = keeper.keeper.accessToken();
+      await pumpEventQueue();
+
+      keeper.store.stored = null;
+      keeper.keeper.forget();
+      keeper.refresher.gate!.complete();
+
+      expect(_failure(await pending), SessionFailure.expired);
+      expect(keeper.store.stored, isNull);
+      expect(keeper.expired, isEmpty);
+    });
+
+    test(
+      'should keep the new account after a renewal of the old one',
+      () async {
+        final keeper = _Keeper()..expireAccessToken();
+        keeper.refresher.gate = Completer<void>();
+        final pending = keeper.keeper.accessToken();
+        await pumpEventQueue();
+        final newSession = StoredSession(
+          account: otherAccount,
+          tokens: SessionTokens.create(
+            accessToken: 'ya29.other',
+            refreshToken: '1//other',
+            expiresInSeconds: 3600,
+            now: keeper.clock.current,
+          ).fold((tokens) => tokens, (f) => throw StateError(f.code)),
+        );
+
+        keeper.store.stored = newSession;
+        keeper.keeper.forget();
+        keeper.refresher.gate!.complete();
+        await pending;
+
+        expect(keeper.store.stored, newSession);
+        expect(_token(await keeper.keeper.accessToken()), 'ya29.other');
+        expect(keeper.refresher.refreshedWith, hasLength(1));
+      },
+    );
+
     test('should read the session again once forgotten', () async {
       final keeper = _Keeper();
       await keeper.keeper.accessToken();
