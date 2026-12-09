@@ -30,7 +30,7 @@ Sans eux, le serveur démarre mais les routes `/v1/auth/*` répondent 503.
 Lancé avec `--no-access-log --log-config logging.json`, le serveur écrit une ligne par requête
 dans `logs/access.log` : horodatage UTC, IP tronquée (/24 en IPv4, /48 en IPv6), méthode,
 route sans query string, code de réponse. Fichier tourné chaque jour, rien n'est gardé
-au-delà de 30 jours ([ADR 0004](../docs/adr/0004-journal-acces-serveur-conforme-rgpd.md)).
+au-delà de 30 jours ([ADR 0005](../docs/adr/0005-journal-acces-serveur-conforme-rgpd.md)).
 
 ## Endpoints actuels
 

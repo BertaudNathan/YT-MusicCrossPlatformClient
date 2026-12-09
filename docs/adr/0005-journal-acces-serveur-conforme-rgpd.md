@@ -1,4 +1,4 @@
-# ADR 0004 — Journal d'accès du serveur conforme au RGPD
+# ADR 0005 — Journal d'accès du serveur conforme au RGPD
 
 - Statut : accepté
 - Date : 2026-12-09

@@ -1,4 +1,4 @@
-"""Fichiers de journaux conservés 30 jours au plus (ADR 0004)."""
+"""Fichiers de journaux conservés 30 jours au plus (ADR 0005)."""
 
 import logging
 import time
