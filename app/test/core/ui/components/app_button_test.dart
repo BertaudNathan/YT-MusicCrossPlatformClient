@@ -17,7 +17,11 @@ Future<void> _pumpButton(WidgetTester tester, VoidCallback onPressed) {
   );
 }
 
-Future<void> _pumpSecondary(WidgetTester tester, VoidCallback onPressed) {
+Future<void> _pumpSecondary(
+  WidgetTester tester,
+  VoidCallback onPressed, {
+  AppButtonVariant variant = AppButtonVariant.secondary,
+}) {
   return tester.pumpWidget(
     MaterialApp(
       theme: AppTheme.light(),
@@ -26,7 +30,7 @@ Future<void> _pumpSecondary(WidgetTester tester, VoidCallback onPressed) {
           child: AppButton(
             label: 'Copy',
             onPressed: onPressed,
-            variant: AppButtonVariant.secondary,
+            variant: variant,
           ),
         ),
       ),
@@ -95,6 +99,24 @@ void main() {
 
       final size = tester.getSize(find.byType(OutlinedButton));
 
+      expect(size.height, greaterThanOrEqualTo(AppSizes.minTapTarget));
+      expect(size.width, greaterThanOrEqualTo(AppSizes.minTapTarget));
+    });
+
+    testWidgets('should render the text variant as a link-like button', (
+      tester,
+    ) async {
+      var taps = 0;
+      await _pumpSecondary(
+        tester,
+        () => taps++,
+        variant: AppButtonVariant.text,
+      );
+
+      await tester.tap(find.byType(TextButton));
+
+      expect(taps, 1);
+      final size = tester.getSize(find.byType(TextButton));
       expect(size.height, greaterThanOrEqualTo(AppSizes.minTapTarget));
       expect(size.width, greaterThanOrEqualTo(AppSizes.minTapTarget));
     });

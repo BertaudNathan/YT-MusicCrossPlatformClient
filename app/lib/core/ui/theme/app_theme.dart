@@ -25,6 +25,12 @@ abstract final class AppTheme {
           padding: _buttonPadding,
         ),
       ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: _minButtonSize,
+          padding: _buttonPadding,
+        ),
+      ),
     );
   }
 

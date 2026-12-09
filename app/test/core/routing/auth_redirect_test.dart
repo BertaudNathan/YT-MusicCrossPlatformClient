@@ -132,4 +132,31 @@ void main() {
       });
     }
   });
+
+  group('authRedirect on legal pages', () {
+    final states = [
+      const Unknown(),
+      const Unauthenticated(),
+      SessionExpired(_account),
+      Authenticated(_account),
+    ];
+    for (final state in states) {
+      for (final page in [
+        '/legal/privacy',
+        '/legal/notice',
+        '/legal/accessibility',
+      ]) {
+        test('should open $page to ${state.runtimeType}', () {
+          expect(_redirect(state, page), isNull);
+        });
+      }
+    }
+
+    test('should not open an unknown legal page without an account', () {
+      expect(
+        _redirect(const Unauthenticated(), '/legal/other'),
+        '/?from=%2Flegal%2Fother',
+      );
+    });
+  });
 }

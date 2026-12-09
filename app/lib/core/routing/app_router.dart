@@ -9,6 +9,9 @@ import 'package:ytmusic_client/features/auth/presentation/sign_in_page.dart';
 import 'package:ytmusic_client/features/auth/presentation/starting_page.dart';
 import 'package:ytmusic_client/features/auth/presentation/welcome_page.dart';
 import 'package:ytmusic_client/features/home/presentation/home_page.dart';
+import 'package:ytmusic_client/features/legal/presentation/legal_document.dart';
+import 'package:ytmusic_client/features/legal/presentation/legal_links.dart';
+import 'package:ytmusic_client/features/legal/presentation/legal_page.dart';
 
 /// Routeur de l'app. Toutes les routes passent par la garde centrale
 /// [authRedirect] (docs/conventions/auth.md) : aucune vérification dans les
@@ -32,16 +35,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 });
 
 List<RouteBase> _routes(ValueListenable<AuthState> authState) => [
-  GoRoute(
-    path: AppRoutes.welcome,
-    builder: (context, state) => WelcomePage(
-      onSignIn: () => context.go(signInLocation(state.uri)),
-      expiredAccountName: switch (authState.value) {
-        SessionExpired(:final account) => account.name.value,
-        _ => null,
-      },
-    ),
-  ),
+  _welcomeRoute(authState),
   GoRoute(
     path: AppRoutes.signIn,
     builder: (context, state) => const SignInPage(),
@@ -51,4 +45,35 @@ List<RouteBase> _routes(ValueListenable<AuthState> authState) => [
     builder: (context, state) => const StartingPage(),
   ),
   GoRoute(path: AppRoutes.home, builder: (context, state) => const HomePage()),
+  for (final document in LegalDocument.values) _legalRoute(document),
 ];
+
+GoRoute _welcomeRoute(ValueListenable<AuthState> authState) => GoRoute(
+  path: AppRoutes.welcome,
+  builder: (context, state) => WelcomePage(
+    onSignIn: () => context.go(signInLocation(state.uri)),
+    expiredAccountName: switch (authState.value) {
+      SessionExpired(:final account) => account.name.value,
+      _ => null,
+    },
+    footer: LegalLinks(onOpen: (document) => context.push(legalPath(document))),
+  ),
+);
+
+/// Page légale : Retour revient à l'écran précédent, ou à l'accueil après un
+/// lien direct.
+GoRoute _legalRoute(LegalDocument document) => GoRoute(
+  path: legalPath(document),
+  builder: (context, state) => LegalPage(
+    document: document,
+    onClose: () =>
+        context.canPop() ? context.pop() : context.go(AppRoutes.welcome),
+  ),
+);
+
+/// Route publique d'une page légale.
+String legalPath(LegalDocument document) => switch (document) {
+  LegalDocument.privacyPolicy => AppRoutes.privacyPolicy,
+  LegalDocument.legalNotice => AppRoutes.legalNotice,
+  LegalDocument.accessibilityStatement => AppRoutes.accessibilityStatement,
+};
