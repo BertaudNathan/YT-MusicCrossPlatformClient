@@ -222,4 +222,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get legalAccessibilityRemediesBody =>
       'Si vous avez signalé un problème sans obtenir de réponse satisfaisante, vous pouvez saisir le Défenseur des droits : https://www.defenseurdesdroits.fr.';
+
+  @override
+  String get signOutButton => 'Se déconnecter';
+
+  @override
+  String get signOutConfirmTitle => 'Se déconnecter ?';
+
+  @override
+  String get signOutConfirmMessage =>
+      'Votre session est effacée de cet appareil et l\'accès de l\'app à votre compte Google est révoqué. Vous pourrez vous reconnecter à tout moment avec un code.';
+
+  @override
+  String get commonCancel => 'Annuler';
 }

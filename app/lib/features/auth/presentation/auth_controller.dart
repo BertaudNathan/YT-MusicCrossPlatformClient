@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ytmusic_client/features/auth/application/restore_session.dart';
+import 'package:ytmusic_client/features/auth/application/sign_out.dart';
 import 'package:ytmusic_client/features/auth/domain/account.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
@@ -37,10 +38,18 @@ class AuthController extends Notifier<AuthState> {
     state = Authenticated(account);
   }
 
-  /// Le compte s'est déconnecté.
-  void signedOut() {
-    ref.read(sessionKeeperProvider).forget();
-    state = const Unauthenticated();
+  /// Déconnecte le compte (US-AUTH-05) : session effacée de l'appareil,
+  /// accès révoqué chez Google si le réseau le permet.
+  Future<void> signOut() async {
+    final keeper = ref.read(sessionKeeperProvider)..forget();
+    await SignOut(
+      ref.read(sessionStoreProvider),
+      ref.read(tokenRevokerProvider),
+    )();
+    // Un rafraîchissement lancé avant l'effacement ne doit pas rouvrir la
+    // session : l'oublier à nouveau rend son résultat périmé.
+    keeper.forget();
+    if (ref.mounted) state = const Unauthenticated();
   }
 
   /// Google a refusé de rafraîchir la session de [account] : reconnexion

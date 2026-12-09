@@ -261,5 +261,21 @@
   "legalAccessibilityRemediesBody": "If you reported a problem and did not get a satisfactory answer, you can contact the Défenseur des droits, the French rights ombudsman: https://www.defenseurdesdroits.fr.",
   "@legalAccessibilityRemediesBody": {
     "description": "Accessibility statement: remedies. 'Défenseur des droits' is a French institution name, keep it. Keep the URL unchanged."
+  },
+  "signOutButton": "Sign out",
+  "@signOutButton": {
+    "description": "Sign-out button on the home page (icon tooltip and screen reader label), and confirm button of the sign-out dialog."
+  },
+  "signOutConfirmTitle": "Sign out?",
+  "@signOutConfirmTitle": {
+    "description": "Title of the dialog that confirms signing out."
+  },
+  "signOutConfirmMessage": "Your session is removed from this device and the app's access to your Google account is revoked. You can sign in again at any time with a code.",
+  "@signOutConfirmMessage": {
+    "description": "Body of the dialog that confirms signing out."
+  },
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Generic button that closes a dialog without doing anything."
   }
 }

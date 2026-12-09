@@ -25,7 +25,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: AppRoutes.welcome,
     refreshListenable: authState,
     redirect: (context, state) => authRedirect(authState.value, state.uri),
-    routes: _routes(authState),
+    routes: _routes(
+      authState,
+      signOut: () => ref.read(authStateProvider.notifier).signOut(),
+    ),
   );
   ref.onDispose(() {
     router.dispose();
@@ -34,7 +37,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-List<RouteBase> _routes(ValueListenable<AuthState> authState) => [
+List<RouteBase> _routes(
+  ValueListenable<AuthState> authState, {
+  required VoidCallback signOut,
+}) => [
   _welcomeRoute(authState),
   GoRoute(
     path: AppRoutes.signIn,
@@ -44,7 +50,10 @@ List<RouteBase> _routes(ValueListenable<AuthState> authState) => [
     path: AppRoutes.starting,
     builder: (context, state) => const StartingPage(),
   ),
-  GoRoute(path: AppRoutes.home, builder: (context, state) => const HomePage()),
+  GoRoute(
+    path: AppRoutes.home,
+    builder: (context, state) => HomePage(onSignOut: signOut),
+  ),
   for (final document in LegalDocument.values) _legalRoute(document),
 ];
 

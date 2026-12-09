@@ -448,6 +448,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If you reported a problem and did not get a satisfactory answer, you can contact the Défenseur des droits, the French rights ombudsman: https://www.defenseurdesdroits.fr.'**
   String get legalAccessibilityRemediesBody;
+
+  /// Sign-out button on the home page (icon tooltip and screen reader label), and confirm button of the sign-out dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOutButton;
+
+  /// Title of the dialog that confirms signing out.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutConfirmTitle;
+
+  /// Body of the dialog that confirms signing out.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session is removed from this device and the app\'s access to your Google account is revoked. You can sign in again at any time with a code.'**
+  String get signOutConfirmMessage;
+
+  /// Generic button that closes a dialog without doing anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
 }
 
 class _AppLocalizationsDelegate
