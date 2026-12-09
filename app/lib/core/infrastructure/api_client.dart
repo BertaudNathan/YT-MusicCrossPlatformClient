@@ -14,14 +14,15 @@ const apiBaseUrl = String.fromEnvironment(
 /// Client HTTP du serveur. Aucun intercepteur de journalisation : les
 /// requêtes portent des jetons (securite.md, A09).
 final apiClientProvider = Provider<Dio>((ref) {
-  final dio = Dio(
-    BaseOptions(
-      baseUrl: apiBaseUrl,
-      connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 20),
-      contentType: Headers.jsonContentType,
-    ),
-  );
+  final dio = Dio(apiBaseOptions());
   ref.onDispose(dio.close);
   return dio;
 });
+
+/// Réglages communs des clients HTTP du serveur.
+BaseOptions apiBaseOptions() => BaseOptions(
+  baseUrl: apiBaseUrl,
+  connectTimeout: const Duration(seconds: 10),
+  receiveTimeout: const Duration(seconds: 20),
+  contentType: Headers.jsonContentType,
+);

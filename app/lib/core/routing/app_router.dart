@@ -22,7 +22,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: AppRoutes.welcome,
     refreshListenable: authState,
     redirect: (context, state) => authRedirect(authState.value, state.uri),
-    routes: _routes,
+    routes: _routes(authState),
   );
   ref.onDispose(() {
     router.dispose();
@@ -31,11 +31,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-final _routes = [
+List<RouteBase> _routes(ValueListenable<AuthState> authState) => [
   GoRoute(
     path: AppRoutes.welcome,
-    builder: (context, state) =>
-        WelcomePage(onSignIn: () => context.go(signInLocation(state.uri))),
+    builder: (context, state) => WelcomePage(
+      onSignIn: () => context.go(signInLocation(state.uri)),
+      expiredAccountName: switch (authState.value) {
+        SessionExpired(:final account) => account.name.value,
+        _ => null,
+      },
+    ),
   ),
   GoRoute(
     path: AppRoutes.signIn,

@@ -59,6 +59,22 @@ final class SessionTokens {
   /// Instant d'expiration du jeton d'accès.
   final DateTime expiresAt;
 
+  /// Marge avant l'expiration : un jeton qui expire pendant la requête serait
+  /// refusé par le serveur.
+  static const refreshMargin = Duration(minutes: 1);
+
+  /// Vrai si le jeton d'accès doit être rafraîchi avant d'être envoyé.
+  bool needsRefreshAt(DateTime now) =>
+      !now.isBefore(expiresAt.subtract(refreshMargin));
+
+  /// Jetons après rafraîchissement par [fresh] ; Google ne renvoie pas
+  /// toujours de jeton de rafraîchissement : le précédent est alors gardé.
+  SessionTokens renewedBy(SessionTokens fresh) => SessionTokens._(
+    accessToken: fresh.accessToken,
+    refreshToken: fresh.refreshToken ?? refreshToken,
+    expiresAt: fresh.expiresAt,
+  );
+
   @override
   bool operator ==(Object other) =>
       other is SessionTokens &&

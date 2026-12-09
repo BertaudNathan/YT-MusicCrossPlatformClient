@@ -71,4 +71,48 @@ void main() {
     expect(_valid().toString(), isNot(contains('ya29')));
     expect(_valid().toString(), isNot(contains('1//')));
   });
+
+  group('needsRefreshAt', () {
+    test('should keep a token valid for more than a minute', () {
+      final now = _now.add(const Duration(minutes: 58));
+
+      expect(_valid().needsRefreshAt(now), isFalse);
+    });
+
+    test('should renew a token in its last minute', () {
+      final now = _now.add(const Duration(minutes: 59, seconds: 1));
+
+      expect(_valid().needsRefreshAt(now), isTrue);
+    });
+
+    test('should renew an expired token', () {
+      final now = _now.add(const Duration(hours: 2));
+
+      expect(_valid().needsRefreshAt(now), isTrue);
+    });
+  });
+
+  group('renewedBy', () {
+    final later = _now.add(const Duration(hours: 1));
+    SessionTokens fresh({String? refreshToken}) => SessionTokens.create(
+      accessToken: 'ya29.fresh',
+      refreshToken: refreshToken,
+      expiresInSeconds: 3600,
+      now: later,
+    ).fold((tokens) => tokens, (f) => throw StateError(f.code));
+
+    test('should keep the refresh token Google did not resend', () {
+      final renewed = _valid().renewedBy(fresh());
+
+      expect(renewed.accessToken, 'ya29.fresh');
+      expect(renewed.refreshToken, '1//refresh');
+      expect(renewed.expiresAt, later.add(const Duration(hours: 1)));
+    });
+
+    test('should adopt a new refresh token', () {
+      final renewed = _valid().renewedBy(fresh(refreshToken: '1//new'));
+
+      expect(renewed.refreshToken, '1//new');
+    });
+  });
 }

@@ -23,12 +23,32 @@ class AuthController extends Notifier<AuthState> {
   Future<void> _restore(RestoreSession restoreSession) async {
     final restored = await restoreSession();
     // Une connexion terminée entre-temps l'emporte sur la session relue.
-    if (ref.mounted && state is Unknown) state = restored;
+    if (!ref.mounted || state is! Unknown) return;
+    state = restored;
+    if (restored is Authenticated) {
+      // Détecte tôt un jeton révoqué ; hors-ligne, rien ne change.
+      unawaited(ref.read(sessionProbeProvider).confirm());
+    }
   }
 
   /// Un compte vient de se connecter.
-  void signedIn(Account account) => state = Authenticated(account);
+  void signedIn(Account account) {
+    ref.read(sessionKeeperProvider).forget();
+    state = Authenticated(account);
+  }
 
   /// Le compte s'est déconnecté.
-  void signedOut() => state = const Unauthenticated();
+  void signedOut() {
+    ref.read(sessionKeeperProvider).forget();
+    state = const Unauthenticated();
+  }
+
+  /// Google a refusé de rafraîchir la session de [account] : reconnexion
+  /// nécessaire, sans rien perdre (US-AUTH-06).
+  void sessionExpired(Account account) {
+    if (state case Authenticated(account: final current)
+        when current == account) {
+      state = SessionExpired(account);
+    }
+  }
 }

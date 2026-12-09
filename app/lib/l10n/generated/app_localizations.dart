@@ -226,6 +226,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong. Get a new code to try again.'**
   String get signInFailureUnexpected;
+
+  /// Shown on the welcome screen when Google refused to renew the session. {name} is the display name of the YouTube channel that was signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Sign in again with {name} to pick up where you left off: nothing has been lost.'**
+  String welcomeSessionExpired(String name);
 }
 
 class _AppLocalizationsDelegate

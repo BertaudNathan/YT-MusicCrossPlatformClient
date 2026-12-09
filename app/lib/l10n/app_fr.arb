@@ -21,5 +21,6 @@
   "signInFailureNoChannel": "Ce compte Google n'a pas de chaîne YouTube. Choisissez un compte qui en a une, ou créez-en une sur YouTube.",
   "signInFailureUnavailable": "La connexion est temporairement indisponible. Réessayez dans quelques minutes.",
   "signInFailureStorage": "Votre session n'a pas pu être enregistrée sur cet appareil. Demandez un nouveau code pour réessayer.",
-  "signInFailureUnexpected": "Une erreur est survenue. Demandez un nouveau code pour réessayer."
+  "signInFailureUnexpected": "Une erreur est survenue. Demandez un nouveau code pour réessayer.",
+  "welcomeSessionExpired": "Votre session a expiré. Reconnectez-vous avec {name} pour reprendre là où vous en étiez : rien n'a été perdu."
 }
