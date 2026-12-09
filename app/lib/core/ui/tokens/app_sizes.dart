@@ -13,4 +13,7 @@ abstract final class AppSizes {
 
   /// Largeur maximale du contenu textuel, pour la lisibilité sur grand écran.
   static const double maxContentWidth = 480;
+
+  /// Largeur maximale d'un texte long (environ 80 caractères par ligne).
+  static const double maxReadingWidth = 720;
 }

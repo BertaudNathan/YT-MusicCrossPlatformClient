@@ -70,6 +70,14 @@ String _currentPath(ProviderContainer container) => container
     .uri
     .path;
 
+/// Route affichée au sommet de la pile, y compris après un `push`.
+String _visiblePath(ProviderContainer container) => container
+    .read(appRouterProvider)
+    .routerDelegate
+    .currentConfiguration
+    .last
+    .matchedLocation;
+
 Future<void> _expectAccessible(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
@@ -140,6 +148,63 @@ void main() {
       expect(find.textContaining('Your session has expired'), findsNothing);
     });
 
+    testWidgets('should open a legal page from the welcome screen', (
+      tester,
+    ) async {
+      final container = await _pumpApp(tester, const Unauthenticated());
+
+      await tester.ensureVisible(find.text('Privacy policy'));
+      await tester.tap(find.text('Privacy policy'));
+      await tester.pumpAndSettle();
+
+      expect(_visiblePath(container), AppRoutes.privacyPolicy);
+      expect(find.text('Who is responsible'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+
+      expect(_currentPath(container), AppRoutes.welcome);
+    });
+
+    for (final (link, path) in [
+      ('Legal notice', AppRoutes.legalNotice),
+      ('Accessibility statement', AppRoutes.accessibilityStatement),
+    ]) {
+      testWidgets('should link the welcome screen to the $link', (
+        tester,
+      ) async {
+        final container = await _pumpApp(tester, const Unauthenticated());
+
+        await tester.ensureVisible(find.text(link));
+        await tester.tap(find.text(link));
+        await tester.pumpAndSettle();
+
+        expect(_visiblePath(container), path);
+      });
+    }
+
+    testWidgets('should return to welcome from a legal page opened directly', (
+      tester,
+    ) async {
+      final container = await _pumpApp(tester, const Unauthenticated());
+      await _openDeepLink(tester, container, AppRoutes.legalNotice);
+
+      expect(find.text('Publisher'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+
+      expect(_currentPath(container), AppRoutes.welcome);
+    });
+
+    testWidgets('should keep a legal page open while signed in', (
+      tester,
+    ) async {
+      final container = await _pumpApp(tester, Authenticated(_account));
+      await _openDeepLink(tester, container, AppRoutes.accessibilityStatement);
+
+      expect(_currentPath(container), AppRoutes.accessibilityStatement);
+    });
+
     testWidgets('should open the code page from the welcome button', (
       tester,
     ) async {
@@ -186,6 +251,16 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await _pumpApp(tester, SessionExpired(_account));
+
+      await _expectAccessible(tester);
+      handle.dispose();
+    });
+
+    testWidgets('should meet accessibility guidelines on the welcome page', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pumpApp(tester, const Unauthenticated());
 
       await _expectAccessible(tester);
       handle.dispose();

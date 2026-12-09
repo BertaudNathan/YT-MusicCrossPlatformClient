@@ -7,6 +7,9 @@ enum AppButtonVariant {
 
   /// Action secondaire (bouton contour).
   secondary,
+
+  /// Lien discret, sans fond ni contour (pages légales, aide).
+  text,
 }
 
 /// Bouton d'action. La taille minimale (48 dp) et les couleurs viennent du
@@ -35,6 +38,7 @@ class AppButton extends StatelessWidget {
         onPressed: onPressed,
         child: child,
       ),
+      AppButtonVariant.text => TextButton(onPressed: onPressed, child: child),
     };
   }
 }

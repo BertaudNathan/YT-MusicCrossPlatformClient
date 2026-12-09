@@ -93,4 +93,133 @@ class AppLocalizationsEn extends AppLocalizations {
   String welcomeSessionExpired(String name) {
     return 'Your session has expired. Sign in again with $name to pick up where you left off: nothing has been lost.';
   }
+
+  @override
+  String get legalPrivacyTitle => 'Privacy policy';
+
+  @override
+  String get legalNoticeTitle => 'Legal notice';
+
+  @override
+  String get legalAccessibilityTitle => 'Accessibility statement';
+
+  @override
+  String legalLastUpdated(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Last updated: $dateString';
+  }
+
+  @override
+  String get legalPrivacySummaryHeading => 'In short';
+
+  @override
+  String get legalPrivacySummaryBody =>
+      'The app collects nothing for us. Your data stays on your device, except what Google needs so that you can use your YouTube Music account. No ads, no tracking, no audience measurement.';
+
+  @override
+  String get legalPrivacyControllerHeading => 'Who is responsible';
+
+  @override
+  String get legalPrivacyControllerBody =>
+      'Nathan Bertaud, who publishes this app as part of a student project (Master\'s degree).\n\nContact: open an issue at https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/issues. Issues are public: describe your request without any personal data, and we will suggest a private way to continue.';
+
+  @override
+  String get legalPrivacyDataHeading => 'What data the app handles';
+
+  @override
+  String get legalPrivacyDataBody =>
+      '• Your YouTube account: the name and identifier of your channel, to show who is signed in.\n• Your Google sign-in tokens, so that the app can reach your YouTube Music account on your behalf. Your password never goes through the app: you sign in on Google\'s own page.\n\nBoth stay on your device, in the system\'s secure storage (Keychain, Keystore or equivalent). This policy is updated before the app handles any new data.';
+
+  @override
+  String get legalPrivacyServerHeading => 'The project server';
+
+  @override
+  String get legalPrivacyServerBody =>
+      'To sign you in with Google, and later to reach YouTube Music, the app goes through a server run by the project. This server keeps no account, no token and no listening data: it only relays each request. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token or account identifier. It will be hosted in the European Union.';
+
+  @override
+  String get legalPrivacyRecipientsHeading => 'Who receives your data';
+
+  @override
+  String get legalPrivacyRecipientsBody =>
+      'Only Google, to run your YouTube Music account, under its own privacy policy: https://policies.google.com/privacy. Nothing is sold or shared with anyone else.';
+
+  @override
+  String get legalPrivacyRetentionHeading => 'Why, and for how long';
+
+  @override
+  String get legalPrivacyRetentionBody =>
+      'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out; the server logs, 30 days at most.';
+
+  @override
+  String get legalPrivacyRightsHeading => 'Your rights';
+
+  @override
+  String get legalPrivacyRightsBody =>
+      'You can access, correct, delete or take away your data, and object to their use. To stop everything at once, remove the app\'s access from your Google account: https://myaccount.google.com/permissions. For any other request, contact us as shown above. You can also complain to the CNIL, the French data protection authority: https://www.cnil.fr.';
+
+  @override
+  String get legalNoticePublisherHeading => 'Publisher';
+
+  @override
+  String get legalNoticePublisherBody =>
+      'This app is published by Nathan Bertaud, as an individual, as part of a student project (Master\'s degree). Publication director: Nathan Bertaud.\n\nContact: https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/issues';
+
+  @override
+  String get legalNoticeHostingHeading => 'Hosting';
+
+  @override
+  String get legalNoticeHostingBody =>
+      'The source code and the app downloads are hosted by GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States.\n\nThe project server is not publicly hosted yet: the name, address and phone number of its host will be given here when it is first deployed.';
+
+  @override
+  String get legalNoticeTrademarksHeading => 'YouTube and YouTube Music';
+
+  @override
+  String get legalNoticeTrademarksBody =>
+      'YouTube and YouTube Music are trademarks of Google LLC. This app is not affiliated with, endorsed or sponsored by Google. Music, videos, titles and artwork belong to their rights holders.';
+
+  @override
+  String get legalNoticeDataHeading => 'Personal data';
+
+  @override
+  String get legalNoticeDataBody =>
+      'How the app handles your data is explained in the privacy policy, which you can read from the welcome screen without signing in.';
+
+  @override
+  String get legalAccessibilityCommitmentHeading => 'Our commitment';
+
+  @override
+  String get legalAccessibilityCommitmentBody =>
+      'We want everyone to be able to use this app, including with a screen reader, a keyboard, larger text or higher contrast. The target is the French accessibility standard RGAA 4.1, based on WCAG 2.2 level AA.';
+
+  @override
+  String get legalAccessibilityStatusHeading => 'Compliance status';
+
+  @override
+  String get legalAccessibilityStatusBody =>
+      'The app is not compliant with RGAA 4.1 yet, because no accessibility audit has been carried out. An audit of the main journeys is planned before version 1.0; this statement will then give the compliance rate.';
+
+  @override
+  String get legalAccessibilityCheckedHeading => 'What is already checked';
+
+  @override
+  String get legalAccessibilityCheckedBody =>
+      'Automated tests check every screen for:\n• text contrast of at least 4.5:1;\n• touch targets of at least 48 × 48 dp;\n• a name read by screen readers on every control.';
+
+  @override
+  String get legalAccessibilityFeedbackHeading => 'Report a problem';
+
+  @override
+  String get legalAccessibilityFeedbackBody =>
+      'If you cannot use part of the app, tell us at https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/issues: we will help you reach the content another way and fix the problem.';
+
+  @override
+  String get legalAccessibilityRemediesHeading => 'Remedies';
+
+  @override
+  String get legalAccessibilityRemediesBody =>
+      'If you reported a problem and did not get a satisfactory answer, you can contact the Défenseur des droits, the French rights ombudsman: https://www.defenseurdesdroits.fr.';
 }
