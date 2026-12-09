@@ -143,3 +143,35 @@ Critères d'accessibilité : le message d'expiration est lu par le lecteur d'éc
 bouton de connexion.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-AUTH-009 — Déconnexion : jetons effacés et accès révoqué
+
+Priorité : critique | Plateformes : toutes | Test auto : app/test/features/auth/application/sign_out_test.dart, app/test/features/home/presentation/home_page_test.dart, app/test/core/routing/app_router_test.dart, server/tests/api/test_auth_routes.py
+
+Préconditions : un compte connecté (REC-AUTH-002), serveur joignable.
+
+Étapes :
+
+1. Sur l'accueil, appuyer sur « Se déconnecter » (icône en haut de l'écran), puis sur Annuler.
+2. Appuyer de nouveau sur « Se déconnecter », puis confirmer.
+3. Sur <https://myaccount.google.com/permissions>, chercher l'application.
+4. Fermer et relancer l'app.
+5. Se reconnecter, couper le réseau, se déconnecter, puis relancer l'app.
+
+Résultat attendu :
+
+- Étape 1 : la boîte « Se déconnecter ? » explique ce qui sera effacé ; Annuler ne change rien.
+- Étape 2 : l'app revient immédiatement à l'écran d'accueil public ; le serveur reçoit
+  `POST /v1/auth/revoke` (204), sans jeton dans son journal.
+- Étape 3 : l'application n'a plus accès au compte.
+- Étape 4 : l'app s'ouvre sur l'écran d'accueil public, sans session.
+- Étape 5 : la déconnexion hors-ligne est immédiate et la relance ne rouvre pas la session ;
+  l'accès peut alors être retiré depuis le compte Google (étape 3).
+- Aucune donnée locale à conserver ou supprimer en 0.2 : la case « Supprimer aussi mes
+  données de cet appareil » arrive avec les espaces locaux (US-AUTH-07, REC-AUTH-008).
+
+Critères d'accessibilité : le bouton est annoncé « Se déconnecter » ; la boîte de
+confirmation reçoit le focus, ses deux boutons sont annoncés, Échap ou un appui à
+l'extérieur l'annule.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur

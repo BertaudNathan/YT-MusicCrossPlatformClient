@@ -70,3 +70,4 @@ nouveau.
 - `REC-AUTH-006` changement de compte : les données du premier compte (historique, téléchargements) sont invisibles depuis le second, puis retrouvées en revenant au premier.
 - `REC-AUTH-007` session non validée depuis plus de 30 jours.
 - `REC-AUTH-008` déconnexion avec « Supprimer aussi mes données » cochée → espace supprimé.
+- `REC-AUTH-009` déconnexion : confirmation, jetons effacés, accès révoqué chez Google, y compris hors-ligne pour l'effacement.

@@ -1,6 +1,6 @@
 # ADR 0003 — Connexion OAuth Google par code, relayée par le serveur
 
-- Statut : accepté
+- Statut : accepté (amendé le 2026-12-09 : révocation relayée par le serveur)
 - Date : 2026-12-08
 
 ## Contexte
@@ -39,6 +39,7 @@ Contraintes constatées :
 | `POST /v1/auth/device-code` | demande un code à Google ; renvoie `userCode`, `verificationUrl`, `expiresIn`, `interval` et le `deviceCode` opaque |
 | `POST /v1/auth/token` | échange le `deviceCode` ; renvoie `pending`, `slow_down`, `denied`, `expired` ou les jetons |
 | `POST /v1/auth/refresh` | échange un `refreshToken` contre un nouveau jeton d'accès |
+| `POST /v1/auth/revoke` | révoque un jeton chez Google à la déconnexion ; 204, y compris pour un jeton déjà invalide |
 
 - **Jetons** : stockés uniquement dans l'app (`flutter_secure_storage`). Le serveur les relaie
   sans les écrire nulle part ni les journaliser ; ensuite, l'app envoie le jeton d'accès à chaque
@@ -51,8 +52,14 @@ Contraintes constatées :
 - **Secret** : variables d'environnement du serveur (`YTM_OAUTH_CLIENT_ID`,
   `YTM_OAUTH_CLIENT_SECRET`), fournies par l'hébergeur ou par GitHub Secrets ; un fichier
   `.env` local non versionné pour le développement, avec un `.env.example` sans valeur.
-- **Déconnexion** : l'app demande la révocation à Google (le point de révocation n'exige pas de
-  secret), supprime ses jetons et verrouille l'espace local.
+- **Déconnexion** : l'app supprime ses jetons, verrouille l'espace local, puis demande la
+  révocation **par le serveur** (`POST /v1/auth/revoke`), au mieux et sans l'attendre :
+  hors-ligne, la déconnexion reste immédiate et l'utilisateur peut retirer l'accès depuis son
+  compte Google. Amendement du 2026-12-09 : la version initiale faisait appeler Google
+  directement par l'app ; le point de révocation de Google ne répond pas aux appels
+  JavaScript d'une autre origine (CORS), ce qui l'aurait rendu inutilisable sur le web, et
+  passer par le serveur garde un seul chemin pour toutes les opérations OAuth. Le point de
+  révocation n'exige pas le secret : le serveur ne l'envoie pas.
 
 ## Modélisation des menaces (STRIDE)
 

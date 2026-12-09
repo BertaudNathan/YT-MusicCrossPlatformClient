@@ -14,12 +14,13 @@ Où passent les données personnelles (version 0.2). Mise à jour avec le
    ── POST /v1/auth/token ───────▶   ── relais (secret client ajouté) ─▶
    ── POST /v1/auth/refresh ─────▶   ── relais ──────────────────────▶
    ── GET /v1/me (Bearer) ───────▶   ── relais ──────────────────────▶
+   ── POST /v1/auth/revoke ──────▶   ── relais (sans secret) ─────────▶   (déconnexion)
    ◀──── jetons, nom et id de chaîne ─────────────────────────────────
 ```
 
 | Donnée | Créée par | Stockée | Transite par | Jamais |
 |---|---|---|---|---|
-| Jetons OAuth | Google | appareil (stockage sécurisé) | serveur (HTTPS), sans y être gardée | dans une URL, un journal, `shared_preferences` |
+| Jetons OAuth | Google | appareil (stockage sécurisé), effacés à la déconnexion puis révoqués chez Google | serveur (HTTPS), sans y être gardée | dans une URL, un journal, `shared_preferences` |
 | Nom et id de chaîne | Google | appareil (stockage sécurisé) | serveur (HTTPS) | dans un journal |
 | Adresse IP | réseau | journaux serveur, tronquée, 30 jours | — | complète dans un journal |
 
