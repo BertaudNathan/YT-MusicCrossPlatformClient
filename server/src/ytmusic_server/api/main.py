@@ -7,6 +7,7 @@ from collections.abc import Mapping
 import httpx2
 from fastapi import FastAPI
 
+from ytmusic_server.api.access_log import log_access
 from ytmusic_server.api.auth_routes import OAuthRelay, oauth_unavailable_handler
 from ytmusic_server.api.auth_routes import router as auth_router
 from ytmusic_server.api.me_routes import router as me_router
@@ -47,6 +48,8 @@ def create_app(
         account_directory or YouTubeAccountDirectory(http)
     )
     app.middleware("http")(add_security_headers)
+    # Ajouté en dernier : le plus externe, il journalise aussi les réponses des autres.
+    app.middleware("http")(log_access)
     app.add_exception_handler(OAuthUnavailableError, oauth_unavailable_handler)
     app.include_router(router)
     app.include_router(auth_router)

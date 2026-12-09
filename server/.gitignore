@@ -9,3 +9,6 @@ coverage.xml
 htmlcov/
 dist/
 build/
+
+# Journaux d'accès tournés (access.log.AAAA-MM-JJ), conservés 30 jours (ADR 0005)
+logs/
