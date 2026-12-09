@@ -1,0 +1,95 @@
+# Cahier de recette — Connexion et compte
+
+Scénarios obligatoires de [auth.md](../conventions/auth.md). Format : [tests.md](../conventions/tests.md).
+
+## REC-AUTH-001 — Aucun contenu accessible sans compte, y compris par lien profond
+
+Priorité : critique | Plateformes : toutes | Test auto : app/test/core/routing/app_router_test.dart (test widget ; E2E `integration_test` à venir)
+
+Préconditions : aucun compte connecté sur l'appareil.
+
+Étapes :
+
+1. Lancer l'app.
+2. Web : saisir directement l'adresse `/home` dans la barre d'adresse. Mobile : ouvrir un lien
+   profond vers `/home`.
+3. Se connecter.
+
+Résultat attendu :
+
+- Étape 1 : l'écran de connexion s'affiche, aucun contenu n'est visible.
+- Étape 2 : l'app reste sur l'écran de connexion ; l'adresse devient `/?from=%2Fhome`.
+- Étape 3 : l'app ouvre la page demandée (`/home`).
+- Une adresse mémorisée externe (`/?from=https://exemple.org`) n'est jamais suivie : après
+  connexion, l'app ouvre l'accueil.
+
+Critères d'accessibilité : le bouton de connexion est le premier élément focalisable ; il est
+annoncé « Se connecter avec YouTube Music » par le lecteur d'écran.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-AUTH-002 — Connexion par code avec un compte Google
+
+Priorité : critique | Plateformes : toutes | Test auto : app/test/features/auth/presentation/sign_in_page_test.dart, sign_in_controller_test.dart (tests widget ; E2E impossible sans compte Google réel)
+
+Préconditions : serveur démarré avec un client OAuth configuré (`server/.env`) ; un compte
+Google avec une chaîne YouTube, déclaré « utilisateur test » du projet Google Cloud ; aucun
+compte connecté sur l'appareil.
+
+Étapes :
+
+1. Lancer l'app, appuyer sur « Se connecter avec YouTube Music ».
+2. Observer le navigateur du système.
+3. Dans l'app, appuyer sur « Copier le code ».
+4. Dans le navigateur, coller le code, choisir le compte Google et accepter l'accès.
+5. Revenir dans l'app.
+6. Fermer l'app, couper le réseau, relancer l'app.
+
+Résultat attendu :
+
+- Étape 1 : un code (ex. `ABCD-EFGH`) s'affiche en grand, avec l'heure d'expiration et
+  l'adresse de la page Google.
+- Étape 2 : la page Google de saisie du code s'ouvre dans le navigateur du système, jamais
+  dans une vue intégrée à l'app.
+- Étape 3 : le message « Code copié » s'affiche.
+- Étape 5 : en quelques secondes, sans action, l'app ouvre l'accueil (ou la page demandée
+  avant la connexion, cf. REC-AUTH-001).
+- Étape 6 : l'app ouvre directement l'accueil, sans redemander la connexion ni afficher
+  d'erreur.
+- Aucun jeton n'apparaît dans les journaux de l'app ni du serveur.
+
+Critères d'accessibilité : le lecteur d'écran épelle le code caractère par caractère
+(« A B C D - E F G H ») ; le message d'attente est annoncé sans déplacer le focus ; tous les
+boutons font au moins 48 × 48 dp.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-AUTH-003 — Échecs de la connexion par code
+
+Priorité : haute | Plateformes : toutes | Test auto : app/test/features/auth/application/await_device_sign_in_test.dart, app/test/features/auth/presentation/sign_in_page_test.dart
+
+Préconditions : comme REC-AUTH-002.
+
+Étapes :
+
+1. Afficher un code, puis refuser l'accès sur la page Google.
+2. Appuyer sur « Obtenir un nouveau code », puis ne rien saisir jusqu'à l'heure d'expiration.
+3. Appuyer sur « Obtenir un nouveau code », puis se connecter avec un compte Google sans
+   chaîne YouTube.
+4. Arrêter le serveur et appuyer sur « Obtenir un nouveau code ».
+5. Afficher un code, couper le réseau quelques secondes, le rétablir, puis valider le code.
+
+Résultat attendu :
+
+- Étape 1 : « L'accès a été refusé sur la page Google… » et le bouton « Obtenir un nouveau
+  code ».
+- Étape 2 : « Le code a expiré avant d'être saisi… ».
+- Étape 3 : « Ce compte Google n'a pas de chaîne YouTube… » ; aucune session n'est enregistrée.
+- Étape 4 : « Pas de connexion au serveur… » ; l'app ne plante pas.
+- Étape 5 : la coupure passagère n'interrompt pas l'attente ; la connexion aboutit.
+- Dans tous les cas, aucun écran de contenu n'est accessible.
+
+Critères d'accessibilité : chaque message d'échec est annoncé par le lecteur d'écran ; le
+bouton « Obtenir un nouveau code » reste atteignable au clavier.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur

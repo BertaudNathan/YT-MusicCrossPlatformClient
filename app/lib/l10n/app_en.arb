@@ -11,5 +11,96 @@
   "welcomeSignInButton": "Sign in with YouTube Music",
   "@welcomeSignInButton": {
     "description": "Main button of the welcome screen that starts the sign-in flow."
+  },
+  "authStartingLabel": "Restoring your session",
+  "@authStartingLabel": {
+    "description": "Screen reader label of the progress indicator shown at launch while the saved session is restored."
+  },
+  "homeTitle": "Home",
+  "@homeTitle": {
+    "description": "Title of the home page, the first content page after signing in."
+  },
+  "signInTitle": "Sign in",
+  "@signInTitle": {
+    "description": "Title of the sign-in page that shows the code to enter on Google."
+  },
+  "signInLoadingLabel": "Getting a sign-in code",
+  "@signInLoadingLabel": {
+    "description": "Screen reader label of the progress indicator shown while a sign-in code is requested."
+  },
+  "signInInstructions": "In your browser, go to {url}, sign in to your Google account, then enter this code:",
+  "@signInInstructions": {
+    "description": "Instructions above the sign-in code. {url} is the Google page, e.g. www.google.com/device.",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "signInCodeSemantics": "Sign-in code: {code}",
+  "@signInCodeSemantics": {
+    "description": "Screen reader label of the sign-in code. {code} is the code spelled character by character.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "signInCodeExpiresAt": "This code expires at {time}.",
+  "@signInCodeExpiresAt": {
+    "description": "Expiry of the sign-in code. {time} is a local time such as 10:45.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "signInOpenGoogleButton": "Open the Google page",
+  "@signInOpenGoogleButton": {
+    "description": "Button that opens the Google page where the code is entered, in the system browser."
+  },
+  "signInCopyCodeButton": "Copy the code",
+  "@signInCopyCodeButton": {
+    "description": "Button that copies the sign-in code to the clipboard."
+  },
+  "signInCodeCopied": "Code copied",
+  "@signInCodeCopied": {
+    "description": "Confirmation shown after the sign-in code was copied."
+  },
+  "signInWaiting": "Waiting for you to enter the code on Google…",
+  "@signInWaiting": {
+    "description": "Status shown while the app waits for the code to be entered on Google."
+  },
+  "signInNewCodeButton": "Get a new code",
+  "@signInNewCodeButton": {
+    "description": "Button that discards the current sign-in code and requests a new one."
+  },
+  "signInFailureNetwork": "No connection to the server. Check your network, then get a new code.",
+  "@signInFailureNetwork": {
+    "description": "Sign-in error: the server cannot be reached. The first sign-in needs the network."
+  },
+  "signInFailureExpired": "The code has expired before being entered. Get a new code to try again.",
+  "@signInFailureExpired": {
+    "description": "Sign-in error: the code expired before the user entered it on Google."
+  },
+  "signInFailureDenied": "Access was refused on the Google page. Get a new code to try again.",
+  "@signInFailureDenied": {
+    "description": "Sign-in error: the user refused access on the Google consent page."
+  },
+  "signInFailureNoChannel": "This Google account has no YouTube channel. Choose an account with a channel, or create one on YouTube.",
+  "@signInFailureNoChannel": {
+    "description": "Sign-in error: the chosen account has no YouTube channel, so it cannot be identified."
+  },
+  "signInFailureUnavailable": "Sign-in is temporarily unavailable. Try again in a few minutes.",
+  "@signInFailureUnavailable": {
+    "description": "Sign-in error: the server or Google is temporarily unavailable."
+  },
+  "signInFailureStorage": "Your session could not be saved on this device. Get a new code to try again.",
+  "@signInFailureStorage": {
+    "description": "Sign-in error: the secure storage of the device refused to save the session."
+  },
+  "signInFailureUnexpected": "Something went wrong. Get a new code to try again.",
+  "@signInFailureUnexpected": {
+    "description": "Sign-in error: unexpected answer from the server."
   }
 }

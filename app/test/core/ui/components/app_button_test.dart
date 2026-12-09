@@ -17,6 +17,23 @@ Future<void> _pumpButton(WidgetTester tester, VoidCallback onPressed) {
   );
 }
 
+Future<void> _pumpSecondary(WidgetTester tester, VoidCallback onPressed) {
+  return tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.light(),
+      home: Scaffold(
+        body: Center(
+          child: AppButton(
+            label: 'Copy',
+            onPressed: onPressed,
+            variant: AppButtonVariant.secondary,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 void main() {
   group('AppButton', () {
     testWidgets('should call onPressed when tapped', (tester) async {
@@ -58,6 +75,28 @@ void main() {
         ),
       );
       handle.dispose();
+    });
+    testWidgets('should render the secondary variant as an outlined button', (
+      tester,
+    ) async {
+      var taps = 0;
+      await _pumpSecondary(tester, () => taps++);
+
+      await tester.tap(find.byType(OutlinedButton));
+
+      expect(taps, 1);
+      expect(find.byType(FilledButton), findsNothing);
+    });
+
+    testWidgets('should give the secondary variant the minimum tap target', (
+      tester,
+    ) async {
+      await _pumpSecondary(tester, () {});
+
+      final size = tester.getSize(find.byType(OutlinedButton));
+
+      expect(size.height, greaterThanOrEqualTo(AppSizes.minTapTarget));
+      expect(size.width, greaterThanOrEqualTo(AppSizes.minTapTarget));
     });
   });
 }
