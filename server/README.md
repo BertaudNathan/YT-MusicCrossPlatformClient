@@ -16,7 +16,7 @@ uv run pytest                             # tests + couverture (seuil 90 %)
 uv run ruff check .                       # lint (dont règles de sécurité bandit)
 uv run ruff format .                      # formatage
 uv run mypy --strict src tests            # typage strict
-uv run uvicorn ytmusic_server.api.main:app --reload --no-server-header --env-file .env
+uv run uvicorn ytmusic_server.api.main:app --reload --no-server-header --no-access-log --log-config logging.json --env-file .env
 ```
 
 ## Configuration
@@ -24,6 +24,13 @@ uv run uvicorn ytmusic_server.api.main:app --reload --no-server-header --env-fil
 Copier `.env.example` en `.env` (ignoré par Git) et y mettre l'identifiant et le secret du
 client OAuth Google « TV et appareils à saisie limitée » ([ADR 0003](../docs/adr/0003-connexion-oauth-par-code-relayee-par-le-serveur.md)).
 Sans eux, le serveur démarre mais les routes `/v1/auth/*` répondent 503.
+
+## Journaux
+
+Lancé avec `--no-access-log --log-config logging.json`, le serveur écrit une ligne par requête
+dans `logs/access.log` : horodatage UTC, IP tronquée (/24 en IPv4, /48 en IPv6), méthode,
+route sans query string, code de réponse. Fichier tourné chaque jour, rien n'est gardé
+au-delà de 30 jours ([ADR 0004](../docs/adr/0004-journal-acces-serveur-conforme-rgpd.md)).
 
 ## Endpoints actuels
 
