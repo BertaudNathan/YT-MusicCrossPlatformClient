@@ -232,6 +232,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your session has expired. Sign in again with {name} to pick up where you left off: nothing has been lost.'**
   String welcomeSessionExpired(String name);
+
+  /// Title of the privacy policy page, also used for its link on the welcome screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get legalPrivacyTitle;
+
+  /// Title of the legal notice page (French 'mentions légales'), also used for its link on the welcome screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal notice'**
+  String get legalNoticeTitle;
+
+  /// Title of the accessibility statement page, also used for its link on the welcome screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility statement'**
+  String get legalAccessibilityTitle;
+
+  /// Footer of every legal page. {date} is the date the text was last changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated: {date}'**
+  String legalLastUpdated(DateTime date);
+
+  /// Privacy policy: heading of the summary section.
+  ///
+  /// In en, this message translates to:
+  /// **'In short'**
+  String get legalPrivacySummaryHeading;
+
+  /// Privacy policy: plain-language summary.
+  ///
+  /// In en, this message translates to:
+  /// **'The app collects nothing for us. Your data stays on your device, except what Google needs so that you can use your YouTube Music account. No ads, no tracking, no audience measurement.'**
+  String get legalPrivacySummaryBody;
+
+  /// Privacy policy: heading of the section naming the data controller.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is responsible'**
+  String get legalPrivacyControllerHeading;
+
+  /// Privacy policy: data controller and how to contact them. Keep the URL unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Nathan Bertaud, who publishes this app as part of a student project (Master\'s degree).\n\nContact: open an issue at https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/issues. Issues are public: describe your request without any personal data, and we will suggest a private way to continue.'**
+  String get legalPrivacyControllerBody;
+
+  /// Privacy policy: heading of the list of personal data.
+  ///
+  /// In en, this message translates to:
+  /// **'What data the app handles'**
+  String get legalPrivacyDataHeading;
+
+  /// Privacy policy: list of the personal data the app handles, and where it is kept.
+  ///
+  /// In en, this message translates to:
+  /// **'• Your YouTube account: the name and identifier of your channel, to show who is signed in.\n• Your Google sign-in tokens, so that the app can reach your YouTube Music account on your behalf. Your password never goes through the app: you sign in on Google\'s own page.\n\nBoth stay on your device, in the system\'s secure storage (Keychain, Keystore or equivalent). This policy is updated before the app handles any new data.'**
+  String get legalPrivacyDataBody;
+
+  /// Privacy policy: heading of the section about the project's relay server.
+  ///
+  /// In en, this message translates to:
+  /// **'The project server'**
+  String get legalPrivacyServerHeading;
+
+  /// Privacy policy: what the project server does and keeps.
+  ///
+  /// In en, this message translates to:
+  /// **'To sign you in with Google, and later to reach YouTube Music, the app goes through a server run by the project. This server keeps no account, no token and no listening data: it only relays each request. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token or account identifier. It will be hosted in the European Union.'**
+  String get legalPrivacyServerBody;
+
+  /// Privacy policy: heading of the recipients section.
+  ///
+  /// In en, this message translates to:
+  /// **'Who receives your data'**
+  String get legalPrivacyRecipientsHeading;
+
+  /// Privacy policy: recipients of the data. Keep the URL unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Google, to run your YouTube Music account, under its own privacy policy: https://policies.google.com/privacy. Nothing is sold or shared with anyone else.'**
+  String get legalPrivacyRecipientsBody;
+
+  /// Privacy policy: heading of the legal basis and retention section.
+  ///
+  /// In en, this message translates to:
+  /// **'Why, and for how long'**
+  String get legalPrivacyRetentionHeading;
+
+  /// Privacy policy: legal basis (performance of the service) and retention periods.
+  ///
+  /// In en, this message translates to:
+  /// **'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out; the server logs, 30 days at most.'**
+  String get legalPrivacyRetentionBody;
+
+  /// Privacy policy: heading of the data subject rights section.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rights'**
+  String get legalPrivacyRightsHeading;
+
+  /// Privacy policy: GDPR rights, how to revoke access and how to complain. Keep the URLs unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'You can access, correct, delete or take away your data, and object to their use. To stop everything at once, remove the app\'s access from your Google account: https://myaccount.google.com/permissions. For any other request, contact us as shown above. You can also complain to the CNIL, the French data protection authority: https://www.cnil.fr.'**
+  String get legalPrivacyRightsBody;
+
+  /// Legal notice: heading of the publisher section.
+  ///
+  /// In en, this message translates to:
+  /// **'Publisher'**
+  String get legalNoticePublisherHeading;
+
+  /// Legal notice: who publishes the app and how to contact them. Keep the name and URL unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is published by Nathan Bertaud, as an individual, as part of a student project (Master\'s degree). Publication director: Nathan Bertaud.\n\nContact: https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/issues'**
+  String get legalNoticePublisherBody;
+
+  /// Legal notice: heading of the hosting section.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosting'**
+  String get legalNoticeHostingHeading;
+
+  /// Legal notice: who hosts the code, the downloads and the server. Keep the address unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The source code and the app downloads are hosted by GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States.\n\nThe project server is not publicly hosted yet: the name, address and phone number of its host will be given here when it is first deployed.'**
+  String get legalNoticeHostingBody;
+
+  /// Legal notice: heading of the trademark section. Brand names are not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube and YouTube Music'**
+  String get legalNoticeTrademarksHeading;
+
+  /// Legal notice: trademark and non-affiliation statement.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube and YouTube Music are trademarks of Google LLC. This app is not affiliated with, endorsed or sponsored by Google. Music, videos, titles and artwork belong to their rights holders.'**
+  String get legalNoticeTrademarksBody;
+
+  /// Legal notice: heading of the personal data section.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal data'**
+  String get legalNoticeDataHeading;
+
+  /// Legal notice: pointer to the privacy policy.
+  ///
+  /// In en, this message translates to:
+  /// **'How the app handles your data is explained in the privacy policy, which you can read from the welcome screen without signing in.'**
+  String get legalNoticeDataBody;
+
+  /// Accessibility statement: heading of the commitment section.
+  ///
+  /// In en, this message translates to:
+  /// **'Our commitment'**
+  String get legalAccessibilityCommitmentHeading;
+
+  /// Accessibility statement: commitment and target standard.
+  ///
+  /// In en, this message translates to:
+  /// **'We want everyone to be able to use this app, including with a screen reader, a keyboard, larger text or higher contrast. The target is the French accessibility standard RGAA 4.1, based on WCAG 2.2 level AA.'**
+  String get legalAccessibilityCommitmentBody;
+
+  /// Accessibility statement: heading of the compliance status section.
+  ///
+  /// In en, this message translates to:
+  /// **'Compliance status'**
+  String get legalAccessibilityStatusHeading;
+
+  /// Accessibility statement: official compliance status. 'not compliant' / 'non conforme' is the RGAA wording when no audit was done.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is not compliant with RGAA 4.1 yet, because no accessibility audit has been carried out. An audit of the main journeys is planned before version 1.0; this statement will then give the compliance rate.'**
+  String get legalAccessibilityStatusBody;
+
+  /// Accessibility statement: heading of the list of automated checks.
+  ///
+  /// In en, this message translates to:
+  /// **'What is already checked'**
+  String get legalAccessibilityCheckedHeading;
+
+  /// Accessibility statement: what automated tests already check.
+  ///
+  /// In en, this message translates to:
+  /// **'Automated tests check every screen for:\n• text contrast of at least 4.5:1;\n• touch targets of at least 48 × 48 dp;\n• a name read by screen readers on every control.'**
+  String get legalAccessibilityCheckedBody;
+
+  /// Accessibility statement: heading of the feedback section.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get legalAccessibilityFeedbackHeading;
+
+  /// Accessibility statement: how to report an accessibility problem. Keep the URL unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'If you cannot use part of the app, tell us at https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/issues: we will help you reach the content another way and fix the problem.'**
+  String get legalAccessibilityFeedbackBody;
+
+  /// Accessibility statement: heading of the remedies section.
+  ///
+  /// In en, this message translates to:
+  /// **'Remedies'**
+  String get legalAccessibilityRemediesHeading;
+
+  /// Accessibility statement: remedies. 'Défenseur des droits' is a French institution name, keep it. Keep the URL unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'If you reported a problem and did not get a satisfactory answer, you can contact the Défenseur des droits, the French rights ombudsman: https://www.defenseurdesdroits.fr.'**
+  String get legalAccessibilityRemediesBody;
 }
 
 class _AppLocalizationsDelegate

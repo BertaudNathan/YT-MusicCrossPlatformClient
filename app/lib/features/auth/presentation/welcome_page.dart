@@ -6,13 +6,21 @@ import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 /// Écran public d'accueil : point d'entrée unique vers la connexion
 /// (connexion obligatoire, voir docs/conventions/auth.md).
 class WelcomePage extends StatelessWidget {
-  const new({required this.onSignIn, this.expiredAccountName, super.key});
+  const new({
+    required this.onSignIn,
+    this.expiredAccountName,
+    this.footer,
+    super.key,
+  });
 
   final VoidCallback onSignIn;
 
   /// Nom du compte dont la session a expiré : un message invite alors à se
   /// reconnecter, sans rien perdre (US-AUTH-06).
   final String? expiredAccountName;
+
+  /// Liens sous le bouton de connexion (pages légales, US-PRIVACY-06).
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -25,9 +33,18 @@ class WelcomePage extends StatelessWidget {
               constraints: const BoxConstraints(
                 maxWidth: AppSizes.maxContentWidth,
               ),
-              child: _WelcomeContent(
-                onSignIn: onSignIn,
-                expiredAccountName: expiredAccountName,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _WelcomeContent(
+                    onSignIn: onSignIn,
+                    expiredAccountName: expiredAccountName,
+                  ),
+                  if (footer case final footer?) ...[
+                    const SizedBox(height: AppSizes.spaceLg),
+                    footer,
+                  ],
+                ],
               ),
             ),
           ),

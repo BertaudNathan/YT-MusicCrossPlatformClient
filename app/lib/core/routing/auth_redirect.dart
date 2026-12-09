@@ -6,7 +6,10 @@ import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
 ///
 /// Sans compte connecté, tout contenu mène à la connexion ; la route demandée
 /// est mémorisée et rouverte après connexion, si elle est interne (OWASP A10).
+///
+/// Les pages légales restent ouvertes à tous (US-PRIVACY-06).
 String? authRedirect(AuthState state, Uri location) {
+  if (AppRoutes.isPublic(location.path)) return null;
   return switch (state) {
     Authenticated() => _leaveGate(location),
     Unknown() => _enterGate(AppRoutes.starting, location),

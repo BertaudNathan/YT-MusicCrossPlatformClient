@@ -111,5 +111,155 @@
         "type": "String"
       }
     }
+  },
+  "legalPrivacyTitle": "Privacy policy",
+  "@legalPrivacyTitle": {
+    "description": "Title of the privacy policy page, also used for its link on the welcome screen."
+  },
+  "legalNoticeTitle": "Legal notice",
+  "@legalNoticeTitle": {
+    "description": "Title of the legal notice page (French 'mentions légales'), also used for its link on the welcome screen."
+  },
+  "legalAccessibilityTitle": "Accessibility statement",
+  "@legalAccessibilityTitle": {
+    "description": "Title of the accessibility statement page, also used for its link on the welcome screen."
+  },
+  "legalLastUpdated": "Last updated: {date}",
+  "@legalLastUpdated": {
+    "description": "Footer of every legal page. {date} is the date the text was last changed.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMMd"
+      }
+    }
+  },
+  "legalPrivacySummaryHeading": "In short",
+  "@legalPrivacySummaryHeading": {
+    "description": "Privacy policy: heading of the summary section."
+  },
+  "legalPrivacySummaryBody": "The app collects nothing for us. Your data stays on your device, except what Google needs so that you can use your YouTube Music account. No ads, no tracking, no audience measurement.",
+  "@legalPrivacySummaryBody": {
+    "description": "Privacy policy: plain-language summary."
+  },
+  "legalPrivacyControllerHeading": "Who is responsible",
+  "@legalPrivacyControllerHeading": {
+    "description": "Privacy policy: heading of the section naming the data controller."
+  },
+  "legalPrivacyControllerBody": "Nathan Bertaud, who publishes this app as part of a student project (Master's degree).\n\nContact: open an issue at https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/issues. Issues are public: describe your request without any personal data, and we will suggest a private way to continue.",
+  "@legalPrivacyControllerBody": {
+    "description": "Privacy policy: data controller and how to contact them. Keep the URL unchanged."
+  },
+  "legalPrivacyDataHeading": "What data the app handles",
+  "@legalPrivacyDataHeading": {
+    "description": "Privacy policy: heading of the list of personal data."
+  },
+  "legalPrivacyDataBody": "• Your YouTube account: the name and identifier of your channel, to show who is signed in.\n• Your Google sign-in tokens, so that the app can reach your YouTube Music account on your behalf. Your password never goes through the app: you sign in on Google's own page.\n\nBoth stay on your device, in the system's secure storage (Keychain, Keystore or equivalent). This policy is updated before the app handles any new data.",
+  "@legalPrivacyDataBody": {
+    "description": "Privacy policy: list of the personal data the app handles, and where it is kept."
+  },
+  "legalPrivacyServerHeading": "The project server",
+  "@legalPrivacyServerHeading": {
+    "description": "Privacy policy: heading of the section about the project's relay server."
+  },
+  "legalPrivacyServerBody": "To sign you in with Google, and later to reach YouTube Music, the app goes through a server run by the project. This server keeps no account, no token and no listening data: it only relays each request. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token or account identifier. It will be hosted in the European Union.",
+  "@legalPrivacyServerBody": {
+    "description": "Privacy policy: what the project server does and keeps."
+  },
+  "legalPrivacyRecipientsHeading": "Who receives your data",
+  "@legalPrivacyRecipientsHeading": {
+    "description": "Privacy policy: heading of the recipients section."
+  },
+  "legalPrivacyRecipientsBody": "Only Google, to run your YouTube Music account, under its own privacy policy: https://policies.google.com/privacy. Nothing is sold or shared with anyone else.",
+  "@legalPrivacyRecipientsBody": {
+    "description": "Privacy policy: recipients of the data. Keep the URL unchanged."
+  },
+  "legalPrivacyRetentionHeading": "Why, and for how long",
+  "@legalPrivacyRetentionHeading": {
+    "description": "Privacy policy: heading of the legal basis and retention section."
+  },
+  "legalPrivacyRetentionBody": "These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out; the server logs, 30 days at most.",
+  "@legalPrivacyRetentionBody": {
+    "description": "Privacy policy: legal basis (performance of the service) and retention periods."
+  },
+  "legalPrivacyRightsHeading": "Your rights",
+  "@legalPrivacyRightsHeading": {
+    "description": "Privacy policy: heading of the data subject rights section."
+  },
+  "legalPrivacyRightsBody": "You can access, correct, delete or take away your data, and object to their use. To stop everything at once, remove the app's access from your Google account: https://myaccount.google.com/permissions. For any other request, contact us as shown above. You can also complain to the CNIL, the French data protection authority: https://www.cnil.fr.",
+  "@legalPrivacyRightsBody": {
+    "description": "Privacy policy: GDPR rights, how to revoke access and how to complain. Keep the URLs unchanged."
+  },
+  "legalNoticePublisherHeading": "Publisher",
+  "@legalNoticePublisherHeading": {
+    "description": "Legal notice: heading of the publisher section."
+  },
+  "legalNoticePublisherBody": "This app is published by Nathan Bertaud, as an individual, as part of a student project (Master's degree). Publication director: Nathan Bertaud.\n\nContact: https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/issues",
+  "@legalNoticePublisherBody": {
+    "description": "Legal notice: who publishes the app and how to contact them. Keep the name and URL unchanged."
+  },
+  "legalNoticeHostingHeading": "Hosting",
+  "@legalNoticeHostingHeading": {
+    "description": "Legal notice: heading of the hosting section."
+  },
+  "legalNoticeHostingBody": "The source code and the app downloads are hosted by GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States.\n\nThe project server is not publicly hosted yet: the name, address and phone number of its host will be given here when it is first deployed.",
+  "@legalNoticeHostingBody": {
+    "description": "Legal notice: who hosts the code, the downloads and the server. Keep the address unchanged."
+  },
+  "legalNoticeTrademarksHeading": "YouTube and YouTube Music",
+  "@legalNoticeTrademarksHeading": {
+    "description": "Legal notice: heading of the trademark section. Brand names are not translated."
+  },
+  "legalNoticeTrademarksBody": "YouTube and YouTube Music are trademarks of Google LLC. This app is not affiliated with, endorsed or sponsored by Google. Music, videos, titles and artwork belong to their rights holders.",
+  "@legalNoticeTrademarksBody": {
+    "description": "Legal notice: trademark and non-affiliation statement."
+  },
+  "legalNoticeDataHeading": "Personal data",
+  "@legalNoticeDataHeading": {
+    "description": "Legal notice: heading of the personal data section."
+  },
+  "legalNoticeDataBody": "How the app handles your data is explained in the privacy policy, which you can read from the welcome screen without signing in.",
+  "@legalNoticeDataBody": {
+    "description": "Legal notice: pointer to the privacy policy."
+  },
+  "legalAccessibilityCommitmentHeading": "Our commitment",
+  "@legalAccessibilityCommitmentHeading": {
+    "description": "Accessibility statement: heading of the commitment section."
+  },
+  "legalAccessibilityCommitmentBody": "We want everyone to be able to use this app, including with a screen reader, a keyboard, larger text or higher contrast. The target is the French accessibility standard RGAA 4.1, based on WCAG 2.2 level AA.",
+  "@legalAccessibilityCommitmentBody": {
+    "description": "Accessibility statement: commitment and target standard."
+  },
+  "legalAccessibilityStatusHeading": "Compliance status",
+  "@legalAccessibilityStatusHeading": {
+    "description": "Accessibility statement: heading of the compliance status section."
+  },
+  "legalAccessibilityStatusBody": "The app is not compliant with RGAA 4.1 yet, because no accessibility audit has been carried out. An audit of the main journeys is planned before version 1.0; this statement will then give the compliance rate.",
+  "@legalAccessibilityStatusBody": {
+    "description": "Accessibility statement: official compliance status. 'not compliant' / 'non conforme' is the RGAA wording when no audit was done."
+  },
+  "legalAccessibilityCheckedHeading": "What is already checked",
+  "@legalAccessibilityCheckedHeading": {
+    "description": "Accessibility statement: heading of the list of automated checks."
+  },
+  "legalAccessibilityCheckedBody": "Automated tests check every screen for:\n• text contrast of at least 4.5:1;\n• touch targets of at least 48 × 48 dp;\n• a name read by screen readers on every control.",
+  "@legalAccessibilityCheckedBody": {
+    "description": "Accessibility statement: what automated tests already check."
+  },
+  "legalAccessibilityFeedbackHeading": "Report a problem",
+  "@legalAccessibilityFeedbackHeading": {
+    "description": "Accessibility statement: heading of the feedback section."
+  },
+  "legalAccessibilityFeedbackBody": "If you cannot use part of the app, tell us at https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/issues: we will help you reach the content another way and fix the problem.",
+  "@legalAccessibilityFeedbackBody": {
+    "description": "Accessibility statement: how to report an accessibility problem. Keep the URL unchanged."
+  },
+  "legalAccessibilityRemediesHeading": "Remedies",
+  "@legalAccessibilityRemediesHeading": {
+    "description": "Accessibility statement: heading of the remedies section."
+  },
+  "legalAccessibilityRemediesBody": "If you reported a problem and did not get a satisfactory answer, you can contact the Défenseur des droits, the French rights ombudsman: https://www.defenseurdesdroits.fr.",
+  "@legalAccessibilityRemediesBody": {
+    "description": "Accessibility statement: remedies. 'Défenseur des droits' is a French institution name, keep it. Keep the URL unchanged."
   }
 }
