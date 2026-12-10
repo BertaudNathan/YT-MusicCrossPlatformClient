@@ -21,17 +21,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   // garde quand cet écouteur change.
   final authState = ValueNotifier<AuthState>(ref.read(authStateProvider));
   ref.listen(authStateProvider, (_, next) => authState.value = next);
-  final router = GoRouter(
+  final auth = ref.read(authStateProvider.notifier);
+  late final GoRouter router;
+  router = GoRouter(
     initialLocation: AppRoutes.welcome,
     refreshListenable: authState,
     redirect: (context, state) => authRedirect(authState.value, state.uri),
-    routes: _routes(
-      authState,
-      signOut: ({required eraseLocalData}) => ref
-          .read(authStateProvider.notifier)
-          .signOut(eraseLocalData: eraseLocalData),
-      localDataSize: () => ref.read(authStateProvider.notifier).localDataSize(),
-    ),
+    routes: _routes(authState, (
+      signOut: auth.signOut,
+      // Les données restent ; le nouveau code laisse Google redemander le
+      // compte ou la chaîne (US-AUTH-04).
+      switchAccount: () async {
+        await auth.signOut();
+        router.go(AppRoutes.signIn);
+      },
+      localDataSize: auth.localDataSize,
+    )),
   );
   ref.onDispose(() {
     router.dispose();
@@ -40,11 +45,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
+/// Actions du compte connecté, offertes par l'accueil.
+typedef _AccountActions = ({
+  SignOutCallback signOut,
+  Future<void> Function() switchAccount,
+  Future<int?> Function() localDataSize,
+});
+
 List<RouteBase> _routes(
-  ValueListenable<AuthState> authState, {
-  required SignOutCallback signOut,
-  required Future<int?> Function() localDataSize,
-}) => [
+  ValueListenable<AuthState> authState,
+  _AccountActions actions,
+) => [
   _welcomeRoute(authState),
   GoRoute(
     path: AppRoutes.signIn,
@@ -56,8 +67,15 @@ List<RouteBase> _routes(
   ),
   GoRoute(
     path: AppRoutes.home,
-    builder: (context, state) =>
-        HomePage(onSignOut: signOut, localDataSize: localDataSize),
+    builder: (context, state) => HomePage(
+      accountName: switch (authState.value) {
+        Authenticated(:final account) => account.name.value,
+        _ => '',
+      },
+      onSignOut: actions.signOut,
+      onSwitchAccount: actions.switchAccount,
+      localDataSize: actions.localDataSize,
+    ),
   ),
   for (final document in LegalDocument.values) _legalRoute(document),
 ];

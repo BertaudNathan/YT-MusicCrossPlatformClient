@@ -508,6 +508,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{size} GB'**
   String byteSizeGigabytes(String size);
+
+  /// Screen reader label of the signed-in channel shown in the home page bar. {name} is the YouTube channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {name}'**
+  String homeSignedInAs(String name);
+
+  /// Button (and its confirmation) that signs out, keeping local data, and shows a new sign-in code to pick another account or channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch account'**
+  String get switchAccountButton;
+
+  /// Title of the dialog that confirms switching account.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch account?'**
+  String get switchAccountConfirmTitle;
+
+  /// Body of the dialog that confirms switching account. {name} is the current YouTube channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be signed out; its data stays on this device. A new code appears: on the Google page, pick the account or channel to use.'**
+  String switchAccountConfirmMessage(String name);
 }
 
 class _AppLocalizationsDelegate

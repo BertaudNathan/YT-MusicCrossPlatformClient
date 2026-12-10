@@ -48,7 +48,9 @@ Contraintes constatées :
 - **Périmètre minimal** : `https://www.googleapis.com/auth/youtube` seul (R4).
 - **Identité du compte** : `AccountId` = identifiant de la chaîne YouTube du compte choisi,
   renvoyé par une route `GET /v1/me` avec son nom affiché. Il couvre les comptes de marque, que
-  Google fait choisir sur l'écran de consentement.
+  Google fait choisir sur l'écran de consentement. Un jeton n'est lié qu'à une chaîne et aucune
+  API ne liste les autres : changer de chaîne (US-AUTH-04) passe par une déconnexion, qui
+  révoque l'accès et garde les données locales, puis un nouveau code.
 - **Secret** : variables d'environnement du serveur (`YTM_OAUTH_CLIENT_ID`,
   `YTM_OAUTH_CLIENT_SECRET`), fournies par l'hébergeur ou par GitHub Secrets ; un fichier
   `.env` local non versionné pour le développement, avec un `.env.example` sans valeur.
