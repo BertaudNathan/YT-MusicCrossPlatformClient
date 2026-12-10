@@ -21,7 +21,10 @@ final class NativeSpaceFiles implements SpaceFiles {
     try {
       if (!folder.existsSync()) return 0;
       var total = 0;
-      await for (final entity in folder.list(recursive: true)) {
+      await for (final entity in folder.list(
+        recursive: true,
+        followLinks: false,
+      )) {
         if (entity is File) total += await entity.length();
       }
       return total;
