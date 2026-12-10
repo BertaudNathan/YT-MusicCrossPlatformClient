@@ -62,6 +62,17 @@ nécessaire sans perte de données (US-AUTH-06).
 
 **404.** Aucune route ne correspond au chemin demandé.
 
+## track_unavailable
+
+**404.** YouTube ne sert pas ce titre : vidéo inexistante, retirée, privée, bloquée dans le
+pays du serveur, ou sans flux dans le format demandé (`container=mp4`). Côté app : message
+« Ce titre ne peut pas être lu », puis titre suivant.
+
+## range_not_satisfiable
+
+**416.** La plage `Range` demandée commence après la fin du fichier ; l'en-tête
+`Content-Range: bytes */<taille>` donne la taille du fichier.
+
 ## method_not_allowed
 
 **405.** La route existe mais n'accepte pas cette méthode HTTP.
@@ -70,6 +81,11 @@ nécessaire sans perte de données (US-AUTH-06).
 
 **502.** Google ne répond pas, ou répond de façon inattendue. Côté app : réessayer plus tard ;
 hors-ligne, la session reste valide.
+
+## youtube_unavailable
+
+**502.** YouTube ne répond pas, refuse le flux, bloque le serveur ou répond de façon
+inattendue (yt-dlp à mettre à jour). Côté app : message, puis titre suivant.
 
 ## oauth_not_configured
 

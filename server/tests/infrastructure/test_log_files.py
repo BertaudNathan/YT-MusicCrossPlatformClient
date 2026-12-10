@@ -83,3 +83,10 @@ def test_should_silence_uvicorn_access_log_when_config_is_loaded() -> None:
 
     assert uvicorn_access["handlers"] == []
     assert uvicorn_access["propagate"] is False
+
+
+def test_should_silence_request_logs_of_the_http_client_when_config_is_loaded() -> None:
+    # httpx2 écrit chaque URL demandée à INFO : celles des flux googlevideo (ADR 0011).
+    http_client = _logging_config()["loggers"]["httpx2"]
+
+    assert http_client["level"] == "WARNING"

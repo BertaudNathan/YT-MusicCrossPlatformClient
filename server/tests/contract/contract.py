@@ -69,11 +69,13 @@ def assert_conforms(response: Response, operation_id: str) -> None:
     described, pointer = resolve(op["responses"][key], base)
     _assert_headers(response, described, pointer)
     content = described.get("content")
-    if content is None:
+    if content is None or method == "head":
         assert response.content == b"", f"{operation_id} {status}: corps inattendu"
         return
     media_type = response.headers["content-type"].split(";")[0]
     assert media_type in content, f"{operation_id} {status}: type {media_type} non documenté"
+    if media_type.startswith("audio/"):
+        return  # octets du fichier audio : rien à valider contre un schéma JSON
     validate(response.json(), f"{pointer}/content/{escape(media_type)}/schema")
 
 

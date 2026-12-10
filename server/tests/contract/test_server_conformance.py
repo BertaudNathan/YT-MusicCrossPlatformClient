@@ -12,10 +12,13 @@ from fastapi.testclient import TestClient
 
 from tests.contract.contract import assert_conforms, operation, operations
 from tests.fakes import (
+    AUDIO,
     GRANT,
     FakeCatalog,
     FakeDirectory,
     FakeGateway,
+    FakeStreamFetcher,
+    FakeStreamResolver,
     FakeVerifier,
     FakeVersionProvider,
 )
@@ -31,6 +34,7 @@ from ytmusic_server.domain.catalog import (
     TrackResult,
 )
 from ytmusic_server.domain.oauth import Granted, PollStatus, RefreshRejected
+from ytmusic_server.domain.streams import Resolution, TrackUnavailable
 
 _CHANNEL = AccountProfile(channel_id="UCuAXFkgsw1L7xaCfnd5JJOw", name="Léa")
 _BEARER = {"Authorization": "Bearer ya29.access"}
@@ -51,6 +55,7 @@ class Scenario:
     body: object = None
     headers: dict[str, str] | None = None
     params: dict[str, str] | None = None
+    path_params: dict[str, str] | None = None
 
 
 def _gateway(**kwargs: Any) -> Callable[[], FastAPI]:  # noqa: ANN401
@@ -69,6 +74,20 @@ def _catalog(
     )
 
 
+def _streams(
+    outcome: Resolution | None = AUDIO,
+    *,
+    accepted: bool | None = True,
+    available: bool = True,
+) -> Callable[[], FastAPI]:
+    return lambda: create_app(
+        token_verifier=FakeVerifier(accepted=accepted),
+        stream_resolver=FakeStreamResolver(outcome),
+        stream_fetcher=FakeStreamFetcher(available=available),
+        env={},
+    )
+
+
 _ART = Artwork("https://yt3.googleusercontent.com/N55arCGj=w544-h544-l90-rj")
 _CREDIT = ArtistCredit(name="Daft Punk", artist_id="UCRr1xG_2WIDs18a6cIiCxeA")
 _FOUND = SearchResults(
@@ -81,6 +100,9 @@ _FOUND = SearchResults(
     )
 )
 _Q = {"q": "daft punk"}
+_TRACK = {"videoId": "khnokW3Mw24"}
+_STREAM = "streamTrackAudio"
+_PREPARE = "prepareTrackAudio"
 _UNCONFIGURED = lambda: create_app(env={})  # noqa: E731
 _DOWN = _gateway(unavailable=True)
 _POLL = {"deviceCode": "AH-device"}
@@ -133,11 +155,47 @@ SCENARIOS = [
         "searchCatalog", 422, _catalog(_FOUND), headers=_BEARER, params={"q": "x", "filter": "y"}
     ),
     Scenario("searchCatalog", 502, _catalog(None), headers=_BEARER, params=_Q),
+    Scenario(_STREAM, 200, _streams(), headers=_BEARER, path_params=_TRACK),
+    Scenario(
+        _STREAM, 206, _streams(), headers={**_BEARER, "Range": "bytes=10-"}, path_params=_TRACK
+    ),
+    Scenario(_STREAM, 401, _streams(), headers={}, path_params=_TRACK),
+    Scenario(_STREAM, 401, _streams(accepted=False), headers=_BEARER, path_params=_TRACK),
+    Scenario(_STREAM, 404, _streams(TrackUnavailable()), headers=_BEARER, path_params=_TRACK),
+    Scenario(
+        _STREAM, 416, _streams(), headers={**_BEARER, "Range": "bytes=5000-"}, path_params=_TRACK
+    ),
+    Scenario(_STREAM, 422, _streams(), headers=_BEARER, path_params={"videoId": "short"}),
+    Scenario(_STREAM, 502, _streams(None), headers=_BEARER, path_params=_TRACK),
+    Scenario(_STREAM, 502, _streams(available=False), headers=_BEARER, path_params=_TRACK),
+    Scenario(_STREAM, 502, _streams(accepted=None), headers=_BEARER, path_params=_TRACK),
+    Scenario(
+        _STREAM,
+        503,
+        lambda: create_app(stream_resolver=FakeStreamResolver(), env={}),
+        headers=_BEARER,
+        path_params=_TRACK,
+    ),
+    Scenario(_PREPARE, 200, _streams(), headers=_BEARER, path_params=_TRACK),
+    Scenario(_PREPARE, 401, _streams(), headers={}, path_params=_TRACK),
+    Scenario(_PREPARE, 401, _streams(accepted=False), headers=_BEARER, path_params=_TRACK),
+    Scenario(_PREPARE, 404, _streams(TrackUnavailable()), headers=_BEARER, path_params=_TRACK),
+    Scenario(_PREPARE, 422, _streams(), headers=_BEARER, path_params={"videoId": "short"}),
+    Scenario(_PREPARE, 502, _streams(None), headers=_BEARER, path_params=_TRACK),
+    Scenario(_PREPARE, 502, _streams(accepted=None), headers=_BEARER, path_params=_TRACK),
+    Scenario(
+        _PREPARE,
+        503,
+        lambda: create_app(stream_resolver=FakeStreamResolver(), env={}),
+        headers=_BEARER,
+        path_params=_TRACK,
+    ),
 ]
 
 
 def _call(scenario: Scenario) -> Any:  # noqa: ANN401 — réponse httpx
-    method, path, _ = operation(scenario.operation_id)
+    method, template, _ = operation(scenario.operation_id)
+    path = template.format_map(scenario.path_params or {})
     client = TestClient(scenario.app(), raise_server_exceptions=False)
     if isinstance(scenario.body, str):
         return client.request(
