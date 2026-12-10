@@ -8,11 +8,12 @@ import logging
 from dataclasses import dataclass
 from typing import Annotated, Literal, Self
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, StringConstraints
 from pydantic.alias_generators import to_camel
 
+from ytmusic_server.api.problems import ApiProblemError, ProblemCode, problem_response
 from ytmusic_server.application.oauth_relay import (
     PollDeviceSignIn,
     RefreshAccessToken,
@@ -68,7 +69,13 @@ class DeviceCodeResponse(_CamelModel):
     interval: int
 
 
-class TokenRequest(_CamelModel):
+class _RequestModel(_CamelModel):
+    """Corps de requête fermé : un champ inconnu est refusé (contrat, ADR 0007)."""
+
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid")
+
+
+class TokenRequest(_RequestModel):
     device_code: OpaqueCode
 
 
@@ -83,18 +90,18 @@ class TokenPollResponse(_CamelModel):
     tokens: TokensResponse | None
 
 
-class RefreshRequest(_CamelModel):
+class RefreshRequest(_RequestModel):
     refresh_token: OpaqueCode
 
 
-class RevokeRequest(_CamelModel):
+class RevokeRequest(_RequestModel):
     token: OpaqueCode
 
 
 def get_oauth_relay(request: Request) -> OAuthRelay:
     relay: OAuthRelay | None = request.app.state.oauth_relay
     if relay is None:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="oauth_not_configured")
+        raise ApiProblemError(ProblemCode.OAUTH_NOT_CONFIGURED)
     return relay
 
 
@@ -121,15 +128,11 @@ def token(body: TokenRequest, relay: Relay) -> TokenPollResponse:
     return TokenPollResponse(status=outcome, tokens=None)
 
 
-@router.post(
-    "/refresh",
-    response_model_by_alias=True,
-    responses={status.HTTP_401_UNAUTHORIZED: {"description": "refresh_rejected"}},
-)
+@router.post("/refresh", response_model_by_alias=True)
 def refresh(body: RefreshRequest, relay: Relay) -> TokensResponse:
     outcome = relay.refresh(body.refresh_token)
     if isinstance(outcome, RefreshRejected):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="refresh_rejected")
+        raise ApiProblemError(ProblemCode.REFRESH_REJECTED)
     return _tokens(outcome)
 
 
@@ -142,9 +145,7 @@ def revoke(body: RevokeRequest, relay: Relay) -> None:
 async def oauth_unavailable_handler(request: Request, error: Exception) -> JSONResponse:
     """Panne de Google : 502 sans détail ; le message journalisé ne contient aucun jeton."""
     logger.warning("Google OAuth unavailable: %s", error)
-    return JSONResponse(
-        status_code=status.HTTP_502_BAD_GATEWAY, content={"detail": "oauth_unavailable"}
-    )
+    return problem_response(ProblemCode.OAUTH_UNAVAILABLE)
 
 
 def _tokens(grant: TokenGrant) -> TokensResponse:

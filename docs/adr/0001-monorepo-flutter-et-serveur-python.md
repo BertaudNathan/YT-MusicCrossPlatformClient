@@ -19,6 +19,8 @@ d'API touche les deux côtés.
   ([sources-donnees.md](../conventions/sources-donnees.md)).
 - **Un seul dépôt**, sans code partagé : le contrat est l'API versionnée `/v1/…`, dont le schéma
   OpenAPI est commité (`server/openapi.json`) pour que tout changement soit visible en revue.
+  *Remplacé par l'[ADR 0007](0007-contrat-openapi-ecrit-d-abord.md) : contrat écrit d'abord,
+  `docs/api/openapi.json`.*
 - **Gitflow** et une version SemVer commune aux deux projets ([git.md](../conventions/git.md)).
 
 ## Conséquences

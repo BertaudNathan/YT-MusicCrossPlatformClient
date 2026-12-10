@@ -3,7 +3,7 @@
 from typing import Final
 
 import httpx2
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from ytmusic_server.domain.account import AccountLookup, AccountProfile, NoChannel, TokenRejected
 from ytmusic_server.domain.oauth import OAuthUnavailableError
@@ -15,11 +15,12 @@ _HTTP_UNAUTHORIZED: Final = 401
 
 
 class _Snippet(BaseModel):
-    title: str
+    title: str = Field(min_length=1, max_length=100)
 
 
 class _Channel(BaseModel):
-    id: str
+    # Format promis par le contrat (docs/api/openapi.json, `Account`).
+    id: str = Field(pattern=r"^UC[A-Za-z0-9_-]{22}$")
     snippet: _Snippet
 
 

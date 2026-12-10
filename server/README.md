@@ -47,4 +47,6 @@ au-delà de 30 jours ([ADR 0005](../docs/adr/0005-journal-acces-serveur-conforme
 Les routes `/v1/auth/*` relaient Google sans rien stocker (ADR 0003) ; Google injoignable → 502
 `oauth_unavailable`, client OAuth absent → 503 `oauth_not_configured`.
 
-Schéma OpenAPI : `/openapi.json` (documentation interactive sur `/docs` en local).
+Contrat : [docs/api/openapi.json](../docs/api/openapi.json), écrit d'abord (ADR 0007) ; le
+serveur ne publie pas de schéma généré. Erreurs : `application/problem+json`
+([docs/api/erreurs.md](../docs/api/erreurs.md)).

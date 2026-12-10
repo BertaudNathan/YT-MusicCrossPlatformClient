@@ -25,9 +25,10 @@ vert → refactor → relancer. Ne jamais modifier un test pour le faire passer 
 - Couverture globale minimale en CI : **90 %** (fichiers générés `*.g.dart`, `*.freezed.dart` exclus).
 - Taille du code : `dart run tool/check_metrics.dart` (depuis `app/`). La limite de 30 lignes
   par fonction ne s'applique pas aux fichiers de `test/` (voir ADR 0002).
-- Contrat serveur : `server/openapi.json` est comparé au schéma généré par un test ; après un
-  changement d'API ou de version (branche release/*), le régénérer avec
-  `uv run python -m ytmusic_server.api.openapi_export openapi.json`.
+- Contrat serveur : `docs/api/openapi.json` est écrit d'abord ([ADR 0007](../adr/0007-contrat-openapi-ecrit-d-abord.md)).
+  `server/tests/contract/` vérifie qu'il est un OpenAPI 3.1 valide et bien rédigé, que le
+  serveur sert exactement ses routes, et provoque chaque réponse documentée pour la valider
+  (statut, en-têtes, type de contenu, corps). Voir [docs/api/README.md](../api/README.md).
 
 ## Cahier de recette (`docs/recette/`)
 

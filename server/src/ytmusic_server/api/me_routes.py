@@ -3,11 +3,12 @@
 import re
 from typing import Annotated, Final
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
+from ytmusic_server.api.problems import ApiProblemError, ProblemCode
 from ytmusic_server.application.get_current_account import GetCurrentAccount
 from ytmusic_server.domain.account import NoChannel, TokenRejected
 
@@ -28,7 +29,7 @@ def access_token(
 ) -> str:
     """Jeton `Authorization: Bearer`, validé avant tout appel à Google."""
     if credentials is None or not _TOKEN_PATTERN.fullmatch(credentials.credentials):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="missing_token")
+        raise ApiProblemError(ProblemCode.MISSING_TOKEN)
     return credentials.credentials
 
 
@@ -37,21 +38,14 @@ def get_current_account(request: Request) -> GetCurrentAccount:
     return use_case
 
 
-@router.get(
-    "/me",
-    response_model_by_alias=True,
-    responses={
-        status.HTTP_401_UNAUTHORIZED: {"description": "missing_token | token_rejected"},
-        status.HTTP_409_CONFLICT: {"description": "no_channel"},
-    },
-)
+@router.get("/me", response_model_by_alias=True)
 def me(
     token: Annotated[str, Depends(access_token)],
     use_case: Annotated[GetCurrentAccount, Depends(get_current_account)],
 ) -> MeResponse:
     lookup = use_case(token)
     if isinstance(lookup, TokenRejected):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="token_rejected")
+        raise ApiProblemError(ProblemCode.TOKEN_REJECTED)
     if isinstance(lookup, NoChannel):
-        raise HTTPException(status.HTTP_409_CONFLICT, detail="no_channel")
+        raise ApiProblemError(ProblemCode.NO_CHANNEL)
     return MeResponse(channel_id=lookup.channel_id, name=lookup.name)
