@@ -4,6 +4,7 @@ import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/search/application/clear_recent_searches.dart';
 import 'package:ytmusic_client/features/search/application/forget_recent_search.dart';
+import 'package:ytmusic_client/features/search/application/remember_search.dart';
 import 'package:ytmusic_client/features/search/application/search_catalog.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_search.dart';
 import 'package:ytmusic_client/features/search/domain/recent_searches.dart';
@@ -33,12 +34,20 @@ final StreamProvider<List<SearchQuery>> recentSearchListProvider =
       (ref) => ref.watch(recentSearchesProvider).watch(),
     );
 
-/// Recherche dans le catalogue, gardée dans les recherches récentes.
+/// Recherche dans le catalogue.
 final searchCatalogProvider = Provider<SearchCatalog>(
-  (ref) => SearchCatalog(
-    ref.watch(catalogSearchProvider),
-    ref.watch(recentSearchesProvider),
-  ),
+  (ref) => SearchCatalog(ref.watch(catalogSearchProvider)),
+);
+
+/// Ajout d'une recherche validée aux recherches récentes.
+final rememberSearchProvider = Provider<RememberSearch>(
+  (ref) => RememberSearch(ref.watch(recentSearchesProvider)),
+);
+
+/// Attente après la dernière frappe avant de chercher : une requête par
+/// pause, pas par lettre.
+final searchDebounceProvider = Provider<Duration>(
+  (ref) => const Duration(milliseconds: 100),
 );
 
 /// Effacement d'une recherche récente.

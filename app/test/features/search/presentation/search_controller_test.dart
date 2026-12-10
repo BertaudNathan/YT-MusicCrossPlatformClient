@@ -36,6 +36,7 @@ final class _Harness {
       overrides: [
         catalogSearchProvider.overrideWithValue(this.catalog),
         recentSearchesProvider.overrideWithValue(recent),
+        searchDebounceProvider.overrideWithValue(Duration.zero),
       ],
     );
     addTearDown(container.dispose);
@@ -72,6 +73,74 @@ void main() {
     );
     expect((harness.catalog as FakeCatalogSearch).searches, [
       ('daft punk', SearchFilter.all, 'fr'),
+    ]);
+  });
+
+  test('should remember a submitted search', () async {
+    final harness = _Harness();
+
+    await harness.controller.submit('daft punk', languageCode: 'en');
+
+    expect((await harness.recent.watch().first).map((q) => q.text), [
+      'daft punk',
+    ]);
+  });
+
+  test('should search while typing, after a pause', () async {
+    final harness = _Harness();
+
+    harness.controller
+      ..type('d', languageCode: 'fr')
+      ..type('da', languageCode: 'fr')
+      ..type('daft', languageCode: 'fr');
+    await pumpEventQueue();
+
+    expect((harness.catalog as FakeCatalogSearch).searches, [
+      ('daft', SearchFilter.all, 'fr'),
+    ]);
+    expect(harness.state.status, isA<SearchLoaded>());
+  });
+
+  test('should not remember what is only typed', () async {
+    final harness = _Harness();
+
+    harness.controller.type('daft', languageCode: 'en');
+    await pumpEventQueue();
+
+    expect(await harness.recent.watch().first, isEmpty);
+  });
+
+  test('should go back to recent searches when the text is erased', () async {
+    final harness = _Harness();
+    await harness.controller.submit('daft punk', languageCode: 'en');
+
+    harness.controller.type('  ', languageCode: 'en');
+    await pumpEventQueue();
+
+    expect(harness.state.status, isA<SearchIdle>());
+  });
+
+  test('should drop a pending search when the text is erased', () async {
+    final harness = _Harness();
+
+    harness.controller
+      ..type('daft', languageCode: 'en')
+      ..type('', languageCode: 'en');
+    await pumpEventQueue();
+
+    expect((harness.catalog as FakeCatalogSearch).searches, isEmpty);
+    expect(harness.state.status, isA<SearchIdle>());
+  });
+
+  test('should apply a filter to the text being typed', () async {
+    final harness = _Harness();
+    harness.controller.type('daft', languageCode: 'en');
+
+    await harness.controller.choose(SearchFilter.songs, languageCode: 'en');
+    await pumpEventQueue();
+
+    expect((harness.catalog as FakeCatalogSearch).searches, [
+      ('daft', SearchFilter.songs, 'en'),
     ]);
   });
 

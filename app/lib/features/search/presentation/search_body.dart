@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/search/domain/search_failure.dart';
+import 'package:ytmusic_client/features/search/domain/search_query.dart';
 import 'package:ytmusic_client/features/search/presentation/recent_search_list.dart';
 import 'package:ytmusic_client/features/search/presentation/search_controller.dart';
 import 'package:ytmusic_client/features/search/presentation/search_providers.dart';
@@ -11,7 +12,10 @@ import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
 /// Contenu sous les filtres, selon l'avancement de la recherche.
 class SearchBody extends ConsumerWidget {
-  const new({super.key});
+  const new({required this.onPickRecent, super.key});
+
+  /// Recherche récente choisie, relancée par la page.
+  final ValueChanged<SearchQuery> onPickRecent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,8 +24,7 @@ class SearchBody extends ConsumerWidget {
     return switch (ref.watch(searchControllerProvider).status) {
       SearchIdle() => RecentSearchList(
         searches: ref.watch(recentSearchListProvider).value ?? const [],
-        onSearch: (query) =>
-            controller.submit(query.text, languageCode: language),
+        onSearch: onPickRecent,
         onForget: controller.forget,
         onClear: controller.clearRecent,
       ),

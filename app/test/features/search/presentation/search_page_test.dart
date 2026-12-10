@@ -46,6 +46,13 @@ Future<void> _search(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
+/// Le flux du stockage se lit hors de l'horloge simulée du test.
+Future<List<String>?> _recentOf(WidgetTester tester, _Page page) =>
+    tester.runAsync(() async {
+      final recent = await page.recent.watch().first;
+      return [for (final query in recent) query.text];
+    });
+
 Future<void> _expectAccessible(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
@@ -86,6 +93,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(page.catalog.searches, [('stromae', SearchFilter.all, 'en')]);
+      expect(find.widgetWithText(TextField, 'stromae'), findsOneWidget);
     });
 
     testWidgets('should forget one recent search', (tester) async {
@@ -128,6 +136,31 @@ void main() {
         tester.takeAnnouncements().map((a) => a.message),
         contains('5 results'),
       );
+    });
+
+    testWidgets('should show results while typing, without remembering', (
+      tester,
+    ) async {
+      final page = _Page();
+      await page.pump(tester);
+
+      await tester.enterText(find.byType(TextField), 'daft');
+      await tester.pump(const Duration(milliseconds: 99));
+      expect(page.catalog.searches, isEmpty);
+      await tester.pumpAndSettle();
+
+      expect(page.catalog.searches, [('daft', SearchFilter.all, 'en')]);
+      expect(find.text('5 results'), findsOneWidget);
+      expect(await _recentOf(tester, page), isEmpty);
+    });
+
+    testWidgets('should remember a search once submitted', (tester) async {
+      final page = _Page();
+      await page.pump(tester);
+
+      await _search(tester, 'daft punk');
+
+      expect(await _recentOf(tester, page), ['daft punk']);
     });
 
     testWidgets('should describe each kind of result', (tester) async {
@@ -184,12 +217,13 @@ void main() {
     testWidgets('should empty the field with its clear button', (tester) async {
       await _Page().pump(tester);
       await tester.enterText(find.byType(TextField), 'daft');
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Clear the text'));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.text('daft'), findsNothing);
+      expect(find.textContaining('Your recent searches stay'), findsOneWidget);
     });
   });
 

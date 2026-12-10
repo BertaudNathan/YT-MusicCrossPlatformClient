@@ -4,25 +4,21 @@ import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/search/domain/search_query.dart';
 
-/// Champ de recherche : la touche Entrée (ou « Rechercher » du clavier)
-/// lance la recherche ; un bouton vide le texte.
-class SearchField extends StatefulWidget {
-  const new({required this.onSubmitted, super.key});
+/// Champ de recherche : chaque frappe est signalée ([onChanged]), la touche
+/// Entrée (ou « Rechercher » du clavier) valide ([onSubmitted]) ; un bouton
+/// vide le texte.
+class SearchField extends StatelessWidget {
+  const new({
+    required this.controller,
+    required this.onChanged,
+    required this.onSubmitted,
+    super.key,
+  });
 
+  /// Texte, tenu par la page qui peut le remplir (recherche récente).
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
   final ValueChanged<String> onSubmitted;
-
-  @override
-  State<SearchField> createState() => _SearchFieldState();
-}
-
-class _SearchFieldState extends State<SearchField> {
-  final _text = TextEditingController();
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,15 +30,16 @@ class _SearchFieldState extends State<SearchField> {
         0,
       ),
       child: TextField(
-        controller: _text,
+        controller: controller,
         autofocus: true,
         maxLength: SearchQuery.maxLength,
         textInputAction: TextInputAction.search,
-        onSubmitted: widget.onSubmitted,
+        onChanged: onChanged,
+        onSubmitted: onSubmitted,
         decoration: InputDecoration(
           labelText: context.l10n.searchFieldLabel,
           prefixIcon: const ExcludeSemantics(child: Icon(Icons.search)),
-          suffixIcon: _ClearButton(text: _text),
+          suffixIcon: _ClearButton(text: controller, onCleared: onChanged),
           counterText: '',
           border: const OutlineInputBorder(),
         ),
@@ -53,9 +50,13 @@ class _SearchFieldState extends State<SearchField> {
 
 /// Bouton « effacer le texte », visible seulement quand le champ en contient.
 class _ClearButton extends StatelessWidget {
-  const new({required this.text});
+  const new({required this.text, required this.onCleared});
 
   final TextEditingController text;
+
+  /// Vider le champ par programme ne déclenche pas `onChanged` : on le
+  /// signale nous-mêmes.
+  final ValueChanged<String> onCleared;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +67,10 @@ class _ClearButton extends StatelessWidget {
           : AppIconButton(
               icon: Icons.clear,
               label: context.l10n.searchClearFieldButton,
-              onPressed: text.clear,
+              onPressed: () {
+                text.clear();
+                onCleared('');
+              },
             ),
     );
   }

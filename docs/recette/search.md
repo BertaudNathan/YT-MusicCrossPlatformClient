@@ -13,13 +13,18 @@ VoiceOver ou NVDA).
 Étapes :
 
 1. Sur l'accueil, activer le bouton « Rechercher ».
-2. Saisir « daft punk » et valider (Entrée, ou « Rechercher » du clavier).
+2. Saisir « daft punk » sans valider.
+3. Valider (Entrée, ou « Rechercher » du clavier).
 
 Résultat attendu :
 
 - Étape 1 : la page de recherche s'ouvre, le champ a le focus.
-- Étape 2 : un indicateur « Recherche en cours » apparaît, puis la liste des résultats,
-  précédée de leur nombre (« 20 résultats »), que le lecteur d'écran annonce.
+- Étape 2 : les résultats se mettent à jour pendant la saisie, dès une pause de 100 ms ; un
+  indicateur « Recherche en cours » apparaît, puis la liste des résultats, précédée de leur
+  nombre (« 20 résultats »), que le lecteur d'écran annonce. Rien n'est ajouté aux recherches
+  récentes.
+- Étape 3 : « daft punk » rejoint les recherches récentes.
+- Effacer le texte ramène aux recherches récentes.
 - Chaque résultat montre sa pochette, son titre et une ligne de détails : genre (Titre, Clip,
   Album, Artiste, Playlist), artistes, puis durée, année ou auteur. Un résultat explicite
   porte l'icône « Explicite », lue par le lecteur d'écran.
@@ -67,7 +72,7 @@ Préconditions : compte A connecté ; aucune recherche récente.
 Résultat attendu :
 
 - Étapes 1 et 2 : « Recherches récentes » liste « stromae » puis « daft punk ».
-- Étape 3 : la recherche « daft punk » est relancée.
+- Étape 3 : « daft punk » remplit le champ et la recherche est relancée.
 - Étape 4 : les recherches disparaissent ; la page invite à chercher et rappelle que les
   recherches récentes restent sur l'appareil.
 - Étape 5 : le compte B ne voit pas « angèle » (espace local chiffré propre au compte,

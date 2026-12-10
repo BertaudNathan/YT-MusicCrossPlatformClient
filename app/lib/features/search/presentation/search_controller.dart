@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
 import 'package:ytmusic_client/features/search/domain/search_failure.dart';
@@ -63,13 +65,42 @@ class SearchController extends Notifier<SearchState> {
   // Chaque recherche a son numéro : seule la plus récente s'affiche.
   int _request = 0;
 
-  @override
-  SearchState build() => const SearchState();
+  // Recherche attendue après la dernière frappe.
+  Timer? _typing;
 
-  /// Cherche [raw] ; un texte vide ou invalide est ignoré.
+  // Dernier texte valide saisi ou validé, même pas encore cherché.
+  SearchQuery? _latest;
+
+  @override
+  SearchState build() {
+    ref.onDispose(() => _typing?.cancel());
+    return const SearchState();
+  }
+
+  /// Cherche pendant la saisie, après une courte pause, sans rien garder
+  /// dans les recherches récentes. Un texte vide revient aux recherches
+  /// récentes.
+  void type(String raw, {required String languageCode}) {
+    _typing?.cancel();
+    final query = _latest = _queryOf(raw);
+    if (query == null) {
+      _request++;
+      state = SearchState(filter: state.filter);
+      return;
+    }
+    _typing = Timer(ref.read(searchDebounceProvider), () {
+      unawaited(_run(query, state.filter, languageCode));
+    });
+  }
+
+  /// Cherche [raw] tout de suite et le garde dans les recherches récentes ;
+  /// un texte vide ou invalide est ignoré.
   Future<void> submit(String raw, {required String languageCode}) async {
-    final query = SearchQuery.create(raw).fold((q) => q, (_) => null);
+    _typing?.cancel();
+    final query = _queryOf(raw);
     if (query == null) return;
+    _latest = query;
+    await ref.read(rememberSearchProvider)(query);
     await _run(query, state.filter, languageCode);
   }
 
@@ -78,7 +109,8 @@ class SearchController extends Notifier<SearchState> {
     SearchFilter filter, {
     required String languageCode,
   }) async {
-    final query = state.query;
+    _typing?.cancel();
+    final query = _latest;
     if (query == null) {
       state = SearchState(filter: filter);
       return;
@@ -98,6 +130,9 @@ class SearchController extends Notifier<SearchState> {
 
   /// Efface toutes les recherches récentes.
   Future<void> clearRecent() => ref.read(clearRecentSearchesProvider)();
+
+  static SearchQuery? _queryOf(String raw) =>
+      SearchQuery.create(raw).fold((q) => q, (_) => null);
 
   Future<void> _run(
     SearchQuery query,
