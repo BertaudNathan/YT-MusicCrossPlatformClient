@@ -5,9 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/core/infrastructure/database/space_database.dart';
-import 'package:ytmusic_client/features/auth/domain/account_id.dart';
 import 'package:ytmusic_client/features/auth/domain/account_space.dart';
-import 'package:ytmusic_client/features/auth/domain/account_spaces.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
 import 'package:ytmusic_client/features/auth/domain/space_failure.dart';
 import 'package:ytmusic_client/features/auth/infrastructure/secure_account_spaces.dart';
@@ -16,25 +14,7 @@ import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 
 import '../application/auth_fakes.dart';
-
-/// Espaces factices : un octet de clé par compte, dérivé de son nom.
-final class _Spaces implements AccountSpaces {
-  SpaceFailure? failure;
-
-  @override
-  Future<Result<AccountSpace, SpaceFailure>> spaceOf(AccountId account) async {
-    if (failure case final failure?) return Err(failure);
-    final byte = account.value.codeUnits.last;
-    return Success(
-      AccountSpace(
-        id: SpaceId.create(byte.toRadixString(16).padLeft(2, '0') * 32)
-            .fold((v) => v, (f) => throw StateError(f.code)),
-        key: SpaceKey.create(List<int>.filled(32, byte))
-            .fold((v) => v, (f) => throw StateError(f.code)),
-      ),
-    );
-  }
-}
+import '../application/space_fakes.dart';
 
 final class _TrackedDatabase extends SpaceDatabase {
   new(this.space) : super(NativeDatabase.memory());
@@ -90,7 +70,7 @@ final class _Harness {
     container.listen(openSpaceProvider, (_, _) {});
   }
 
-  final spaces = _Spaces();
+  final spaces = FakeAccountSpaces();
   final opener = _Opener();
   late final ProviderContainer container;
 

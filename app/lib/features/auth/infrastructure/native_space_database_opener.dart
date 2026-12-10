@@ -7,6 +7,7 @@ import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/core/infrastructure/database/space_database.dart';
 import 'package:ytmusic_client/features/auth/domain/account_space.dart';
 import 'package:ytmusic_client/features/auth/domain/space_failure.dart';
+import 'package:ytmusic_client/features/auth/infrastructure/native_space_files.dart';
 import 'package:ytmusic_client/features/auth/infrastructure/space_database_opener.dart';
 
 /// Bases chiffrées par SQLite3MultipleCiphers sur les plateformes natives,
@@ -29,7 +30,7 @@ final class NativeSpaceDatabaseOpener implements SpaceDatabaseOpener {
     if (!_hasCipher()) return const Err(SpaceFailure.unencrypted);
     final File file;
     try {
-      file = File('${_root.path}/spaces/${space.id.value}/space.sqlite');
+      file = File('${spaceDirectory(_root, space.id).path}/space.sqlite');
       await file.parent.create(recursive: true);
     } on FileSystemException {
       return const Err(SpaceFailure.storage);
