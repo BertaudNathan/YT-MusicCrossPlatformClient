@@ -5,7 +5,7 @@
     "title": "YT Music Cross-Platform API",
     "summary": "API du serveur du client YouTube Music multiplateforme.",
     "description": "Contrat entre l'app Flutter et le serveur FastAPI, écrit d'abord : c'est la source de vérité de l'API (ADR 0007). Le serveur relaie la connexion Google par code sans état (ADR 0003) et n'enregistre ni jeton ni identifiant de compte.\n\nToutes les erreurs sont des `application/problem+json` (RFC 9457) avec un `code` stable ; voir docs/api/erreurs.md. Toutes les réponses portent `Cache-Control: no-store` et les en-têtes de sécurité `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` et `Referrer-Policy: no-referrer`.",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "servers": [
     {
@@ -25,6 +25,10 @@
     {
       "name": "account",
       "description": "Compte YouTube propriétaire du jeton présenté."
+    },
+    {
+      "name": "catalog",
+      "description": "Catalogue YouTube Music, interrogé sans compte après vérification du jeton de l'utilisateur (ADR 0010)."
     }
   ],
   "security": [],
@@ -323,6 +327,91 @@
           }
         }
       }
+    },
+    "/v1/search": {
+      "get": {
+        "operationId": "searchCatalog",
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Rechercher dans le catalogue",
+        "description": "Titres, clips, albums, artistes et playlists de YouTube Music, dans l'ordre de pertinence de YouTube Music, 20 au plus (US-SEARCH-01). Le jeton est vérifié auprès de Google (émis pour ce client, portée YouTube) puis la recherche est faite **sans** compte : résultats non personnalisés (ADR 0010). Le texte recherché n'est jamais journalisé. Les podcasts et profils ne sont pas renvoyés.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Texte recherché.",
+            "schema": {
+              "$ref": "#/components/schemas/SearchText"
+            },
+            "example": "daft punk"
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "description": "Genre de résultats.",
+            "schema": {
+              "$ref": "#/components/schemas/SearchFilter"
+            },
+            "example": "songs"
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "Langue des libellés de YouTube Music (`fr` ou `en`, `en` par défaut).",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "example": "fr-FR,fr;q=0.9"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Résultats de la recherche.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResults"
+                },
+                "examples": {
+                  "SearchResults": {
+                    "$ref": "#/components/examples/SearchResults"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/OAuthNotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -403,7 +492,7 @@
     },
     "responses": {
       "ValidationFailed": {
-        "description": "Requête refusée : corps absent, mal formé ou invalide.",
+        "description": "Requête refusée : corps ou paramètre absent, mal formé ou invalide.",
         "headers": {
           "Cache-Control": {
             "$ref": "#/components/headers/CacheControl"
@@ -435,6 +524,9 @@
             "examples": {
               "InvalidRequest": {
                 "$ref": "#/components/examples/InvalidRequest"
+              },
+              "InvalidQuery": {
+                "$ref": "#/components/examples/InvalidQuery"
               }
             }
           }
@@ -984,8 +1076,8 @@
       },
       "FieldError": {
         "type": "object",
+        "description": "Champ du corps (`pointer`) ou paramètre (`parameter`) refusé.",
         "required": [
-          "pointer",
           "detail"
         ],
         "properties": {
@@ -994,10 +1086,307 @@
             "pattern": "^#(/.*)?$",
             "description": "Pointeur JSON (RFC 6901) vers le champ du corps, `#` pour le corps entier."
           },
+          "parameter": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Nom du paramètre de requête ou d'en-tête refusé."
+          },
           "detail": {
             "type": "string",
             "minLength": 1,
             "description": "Règle non respectée."
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "pointer"
+            ]
+          },
+          {
+            "required": [
+              "parameter"
+            ]
+          }
+        ],
+        "additionalProperties": false
+      },
+      "SearchText": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$",
+        "description": "Texte recherché : au moins un caractère visible, aucun caractère de contrôle, espaces en bordure ignorés."
+      },
+      "SearchFilter": {
+        "enum": [
+          "all",
+          "songs",
+          "videos",
+          "albums",
+          "artists",
+          "playlists"
+        ],
+        "default": "all",
+        "description": "`all` : tous genres ; sinon un seul genre de résultats."
+      },
+      "Artwork": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uri",
+        "maxLength": 2048,
+        "pattern": "^https://([A-Za-z0-9-]+\\.)*(googleusercontent\\.com|ytimg\\.com|ggpht\\.com)/",
+        "description": "Pochette servie par Google en HTTPS (la plus grande disponible), ou `null`."
+      },
+      "ArtistCredit": {
+        "type": "object",
+        "description": "Artiste crédité.",
+        "required": [
+          "name",
+          "artistId"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "artistId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^UC[A-Za-z0-9_-]{22}$",
+            "description": "Chaîne de l'artiste, `null` si YouTube Music n'en donne pas."
+          }
+        },
+        "additionalProperties": false
+      },
+      "DisplayText": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "description": "Libellé tel que fourni par YouTube Music."
+      },
+      "TrackResult": {
+        "type": "object",
+        "description": "Titre (`song`) ou clip (`video`), lisible par son `videoId`.",
+        "required": [
+          "kind",
+          "type",
+          "videoId",
+          "title",
+          "artists",
+          "albumTitle",
+          "durationSeconds",
+          "explicit",
+          "artwork"
+        ],
+        "properties": {
+          "kind": {
+            "const": "track"
+          },
+          "type": {
+            "enum": [
+              "song",
+              "video"
+            ]
+          },
+          "videoId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{11}$"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "artists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArtistCredit"
+            }
+          },
+          "albumTitle": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DisplayText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "durationSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "explicit": {
+            "type": "boolean"
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AlbumResult": {
+        "type": "object",
+        "description": "Album ou single.",
+        "required": [
+          "kind",
+          "albumId",
+          "title",
+          "artists",
+          "year",
+          "explicit",
+          "artwork"
+        ],
+        "properties": {
+          "kind": {
+            "const": "album"
+          },
+          "albumId": {
+            "type": "string",
+            "pattern": "^MPREb_[A-Za-z0-9_-]{1,64}$"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "artists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArtistCredit"
+            }
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "explicit": {
+            "type": "boolean"
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ArtistResult": {
+        "type": "object",
+        "description": "Artiste.",
+        "required": [
+          "kind",
+          "artistId",
+          "name",
+          "artwork"
+        ],
+        "properties": {
+          "kind": {
+            "const": "artist"
+          },
+          "artistId": {
+            "type": "string",
+            "pattern": "^UC[A-Za-z0-9_-]{22}$"
+          },
+          "name": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PlaylistResult": {
+        "type": "object",
+        "description": "Playlist publique.",
+        "required": [
+          "kind",
+          "playlistId",
+          "title",
+          "author",
+          "artwork"
+        ],
+        "properties": {
+          "kind": {
+            "const": "playlist"
+          },
+          "playlistId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{2,64}$"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "author": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DisplayText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SearchResult": {
+        "description": "Un résultat, selon son genre (`kind`).",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TrackResult"
+          },
+          {
+            "$ref": "#/components/schemas/AlbumResult"
+          },
+          {
+            "$ref": "#/components/schemas/ArtistResult"
+          },
+          {
+            "$ref": "#/components/schemas/PlaylistResult"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "track": "#/components/schemas/TrackResult",
+            "album": "#/components/schemas/AlbumResult",
+            "artist": "#/components/schemas/ArtistResult",
+            "playlist": "#/components/schemas/PlaylistResult"
+          }
+        }
+      },
+      "SearchResults": {
+        "type": "object",
+        "description": "Résultats d'une recherche.",
+        "required": [
+          "query",
+          "filter",
+          "results"
+        ],
+        "properties": {
+          "query": {
+            "$ref": "#/components/schemas/SearchText"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/SearchFilter"
+          },
+          "results": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/SearchResult"
+            }
           }
         },
         "additionalProperties": false
@@ -1076,7 +1465,7 @@
           "title": "Invalid request",
           "status": 422,
           "code": "invalid_request",
-          "detail": "The request body does not match the contract.",
+          "detail": "The request does not match the contract.",
           "errors": [
             {
               "pointer": "#/deviceCode",
@@ -1139,6 +1528,78 @@
           "title": "Internal error",
           "status": 500,
           "code": "internal_error"
+        }
+      },
+      "SearchResults": {
+        "summary": "Recherche « daft punk », tous genres.",
+        "value": {
+          "query": "daft punk",
+          "filter": "all",
+          "results": [
+            {
+              "kind": "artist",
+              "artistId": "UCRr1xG_2WIDs18a6cIiCxeA",
+              "name": "Daft Punk",
+              "artwork": "https://yt3.googleusercontent.com/N55arCGj=w544-h544-l90-rj"
+            },
+            {
+              "kind": "track",
+              "type": "song",
+              "videoId": "khnokW3Mw24",
+              "title": "Instant Crush (feat. Julian Casablancas)",
+              "artists": [
+                {
+                  "name": "Daft Punk",
+                  "artistId": "UCRr1xG_2WIDs18a6cIiCxeA"
+                },
+                {
+                  "name": "Julian Casablancas",
+                  "artistId": null
+                }
+              ],
+              "albumTitle": "Random Access Memories",
+              "durationSeconds": 338,
+              "explicit": false,
+              "artwork": "https://yt3.googleusercontent.com/N55arCGj=w544-h544-l90-rj"
+            },
+            {
+              "kind": "album",
+              "albumId": "MPREb_K8qWMWVqXGi",
+              "title": "Random Access Memories",
+              "artists": [
+                {
+                  "name": "Daft Punk",
+                  "artistId": "UCRr1xG_2WIDs18a6cIiCxeA"
+                }
+              ],
+              "year": 2013,
+              "explicit": false,
+              "artwork": "https://yt3.googleusercontent.com/N55arCGj=w544-h544-l90-rj"
+            },
+            {
+              "kind": "playlist",
+              "playlistId": "PLGfGJFH5ltY8",
+              "title": "daft punk",
+              "author": null,
+              "artwork": null
+            }
+          ]
+        }
+      },
+      "InvalidQuery": {
+        "summary": "Paramètre `q` absent.",
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#invalid_request",
+          "title": "Invalid request",
+          "status": 422,
+          "code": "invalid_request",
+          "detail": "The request does not match the contract.",
+          "errors": [
+            {
+              "parameter": "q",
+              "detail": "Field required"
+            }
+          ]
         }
       }
     }

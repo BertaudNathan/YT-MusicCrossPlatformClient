@@ -21,31 +21,38 @@ from ytmusic_server.api.problems import (
     validation_error_handler,
 )
 from ytmusic_server.api.routes import router
+from ytmusic_server.api.search_routes import router as search_router
 from ytmusic_server.api.security_headers import add_security_headers
 from ytmusic_server.application.get_current_account import GetCurrentAccount
 from ytmusic_server.application.get_service_info import GetServiceInfo
-from ytmusic_server.domain.account import AccountDirectory
+from ytmusic_server.application.search_catalog import SearchCatalog
+from ytmusic_server.domain.account import AccountDirectory, TokenVerifier
+from ytmusic_server.domain.catalog import Catalog
 from ytmusic_server.domain.oauth import OAuthGateway, OAuthUnavailableError
 from ytmusic_server.domain.service_info import VersionProvider
 from ytmusic_server.infrastructure.google_oauth_gateway import (
     GoogleOAuthGateway,
     OAuthClientCredentials,
 )
+from ytmusic_server.infrastructure.google_token_verifier import GoogleTokenVerifier
 from ytmusic_server.infrastructure.package_version_provider import PackageVersionProvider
 from ytmusic_server.infrastructure.youtube_account_directory import YouTubeAccountDirectory
+from ytmusic_server.infrastructure.ytmusic_catalog import YTMusicCatalog
 
 logger = logging.getLogger(__name__)
 
 
-def create_app(
+def create_app(  # noqa: PLR0913 — racine de composition : un port injectable par adaptateur
     version_provider: VersionProvider | None = None,
     *,
     oauth_gateway: OAuthGateway | None = None,
     account_directory: AccountDirectory | None = None,
+    catalog: Catalog | None = None,
+    token_verifier: TokenVerifier | None = None,
     env: Mapping[str, str] | None = None,
 ) -> FastAPI:
     """Assemble l'app. Sans `oauth_gateway`, le client OAuth est lu dans `env` (défaut :
-    variables d'environnement) ; s'il manque, les routes `/v1/auth` répondent 503."""
+    variables d'environnement) ; s'il manque, `/v1/auth` et `/v1/search` répondent 503."""
     provider = version_provider or PackageVersionProvider()
     # Le contrat est docs/api/openapi.json (ADR 0007) : pas de second schéma généré.
     app = FastAPI(
@@ -58,18 +65,22 @@ def create_app(
     # Client HTTP partagé vers Google, vivant toute la durée du processus.
     http = httpx2.Client()
     app.state.get_service_info = GetServiceInfo(provider)
-    gateway = oauth_gateway or _google_gateway(os.environ if env is None else env, http)
+    gateway, verifier = _google_adapters(
+        os.environ if env is None else env, http, oauth_gateway, token_verifier
+    )
     app.state.oauth_relay = None if gateway is None else OAuthRelay.of(gateway)
     app.state.get_current_account = GetCurrentAccount(
         account_directory or YouTubeAccountDirectory(http)
+    )
+    app.state.search_catalog = (
+        None if verifier is None else SearchCatalog(verifier, catalog or YTMusicCatalog())
     )
     app.middleware("http")(add_security_headers)
     # Ajouté en dernier : le plus externe, il journalise aussi les réponses des autres.
     app.middleware("http")(log_access)
     _add_problem_handlers(app)
-    app.include_router(router)
-    app.include_router(auth_router)
-    app.include_router(me_router)
+    for routes in (router, auth_router, me_router, search_router):
+        app.include_router(routes)
     return app
 
 
@@ -82,12 +93,21 @@ def _add_problem_handlers(app: FastAPI) -> None:
     app.add_exception_handler(Exception, unexpected_error_handler)
 
 
-def _google_gateway(env: Mapping[str, str], http: httpx2.Client) -> GoogleOAuthGateway | None:
+def _google_adapters(
+    env: Mapping[str, str],
+    http: httpx2.Client,
+    gateway: OAuthGateway | None,
+    verifier: TokenVerifier | None,
+) -> tuple[OAuthGateway | None, TokenVerifier | None]:
+    """Adaptateurs Google non fournis, construits depuis le client OAuth lu dans `env`."""
     credentials = OAuthClientCredentials.from_env(env)
     if credentials is None:
-        logger.warning("OAuth client not configured: /v1/auth routes answer 503")
-        return None
-    return GoogleOAuthGateway(credentials, http)
+        logger.warning("OAuth client not configured: /v1/auth and /v1/search answer 503")
+        return gateway, verifier
+    return (
+        gateway or GoogleOAuthGateway(credentials, http),
+        verifier or GoogleTokenVerifier(credentials.client_id, http),
+    )
 
 
 app = create_app()

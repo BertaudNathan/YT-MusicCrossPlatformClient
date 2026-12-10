@@ -23,7 +23,7 @@ uv run uvicorn ytmusic_server.api.main:app --reload --no-server-header --no-acce
 
 Copier `.env.example` en `.env` (ignoré par Git) et y mettre l'identifiant et le secret du
 client OAuth Google « TV et appareils à saisie limitée » ([ADR 0003](../docs/adr/0003-connexion-oauth-par-code-relayee-par-le-serveur.md)).
-Sans eux, le serveur démarre mais les routes `/v1/auth/*` répondent 503.
+Sans eux, le serveur démarre mais les routes `/v1/auth/*` et `/v1/search` répondent 503.
 
 ## Image Docker
 
@@ -57,9 +57,13 @@ au-delà de 30 jours ([ADR 0005](../docs/adr/0005-journal-acces-serveur-conforme
 | POST | `/v1/auth/refresh` | corps `{"refreshToken"}` → nouveaux jetons, ou 401 `refresh_rejected` |
 | POST | `/v1/auth/revoke` | corps `{"token"}` → 204, y compris pour un jeton déjà invalide (déconnexion) |
 | GET | `/v1/me` | en-tête `Authorization: Bearer <jeton>` → `{"channelId", "name"}` ; 401 `missing_token` / `token_rejected`, 409 `no_channel` |
+| GET | `/v1/search?q=…&filter=all` | en-tête `Authorization: Bearer <jeton>` → `{"query", "filter", "results"}`, 20 résultats au plus (`kind` : `track`, `album`, `artist`, `playlist`) ; `filter` : `all`, `songs`, `videos`, `albums`, `artists`, `playlists` ; langue des libellés selon `Accept-Language` (`fr` ou `en`) |
 
 Les routes `/v1/auth/*` relaient Google sans rien stocker (ADR 0003) ; Google injoignable → 502
-`oauth_unavailable`, client OAuth absent → 503 `oauth_not_configured`.
+`oauth_unavailable`, client OAuth absent → 503 `oauth_not_configured`. `/v1/search` vérifie le
+jeton auprès de Google puis cherche dans YouTube Music **sans compte** (résultats non
+personnalisés, [ADR 0010](../docs/adr/0010-recherche-anonyme-et-jeton-verifie.md)) ; YouTube
+Music injoignable → 502 `oauth_unavailable`. Le texte recherché n'est jamais journalisé.
 
 Contrat : [docs/api/openapi.json](../docs/api/openapi.json), écrit d'abord (ADR 0007) ; le
 serveur ne publie pas de schéma généré. Erreurs : `application/problem+json`

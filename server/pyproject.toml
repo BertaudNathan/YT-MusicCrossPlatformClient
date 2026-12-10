@@ -8,6 +8,7 @@ dependencies = [
     "fastapi>=0.165.2",
     "httpx2>=2.18.0",
     "uvicorn[standard]>=0.55.0",
+    "ytmusicapi>=1.12.4",
 ]
 
 [build-system]

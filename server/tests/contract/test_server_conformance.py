@@ -11,9 +11,25 @@ from fastapi.routing import APIRoute, iter_route_contexts
 from fastapi.testclient import TestClient
 
 from tests.contract.contract import assert_conforms, operation, operations
-from tests.fakes import GRANT, FakeDirectory, FakeGateway, FakeVersionProvider
+from tests.fakes import (
+    GRANT,
+    FakeCatalog,
+    FakeDirectory,
+    FakeGateway,
+    FakeVerifier,
+    FakeVersionProvider,
+)
 from ytmusic_server.api.main import create_app
 from ytmusic_server.domain.account import AccountProfile, NoChannel, TokenRejected
+from ytmusic_server.domain.catalog import (
+    AlbumResult,
+    ArtistCredit,
+    ArtistResult,
+    Artwork,
+    PlaylistResult,
+    SearchResults,
+    TrackResult,
+)
 from ytmusic_server.domain.oauth import Granted, PollStatus, RefreshRejected
 
 _CHANNEL = AccountProfile(channel_id="UCuAXFkgsw1L7xaCfnd5JJOw", name="Léa")
@@ -34,6 +50,7 @@ class Scenario:
     app: Callable[[], FastAPI]
     body: object = None
     headers: dict[str, str] | None = None
+    params: dict[str, str] | None = None
 
 
 def _gateway(**kwargs: Any) -> Callable[[], FastAPI]:  # noqa: ANN401
@@ -44,6 +61,26 @@ def _directory(outcome: object) -> Callable[[], FastAPI]:
     return lambda: create_app(account_directory=FakeDirectory(outcome), env={})  # type: ignore[arg-type]
 
 
+def _catalog(
+    outcome: SearchResults | None, *, accepted: bool | None = True
+) -> Callable[[], FastAPI]:
+    return lambda: create_app(
+        catalog=FakeCatalog(outcome), token_verifier=FakeVerifier(accepted=accepted), env={}
+    )
+
+
+_ART = Artwork("https://yt3.googleusercontent.com/N55arCGj=w544-h544-l90-rj")
+_CREDIT = ArtistCredit(name="Daft Punk", artist_id="UCRr1xG_2WIDs18a6cIiCxeA")
+_FOUND = SearchResults(
+    (
+        ArtistResult(artist_id="UCRr1xG_2WIDs18a6cIiCxeA", name="Daft Punk", artwork=_ART),
+        TrackResult(video_id="khnokW3Mw24", title="Instant Crush", type="song", artists=(_CREDIT,)),
+        TrackResult(video_id="4whD6uAryMs", title="Digital Love", type="video", artwork=_ART),
+        AlbumResult(album_id="MPREb_K8qWMWVqXGi", title="RAM", year=2013, artwork=_ART),
+        PlaylistResult(playlist_id="PLGfGJFH5ltY8", title="daft punk", author="Léa"),
+    )
+)
+_Q = {"q": "daft punk"}
 _UNCONFIGURED = lambda: create_app(env={})  # noqa: E731
 _DOWN = _gateway(unavailable=True)
 _POLL = {"deviceCode": "AH-device"}
@@ -79,6 +116,23 @@ SCENARIOS = [
     Scenario("getCurrentAccount", 401, _directory(TokenRejected()), headers=_BEARER),
     Scenario("getCurrentAccount", 409, _directory(NoChannel()), headers=_BEARER),
     Scenario("getCurrentAccount", 502, _directory(None), headers=_BEARER),
+    Scenario("searchCatalog", 200, _catalog(_FOUND), headers=_BEARER, params=_Q),
+    Scenario("searchCatalog", 200, _catalog(SearchResults(())), headers=_BEARER, params=_Q),
+    Scenario("searchCatalog", 401, _catalog(_FOUND), headers={}, params=_Q),
+    Scenario("searchCatalog", 401, _catalog(_FOUND, accepted=False), headers=_BEARER, params=_Q),
+    Scenario("searchCatalog", 502, _catalog(_FOUND, accepted=None), headers=_BEARER, params=_Q),
+    Scenario(
+        "searchCatalog",
+        503,
+        lambda: create_app(catalog=FakeCatalog(_FOUND), env={}),
+        headers=_BEARER,
+        params=_Q,
+    ),
+    Scenario("searchCatalog", 422, _catalog(_FOUND), headers=_BEARER, params={}),
+    Scenario(
+        "searchCatalog", 422, _catalog(_FOUND), headers=_BEARER, params={"q": "x", "filter": "y"}
+    ),
+    Scenario("searchCatalog", 502, _catalog(None), headers=_BEARER, params=_Q),
 ]
 
 
@@ -86,8 +140,12 @@ def _call(scenario: Scenario) -> Any:  # noqa: ANN401 — réponse httpx
     method, path, _ = operation(scenario.operation_id)
     client = TestClient(scenario.app(), raise_server_exceptions=False)
     if isinstance(scenario.body, str):
-        return client.request(method, path, content=scenario.body, headers=scenario.headers)
-    return client.request(method, path, json=scenario.body, headers=scenario.headers)
+        return client.request(
+            method, path, content=scenario.body, headers=scenario.headers, params=scenario.params
+        )
+    return client.request(
+        method, path, json=scenario.body, headers=scenario.headers, params=scenario.params
+    )
 
 
 @pytest.mark.parametrize(
