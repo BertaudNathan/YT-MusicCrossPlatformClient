@@ -3,60 +3,14 @@ import logging
 import pytest
 from fastapi.testclient import TestClient
 
+from tests.fakes import GRANT, FakeGateway
 from ytmusic_server.api.main import create_app
 from ytmusic_server.domain.oauth import (
-    DeviceAuthorization,
     Granted,
-    OAuthUnavailableError,
-    PollOutcome,
     PollStatus,
-    RefreshOutcome,
     RefreshRejected,
     TokenGrant,
 )
-
-AUTHORIZATION = DeviceAuthorization(
-    device_code="AH-device",
-    user_code="ABCD-EFGH",
-    verification_url="https://www.google.com/device",
-    expires_in=1800,
-    interval=5,
-)
-GRANT = TokenGrant(access_token="ya29.access", expires_in=3599, refresh_token="1//refresh")
-
-
-class FakeGateway:
-    def __init__(
-        self,
-        poll: PollOutcome = PollStatus.PENDING,
-        refresh: RefreshOutcome = GRANT,
-        *,
-        unavailable: bool = False,
-    ) -> None:
-        self._poll = poll
-        self._refresh = refresh
-        self._unavailable = unavailable
-        self.revoked: list[str] = []
-
-    def request_device_code(self) -> DeviceAuthorization:
-        self._fail_if_unavailable()
-        return AUTHORIZATION
-
-    def poll(self, device_code: str) -> PollOutcome:
-        self._fail_if_unavailable()
-        return self._poll
-
-    def refresh(self, refresh_token: str) -> RefreshOutcome:
-        self._fail_if_unavailable()
-        return self._refresh
-
-    def revoke(self, token: str) -> None:
-        self._fail_if_unavailable()
-        self.revoked.append(token)
-
-    def _fail_if_unavailable(self) -> None:
-        if self._unavailable:
-            raise OAuthUnavailableError("Google OAuth unreachable")
 
 
 def _client(gateway: FakeGateway) -> TestClient:
@@ -115,7 +69,7 @@ def test_should_answer_401_when_google_rejects_the_refresh_token() -> None:
     response = _client(gateway).post("/v1/auth/refresh", json={"refreshToken": "1//revoked"})
 
     assert response.status_code == 401
-    assert response.json() == {"detail": "refresh_rejected"}
+    assert response.json()["code"] == "refresh_rejected"
 
 
 @pytest.mark.parametrize(
@@ -133,7 +87,7 @@ def test_should_answer_502_when_google_is_unavailable(
     response = _client(FakeGateway(unavailable=True)).post(path, json=body)
 
     assert response.status_code == 502
-    assert response.json() == {"detail": "oauth_unavailable"}
+    assert response.json()["code"] == "oauth_unavailable"
 
 
 @pytest.mark.parametrize(
@@ -153,7 +107,7 @@ def test_should_answer_503_when_no_oauth_client_is_configured(
     response = client.post(path, json=body)
 
     assert response.status_code == 503
-    assert response.json() == {"detail": "oauth_not_configured"}
+    assert response.json()["code"] == "oauth_not_configured"
 
 
 @pytest.mark.parametrize(

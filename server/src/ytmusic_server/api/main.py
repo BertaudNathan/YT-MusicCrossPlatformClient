@@ -6,11 +6,20 @@ from collections.abc import Mapping
 
 import httpx2
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from ytmusic_server.api.access_log import log_access
 from ytmusic_server.api.auth_routes import OAuthRelay, oauth_unavailable_handler
 from ytmusic_server.api.auth_routes import router as auth_router
 from ytmusic_server.api.me_routes import router as me_router
+from ytmusic_server.api.problems import (
+    ApiProblemError,
+    api_problem_handler,
+    http_error_handler,
+    unexpected_error_handler,
+    validation_error_handler,
+)
 from ytmusic_server.api.routes import router
 from ytmusic_server.api.security_headers import add_security_headers
 from ytmusic_server.application.get_current_account import GetCurrentAccount
@@ -38,7 +47,14 @@ def create_app(
     """Assemble l'app. Sans `oauth_gateway`, le client OAuth est lu dans `env` (défaut :
     variables d'environnement) ; s'il manque, les routes `/v1/auth` répondent 503."""
     provider = version_provider or PackageVersionProvider()
-    app = FastAPI(title="YT Music Cross-Platform API", version=str(provider.current_version()))
+    # Le contrat est docs/api/openapi.json (ADR 0007) : pas de second schéma généré.
+    app = FastAPI(
+        title="YT Music Cross-Platform API",
+        version=str(provider.current_version()),
+        openapi_url=None,
+        docs_url=None,
+        redoc_url=None,
+    )
     # Client HTTP partagé vers Google, vivant toute la durée du processus.
     http = httpx2.Client()
     app.state.get_service_info = GetServiceInfo(provider)
@@ -50,11 +66,20 @@ def create_app(
     app.middleware("http")(add_security_headers)
     # Ajouté en dernier : le plus externe, il journalise aussi les réponses des autres.
     app.middleware("http")(log_access)
-    app.add_exception_handler(OAuthUnavailableError, oauth_unavailable_handler)
+    _add_problem_handlers(app)
     app.include_router(router)
     app.include_router(auth_router)
     app.include_router(me_router)
     return app
+
+
+def _add_problem_handlers(app: FastAPI) -> None:
+    """Toutes les erreurs deviennent des `application/problem+json` (RFC 9457)."""
+    app.add_exception_handler(ApiProblemError, api_problem_handler)
+    app.add_exception_handler(OAuthUnavailableError, oauth_unavailable_handler)
+    app.add_exception_handler(RequestValidationError, validation_error_handler)
+    app.add_exception_handler(StarletteHTTPException, http_error_handler)
+    app.add_exception_handler(Exception, unexpected_error_handler)
 
 
 def _google_gateway(env: Mapping[str, str], http: httpx2.Client) -> GoogleOAuthGateway | None:

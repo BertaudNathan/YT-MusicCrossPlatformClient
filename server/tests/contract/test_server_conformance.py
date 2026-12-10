@@ -1,0 +1,140 @@
+"""Le serveur tient le contrat : mêmes routes, et chaque réponse documentée est provoquée puis
+validée (statut, en-têtes, type de contenu, corps)."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
+
+import pytest
+from fastapi import FastAPI
+from fastapi.routing import APIRoute, iter_route_contexts
+from fastapi.testclient import TestClient
+
+from tests.contract.contract import assert_conforms, operation, operations
+from tests.fakes import GRANT, FakeDirectory, FakeGateway, FakeVersionProvider
+from ytmusic_server.api.main import create_app
+from ytmusic_server.domain.account import AccountProfile, NoChannel, TokenRejected
+from ytmusic_server.domain.oauth import Granted, PollStatus, RefreshRejected
+
+_CHANNEL = AccountProfile(channel_id="UCuAXFkgsw1L7xaCfnd5JJOw", name="Léa")
+_BEARER = {"Authorization": "Bearer ya29.access"}
+
+
+class _BrokenGateway(FakeGateway):
+    """Panne imprévue (bogue), qui doit finir en 500 sans détail."""
+
+    def request_device_code(self) -> Any:  # noqa: ANN401 — lève toujours
+        raise RuntimeError("boom")
+
+
+@dataclass(frozen=True, slots=True)
+class Scenario:
+    operation_id: str
+    status: int
+    app: Callable[[], FastAPI]
+    body: object = None
+    headers: dict[str, str] | None = None
+
+
+def _gateway(**kwargs: Any) -> Callable[[], FastAPI]:  # noqa: ANN401
+    return lambda: create_app(FakeVersionProvider(), oauth_gateway=FakeGateway(**kwargs))
+
+
+def _directory(outcome: object) -> Callable[[], FastAPI]:
+    return lambda: create_app(account_directory=FakeDirectory(outcome), env={})  # type: ignore[arg-type]
+
+
+_UNCONFIGURED = lambda: create_app(env={})  # noqa: E731
+_DOWN = _gateway(unavailable=True)
+_POLL = {"deviceCode": "AH-device"}
+_REFRESH = {"refreshToken": "1//refresh"}
+_REVOKE = {"token": "1//refresh"}
+
+SCENARIOS = [
+    Scenario("getHealth", 200, _gateway()),
+    Scenario("getServiceInfo", 200, _gateway()),
+    Scenario("startDeviceSignIn", 200, _gateway()),
+    Scenario("startDeviceSignIn", 502, _DOWN),
+    Scenario("startDeviceSignIn", 503, _UNCONFIGURED),
+    Scenario("startDeviceSignIn", 500, lambda: create_app(oauth_gateway=_BrokenGateway())),
+    Scenario("pollDeviceSignIn", 200, _gateway(poll=PollStatus.PENDING), _POLL),
+    Scenario("pollDeviceSignIn", 200, _gateway(poll=Granted(GRANT)), _POLL),
+    Scenario("pollDeviceSignIn", 422, _gateway(), {}),
+    Scenario("pollDeviceSignIn", 422, _gateway(), {"deviceCode": "bad code"}),
+    Scenario("pollDeviceSignIn", 422, _gateway(), {**_POLL, "extra": 1}),
+    Scenario("pollDeviceSignIn", 422, _gateway(), "not json"),
+    Scenario("pollDeviceSignIn", 502, _DOWN, _POLL),
+    Scenario("pollDeviceSignIn", 503, _UNCONFIGURED, _POLL),
+    Scenario("refreshAccessToken", 200, _gateway(), _REFRESH),
+    Scenario("refreshAccessToken", 401, _gateway(refresh=RefreshRejected()), _REFRESH),
+    Scenario("refreshAccessToken", 422, _gateway(), {"refreshToken": ""}),
+    Scenario("refreshAccessToken", 502, _DOWN, _REFRESH),
+    Scenario("refreshAccessToken", 503, _UNCONFIGURED, _REFRESH),
+    Scenario("revokeToken", 204, _gateway(), _REVOKE),
+    Scenario("revokeToken", 422, _gateway(), None),
+    Scenario("revokeToken", 502, _DOWN, _REVOKE),
+    Scenario("revokeToken", 503, _UNCONFIGURED, _REVOKE),
+    Scenario("getCurrentAccount", 200, _directory(_CHANNEL), headers=_BEARER),
+    Scenario("getCurrentAccount", 401, _directory(_CHANNEL), headers={}),
+    Scenario("getCurrentAccount", 401, _directory(TokenRejected()), headers=_BEARER),
+    Scenario("getCurrentAccount", 409, _directory(NoChannel()), headers=_BEARER),
+    Scenario("getCurrentAccount", 502, _directory(None), headers=_BEARER),
+]
+
+
+def _call(scenario: Scenario) -> Any:  # noqa: ANN401 — réponse httpx
+    method, path, _ = operation(scenario.operation_id)
+    client = TestClient(scenario.app(), raise_server_exceptions=False)
+    if isinstance(scenario.body, str):
+        return client.request(method, path, content=scenario.body, headers=scenario.headers)
+    return client.request(method, path, json=scenario.body, headers=scenario.headers)
+
+
+@pytest.mark.parametrize(
+    "scenario", SCENARIOS, ids=[f"{s.operation_id}-{s.status}" for s in SCENARIOS]
+)
+def test_should_answer_as_the_contract_says(scenario: Scenario) -> None:
+    response = _call(scenario)
+
+    assert response.status_code == scenario.status
+    assert_conforms(response, scenario.operation_id)
+
+
+def test_should_exercise_every_documented_response() -> None:
+    documented = {
+        (op["operationId"], status)
+        for _, _, op in operations()
+        for status in op["responses"]
+        if status != "default"
+    }
+    exercised = {(s.operation_id, str(s.status)) for s in SCENARIOS}
+
+    assert documented <= exercised
+    assert any(s.status == 500 for s in SCENARIOS), "réponse `default` non provoquée"
+
+
+def test_should_serve_exactly_the_routes_of_the_contract() -> None:
+    # Les routeurs inclus ne sont plus aplatis dans `app.routes` : on suit leurs contextes.
+    served = {
+        (method.lower(), context.path)
+        for context in iter_route_contexts(create_app(env={}).routes)
+        if isinstance(context.route, APIRoute)
+        for method in context.methods or ()
+    }
+
+    assert served == {(method, path) for method, path, _ in operations()}
+
+
+@pytest.mark.parametrize(("method", "path"), [("get", "/v1/unknown"), ("delete", "/v1/health")])
+def test_should_describe_routing_errors_as_problems(method: str, path: str) -> None:
+    response = TestClient(create_app(env={})).request(method, path)
+
+    assert response.headers["content-type"] == "application/problem+json"
+    assert response.json()["code"] in {"not_found", "method_not_allowed"}
+
+
+def test_should_not_publish_a_generated_schema() -> None:
+    client = TestClient(create_app(env={}))
+
+    assert client.get("/openapi.json").status_code == 404
+    assert client.get("/docs").status_code == 404

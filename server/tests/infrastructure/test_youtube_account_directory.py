@@ -19,11 +19,11 @@ def _directory(
 
 def test_should_ask_youtube_for_the_channel_of_the_token_owner() -> None:
     sent: list[httpx2.Request] = []
-    payload = {"items": [{"id": "UC123", "snippet": {"title": "Léa"}}]}
+    payload = {"items": [{"id": "UCuAXFkgsw1L7xaCfnd5JJOw", "snippet": {"title": "Léa"}}]}
 
     profile = _directory(200, payload, sent).current("ya29.access")
 
-    assert profile == AccountProfile(channel_id="UC123", name="Léa")
+    assert profile == AccountProfile(channel_id="UCuAXFkgsw1L7xaCfnd5JJOw", name="Léa")
     assert sent[0].url.path == "/youtube/v3/channels"
     assert dict(sent[0].url.params) == {"part": "snippet", "mine": "true"}
     assert sent[0].headers["authorization"] == "Bearer ya29.access"
@@ -42,7 +42,7 @@ def test_should_report_a_rejected_token_when_google_answers_401() -> None:
     [
         (403, {"error": {"errors": [{"reason": "accessNotConfigured"}]}}),
         (500, {}),
-        (200, {"items": [{"id": "UC123"}]}),
+        (200, {"items": [{"id": "UCuAXFkgsw1L7xaCfnd5JJOw"}]}),
     ],
 )
 def test_should_fail_technically_when_youtube_answers_unexpectedly(
@@ -73,9 +73,9 @@ def test_should_fail_technically_when_youtube_is_unreachable() -> None:
 
 
 def test_should_hide_personal_data_when_a_profile_is_printed() -> None:
-    profile = AccountProfile(channel_id="UC123", name="Léa")
+    profile = AccountProfile(channel_id="UCuAXFkgsw1L7xaCfnd5JJOw", name="Léa")
 
-    assert "UC123" not in repr(profile)
+    assert "UCuAXFkgsw1L7xaCfnd5JJOw" not in repr(profile)
     assert "Léa" not in repr(profile)
 
 

@@ -28,8 +28,8 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy --strict src tests
-      # Couverture minimale (90 %) et schéma OpenAPI à jour : voir pyproject.toml
-      # et tests/api/test_openapi_export.py.
+      # Couverture minimale (90 %) : voir pyproject.toml. Conformité au contrat
+      # docs/api/openapi.json : tests/contract/ (ADR 0007).
       - run: uv run pytest
       - name: Vulnérabilités (pip-audit)
         run: |

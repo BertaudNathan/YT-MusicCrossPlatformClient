@@ -1,13 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from tests.fakes import FakeVersionProvider
 from ytmusic_server.api.main import create_app
-from ytmusic_server.domain.semantic_version import SemanticVersion
-
-
-class FakeVersionProvider:
-    def current_version(self) -> SemanticVersion:
-        return SemanticVersion.parse("0.9.1")
 
 
 @pytest.fixture
@@ -50,4 +45,4 @@ def test_should_return_404_without_details_when_route_is_unknown(client: TestCli
     response = client.get("/v1/unknown")
 
     assert response.status_code == 404
-    assert response.json() == {"detail": "Not Found"}
+    assert response.json()["code"] == "not_found"

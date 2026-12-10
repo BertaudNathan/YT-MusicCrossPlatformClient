@@ -131,7 +131,8 @@ docs/                       # commun aux deux projets
 ```
 
 - `app/` et `server/` ne partagent **aucun code** ; leur seul contrat est l'API HTTP/WebSocket,
-  versionnée (`/v1/…`) et décrite par le schéma OpenAPI généré par FastAPI.
+  versionnée (`/v1/…`) et décrite par le contrat OpenAPI 3.1 écrit d'abord,
+  `docs/api/openapi.json` (ADR 0007), que des tests de conformité imposent au serveur.
 - Une modification de contrat d'API met à jour les deux côtés dans la même PR, ou garde la
   compatibilité avec la version précédente.
 - Les chemins Dart cités dans `docs/conventions/` sans préfixe sont relatifs à `app/lib/`
@@ -195,7 +196,7 @@ uv sync
 uv run ruff check .
 uv run mypy --strict src tests
 uv run pytest
-uv run python -m ytmusic_server.api.openapi_export openapi.json
+uv run pytest tests/contract
 uv run uvicorn ytmusic_server.api.main:app --reload --no-server-header --no-access-log --log-config logging.json --env-file .env
 ```
 

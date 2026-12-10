@@ -30,8 +30,9 @@ E2E : web (Chrome headless) et Android (émulateur, y compris scénarios réseau
 ## `server.yml`
 
 `ruff check`, `ruff format --check`, `mypy --strict`, `pytest --cov` + seuil, `pip-audit`,
-build de l'image Docker et scan de l'image. Vérification que le schéma OpenAPI généré est à
-jour (changement de contrat visible en revue).
+build de l'image Docker et scan de l'image. Conformité du serveur au contrat
+`docs/api/openapi.json` (tests `tests/contract/`, ADR 0007) ; le workflow se déclenche aussi
+quand seul le contrat change.
 
 ## `contract.yml` (quotidien)
 
@@ -58,8 +59,8 @@ modifiés (`dorny/paths-filter`), appelle seulement les workflows concernés, pu
 
 ## État de mise en place
 
-En place : `repo.yml`, `app.yml`, `server.yml` (dont le contrôle du schéma OpenAPI commité
-`server/openapi.json`), Dependabot (`.github/dependabot.yml`), hooks `lefthook.yml`.
+En place : `repo.yml`, `app.yml`, `server.yml` (dont la conformité au contrat
+`docs/api/openapi.json`), Dependabot (`.github/dependabot.yml`), hooks `lefthook.yml`.
 Décisions : [ADR 0002](../adr/0002-ci-workflows-reutilisables.md).
 
 À ajouter avec la fonctionnalité qui les rend utiles :
