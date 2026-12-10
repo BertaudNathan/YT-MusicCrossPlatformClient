@@ -4,8 +4,9 @@ YouTube Music n'a **pas d'API publique officielle**. Choix retenu (ADR 0001) :
 
 ```text
 app/ (Flutter) ──HTTPS──► server/ (FastAPI)
-   │                    ├─ ytmusicapi : catalogue, bibliothèque, playlists, likes,
-   │                    │               paroles (LyricFind), recommandations, historique
+   │                    ├─ ytmusicapi : catalogue (recherche anonyme, ADR 0010), paroles,
+   │                    │               recommandations ; bibliothèque, likes, playlists
+   │                    │               et historique : voie à choisir (ADR 0010)
    │                    └─ WebSocket  : synchronisation temps réel entre appareils
    ├─ youtube_explode_dart : URL de flux audio/vidéo, résolues sur l'appareil
    │                         (les URL googlevideo sont liées à l'IP qui les demande)
@@ -17,6 +18,10 @@ app/ (Flutter) ──HTTPS──► server/ (FastAPI)
 - Le serveur est **sans état pour l'authentification** : le client envoie son jeton OAuth
   (flux « appareil TV » Google, client ID propre au projet) à chaque requête ; le serveur ne
   stocke aucun jeton. Seul l'état de synchronisation entre appareils est conservé.
+- YouTube Music refuse les jetons OAuth depuis août 2025 ([ADR 0010](../adr/0010-recherche-anonyme-et-jeton-verifie.md)) :
+  le catalogue public est interrogé **sans compte**, après vérification du jeton de
+  l'utilisateur auprès de Google (`tokeninfo` : émis pour notre client, portée `youtube`).
+  Les fonctions du compte passeront par une autre voie, à trancher avant le jalon 0.4.
 - Le décodage des flux casse régulièrement (changements YouTube) : il est couvert par des
   tests de contrat exécutés quotidiennement en CI, et toute erreur de lecture renvoie une
   `Failure` explicite, jamais un crash.

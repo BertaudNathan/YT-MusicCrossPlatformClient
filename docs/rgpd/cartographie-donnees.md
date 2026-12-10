@@ -1,6 +1,6 @@
 # Cartographie des données
 
-Où passent les données personnelles (version 0.2). Mise à jour avec le
+Où passent les données personnelles (version 0.3). Mise à jour avec le
 [registre](registre-traitements.md).
 
 ```text
@@ -10,10 +10,15 @@ Où passent les données personnelles (version 0.2). Mise à jour avec le
   - jetons OAuth                      sauf journaux techniques (T4)        jetons)
   - nom + id de chaîne                                                     YouTube Data API
                                                                            (identité du compte)
+                                                                           tokeninfo (vérif. jeton)
+                                                                          YouTube Music
+                                                                           (recherche sans compte)
    ── POST /v1/auth/device-code ──▶  ── relais ──────────────────────▶
    ── POST /v1/auth/token ───────▶   ── relais (secret client ajouté) ─▶
    ── POST /v1/auth/refresh ─────▶   ── relais ──────────────────────▶
    ── GET /v1/me (Bearer) ───────▶   ── relais ──────────────────────▶
+   ── GET /v1/search (Bearer, q) ─▶   ── jeton → tokeninfo ─────────────▶
+                                     ── texte seul, sans compte ───────▶   YouTube Music
    ── POST /v1/auth/revoke ──────▶   ── relais (sans secret) ─────────▶   (déconnexion)
    ◀──── jetons, nom et id de chaîne ─────────────────────────────────
 ```
@@ -25,5 +30,6 @@ Où passent les données personnelles (version 0.2). Mise à jour avec le
 | Base de l'espace du compte | app | dossier privé de l'app, `spaces/<SpaceId>/space.sqlite`, chiffrée (ADR 0006) | — | en clair, ou lisible depuis un autre compte |
 | Sel de l'appareil, clés d'espaces | app | stockage sécurisé | — | dans un fichier ordinaire |
 | Adresse IP | réseau | journaux serveur, tronquée, 30 jours | — | complète dans un journal |
+| Texte recherché | utilisateur | nulle part côté serveur (recherches récentes sur l'appareil : PR de l'app) | serveur (HTTPS), puis YouTube Music sans identifiant de compte | dans un journal, une erreur, avec le jeton chez YouTube Music |
 
 Aucune donnée d'écoute n'existe encore (statistiques prévues en 0.6).
