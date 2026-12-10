@@ -25,6 +25,20 @@ Copier `.env.example` en `.env` (ignoré par Git) et y mettre l'identifiant et l
 client OAuth Google « TV et appareils à saisie limitée » ([ADR 0003](../docs/adr/0003-connexion-oauth-par-code-relayee-par-le-serveur.md)).
 Sans eux, le serveur démarre mais les routes `/v1/auth/*` répondent 503.
 
+## Image Docker
+
+Construite depuis `server/` ([ADR 0008](../docs/adr/0008-image-docker-du-serveur.md)) :
+
+```powershell
+docker build -t ytmusic-server .
+docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges `
+  --env-file .env -v ytmusic-logs:/app/logs -p 127.0.0.1:8000:8000 ytmusic-server
+```
+
+L'image ne contient aucun secret : `YTM_OAUTH_CLIENT_ID` et `YTM_OAUTH_CLIENT_SECRET` sont
+passés à l'exécution. Derrière le proxy TLS de l'hébergeur, définir `FORWARDED_ALLOW_IPS` sur
+son adresse pour journaliser l'IP du client. Le volume `/app/logs` garde le journal d'accès.
+
 ## Journaux
 
 Lancé avec `--no-access-log --log-config logging.json`, le serveur écrit une ligne par requête

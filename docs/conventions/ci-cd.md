@@ -30,7 +30,7 @@ E2E : web (Chrome headless) et Android (émulateur, y compris scénarios réseau
 ## `server.yml`
 
 `ruff check`, `ruff format --check`, `mypy --strict`, `pytest --cov` + seuil, `pip-audit`,
-build de l'image Docker et scan de l'image. Conformité du serveur au contrat
+build de l'image Docker, démarrage durci et scan Trivy ([ADR 0008](../adr/0008-image-docker-du-serveur.md)). Conformité du serveur au contrat
 `docs/api/openapi.json` (tests `tests/contract/`, ADR 0007) ; le workflow se déclenche aussi
 quand seul le contrat change.
 
@@ -60,12 +60,11 @@ modifiés (`dorny/paths-filter`), appelle seulement les workflows concernés, pu
 ## État de mise en place
 
 En place : `repo.yml`, `app.yml`, `server.yml` (dont la conformité au contrat
-`docs/api/openapi.json`), Dependabot (`.github/dependabot.yml`), hooks `lefthook.yml`.
+`docs/api/openapi.json` et l'image Docker), Dependabot (`.github/dependabot.yml`), hooks `lefthook.yml`.
 Décisions : [ADR 0002](../adr/0002-ci-workflows-reutilisables.md).
 
 À ajouter avec la fonctionnalité qui les rend utiles :
 
 - tests golden et E2E dans `app.yml` (dès les premiers composants et scénarios de recette) ;
-- image Docker du serveur et son scan (dès le premier `Dockerfile`) ;
 - `contract.yml` (dès l'intégration de `ytmusicapi`) ;
 - `release.yml` (avant la première `release/X.Y.Z`).

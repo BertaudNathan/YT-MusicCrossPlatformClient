@@ -1,0 +1,9 @@
+# Contexte de build minimal : ni secrets, ni environnements locaux, ni journaux.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!logging.json
+!src/
+**/__pycache__
+**/*.py[cod]

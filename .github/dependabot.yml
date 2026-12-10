@@ -18,6 +18,15 @@ updates:
     commit-message:
       prefix: build(server)
 
+  # Images de base du Dockerfile, épinglées par digest (ADR 0008).
+  - package-ecosystem: docker
+    directory: /server
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build(server)
+
   - package-ecosystem: github-actions
     directory: /
     target-branch: develop
