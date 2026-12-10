@@ -9,7 +9,7 @@ Un workflow par projet, exécuté seulement quand ses fichiers changent, avec
 | `app.yml` | appelé par `repo.yml` | CI du client Flutter |
 | `server.yml` | appelé par `repo.yml` | CI du serveur Python |
 | `contract.yml` | planifié quotidien + manuel | tests de contrat YouTube |
-| `release.yml` | tag `vX.Y.Z` sur `main` | builds signés et publication |
+| `release.yml` | tag `vX.Y.Z` sur `main` | image du serveur sur GHCR, builds de l'app si `API_BASE_URL` est défini, GitHub Release (ADR 0009) |
 
 ## `app.yml`
 
@@ -42,9 +42,12 @@ automatiquement.
 
 ## `release.yml`
 
-Sur tag `vX.Y.Z` posé sur `main` (voir [git.md](git.md)) : builds signés de l'app, image
-Docker du serveur taguée avec la version, `CHANGELOG.md` généré depuis les commits, artefacts
-publiés (GitHub Releases ; stores via fastlane plus tard).
+Sur tag `vX.Y.Z` posé sur `main` (voir [git.md](git.md)), publication minimale
+([ADR 0009](../adr/0009-publication-minimale-des-versions.md)) : vérification du tag et des
+versions, image Docker du serveur scannée puis publiée sur GHCR, builds de l'app (web, Android,
+Windows, Linux) seulement si la variable de dépôt `API_BASE_URL` (HTTPS) est définie, GitHub
+Release avec les notes de la version (`cliff.toml`). Plus tard : builds signés, macOS et iOS,
+stores via fastlane.
 
 ## Protection des branches
 
@@ -60,11 +63,11 @@ modifiés (`dorny/paths-filter`), appelle seulement les workflows concernés, pu
 ## État de mise en place
 
 En place : `repo.yml`, `app.yml`, `server.yml` (dont la conformité au contrat
-`docs/api/openapi.json` et l'image Docker), Dependabot (`.github/dependabot.yml`), hooks `lefthook.yml`.
+`docs/api/openapi.json` et l'image Docker), `release.yml` (publication minimale), Dependabot (`.github/dependabot.yml`), hooks
+`lefthook.yml`.
 Décisions : [ADR 0002](../adr/0002-ci-workflows-reutilisables.md).
 
 À ajouter avec la fonctionnalité qui les rend utiles :
 
 - tests golden et E2E dans `app.yml` (dès les premiers composants et scénarios de recette) ;
-- `contract.yml` (dès l'intégration de `ytmusicapi`) ;
-- `release.yml` (avant la première `release/X.Y.Z`).
+- `contract.yml` (dès l'intégration de `ytmusicapi`).
