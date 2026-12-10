@@ -175,3 +175,30 @@ confirmation reçoit le focus, ses deux boutons sont annoncés, Échap ou un app
 l'extérieur l'annule.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-AUTH-006 — Changement de compte : les données d'un compte invisibles depuis l'autre
+
+Priorité : critique | Plateformes : Android, iOS, Windows, macOS, Linux (pas le web en 0.2) | Test auto : app/test/features/auth/infrastructure/native_space_database_opener_test.dart, app/test/features/auth/infrastructure/secure_account_spaces_test.dart, app/test/features/auth/presentation/space_providers_test.dart
+
+Préconditions : deux comptes YouTube (A et B), aucun compte connecté.
+
+Étapes :
+
+1. Se connecter avec A, puis fermer l'app.
+2. Ouvrir le dossier privé de l'app (Windows : `%APPDATA%\io.github.bertaudnathan\ytmusic_client`).
+3. Relancer l'app, se déconnecter, se connecter avec B.
+4. Se déconnecter, se reconnecter avec A.
+
+Résultat attendu :
+
+- Étape 2 : un dossier `spaces\<64 caractères hexadécimaux>\space.sqlite` ; aucun nom de
+  dossier ni de fichier ne contient l'identifiant de chaîne, le nom ou l'adresse e-mail de A.
+  Le fichier ne commence pas par `SQLite format 3` et ne s'ouvre pas dans un outil SQLite
+  ordinaire (chiffré).
+- Étape 3 : un second dossier, différent, apparaît pour B.
+- Étape 4 : A retrouve son dossier (aucun nouveau dossier n'est créé).
+- En 0.2, l'espace ne contient encore que la date de dernière ouverture : l'isolement de
+  l'historique et des téléchargements sera vérifié par ce scénario dès qu'ils existeront
+  (0.3 et suivantes).
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
