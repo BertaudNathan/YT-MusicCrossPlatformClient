@@ -13,6 +13,8 @@ ajouté ici dans la PR qui l'introduit ([CLAUDE.md](../CLAUDE.md) §4).
 | **ConnectivityStatus** | Accès réel au serveur, confirmé par une sonde, et pas seulement présence d'un réseau. |
 | **Download** | Titre téléchargé et chiffré, lisible uniquement par l'app, rattaché à un `AccountSpace`. |
 | **Library** | Bibliothèque du compte : playlists, albums, artistes et titres aimés. |
+| **SpaceId** | Identifiant d'un `AccountSpace` : HMAC-SHA256 de l'identifiant de chaîne avec un sel propre à l'appareil ; nom du dossier de l'espace, ne révèle pas le compte. |
+| **SpaceKey** | Clé de 256 bits qui chiffre la base d'un `AccountSpace`, gardée dans le stockage sécurisé du système. |
 | **ListeningEvent** | Une écoute enregistrée localement : titre, artistes, début, durée réellement écoutée. Aucune donnée d'appareil, de lieu ou de compte. |
 | **PendingChange** | Modification faite localement et en attente d'envoi au serveur (outbox). Idempotente. |
 | **PlaybackSession** | Lecture en cours : titre, position, état, file d'attente. Synchronisable entre appareils. |

@@ -39,7 +39,12 @@ déclaration d'accessibilité sont publics.
   d'écoute, statistiques, bibliothèque en cache, outbox) + dossier de téléchargements dédié,
   chiffrés avec une clé propre à l'espace (`SpaceKey`, 256 bits, en stockage sécurisé).
 - Identifiant d'espace = `HMAC-SHA256(sel aléatoire de l'appareil, identifiant stable du
-  compte Google)` : aucun identifiant de compte ni email n'est écrit en clair sur le disque.
+  compte Google)` : aucun identifiant de compte ni email n'est écrit en clair sur le disque
+  (bases, dossiers, noms de fichiers). Le stockage sécurisé du système, chiffré, garde le
+  compte connecté, le sel et les clés ([ADR 0006](../adr/0006-espaces-locaux-chiffres-par-compte.md)).
+- Base d'espace : `drift` sur SQLite3MultipleCiphers, ouverte quand la session est
+  `Authenticated`, fermée dès qu'elle ne l'est plus ; jamais ouverte si la bibliothèque
+  chargée ne chiffre pas. Web : pas de base d'espace en 0.2.
 - **Déconnexion** : révocation du jeton chez Google si en ligne, suppression des jetons,
   verrouillage de l'espace. Historique, statistiques, rétrospective et téléchargements sont
   **conservés** et retrouvés à la reconnexion du même compte. Les données d'un espace ne sont
