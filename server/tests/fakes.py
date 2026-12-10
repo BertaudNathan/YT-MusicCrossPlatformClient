@@ -1,6 +1,7 @@
 """Doubles partagés par les tests de l'API et du contrat."""
 
-from ytmusic_server.domain.account import AccountLookup
+from ytmusic_server.domain.account import AccountLookup, TokenAccepted, TokenCheck, TokenRejected
+from ytmusic_server.domain.catalog import SearchFilter, SearchQuery, SearchResults
 from ytmusic_server.domain.oauth import (
     DeviceAuthorization,
     OAuthUnavailableError,
@@ -70,3 +71,33 @@ class FakeDirectory:
 class FakeVersionProvider:
     def current_version(self) -> SemanticVersion:
         return SemanticVersion.parse("0.9.1")
+
+
+class FakeCatalog:
+    """Catalogue factice : renvoie `outcome`, ou lève si `outcome` vaut None."""
+
+    def __init__(self, outcome: SearchResults | None = None) -> None:
+        self._outcome = outcome
+        self.searches: list[tuple[str, SearchFilter, str]] = []
+
+    def search(
+        self, query: SearchQuery, search_filter: SearchFilter, language: str
+    ) -> SearchResults:
+        self.searches.append((query.text, search_filter, language))
+        if self._outcome is None:
+            raise OAuthUnavailableError("YouTube Music unreachable")
+        return self._outcome
+
+
+class FakeVerifier:
+    """Vérificateur de jeton factice : accepte, refuse, ou lève si `accepted` vaut None."""
+
+    def __init__(self, *, accepted: bool | None = True) -> None:
+        self._accepted = accepted
+        self.tokens: list[str] = []
+
+    def verify(self, access_token: str) -> TokenCheck:
+        self.tokens.append(access_token)
+        if self._accepted is None:
+            raise OAuthUnavailableError("Google unreachable")
+        return TokenAccepted() if self._accepted else TokenRejected()

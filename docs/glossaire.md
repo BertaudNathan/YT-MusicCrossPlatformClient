@@ -10,6 +10,7 @@ ajouté ici dans la PR qui l'introduit ([CLAUDE.md](../CLAUDE.md) §4).
 | **Album** | Ensemble de titres publié par un ou plusieurs artistes. |
 | **Artist** | Artiste ou groupe crédité sur des titres. |
 | **AuthState** | État de connexion : `Unknown`, `Unauthenticated`, `Authenticated`, `SessionExpired`. |
+| **Catalog** | Catalogue public de YouTube Music (titres, clips, albums, artistes, playlists), consulté sans compte (ADR 0010). |
 | **ConnectivityStatus** | Accès réel au serveur, confirmé par une sonde, et pas seulement présence d'un réseau. |
 | **Download** | Titre téléchargé et chiffré, lisible uniquement par l'app, rattaché à un `AccountSpace`. |
 | **Library** | Bibliothèque du compte : playlists, albums, artistes et titres aimés. |
@@ -21,6 +22,8 @@ ajouté ici dans la PR qui l'introduit ([CLAUDE.md](../CLAUDE.md) §4).
 | **Playlist** | Liste ordonnée de titres créée par un utilisateur ou par YouTube. |
 | **QualifiedPlay** | Écoute qui compte : au moins 30 s écoutées, ou le titre entier s'il dure moins. Seules celles-ci sont envoyées à YouTube et comptent dans les tops de titres. |
 | **Queue** | File d'attente de lecture. |
+| **SearchQuery** | Texte recherché, validé : 1 à 200 caractères visibles, sans caractère de contrôle. Jamais journalisé. |
+| **SearchResult** | Résultat d'une recherche dans le `Catalog` : titre ou clip, album, artiste ou playlist, dans l'ordre de pertinence de YouTube Music. |
 | **Retrospective** | « Mon année en musique » : minutes écoutées, top 5 artistes, top 5 titres, calculés sur l'appareil. |
 | **StatsKey** | Clé aléatoire de 256 bits qui chiffre le coffre de statistiques ; ne transite jamais par le serveur. |
 | **SyncState** | État de synchronisation des données locales avec le serveur (à jour, en attente, en échec). |

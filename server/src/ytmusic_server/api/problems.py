@@ -102,15 +102,15 @@ async def http_error_handler(request: Request, error: Exception) -> JSONResponse
 
 
 async def validation_error_handler(request: Request, error: Exception) -> JSONResponse:
-    """422 : champs refusés, désignés par un pointeur JSON, sans les valeurs reçues."""
+    """422 : champs ou paramètres refusés, nommés sans les valeurs reçues."""
     assert isinstance(error, RequestValidationError)  # noqa: S101
     errors = [
-        {"pointer": _pointer(item.get("loc", ())), "detail": str(item.get("msg", "Invalid"))}
+        _field_error(item.get("loc", ()), str(item.get("msg", "Invalid")))
         for item in error.errors()
     ]
     return problem_response(
         ProblemCode.INVALID_REQUEST,
-        detail="The request body does not match the contract.",
+        detail="The request does not match the contract.",
         errors=errors or [{"pointer": "#", "detail": "Invalid request"}],
     )
 
@@ -119,6 +119,16 @@ async def unexpected_error_handler(request: Request, error: Exception) -> JSONRe
     """Bogue : 500 sans détail ; seul le type d'exception est journalisé."""
     logger.error("Unexpected error: %s", type(error).__name__)
     return problem_response(ProblemCode.INTERNAL_ERROR)
+
+
+_PARAMETER_PLACES: Final = ("query", "header", "path", "cookie")
+
+
+def _field_error(location: Sequence[object], detail: str) -> dict[str, str]:
+    """Paramètre désigné par son nom ; champ du corps par un pointeur JSON."""
+    if len(location) > 1 and location[0] in _PARAMETER_PLACES:
+        return {"parameter": str(location[1]), "detail": detail}
+    return {"pointer": _pointer(location), "detail": detail}
 
 
 def _pointer(location: Sequence[object]) -> str:

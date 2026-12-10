@@ -25,12 +25,15 @@ réponses portent `Cache-Control: no-store`.
 
 ## invalid_request
 
-**422.** Le corps de la requête est absent, n'est pas du JSON, ou ne respecte pas le contrat
-(champ manquant, inconnu, trop long, caractères refusés). La liste `errors` désigne chaque
-champ refusé par un pointeur JSON ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)) :
+**422.** Le corps ou un paramètre de la requête est absent, n'est pas du JSON, ou ne respecte
+pas le contrat (champ manquant, inconnu, trop long, caractères refusés). La liste `errors`
+désigne chaque champ du corps refusé par un pointeur JSON
+([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)), et chaque paramètre de requête ou
+d'en-tête par son nom :
 
 ```json
 { "errors": [{ "pointer": "#/deviceCode", "detail": "Field required" }] }
+{ "errors": [{ "parameter": "q", "detail": "Field required" }] }
 ```
 
 Les valeurs reçues ne sont jamais recopiées. Côté app : erreur de programmation, à corriger.
