@@ -51,7 +51,7 @@ au-delà de 30 jours ([ADR 0005](../docs/adr/0005-journal-acces-serveur-conforme
 | Méthode | Chemin | Réponse |
 |---|---|---|
 | GET | `/v1/health` | `{"status": "ok"}` |
-| GET | `/v1/info` | `{"version": "0.1.0", "apiVersion": "v1"}` |
+| GET | `/v1/info` | `{"version": "0.2.0", "apiVersion": "v1"}` |
 | POST | `/v1/auth/device-code` | code à afficher : `deviceCode`, `userCode`, `verificationUrl`, `expiresIn`, `interval` |
 | POST | `/v1/auth/token` | corps `{"deviceCode"}` → `{"status": "pending" \| "slow_down" \| "denied" \| "expired" \| "granted", "tokens"}` |
 | POST | `/v1/auth/refresh` | corps `{"refreshToken"}` → nouveaux jetons, ou 401 `refresh_rejected` |
