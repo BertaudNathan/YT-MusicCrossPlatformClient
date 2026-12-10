@@ -277,5 +277,54 @@
   "commonCancel": "Cancel",
   "@commonCancel": {
     "description": "Generic button that closes a dialog without doing anything."
+  },
+  "signOutEraseLabel": "Also delete my data from this device",
+  "@signOutEraseLabel": {
+    "description": "Checkbox of the sign-out dialog, unchecked by default, that also erases the account's local space."
+  },
+  "signOutEraseDetail": "{size} used. This account's history, statistics and downloads on this device will be permanently deleted.",
+  "@signOutEraseDetail": {
+    "description": "Under the erase checkbox of the sign-out dialog. {size} is a formatted size such as 12.5 MB.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "byteSizeBytes": "{size} B",
+  "@byteSizeBytes": {
+    "description": "A size in bytes. {size} is a formatted number.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "byteSizeKilobytes": "{size} kB",
+  "@byteSizeKilobytes": {
+    "description": "A size in kilobytes (1,000 bytes). {size} is a formatted number such as 12.5.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "byteSizeMegabytes": "{size} MB",
+  "@byteSizeMegabytes": {
+    "description": "A size in megabytes (1,000,000 bytes). {size} is a formatted number such as 12.5.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "byteSizeGigabytes": "{size} GB",
+  "@byteSizeGigabytes": {
+    "description": "A size in gigabytes (10^9 bytes). {size} is a formatted number such as 1.2.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
   }
 }

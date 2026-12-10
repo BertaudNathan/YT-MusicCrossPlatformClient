@@ -24,6 +24,16 @@ final class SecureAccountSpaces implements AccountSpaces {
   static String _keyName(SpaceId id) => 'spaces.key.v1.${id.value}';
 
   @override
+  Future<Result<SpaceId, SpaceFailure>> forget(SpaceId id) async {
+    try {
+      await _storage.delete(key: _keyName(id));
+      return Success(id);
+    } on Exception {
+      return const Err(SpaceFailure.storage);
+    }
+  }
+
+  @override
   Future<Result<AccountSpace, SpaceFailure>> spaceOf(AccountId account) async {
     try {
       final salt = await _readOrCreate(_saltName);

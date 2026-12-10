@@ -50,7 +50,9 @@ déclaration d'accessibilité sont publics.
   **conservés** et retrouvés à la reconnexion du même compte. Les données d'un espace ne sont
   jamais accessibles depuis un autre compte (testé).
 - L'écran de déconnexion propose une case **« Supprimer aussi mes données de cet appareil »**,
-  décochée par défaut, avec la taille occupée (droit à l'effacement).
+  décochée par défaut, avec la taille occupée (droit à l'effacement). Cochée : la base de
+  l'espace est fermée, sa clé effacée (données illisibles même si un fichier résiste), puis
+  son dossier supprimé. Pas de case sur le web en 0.2 (aucune donnée d'espace).
 - Paramètres → Stockage : liste des espaces verrouillés présents sur l'appareil, affichés
   **sans identité** (« Autre session — dernière utilisation : `<date>` — `<taille>` ») et
   supprimables pour libérer de la place.

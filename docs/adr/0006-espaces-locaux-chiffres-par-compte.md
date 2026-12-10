@@ -76,4 +76,7 @@ stockage sécurisé et donc les clés ([cahier des charges §6.1](../cahier-des-
 - Les tests unitaires utilisent la même bibliothèque `sqlite3mc` que l'app (build hook) : le
   chiffrement est vérifié sur un vrai fichier.
 - Effacer une clé rend sa base illisible : la suppression d'un espace efface d'abord la clé,
-  puis le dossier.
+  puis le dossier. La base est fermée avant (fermeture idempotente : la déconnexion la
+  ferme aussi). Un échec n'interrompt pas la déconnexion et n'est pas signalé en 0.2 : un
+  dossier restant après l'oubli de la clé est illisible, et la liste des espaces
+  (US-PRIVACY-07) permettra de le supprimer.

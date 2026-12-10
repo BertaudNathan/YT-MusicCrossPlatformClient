@@ -24,6 +24,13 @@ class SpaceDatabase extends _$SpaceDatabase {
   @override
   int get schemaVersion => 1;
 
+  Future<void>? _closing;
+
+  /// Ferme la base une seule fois, quel que soit le nombre d'appels :
+  /// l'effacement d'un espace et sa fermeture à la déconnexion se croisent.
+  @override
+  Future<void> close() => _closing ??= super.close();
+
   /// Note l'ouverture de l'espace à [now] : première écriture, qui confirme
   /// aussi que la clé ouvre bien la base.
   Future<void> markOpened(DateTime now) =>

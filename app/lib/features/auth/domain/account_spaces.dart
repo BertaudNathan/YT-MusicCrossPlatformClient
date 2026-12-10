@@ -8,4 +8,8 @@ abstract interface class AccountSpaces {
   /// Espace du compte [account] : le même à chaque connexion de ce compte,
   /// créé au premier besoin, distinct de celui de tout autre compte.
   Future<Result<AccountSpace, SpaceFailure>> spaceOf(AccountId account);
+
+  /// Efface la clé de l'espace [id] : sa base devient illisible pour toujours,
+  /// même si ses fichiers restent un temps sur le disque.
+  Future<Result<SpaceId, SpaceFailure>> forget(SpaceId id);
 }

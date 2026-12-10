@@ -472,6 +472,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get commonCancel;
+
+  /// Checkbox of the sign-out dialog, unchecked by default, that also erases the account's local space.
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete my data from this device'**
+  String get signOutEraseLabel;
+
+  /// Under the erase checkbox of the sign-out dialog. {size} is a formatted size such as 12.5 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} used. This account\'s history, statistics and downloads on this device will be permanently deleted.'**
+  String signOutEraseDetail(String size);
+
+  /// A size in bytes. {size} is a formatted number.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} B'**
+  String byteSizeBytes(String size);
+
+  /// A size in kilobytes (1,000 bytes). {size} is a formatted number such as 12.5.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} kB'**
+  String byteSizeKilobytes(String size);
+
+  /// A size in megabytes (1,000,000 bytes). {size} is a formatted number such as 12.5.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String byteSizeMegabytes(String size);
+
+  /// A size in gigabytes (10^9 bytes). {size} is a formatted number such as 1.2.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} GB'**
+  String byteSizeGigabytes(String size);
 }
 
 class _AppLocalizationsDelegate

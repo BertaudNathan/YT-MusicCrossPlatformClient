@@ -36,6 +36,17 @@ final class _BrokenStorage extends FlutterSecureStorage {
     AppleOptions? mOptions,
     WindowsOptions? wOptions,
   }) => throw Exception('locked');
+
+  @override
+  Future<void> delete({
+    required String key,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) => throw Exception('locked');
 }
 
 void main() {
@@ -124,6 +135,36 @@ void main() {
       );
 
       expect(failure, SpaceFailure.storage);
+    });
+
+    test('should forget the key, so the old data can never be read', () async {
+      final before = await _spaceOf(_lea);
+
+      final forgotten = await const SecureAccountSpaces(FlutterSecureStorage())
+          .forget(before.id);
+
+      expect(forgotten.fold((id) => id, (_) => null), before.id);
+      final after = await _spaceOf(_lea);
+      expect(after.id, before.id);
+      expect(after.key, isNot(before.key));
+    });
+
+    test("should keep the other accounts' keys when forgetting one", () async {
+      final lea = await _spaceOf(_lea);
+      final sam = await _spaceOf(_sam);
+
+      await const SecureAccountSpaces(FlutterSecureStorage()).forget(lea.id);
+
+      expect(await _spaceOf(_sam), sam);
+    });
+
+    test('should report a storage failure when it cannot forget', () async {
+      final lea = await _spaceOf(_lea);
+
+      final result = await const SecureAccountSpaces(_BrokenStorage())
+          .forget(lea.id);
+
+      expect(result.fold((_) => null, (f) => f), SpaceFailure.storage);
     });
   });
 }

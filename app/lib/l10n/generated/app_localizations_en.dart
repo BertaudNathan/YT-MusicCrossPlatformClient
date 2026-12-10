@@ -235,4 +235,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonCancel => 'Cancel';
+
+  @override
+  String get signOutEraseLabel => 'Also delete my data from this device';
+
+  @override
+  String signOutEraseDetail(String size) {
+    return '$size used. This account\'s history, statistics and downloads on this device will be permanently deleted.';
+  }
+
+  @override
+  String byteSizeBytes(String size) {
+    return '$size B';
+  }
+
+  @override
+  String byteSizeKilobytes(String size) {
+    return '$size kB';
+  }
+
+  @override
+  String byteSizeMegabytes(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String byteSizeGigabytes(String size) {
+    return '$size GB';
+  }
 }

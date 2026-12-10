@@ -167,12 +167,46 @@ Résultat attendu :
 - Étape 4 : l'app s'ouvre sur l'écran d'accueil public, sans session.
 - Étape 5 : la déconnexion hors-ligne est immédiate et la relance ne rouvre pas la session ;
   l'accès peut alors être retiré depuis le compte Google (étape 3).
-- Aucune donnée locale à conserver ou supprimer en 0.2 : la case « Supprimer aussi mes
-  données de cet appareil » arrive avec les espaces locaux (US-AUTH-07, REC-AUTH-008).
+- La case « Supprimer aussi mes données de cet appareil » reste décochée : les données
+  locales sont conservées (effacement : REC-AUTH-008).
 
 Critères d'accessibilité : le bouton est annoncé « Se déconnecter » ; la boîte de
 confirmation reçoit le focus, ses deux boutons sont annoncés, Échap ou un appui à
 l'extérieur l'annule.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-AUTH-008 — Déconnexion en supprimant les données de l'appareil
+
+Priorité : critique | Plateformes : Android, iOS, Windows, macOS, Linux (pas le web en 0.2) | Test auto : app/test/features/auth/presentation/auth_controller_test.dart, app/test/features/auth/application/erase_account_space_test.dart, app/test/features/home/presentation/home_page_test.dart
+
+Préconditions : un compte connecté (REC-AUTH-002) ; le dossier de son espace repéré
+(REC-AUTH-006, étape 2).
+
+Étapes :
+
+1. Appuyer sur « Se déconnecter ».
+2. Lire la boîte de confirmation, puis appuyer sur Annuler.
+3. Appuyer de nouveau sur « Se déconnecter », cocher « Supprimer aussi mes données de cet
+   appareil », puis confirmer.
+4. Ouvrir le dossier privé de l'app.
+5. Se reconnecter avec le même compte.
+
+Résultat attendu :
+
+- Étape 2 : la case est décochée par défaut et indique la place occupée (ex. « 12,3 ko
+  occupés ») et ce qui sera supprimé ; Annuler ne supprime rien.
+- Étape 3 : l'app revient à l'écran d'accueil public, comme pour une déconnexion simple
+  (REC-AUTH-009).
+- Étape 4 : le dossier `spaces\<SpaceId>` du compte a disparu ; ceux des autres comptes
+  sont intacts.
+- Étape 5 : l'espace repart de zéro (nouvelle clé, même dossier recréé) ; en 0.2, il ne
+  contient que la date d'ouverture. Dès la 0.3, l'historique et les téléchargements effacés
+  ne reviennent pas.
+- Web (0.2) : la case n'est pas proposée, aucune donnée d'espace n'y étant gardée.
+
+Critères d'accessibilité : la case est annoncée avec son libellé et la taille, son état
+(cochée ou non) est annoncé, sa zone d'appui fait au moins 48 dp.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
 
