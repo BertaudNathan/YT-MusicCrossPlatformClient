@@ -1,0 +1,56 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ytmusic_client/core/domain/result.dart';
+import 'package:ytmusic_client/features/search/domain/catalog_search.dart';
+import 'package:ytmusic_client/features/search/domain/search_failure.dart';
+import 'package:ytmusic_client/features/search/domain/search_filter.dart';
+import 'package:ytmusic_client/features/search/domain/search_query.dart';
+import 'package:ytmusic_client/features/search/domain/search_result.dart';
+import 'package:ytmusic_client/features/search/infrastructure/memory_recent_searches.dart';
+import 'package:ytmusic_client/features/search/presentation/search_controller.dart';
+import 'package:ytmusic_client/features/search/presentation/search_providers.dart';
+
+import '../application/search_fakes.dart';
+
+/// Catalogue qui ne répond qu'à la demande, pour croiser deux recherches.
+/// Catalogue qui répond quand le test le décide.
+final class SlowCatalog implements CatalogSearch {
+  final pending = <Completer<Result<List<SearchResult>, SearchFailure>>>[];
+
+  @override
+  Future<Result<List<SearchResult>, SearchFailure>> search(
+    SearchQuery query,
+    SearchFilter filter, {
+    required String languageCode,
+  }) {
+    final answer = Completer<Result<List<SearchResult>, SearchFailure>>();
+    pending.add(answer);
+    return answer.future;
+  }
+}
+
+/// Contrôleur de recherche branché sur des doubles.
+final class SearchHarness {
+  new({CatalogSearch? catalog}) : catalog = catalog ?? FakeCatalogSearch() {
+    container = ProviderContainer(
+      overrides: [
+        catalogSearchProvider.overrideWithValue(this.catalog),
+        recentSearchesProvider.overrideWithValue(recent),
+        searchDebounceProvider.overrideWithValue(Duration.zero),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(searchControllerProvider, (_, _) {});
+  }
+
+  final CatalogSearch catalog;
+  final recent = MemoryRecentSearches();
+  late final ProviderContainer container;
+
+  SearchController get controller =>
+      container.read(searchControllerProvider.notifier);
+
+  SearchState get state => container.read(searchControllerProvider);
+}

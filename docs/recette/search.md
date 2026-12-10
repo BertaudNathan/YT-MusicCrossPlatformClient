@@ -1,0 +1,106 @@
+# Cahier de recette — Recherche
+
+Scénarios de US-SEARCH-01 ([cahier des charges](../cahier-des-charges.md)). Format :
+[tests.md](../conventions/tests.md).
+
+## REC-SEARCH-001 — Rechercher et entendre le nombre de résultats
+
+Priorité : critique | Plateformes : toutes | Test auto : app/test/features/search/presentation/search_page_test.dart (test widget ; E2E `integration_test` à venir)
+
+Préconditions : utilisateur connecté, réseau disponible, lecteur d'écran actif (TalkBack,
+VoiceOver ou NVDA).
+
+Étapes :
+
+1. Sur l'accueil, activer le bouton « Rechercher ».
+2. Saisir « daft punk » sans valider.
+3. Valider (Entrée, ou « Rechercher » du clavier).
+
+Résultat attendu :
+
+- Étape 1 : la page de recherche s'ouvre, le champ a le focus.
+- Étape 2 : les résultats se mettent à jour pendant la saisie, dès une pause de 100 ms ; un
+  indicateur « Recherche en cours » apparaît, puis la liste des résultats, précédée de leur
+  nombre (« 20 résultats »), que le lecteur d'écran annonce. Rien n'est ajouté aux recherches
+  récentes.
+- Étape 3 : « daft punk » rejoint les recherches récentes.
+- Pendant chaque nouvelle recherche, les résultats de la précédente restent affichés sous une
+  barre de chargement (annoncée « Recherche en cours »), sans décaler la liste.
+- Effacer le texte ramène aux recherches récentes.
+- Chaque résultat montre sa pochette, son titre et une ligne de détails : genre (Titre, Clip,
+  Album, Artiste, Playlist), artistes, puis durée, année ou auteur. Un résultat explicite
+  porte l'icône « Explicite », lue par le lecteur d'écran.
+- Aucune recherche ne trouve rien : « Aucun résultat » est affiché et annoncé, avec un conseil.
+
+Critères d'accessibilité : chaque résultat est lu d'un seul tenant ; le texte agrandi à 200 %
+reste lisible (titres sur deux lignes au plus).
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-SEARCH-002 — Filtrer les résultats
+
+Priorité : haute | Plateformes : toutes | Test auto : app/test/features/search/presentation/search_page_test.dart
+
+Préconditions : une recherche « daft punk » affichée.
+
+Étapes :
+
+1. Choisir le filtre « Albums ».
+2. Choisir « Tout ».
+
+Résultat attendu :
+
+- Étape 1 : la recherche est relancée ; seuls des albums s'affichent ; le filtre est annoncé
+  « sélectionné ».
+- Étape 2 : les résultats de tous genres reviennent.
+- Les filtres restent utilisables au clavier (Tab, Espace) et font au moins 48 dp de haut.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-SEARCH-003 — Recherches récentes gardées sur l'appareil et effaçables
+
+Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux (web : le temps de la session) | Test auto : app/test/features/search/ (stockage, page)
+
+Préconditions : compte A connecté ; aucune recherche récente.
+
+Étapes :
+
+1. Rechercher « daft punk », puis « stromae ». Revenir à l'accueil, rouvrir la recherche.
+2. Fermer et relancer l'app, rouvrir la recherche.
+3. Toucher « daft punk » dans les recherches récentes.
+4. Retirer « stromae » avec son bouton, puis « Tout effacer ».
+5. Rechercher « angèle » ; se déconnecter, se connecter avec un compte B, ouvrir la recherche.
+
+Résultat attendu :
+
+- Étapes 1 et 2 : « Recherches récentes » liste « stromae » puis « daft punk ».
+- Étape 3 : « daft punk » remplit le champ ; ses résultats s'affichent aussitôt, repris du
+  cache sans réseau tant qu'ils ont moins de 30 minutes (mode avion pour le vérifier), puis
+  redemandés au serveur au-delà.
+- Étape 4 : les recherches disparaissent ; la page invite à chercher et rappelle que les
+  recherches récentes restent sur l'appareil.
+- Étape 5 : le compte B ne voit pas « angèle » (espace local chiffré propre au compte,
+  ADR 0006). Reconnecté, le compte A la retrouve, sauf s'il a supprimé ses données à la
+  déconnexion.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-SEARCH-004 — Recherche sans réseau
+
+Priorité : haute | Plateformes : toutes | Test auto : app/test/features/search/presentation/search_page_test.dart
+
+Préconditions : utilisateur connecté, mode avion.
+
+Étapes :
+
+1. Ouvrir la recherche et chercher « daft punk ».
+2. Rétablir le réseau, puis activer « Réessayer ».
+
+Résultat attendu :
+
+- Étape 1 : pas de plantage ni d'attente sans fin : « Vous êtes hors connexion. La recherche
+  dans le catalogue nécessite une connexion. » s'affiche ; « daft punk » rejoint les
+  recherches récentes.
+- Étape 2 : les résultats s'affichent.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur

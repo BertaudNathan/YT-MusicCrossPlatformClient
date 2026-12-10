@@ -1,0 +1,52 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/state_message.dart';
+import 'package:ytmusic_client/core/ui/l10n_extension.dart';
+import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
+import 'package:ytmusic_client/features/search/domain/search_result.dart';
+import 'package:ytmusic_client/features/search/presentation/search_result_tile.dart';
+
+/// Résultats d'une recherche, précédés de leur nombre (titre de la liste,
+/// annoncé par la page au lecteur d'écran).
+class SearchResultsView extends StatelessWidget {
+  const new({required this.results, super.key});
+
+  final List<SearchResult> results;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    if (results.isEmpty) {
+      return StateMessage(
+        icon: Icons.search_off,
+        message: l10n.searchResultCount(0),
+        detail: l10n.searchNoResultHint,
+      );
+    }
+    return ListView.builder(
+      itemCount: results.length + 1,
+      itemBuilder: (context, index) => index == 0
+          ? _ResultCount(count: results.length)
+          : SearchResultTile(result: results[index - 1]),
+    );
+  }
+}
+
+class _ResultCount extends StatelessWidget {
+  const new({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.all(AppSizes.spaceMd),
+      child: Semantics(
+        header: true,
+        child: Text(
+          context.l10n.searchResultCount(count),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+      ),
+    );
+  }
+}

@@ -12,6 +12,9 @@ abstract final class AppRoutes {
   /// Accueil du contenu, réservé aux comptes connectés.
   static const home = '/home';
 
+  /// Recherche dans le catalogue (US-SEARCH-01), pour les comptes connectés.
+  static const search = '/search';
+
   /// Politique de confidentialité (US-PRIVACY-06).
   static const privacyPolicy = '/legal/privacy';
 

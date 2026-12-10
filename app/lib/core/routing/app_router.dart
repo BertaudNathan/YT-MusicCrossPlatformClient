@@ -12,6 +12,7 @@ import 'package:ytmusic_client/features/home/presentation/home_page.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_document.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_links.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_page.dart';
+import 'package:ytmusic_client/features/search/presentation/search_page.dart';
 
 /// Routeur de l'app. Toutes les routes passent par la garde centrale
 /// [authRedirect] (docs/conventions/auth.md) : aucune vérification dans les
@@ -75,7 +76,12 @@ List<RouteBase> _routes(
       onSignOut: actions.signOut,
       onSwitchAccount: actions.switchAccount,
       localDataSize: actions.localDataSize,
+      onSearch: () => context.push(AppRoutes.search),
     ),
+  ),
+  GoRoute(
+    path: AppRoutes.search,
+    builder: (context, state) => const SearchPage(),
   ),
   for (final document in LegalDocument.values) _legalRoute(document),
 ];

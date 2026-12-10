@@ -532,6 +532,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} will be signed out; its data stays on this device. A new code appears: on the Google page, pick the account or channel to use.'**
   String switchAccountConfirmMessage(String name);
+
+  /// Title of the search page.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchTitle;
+
+  /// Tooltip and screen reader label of the home page button that opens the search page.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchOpenButton;
+
+  /// Label of the search text field, telling what can be searched.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs, albums, artists, playlists'**
+  String get searchFieldLabel;
+
+  /// Tooltip of the button inside the search field that empties it.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the text'**
+  String get searchClearFieldButton;
+
+  /// Screen reader label of the row of filter chips under the search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind of results'**
+  String get searchFiltersLabel;
+
+  /// Filter chip: results of every kind.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get searchFilterAll;
+
+  /// Filter chip: only songs.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs'**
+  String get searchFilterSongs;
+
+  /// Filter chip: only music videos.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get searchFilterVideos;
+
+  /// Filter chip: only albums and singles.
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get searchFilterAlbums;
+
+  /// Filter chip: only artists.
+  ///
+  /// In en, this message translates to:
+  /// **'Artists'**
+  String get searchFilterArtists;
+
+  /// Filter chip: only playlists.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlists'**
+  String get searchFilterPlaylists;
+
+  /// Screen reader label of the progress indicator shown while searching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching'**
+  String get searchLoadingLabel;
+
+  /// Hint shown when a search finds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the spelling or try another kind of results.'**
+  String get searchNoResultHint;
+
+  /// Kind of a search result: a song.
+  ///
+  /// In en, this message translates to:
+  /// **'Song'**
+  String get searchKindSong;
+
+  /// Kind of a search result: a music video.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get searchKindVideo;
+
+  /// Kind of a search result: an album or single.
+  ///
+  /// In en, this message translates to:
+  /// **'Album'**
+  String get searchKindAlbum;
+
+  /// Kind of a search result: an artist.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get searchKindArtist;
+
+  /// Kind of a search result: a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist'**
+  String get searchKindPlaylist;
+
+  /// Badge on a result with explicit lyrics, also read by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Explicit'**
+  String get searchExplicitLabel;
+
+  /// Heading of the list of recent searches.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get searchRecentTitle;
+
+  /// Button that erases every recent search from the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get searchRecentClearButton;
+
+  /// Shown on the search page before any search, when there is no recent search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for songs, albums, artists and playlists. Your recent searches stay on this device.'**
+  String get searchRecentEmpty;
+
+  /// Shown when the search fails because there is no connection.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Searching the catalogue needs a connection.'**
+  String get searchFailureOffline;
+
+  /// Shown when the server or YouTube Music is temporarily unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube Music isn\'t responding. Try again in a moment.'**
+  String get searchFailureUnavailable;
+
+  /// Shown when the search is refused because the session ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Sign in again to search.'**
+  String get searchFailureSignedOut;
+
+  /// Shown when the search fails for an unexpected reason.
+  ///
+  /// In en, this message translates to:
+  /// **'The search didn\'t work. Try again.'**
+  String get searchFailureUnexpected;
+
+  /// Button that runs the failed search again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get searchRetryButton;
+
+  /// Separator between the details of a search result (kind, artists, duration). Keep the spaces.
+  ///
+  /// In en, this message translates to:
+  /// **' · '**
+  String get searchDetailsSeparator;
+
+  /// Number of results of a search, shown above the list and announced to screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No results} =1{1 result} other{{count} results}}'**
+  String searchResultCount(int count);
+
+  /// Tooltip of the button that removes one recent search.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{query}” from recent searches'**
+  String searchRecentForgetButton(String query);
+
+  /// Duration of a song, minutes and two-digit seconds (e.g. 5:38).
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}:{seconds}'**
+  String searchTrackDuration(String minutes, String seconds);
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/home/presentation/home_account_actions.dart';
 
@@ -13,6 +14,7 @@ class HomePage extends StatelessWidget {
     required this.onSignOut,
     required this.onSwitchAccount,
     required this.localDataSize,
+    required this.onSearch,
     super.key,
   });
 
@@ -29,12 +31,20 @@ class HomePage extends StatelessWidget {
   /// l'appareil n'en garde pas.
   final Future<int?> Function() localDataSize;
 
+  /// Ouvre la recherche (US-SEARCH-01).
+  final VoidCallback onSearch;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: AccountTitle(accountName),
         actions: [
+          AppIconButton(
+            icon: Icons.search,
+            label: context.l10n.searchOpenButton,
+            onPressed: onSearch,
+          ),
           SwitchAccountButton(
             accountName: accountName,
             onSwitch: onSwitchAccount,

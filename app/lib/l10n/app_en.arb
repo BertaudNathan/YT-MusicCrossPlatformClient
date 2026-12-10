@@ -352,5 +352,151 @@
         "type": "String"
       }
     }
+  },
+  "searchTitle": "Search",
+  "@searchTitle": {
+    "description": "Title of the search page."
+  },
+  "searchOpenButton": "Search",
+  "@searchOpenButton": {
+    "description": "Tooltip and screen reader label of the home page button that opens the search page."
+  },
+  "searchFieldLabel": "Songs, albums, artists, playlists",
+  "@searchFieldLabel": {
+    "description": "Label of the search text field, telling what can be searched."
+  },
+  "searchClearFieldButton": "Clear the text",
+  "@searchClearFieldButton": {
+    "description": "Tooltip of the button inside the search field that empties it."
+  },
+  "searchFiltersLabel": "Kind of results",
+  "@searchFiltersLabel": {
+    "description": "Screen reader label of the row of filter chips under the search field."
+  },
+  "searchFilterAll": "All",
+  "@searchFilterAll": {
+    "description": "Filter chip: results of every kind."
+  },
+  "searchFilterSongs": "Songs",
+  "@searchFilterSongs": {
+    "description": "Filter chip: only songs."
+  },
+  "searchFilterVideos": "Videos",
+  "@searchFilterVideos": {
+    "description": "Filter chip: only music videos."
+  },
+  "searchFilterAlbums": "Albums",
+  "@searchFilterAlbums": {
+    "description": "Filter chip: only albums and singles."
+  },
+  "searchFilterArtists": "Artists",
+  "@searchFilterArtists": {
+    "description": "Filter chip: only artists."
+  },
+  "searchFilterPlaylists": "Playlists",
+  "@searchFilterPlaylists": {
+    "description": "Filter chip: only playlists."
+  },
+  "searchLoadingLabel": "Searching",
+  "@searchLoadingLabel": {
+    "description": "Screen reader label of the progress indicator shown while searching."
+  },
+  "searchNoResultHint": "Check the spelling or try another kind of results.",
+  "@searchNoResultHint": {
+    "description": "Hint shown when a search finds nothing."
+  },
+  "searchKindSong": "Song",
+  "@searchKindSong": {
+    "description": "Kind of a search result: a song."
+  },
+  "searchKindVideo": "Video",
+  "@searchKindVideo": {
+    "description": "Kind of a search result: a music video."
+  },
+  "searchKindAlbum": "Album",
+  "@searchKindAlbum": {
+    "description": "Kind of a search result: an album or single."
+  },
+  "searchKindArtist": "Artist",
+  "@searchKindArtist": {
+    "description": "Kind of a search result: an artist."
+  },
+  "searchKindPlaylist": "Playlist",
+  "@searchKindPlaylist": {
+    "description": "Kind of a search result: a playlist."
+  },
+  "searchExplicitLabel": "Explicit",
+  "@searchExplicitLabel": {
+    "description": "Badge on a result with explicit lyrics, also read by screen readers."
+  },
+  "searchRecentTitle": "Recent searches",
+  "@searchRecentTitle": {
+    "description": "Heading of the list of recent searches."
+  },
+  "searchRecentClearButton": "Clear all",
+  "@searchRecentClearButton": {
+    "description": "Button that erases every recent search from the device."
+  },
+  "searchRecentEmpty": "Search for songs, albums, artists and playlists. Your recent searches stay on this device.",
+  "@searchRecentEmpty": {
+    "description": "Shown on the search page before any search, when there is no recent search."
+  },
+  "searchFailureOffline": "You're offline. Searching the catalogue needs a connection.",
+  "@searchFailureOffline": {
+    "description": "Shown when the search fails because there is no connection."
+  },
+  "searchFailureUnavailable": "YouTube Music isn't responding. Try again in a moment.",
+  "@searchFailureUnavailable": {
+    "description": "Shown when the server or YouTube Music is temporarily unavailable."
+  },
+  "searchFailureSignedOut": "Your session has ended. Sign in again to search.",
+  "@searchFailureSignedOut": {
+    "description": "Shown when the search is refused because the session ended."
+  },
+  "searchFailureUnexpected": "The search didn't work. Try again.",
+  "@searchFailureUnexpected": {
+    "description": "Shown when the search fails for an unexpected reason."
+  },
+  "searchRetryButton": "Try again",
+  "@searchRetryButton": {
+    "description": "Button that runs the failed search again."
+  },
+  "searchDetailsSeparator": " · ",
+  "@searchDetailsSeparator": {
+    "description": "Separator between the details of a search result (kind, artists, duration). Keep the spaces."
+  },
+  "searchResultCount": "{count, plural, =0{No results} =1{1 result} other{{count} results}}",
+  "@searchResultCount": {
+    "description": "Number of results of a search, shown above the list and announced to screen readers.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "Number of results."
+      }
+    }
+  },
+  "searchRecentForgetButton": "Remove “{query}” from recent searches",
+  "@searchRecentForgetButton": {
+    "description": "Tooltip of the button that removes one recent search.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "description": "Text of the recent search, as typed by the user."
+      }
+    }
+  },
+  "searchTrackDuration": "{minutes}:{seconds}",
+  "@searchTrackDuration": {
+    "description": "Duration of a song, minutes and two-digit seconds (e.g. 5:38).",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "description": "Minutes, formatted for the locale."
+      },
+      "seconds": {
+        "type": "String",
+        "description": "Seconds on two digits, formatted for the locale."
+      }
+    }
   }
 }

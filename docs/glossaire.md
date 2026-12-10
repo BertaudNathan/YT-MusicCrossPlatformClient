@@ -22,6 +22,7 @@ ajouté ici dans la PR qui l'introduit ([CLAUDE.md](../CLAUDE.md) §4).
 | **Playlist** | Liste ordonnée de titres créée par un utilisateur ou par YouTube. |
 | **QualifiedPlay** | Écoute qui compte : au moins 30 s écoutées, ou le titre entier s'il dure moins. Seules celles-ci sont envoyées à YouTube et comptent dans les tops de titres. |
 | **Queue** | File d'attente de lecture. |
+| **RecentSearches** | Les 10 dernières recherches d'un compte, gardées dans son `AccountSpace` (texte seul), effaçables une à une ou toutes. |
 | **SearchQuery** | Texte recherché, validé : 1 à 200 caractères visibles, sans caractère de contrôle. Jamais journalisé. |
 | **SearchResult** | Résultat d'une recherche dans le `Catalog` : titre ou clip, album, artiste ou playlist, dans l'ordre de pertinence de YouTube Music. |
 | **Retrospective** | « Mon année en musique » : minutes écoutées, top 5 artistes, top 5 titres, calculés sur l'appareil. |
