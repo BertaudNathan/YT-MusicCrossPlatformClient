@@ -236,3 +236,39 @@ Résultat attendu :
   (0.3 et suivantes).
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-AUTH-010 — Changer de compte ou de chaîne (compte de marque)
+
+Priorité : haute | Plateformes : toutes | Test auto : app/test/core/routing/app_router_test.dart, app/test/features/home/presentation/home_page_test.dart (E2E impossible sans compte Google réel)
+
+Préconditions : serveur démarré (REC-AUTH-002) ; un compte Google avec au moins deux chaînes
+YouTube (sa chaîne personnelle et un compte de marque), déclaré « utilisateur test » ;
+connecté avec la chaîne personnelle.
+
+Étapes :
+
+1. Sur l'accueil, lire le titre de la barre.
+2. Appuyer sur « Changer de compte », puis sur Annuler.
+3. Appuyer de nouveau sur « Changer de compte », puis confirmer.
+4. Sur la page Google, saisir le nouveau code, choisir le même compte Google puis le compte
+   de marque, et accepter l'accès.
+5. Revenir dans l'app.
+6. Refaire les étapes 3 à 5 en choisissant la chaîne personnelle.
+
+Résultat attendu :
+
+- Étape 1 : le nom de la chaîne connectée ; le lecteur d'écran annonce « Connecté en tant que
+  <nom> ».
+- Étape 2 : la boîte « Changer de compte ? » nomme la chaîne et précise que ses données restent
+  sur l'appareil ; Annuler ne change rien.
+- Étape 3 : l'écran du code s'affiche directement, avec un nouveau code, et la page Google
+  s'ouvre ; l'accès précédent est révoqué (REC-AUTH-009, étape 3).
+- Étape 4 : Google propose le choix entre les chaînes du compte.
+- Étape 5 : l'accueil affiche le nom du compte de marque ; un nouvel espace local est créé
+  (REC-AUTH-006, étape 3).
+- Étape 6 : la chaîne personnelle retrouve son espace, aucun nouveau dossier n'est créé.
+
+Critères d'accessibilité : le bouton est annoncé « Changer de compte » ; la boîte de
+confirmation reçoit le focus et Échap l'annule.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur

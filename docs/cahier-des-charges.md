@@ -155,6 +155,9 @@ Critères d'acceptation :
   message explique que la première connexion exige le réseau (`REC-AUTH-002`, `REC-AUTH-003`).
 - **US-AUTH-02** : toute route non publique, y compris par lien profond, redirige vers la
   connexion, puis vers la route demandée une fois connecté (`REC-AUTH-001`).
+- **US-AUTH-04** : le compte Google ou le compte de marque se choisit sur la page Google
+  (le jeton est lié à une seule chaîne) ; l'accueil affiche la chaîne connectée et « Changer de
+  compte » déconnecte en gardant les données puis affiche un nouveau code (`REC-AUTH-010`).
 - **US-AUTH-05** : la case « Supprimer aussi mes données de cet appareil » est décochée par
   défaut et affiche la taille occupée ; sans elle, historique et téléchargements sont retrouvés
   à la reconnexion du même compte (`REC-AUTH-008`, `REC-OFFLINE-005`).

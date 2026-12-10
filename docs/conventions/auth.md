@@ -9,7 +9,11 @@ déclaration d'accessibilité sont publics.
 - Premier lancement : écran de connexion → flux OAuth « appareil » Google (code affiché dans
   l'app, saisi sur la page Google ouverte dans le navigateur système ; bouton « Copier le
   code » et ouverture automatique de la page) → sélection du compte si plusieurs comptes ou
-  comptes de marque → synchronisation initiale de la bibliothèque → accueil.
+  comptes de marque, **sur la page Google** (le jeton est lié à une seule chaîne) →
+  synchronisation initiale de la bibliothèque → accueil.
+- L'accueil affiche la chaîne connectée. **« Changer de compte »** : confirmation, puis
+  déconnexion qui garde les données (espace verrouillé, accès révoqué) et nouveau code, pour
+  choisir un autre compte ou une autre chaîne sur la page Google.
 - Le premier lancement **nécessite le réseau** : hors-ligne, l'écran de connexion l'explique
   et propose de réessayer.
 - Lancements suivants : session restaurée depuis `flutter_secure_storage`, sans réseau requis.
@@ -78,3 +82,4 @@ nouveau.
 - `REC-AUTH-007` session non validée depuis plus de 30 jours.
 - `REC-AUTH-008` déconnexion avec « Supprimer aussi mes données » cochée → espace supprimé.
 - `REC-AUTH-009` déconnexion : confirmation, jetons effacés, accès révoqué chez Google, y compris hors-ligne pour l'effacement.
+- `REC-AUTH-010` changer de compte : chaîne affichée, nouveau code, choix du compte de marque sur la page Google, données de chaque chaîne retrouvées.
