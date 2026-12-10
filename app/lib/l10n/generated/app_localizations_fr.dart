@@ -263,4 +263,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String byteSizeGigabytes(String size) {
     return '$size Go';
   }
+
+  @override
+  String homeSignedInAs(String name) {
+    return 'Connecté en tant que $name';
+  }
+
+  @override
+  String get switchAccountButton => 'Changer de compte';
+
+  @override
+  String get switchAccountConfirmTitle => 'Changer de compte ?';
+
+  @override
+  String switchAccountConfirmMessage(String name) {
+    return '$name sera déconnecté ; ses données restent sur cet appareil. Un nouveau code s\'affiche : sur la page Google, choisissez le compte ou la chaîne à utiliser.';
+  }
 }

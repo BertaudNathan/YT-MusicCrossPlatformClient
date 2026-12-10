@@ -326,5 +326,31 @@
         "type": "String"
       }
     }
+  },
+  "homeSignedInAs": "Signed in as {name}",
+  "@homeSignedInAs": {
+    "description": "Screen reader label of the signed-in channel shown in the home page bar. {name} is the YouTube channel name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "switchAccountButton": "Switch account",
+  "@switchAccountButton": {
+    "description": "Button (and its confirmation) that signs out, keeping local data, and shows a new sign-in code to pick another account or channel."
+  },
+  "switchAccountConfirmTitle": "Switch account?",
+  "@switchAccountConfirmTitle": {
+    "description": "Title of the dialog that confirms switching account."
+  },
+  "switchAccountConfirmMessage": "{name} will be signed out; its data stays on this device. A new code appears: on the Google page, pick the account or channel to use.",
+  "@switchAccountConfirmMessage": {
+    "description": "Body of the dialog that confirms switching account. {name} is the current YouTube channel name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

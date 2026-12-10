@@ -263,4 +263,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String byteSizeGigabytes(String size) {
     return '$size GB';
   }
+
+  @override
+  String homeSignedInAs(String name) {
+    return 'Signed in as $name';
+  }
+
+  @override
+  String get switchAccountButton => 'Switch account';
+
+  @override
+  String get switchAccountConfirmTitle => 'Switch account?';
+
+  @override
+  String switchAccountConfirmMessage(String name) {
+    return '$name will be signed out; its data stays on this device. A new code appears: on the Google page, pick the account or channel to use.';
+  }
 }

@@ -7,6 +7,7 @@ import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 /// Déconnexions demandées : `true` quand l'effacement des données est coché.
 final class _SignOuts {
   final asked = <bool>[];
+  int switches = 0;
 
   void call({required bool eraseLocalData}) => asked.add(eraseLocalData);
 }
@@ -23,7 +24,12 @@ Future<_SignOuts> _pump(
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: HomePage(onSignOut: signOuts.call, localDataSize: () async => size),
+      home: HomePage(
+        accountName: 'Léa Music',
+        onSignOut: signOuts.call,
+        onSwitchAccount: () => signOuts.switches++,
+        localDataSize: () async => size,
+      ),
     ),
   );
   return signOuts;
@@ -130,6 +136,53 @@ void main() {
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(textContrastGuideline));
       handle.dispose();
+    });
+  });
+
+  group('HomePage account', () {
+    testWidgets('should show which channel is signed in', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester);
+
+      expect(find.text('Léa Music'), findsOneWidget);
+      expect(find.bySemanticsLabel('Signed in as Léa Music'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('should switch account once confirmed', (tester) async {
+      final signOuts = await _pump(tester);
+
+      await tester.tap(find.byTooltip('Switch account'));
+      await tester.pumpAndSettle();
+      expect(find.text('Switch account?'), findsOneWidget);
+      expect(find.textContaining('Léa Music'), findsWidgets);
+      await tester.tap(find.widgetWithText(FilledButton, 'Switch account'));
+      await tester.pumpAndSettle();
+
+      expect(signOuts.switches, 1);
+      expect(signOuts.asked, isEmpty);
+    });
+
+    testWidgets('should stay on the same account when cancelled', (
+      tester,
+    ) async {
+      final signOuts = await _pump(tester);
+
+      await tester.tap(find.byTooltip('Switch account'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(signOuts.switches, 0);
+    });
+
+    testWidgets('should speak French to a French reader', (tester) async {
+      await _pump(tester, locale: const Locale('fr'));
+
+      await tester.tap(find.byTooltip('Changer de compte'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Changer de compte ?'), findsOneWidget);
     });
   });
 }
