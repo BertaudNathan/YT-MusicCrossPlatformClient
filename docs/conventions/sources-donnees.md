@@ -7,9 +7,10 @@ app/ (Flutter) ──HTTPS──► server/ (FastAPI)
    │                    ├─ ytmusicapi : catalogue (recherche anonyme, ADR 0010), paroles,
    │                    │               recommandations ; bibliothèque, likes, playlists
    │                    │               et historique : voie à choisir (ADR 0010)
+   │                    ├─ yt-dlp (+ Deno) : flux audio résolus et relayés par le serveur
+   │                    │               (`/v1/streams`, ADR 0011) ; les URL googlevideo
+   │                    │               sont liées à l'IP qui les demande
    │                    └─ WebSocket  : synchronisation temps réel entre appareils
-   ├─ youtube_explode_dart : URL de flux audio/vidéo, résolues sur l'appareil
-   │                         (les URL googlevideo sont liées à l'IP qui les demande)
    └─ LRCLIB : repli pour les paroles synchronisées
 ```
 
@@ -22,7 +23,8 @@ app/ (Flutter) ──HTTPS──► server/ (FastAPI)
   le catalogue public est interrogé **sans compte**, après vérification du jeton de
   l'utilisateur auprès de Google (`tokeninfo` : émis pour notre client, portée `youtube`).
   Les fonctions du compte passeront par une autre voie, à trancher avant le jalon 0.4.
-- Le décodage des flux casse régulièrement (changements YouTube) : il est couvert par des
+- La résolution des flux casse régulièrement (changements YouTube) : yt-dlp est tenu à jour
+  (Dependabot), et la résolution est couverte par des
   tests de contrat exécutés quotidiennement en CI, et toute erreur de lecture renvoie une
   `Failure` explicite, jamais un crash.
 - Cadre pédagogique, API non officielle : respecter les CGU dans la mesure du possible.

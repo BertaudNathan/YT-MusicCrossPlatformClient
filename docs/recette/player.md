@@ -1,0 +1,85 @@
+# Cahier de recette — Lecture
+
+Scénarios de US-PLAYER-01 ([cahier des charges](../cahier-des-charges.md),
+[ADR 0011](../adr/0011-lecture-relayee-par-le-serveur.md)). Format : [tests.md](../conventions/tests.md).
+
+## REC-PLAYER-001 — Lancer la lecture d'un titre depuis la recherche
+
+Priorité : critique | Plateformes : Windows, Android, iOS, macOS, Linux | Test auto : app/test/features/search/presentation/search_page_test.dart, app/test/features/player/ (tests widget ; E2E `integration_test/player/rec_player_001_test.dart` à venir)
+
+Préconditions : utilisateur connecté, réseau disponible, lecteur d'écran actif.
+
+Étapes :
+
+1. Rechercher « daft punk ».
+2. Toucher le titre « Instant Crush ».
+3. Revenir à l'accueil.
+
+Résultat attendu :
+
+- Étape 2 : le mini-lecteur apparaît sous la page avec la pochette, le titre et les
+  artistes ; un indicateur « Chargement du titre », puis la musique en moins de 10 secondes
+  (le serveur attend que YouTube serve le flux, ADR 0011) ; le lecteur d'écran annonce
+  « Lecture de Instant Crush ». La position avance.
+- La file contient les titres et clips des résultats, à partir de celui touché ; les albums,
+  artistes et playlists ne lancent rien pour l'instant.
+- Étape 3 : le mini-lecteur reste visible et la lecture continue.
+
+Critères d'accessibilité : chaque bouton du lecteur fait au moins 48 dp et porte un libellé
+(« Titre précédent », « Mettre en pause », « Titre suivant ») ; la barre de position est lue
+« Position dans le titre, 1:05 sur 5:38 » et se règle au clavier (flèches).
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-PLAYER-002 — Contrôler la lecture
+
+Priorité : critique | Plateformes : Windows, Android, iOS, macOS, Linux | Test auto : app/test/features/player/
+
+Préconditions : un titre de la recherche en lecture, au moins deux titres dans la file.
+
+Étapes :
+
+1. Mettre en pause, puis reprendre.
+2. Déplacer la barre de position au milieu du titre.
+3. « Titre suivant ».
+4. Après plus de 3 secondes, « Titre précédent » ; puis de nouveau dans les 3 premières
+   secondes.
+5. Laisser le dernier titre de la file aller au bout.
+
+Résultat attendu :
+
+- Étape 1 : le son s'arrête et reprend au même endroit ; le bouton devient « Lire » puis
+  « Mettre en pause ».
+- Étape 2 : la lecture reprend à la position choisie, en moins d'une seconde.
+- Étape 3 : le titre suivant démarre et est annoncé ; « Titre suivant » est désactivé au
+  dernier titre.
+- Étape 4 : le premier appui revient au début du titre, le second au titre précédent.
+- Étape 5 : la lecture s'arrête, le mini-lecteur reste sur le dernier titre.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-PLAYER-003 — Titre illisible, réseau perdu, web
+
+Priorité : haute | Plateformes : toutes | Test auto : app/test/features/player/
+
+Préconditions : utilisateur connecté.
+
+Étapes :
+
+1. Lancer un titre retiré de YouTube (ou bloqué dans le pays).
+2. Lancer un titre, puis passer en mode avion avant le suivant.
+3. Sur le web, toucher un titre de la recherche.
+4. Se déconnecter pendant la lecture.
+
+Résultat attendu :
+
+- Étape 1 : « Ce titre ne peut pas être lu. » s'affiche et est lu par le lecteur d'écran ;
+  le titre suivant démarre. Aucun plantage.
+- Étape 2 : « Ce titre n'a pas pu être lu. », puis le titre suivant ; pas d'attente sans
+  fin ni plantage (`REC-OFFLINE-003`). Le message « hors connexion » viendra avec la sonde de
+  connectivité (`connectivity_plus`).
+- Étape 3 : « La lecture est disponible dans l'app installée. », une seule fois.
+- Étape 4 : la musique s'arrête et le mini-lecteur disparaît ; un autre compte ne retrouve
+  pas la file.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
