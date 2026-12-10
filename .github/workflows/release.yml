@@ -117,7 +117,7 @@ jobs:
         if: matrix.target == 'linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libsecret-1-dev
       - run: flutter build ${{ matrix.build }} --dart-define=API_BASE_URL="$API_BASE_URL"
       - name: Archive
         # Chemin absolu au format de bash, que Git Bash convertit pour 7z sous Windows.

@@ -419,7 +419,7 @@ Socle (0.1) ─► Connexion (0.2) ─► Lecture + recherche (0.3)
 | Version | Thème | Contenu (stories **M** sauf mention) | Statut |
 |---|---|---|---|
 | 0.1 | Socle | projet Flutter et serveur, design system, détection de langue, CI, hooks | livrée |
-| 0.2 | Connexion | US-AUTH-01 à 07, US-PRIVACY-06 | à faire |
+| 0.2 | Connexion | US-AUTH-01 à 07, US-PRIVACY-06 | livrée |
 | 0.3 | Écouter | US-PLAYER-01 à 06, US-QUEUE-01 à 04, US-SEARCH-01 et 02, US-SETTINGS-01 à 03 | à faire |
 | 0.4 | Ma bibliothèque | US-LIBRARY-*, US-PLAYLIST-*, US-OFFLINE-01, 05, 06 | à faire |
 | 0.5 | Hors-ligne complet | US-OFFLINE-02 à 04, US-SEARCH-03 | à faire |
