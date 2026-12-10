@@ -6,6 +6,7 @@ import 'package:ytmusic_client/features/auth/application/session_keeper.dart';
 import 'package:ytmusic_client/features/auth/infrastructure/http_device_sign_in_repository.dart';
 import 'package:ytmusic_client/features/auth/infrastructure/http_session_probe.dart';
 import 'package:ytmusic_client/features/auth/infrastructure/http_token_refresher.dart';
+import 'package:ytmusic_client/features/auth/infrastructure/http_token_revoker.dart';
 import 'package:ytmusic_client/features/auth/infrastructure/secure_session_store.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 
@@ -24,6 +25,7 @@ void main() {
     );
     expect(container.read(urlOpenerProvider), isA<UrlOpener>());
     expect(container.read(tokenRefresherProvider), isA<HttpTokenRefresher>());
+    expect(container.read(tokenRevokerProvider), isA<HttpTokenRevoker>());
     expect(container.read(sessionKeeperProvider), isA<SessionKeeper>());
     expect(container.read(sessionProbeProvider), isA<HttpSessionProbe>());
   });

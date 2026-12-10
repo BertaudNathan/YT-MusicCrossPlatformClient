@@ -124,6 +124,22 @@
         "title": "RefreshRequest",
         "type": "object"
       },
+      "RevokeRequest": {
+        "properties": {
+          "token": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9\\-._~+/]+=*$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "RevokeRequest",
+        "type": "object"
+      },
       "TokenPollResponse": {
         "properties": {
           "status": {
@@ -316,6 +332,41 @@
           }
         },
         "summary": "Refresh",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/revoke": {
+      "post": {
+        "description": "Déconnexion (US-AUTH-05) : Google retire à l'app l'accès au compte.",
+        "operationId": "revoke_v1_auth_revoke_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke",
         "tags": [
           "auth"
         ]

@@ -13,6 +13,7 @@ ProviderContainer _container(
   FakeSessionStore store, {
   FakeSessionProbe? probe,
   FakeTokenRefresher? refresher,
+  FakeTokenRevoker? revoker,
 }) {
   final container = ProviderContainer(
     overrides: [
@@ -22,6 +23,7 @@ ProviderContainer _container(
       tokenRefresherProvider.overrideWithValue(
         refresher ?? FakeTokenRefresher(),
       ),
+      tokenRevokerProvider.overrideWithValue(revoker ?? FakeTokenRevoker()),
     ],
   );
   addTearDown(container.dispose);
@@ -69,7 +71,7 @@ void main() {
       await pumpEventQueue();
       container.read(authStateProvider.notifier).signedIn(testAccount);
 
-      container.read(authStateProvider.notifier).signedOut();
+      await container.read(authStateProvider.notifier).signOut();
 
       expect(container.read(authStateProvider), const Unauthenticated());
     });
@@ -148,6 +150,24 @@ void main() {
 
       final token = await container.read(sessionKeeperProvider).accessToken();
       expect(token.fold((t) => t, (_) => null), 'ya29.fresh');
+    });
+  });
+  group('AuthController.signOut', () {
+    test('should forget the session and revoke it', () async {
+      final store = FakeSessionStore()
+        ..stored = StoredSession(account: testAccount, tokens: testTokens);
+      final revoker = FakeTokenRevoker();
+      final container = _container(store, revoker: revoker)
+        ..read(authStateProvider);
+      await pumpEventQueue();
+
+      await container.read(authStateProvider.notifier).signOut();
+
+      expect(container.read(authStateProvider), const Unauthenticated());
+      expect(store.stored, isNull);
+      expect(revoker.revoked, [testTokens.refreshToken]);
+      final token = await container.read(sessionKeeperProvider).accessToken();
+      expect(token.fold((t) => t, (f) => f), SessionFailure.expired);
     });
   });
 }

@@ -10,7 +10,7 @@ Dernière mise à jour : 9 décembre 2026 (version 0.2).
 |---|---|---|---|---|---|---|---|---|
 | T1 | Connexion au compte YouTube Music | accéder au compte de l'utilisateur | exécution du service demandé | utilisateurs de l'app | jetons OAuth Google (accès, rafraîchissement), date d'expiration | appareil, stockage sécurisé du système | Google (émetteur des jetons) | jusqu'à la déconnexion |
 | T2 | Identification du compte connecté | afficher le compte connecté, demander la reconnexion au même compte | exécution du service demandé | utilisateurs de l'app | nom et identifiant de la chaîne YouTube | appareil, stockage sécurisé du système | aucun | jusqu'à la déconnexion |
-| T3 | Relais de la connexion et des requêtes | obtenir et rafraîchir les jetons sans exposer le secret OAuth du client | exécution du service demandé | utilisateurs de l'app | jetons en transit, jamais stockés | serveur du projet (UE, hébergeur à désigner) | Google | aucune (transit) |
+| T3 | Relais de la connexion et des requêtes | obtenir, rafraîchir et révoquer les jetons sans exposer le secret OAuth du client | exécution du service demandé | utilisateurs de l'app | jetons en transit, jamais stockés | serveur du projet (UE, hébergeur à désigner) | Google | aucune (transit) |
 | T4 | Journaux techniques du serveur | sécurité et diagnostic | intérêt légitime | utilisateurs de l'app | adresse IP tronquée, route, code de réponse, horodatage ; ni jeton ni identifiant de compte | serveur du projet | aucun | 30 jours |
 
 **Points ouverts avant le premier déploiement public**
@@ -20,5 +20,3 @@ Dernière mise à jour : 9 décembre 2026 (version 0.2).
 - T4 : la troncature de l'IP et la purge à 30 jours ne sont pas encore implémentées côté
   serveur (journaux d'accès par défaut d'uvicorn) ; elles doivent l'être avant tout
   déploiement public.
-- T1 et T2 : la déconnexion (US-AUTH-05) efface ces données ; à vérifier par REC-AUTH quand
-  elle sera livrée.

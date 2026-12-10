@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +8,10 @@ import 'package:ytmusic_client/features/auth/domain/account.dart';
 import 'package:ytmusic_client/features/auth/domain/account_id.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
+import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/sign_in_controller.dart';
+
+import '../../features/auth/application/auth_fakes.dart';
 
 final _account = Account(
   id: AccountId.create('abc').fold((id) => id, (f) => throw StateError(f.code)),
@@ -42,6 +43,9 @@ Future<ProviderContainer> _pumpApp(
   final container = ProviderContainer(
     overrides: [
       authStateProvider.overrideWith(() => _InitialAuthController(initial)),
+      // Aucun stockage ni réseau réels dans les tests du routeur.
+      sessionStoreProvider.overrideWithValue(FakeSessionStore()),
+      tokenRevokerProvider.overrideWithValue(FakeTokenRevoker()),
       signInControllerProvider.overrideWith(_LoadingSignInController.new),
     ],
   );
@@ -118,11 +122,13 @@ void main() {
       final container = await _pumpApp(tester, Authenticated(_account));
       await _openDeepLink(tester, container, AppRoutes.home);
 
-      container.read(authStateProvider.notifier).signedOut();
-      await tester.pump();
-      await tester.pump();
+      await tester.tap(find.byTooltip('Sign out'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+      await tester.pumpAndSettle();
 
       expect(_currentPath(container), AppRoutes.welcome);
+      expect(container.read(authStateProvider), const Unauthenticated());
     });
 
     testWidgets('should ask to sign in again when the session expires', (

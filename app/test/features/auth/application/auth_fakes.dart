@@ -13,6 +13,7 @@ import 'package:ytmusic_client/features/auth/domain/session_store.dart';
 import 'package:ytmusic_client/features/auth/domain/session_tokens.dart';
 import 'package:ytmusic_client/features/auth/domain/sign_in_failure.dart';
 import 'package:ytmusic_client/features/auth/domain/token_refresher.dart';
+import 'package:ytmusic_client/features/auth/domain/token_revoker.dart';
 
 /// Données et doubles de test partagés par les tests de la feature auth.
 final testNow = DateTime.utc(2026, 12, 8, 10);
@@ -139,4 +140,17 @@ final class FakeSessionProbe implements SessionProbe {
 
   @override
   Future<void> confirm() async => confirmations++;
+}
+
+final class FakeTokenRevoker implements TokenRevoker {
+  final revoked = <String>[];
+
+  /// Retient la révocation, comme un réseau lent, jusqu'à être complété.
+  Completer<void>? gate;
+
+  @override
+  Future<void> revoke(String token) async {
+    revoked.add(token);
+    await gate?.future;
+  }
 }

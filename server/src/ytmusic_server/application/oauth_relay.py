@@ -36,3 +36,13 @@ class RefreshAccessToken:
 
     def __call__(self, refresh_token: str) -> RefreshOutcome:
         return self._gateway.refresh(refresh_token)
+
+
+class RevokeToken:
+    """Retire à l'app l'accès au compte, à la déconnexion (US-AUTH-05)."""
+
+    def __init__(self, gateway: OAuthGateway) -> None:
+        self._gateway = gateway
+
+    def __call__(self, token: str) -> None:
+        self._gateway.revoke(token)

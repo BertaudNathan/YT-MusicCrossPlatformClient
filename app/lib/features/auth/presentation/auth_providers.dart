@@ -10,9 +10,11 @@ import 'package:ytmusic_client/features/auth/domain/device_sign_in_repository.da
 import 'package:ytmusic_client/features/auth/domain/session_probe.dart';
 import 'package:ytmusic_client/features/auth/domain/session_store.dart';
 import 'package:ytmusic_client/features/auth/domain/token_refresher.dart';
+import 'package:ytmusic_client/features/auth/domain/token_revoker.dart';
 import 'package:ytmusic_client/features/auth/infrastructure/http_device_sign_in_repository.dart';
 import 'package:ytmusic_client/features/auth/infrastructure/http_session_probe.dart';
 import 'package:ytmusic_client/features/auth/infrastructure/http_token_refresher.dart';
+import 'package:ytmusic_client/features/auth/infrastructure/http_token_revoker.dart';
 import 'package:ytmusic_client/features/auth/infrastructure/secure_session_store.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
 
@@ -44,6 +46,11 @@ final tokenRefresherProvider = Provider<TokenRefresher>(
     ref.watch(apiClientProvider),
     ref.watch(clockProvider),
   ),
+);
+
+/// Révocation à la déconnexion, sur le client HTTP sans jeton.
+final tokenRevokerProvider = Provider<TokenRevoker>(
+  (ref) => HttpTokenRevoker(ref.watch(apiClientProvider)),
 );
 
 /// Session ouverte : jeton d'accès des requêtes, rafraîchi au besoin. Un

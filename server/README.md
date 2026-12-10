@@ -41,6 +41,7 @@ au-delà de 30 jours ([ADR 0005](../docs/adr/0005-journal-acces-serveur-conforme
 | POST | `/v1/auth/device-code` | code à afficher : `deviceCode`, `userCode`, `verificationUrl`, `expiresIn`, `interval` |
 | POST | `/v1/auth/token` | corps `{"deviceCode"}` → `{"status": "pending" \| "slow_down" \| "denied" \| "expired" \| "granted", "tokens"}` |
 | POST | `/v1/auth/refresh` | corps `{"refreshToken"}` → nouveaux jetons, ou 401 `refresh_rejected` |
+| POST | `/v1/auth/revoke` | corps `{"token"}` → 204, y compris pour un jeton déjà invalide (déconnexion) |
 | GET | `/v1/me` | en-tête `Authorization: Bearer <jeton>` → `{"channelId", "name"}` ; 401 `missing_token` / `token_rejected`, 409 `no_channel` |
 
 Les routes `/v1/auth/*` relaient Google sans rien stocker (ADR 0003) ; Google injoignable → 502

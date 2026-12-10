@@ -1,6 +1,7 @@
 from ytmusic_server.application.oauth_relay import (
     PollDeviceSignIn,
     RefreshAccessToken,
+    RevokeToken,
     StartDeviceSignIn,
 )
 from ytmusic_server.domain.oauth import (
@@ -29,6 +30,7 @@ class FakeGateway:
         self._refresh = refresh
         self.polled: list[str] = []
         self.refreshed: list[str] = []
+        self.revoked: list[str] = []
 
     def request_device_code(self) -> DeviceAuthorization:
         return AUTHORIZATION
@@ -40,6 +42,9 @@ class FakeGateway:
     def refresh(self, refresh_token: str) -> RefreshOutcome:
         self.refreshed.append(refresh_token)
         return self._refresh
+
+    def revoke(self, token: str) -> None:
+        self.revoked.append(token)
 
 
 def test_should_return_the_device_authorization_when_sign_in_starts() -> None:
@@ -76,3 +81,11 @@ def test_should_relay_a_rejection_when_google_refuses_the_refresh_token() -> Non
     gateway = FakeGateway(PollStatus.PENDING, RefreshRejected())
 
     assert RefreshAccessToken(gateway)("1//revoked") == RefreshRejected()
+
+
+def test_should_revoke_the_token_at_sign_out() -> None:
+    gateway = FakeGateway(PollStatus.PENDING, GRANT)
+
+    RevokeToken(gateway)("1//refresh")
+
+    assert gateway.revoked == ["1//refresh"]

@@ -58,5 +58,9 @@
   "legalAccessibilityFeedbackHeading": "Signaler un problème",
   "legalAccessibilityFeedbackBody": "Si vous ne pouvez pas utiliser une partie de l'app, signalez-le sur https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/issues : nous vous aiderons à accéder au contenu autrement et corrigerons le problème.",
   "legalAccessibilityRemediesHeading": "Voies de recours",
-  "legalAccessibilityRemediesBody": "Si vous avez signalé un problème sans obtenir de réponse satisfaisante, vous pouvez saisir le Défenseur des droits : https://www.defenseurdesdroits.fr."
+  "legalAccessibilityRemediesBody": "Si vous avez signalé un problème sans obtenir de réponse satisfaisante, vous pouvez saisir le Défenseur des droits : https://www.defenseurdesdroits.fr.",
+  "signOutButton": "Se déconnecter",
+  "signOutConfirmTitle": "Se déconnecter ?",
+  "signOutConfirmMessage": "Votre session est effacée de cet appareil et l'accès de l'app à votre compte Google est révoqué. Vous pourrez vous reconnecter à tout moment avec un code.",
+  "commonCancel": "Annuler"
 }
