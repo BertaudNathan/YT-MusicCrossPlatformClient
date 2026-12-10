@@ -24,6 +24,10 @@ void main() {
       );
     }
 
+    test('should send a deep link to the search to sign-in', () {
+      expect(_redirect(const Unauthenticated(), '/search'), '/?from=%2Fsearch');
+    });
+
     test('should keep the query of the requested route', () {
       expect(
         _redirect(const Unauthenticated(), '/home?tab=2'),

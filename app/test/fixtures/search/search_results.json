@@ -1,0 +1,14 @@
+{
+  "query": "daft punk",
+  "filter": "all",
+  "results": [
+    {"kind": "artist", "artistId": "UCRr1xG_2WIDs18a6cIiCxeA", "name": "Daft Punk", "artwork": "https://yt3.googleusercontent.com/a=w544"},
+    {"kind": "track", "type": "song", "videoId": "khnokW3Mw24", "title": "Instant Crush", "artists": [{"name": "Daft Punk", "artistId": "UCRr1xG_2WIDs18a6cIiCxeA"}, {"name": "Julian Casablancas", "artistId": null}], "albumTitle": "Random Access Memories", "durationSeconds": 338, "explicit": false, "artwork": "https://i.ytimg.com/vi/khnokW3Mw24/hq.jpg"},
+    {"kind": "track", "type": "video", "videoId": "4whD6uAryMs", "title": "Digital Love", "artists": [], "albumTitle": null, "durationSeconds": null, "explicit": true, "artwork": "https://evil.example/x.jpg"},
+    {"kind": "album", "albumId": "MPREb_K8qWMWVqXGi", "title": "Random Access Memories", "artists": [{"name": "Daft Punk", "artistId": "UCRr1xG_2WIDs18a6cIiCxeA"}], "year": 2013, "explicit": false, "artwork": null},
+    {"kind": "playlist", "playlistId": "PLGfGJFH5ltY8", "title": "daft punk", "author": "Léa", "artwork": null},
+    {"kind": "track", "type": "song", "videoId": "bad", "title": "Malformed id", "artists": [], "albumTitle": null, "durationSeconds": null, "explicit": false, "artwork": null},
+    {"kind": "podcast", "podcastId": "x", "title": "Unknown kind"},
+    "not an object"
+  ]
+}

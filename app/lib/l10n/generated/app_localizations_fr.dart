@@ -279,4 +279,116 @@ class AppLocalizationsFr extends AppLocalizations {
   String switchAccountConfirmMessage(String name) {
     return '$name sera déconnecté ; ses données restent sur cet appareil. Un nouveau code s\'affiche : sur la page Google, choisissez le compte ou la chaîne à utiliser.';
   }
+
+  @override
+  String get searchTitle => 'Rechercher';
+
+  @override
+  String get searchOpenButton => 'Rechercher';
+
+  @override
+  String get searchFieldLabel => 'Titres, albums, artistes, playlists';
+
+  @override
+  String get searchClearFieldButton => 'Effacer le texte';
+
+  @override
+  String get searchFiltersLabel => 'Genre de résultats';
+
+  @override
+  String get searchFilterAll => 'Tout';
+
+  @override
+  String get searchFilterSongs => 'Titres';
+
+  @override
+  String get searchFilterVideos => 'Clips';
+
+  @override
+  String get searchFilterAlbums => 'Albums';
+
+  @override
+  String get searchFilterArtists => 'Artistes';
+
+  @override
+  String get searchFilterPlaylists => 'Playlists';
+
+  @override
+  String get searchLoadingLabel => 'Recherche en cours';
+
+  @override
+  String get searchNoResultHint =>
+      'Vérifiez l\'orthographe ou essayez un autre genre de résultats.';
+
+  @override
+  String get searchKindSong => 'Titre';
+
+  @override
+  String get searchKindVideo => 'Clip';
+
+  @override
+  String get searchKindAlbum => 'Album';
+
+  @override
+  String get searchKindArtist => 'Artiste';
+
+  @override
+  String get searchKindPlaylist => 'Playlist';
+
+  @override
+  String get searchExplicitLabel => 'Explicite';
+
+  @override
+  String get searchRecentTitle => 'Recherches récentes';
+
+  @override
+  String get searchRecentClearButton => 'Tout effacer';
+
+  @override
+  String get searchRecentEmpty =>
+      'Cherchez des titres, albums, artistes et playlists. Vos recherches récentes restent sur cet appareil.';
+
+  @override
+  String get searchFailureOffline =>
+      'Vous êtes hors connexion. La recherche dans le catalogue nécessite une connexion.';
+
+  @override
+  String get searchFailureUnavailable =>
+      'YouTube Music ne répond pas. Réessayez dans un instant.';
+
+  @override
+  String get searchFailureSignedOut =>
+      'Votre session a pris fin. Reconnectez-vous pour rechercher.';
+
+  @override
+  String get searchFailureUnexpected =>
+      'La recherche n\'a pas abouti. Réessayez.';
+
+  @override
+  String get searchRetryButton => 'Réessayer';
+
+  @override
+  String get searchDetailsSeparator => ' · ';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count résultats',
+      one: '1 résultat',
+      zero: 'Aucun résultat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchRecentForgetButton(String query) {
+    return 'Retirer « $query » des recherches récentes';
+  }
+
+  @override
+  String searchTrackDuration(String minutes, String seconds) {
+    return '$minutes:$seconds';
+  }
 }

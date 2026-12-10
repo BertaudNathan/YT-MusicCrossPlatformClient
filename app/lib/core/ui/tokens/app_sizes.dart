@@ -9,7 +9,11 @@ abstract final class AppSizes {
   static const double spaceLg = 24;
   static const double spaceXl = 32;
 
+  static const double radiusSm = 4;
   static const double radiusMd = 12;
+
+  /// Côté d'une pochette dans une liste.
+  static const double artworkSm = 56;
 
   /// Largeur maximale du contenu textuel, pour la lisibilité sur grand écran.
   static const double maxContentWidth = 480;

@@ -279,4 +279,115 @@ class AppLocalizationsEn extends AppLocalizations {
   String switchAccountConfirmMessage(String name) {
     return '$name will be signed out; its data stays on this device. A new code appears: on the Google page, pick the account or channel to use.';
   }
+
+  @override
+  String get searchTitle => 'Search';
+
+  @override
+  String get searchOpenButton => 'Search';
+
+  @override
+  String get searchFieldLabel => 'Songs, albums, artists, playlists';
+
+  @override
+  String get searchClearFieldButton => 'Clear the text';
+
+  @override
+  String get searchFiltersLabel => 'Kind of results';
+
+  @override
+  String get searchFilterAll => 'All';
+
+  @override
+  String get searchFilterSongs => 'Songs';
+
+  @override
+  String get searchFilterVideos => 'Videos';
+
+  @override
+  String get searchFilterAlbums => 'Albums';
+
+  @override
+  String get searchFilterArtists => 'Artists';
+
+  @override
+  String get searchFilterPlaylists => 'Playlists';
+
+  @override
+  String get searchLoadingLabel => 'Searching';
+
+  @override
+  String get searchNoResultHint =>
+      'Check the spelling or try another kind of results.';
+
+  @override
+  String get searchKindSong => 'Song';
+
+  @override
+  String get searchKindVideo => 'Video';
+
+  @override
+  String get searchKindAlbum => 'Album';
+
+  @override
+  String get searchKindArtist => 'Artist';
+
+  @override
+  String get searchKindPlaylist => 'Playlist';
+
+  @override
+  String get searchExplicitLabel => 'Explicit';
+
+  @override
+  String get searchRecentTitle => 'Recent searches';
+
+  @override
+  String get searchRecentClearButton => 'Clear all';
+
+  @override
+  String get searchRecentEmpty =>
+      'Search for songs, albums, artists and playlists. Your recent searches stay on this device.';
+
+  @override
+  String get searchFailureOffline =>
+      'You\'re offline. Searching the catalogue needs a connection.';
+
+  @override
+  String get searchFailureUnavailable =>
+      'YouTube Music isn\'t responding. Try again in a moment.';
+
+  @override
+  String get searchFailureSignedOut =>
+      'Your session has ended. Sign in again to search.';
+
+  @override
+  String get searchFailureUnexpected => 'The search didn\'t work. Try again.';
+
+  @override
+  String get searchRetryButton => 'Try again';
+
+  @override
+  String get searchDetailsSeparator => ' · ';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchRecentForgetButton(String query) {
+    return 'Remove “$query” from recent searches';
+  }
+
+  @override
+  String searchTrackDuration(String minutes, String seconds) {
+    return '$minutes:$seconds';
+  }
 }

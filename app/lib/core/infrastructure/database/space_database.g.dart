@@ -211,15 +211,282 @@ class SpaceSettingsCompanion extends UpdateCompanion<SpaceSetting> {
   }
 }
 
+class $RecentSearchEntriesTable extends RecentSearchEntries
+    with TableInfo<$RecentSearchEntriesTable, RecentSearchRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RecentSearchEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _searchTextMeta = const VerificationMeta(
+    'searchText',
+  );
+  @override
+  late final GeneratedColumn<String> searchText = GeneratedColumn<String>(
+    'search_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _foldedMeta = const VerificationMeta('folded');
+  @override
+  late final GeneratedColumn<String> folded = GeneratedColumn<String>(
+    'folded',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [position, searchText, folded];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'recent_searches';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RecentSearchRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    }
+    if (data.containsKey('search_text')) {
+      context.handle(
+        _searchTextMeta,
+        searchText.isAcceptableOrUnknown(data['search_text']!, _searchTextMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_searchTextMeta);
+    }
+    if (data.containsKey('folded')) {
+      context.handle(
+        _foldedMeta,
+        folded.isAcceptableOrUnknown(data['folded']!, _foldedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_foldedMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {position};
+  @override
+  RecentSearchRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecentSearchRow(
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      searchText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}search_text'],
+      )!,
+      folded: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}folded'],
+      )!,
+    );
+  }
+
+  @override
+  $RecentSearchEntriesTable createAlias(String alias) {
+    return $RecentSearchEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class RecentSearchRow extends DataClass implements Insertable<RecentSearchRow> {
+  final int position;
+  final String searchText;
+
+  /// Texte en minuscules : une seule entrée par recherche, à la casse près.
+  final String folded;
+  const RecentSearchRow({
+    required this.position,
+    required this.searchText,
+    required this.folded,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['position'] = Variable<int>(position);
+    map['search_text'] = Variable<String>(searchText);
+    map['folded'] = Variable<String>(folded);
+    return map;
+  }
+
+  RecentSearchEntriesCompanion toCompanion(bool nullToAbsent) {
+    return RecentSearchEntriesCompanion(
+      position: Value(position),
+      searchText: Value(searchText),
+      folded: Value(folded),
+    );
+  }
+
+  factory RecentSearchRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecentSearchRow(
+      position: serializer.fromJson<int>(json['position']),
+      searchText: serializer.fromJson<String>(json['searchText']),
+      folded: serializer.fromJson<String>(json['folded']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'position': serializer.toJson<int>(position),
+      'searchText': serializer.toJson<String>(searchText),
+      'folded': serializer.toJson<String>(folded),
+    };
+  }
+
+  RecentSearchRow copyWith({
+    int? position,
+    String? searchText,
+    String? folded,
+  }) => RecentSearchRow(
+    position: position ?? this.position,
+    searchText: searchText ?? this.searchText,
+    folded: folded ?? this.folded,
+  );
+  RecentSearchRow copyWithCompanion(RecentSearchEntriesCompanion data) {
+    return RecentSearchRow(
+      position: data.position.present ? data.position.value : this.position,
+      searchText: data.searchText.present
+          ? data.searchText.value
+          : this.searchText,
+      folded: data.folded.present ? data.folded.value : this.folded,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecentSearchRow(')
+          ..write('position: $position, ')
+          ..write('searchText: $searchText, ')
+          ..write('folded: $folded')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(position, searchText, folded);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecentSearchRow &&
+          other.position == this.position &&
+          other.searchText == this.searchText &&
+          other.folded == this.folded);
+}
+
+class RecentSearchEntriesCompanion extends UpdateCompanion<RecentSearchRow> {
+  final Value<int> position;
+  final Value<String> searchText;
+  final Value<String> folded;
+  const RecentSearchEntriesCompanion({
+    this.position = const Value.absent(),
+    this.searchText = const Value.absent(),
+    this.folded = const Value.absent(),
+  });
+  RecentSearchEntriesCompanion.insert({
+    this.position = const Value.absent(),
+    required String searchText,
+    required String folded,
+  }) : searchText = Value(searchText),
+       folded = Value(folded);
+  static Insertable<RecentSearchRow> custom({
+    Expression<int>? position,
+    Expression<String>? searchText,
+    Expression<String>? folded,
+  }) {
+    return RawValuesInsertable({
+      if (position != null) 'position': position,
+      if (searchText != null) 'search_text': searchText,
+      if (folded != null) 'folded': folded,
+    });
+  }
+
+  RecentSearchEntriesCompanion copyWith({
+    Value<int>? position,
+    Value<String>? searchText,
+    Value<String>? folded,
+  }) {
+    return RecentSearchEntriesCompanion(
+      position: position ?? this.position,
+      searchText: searchText ?? this.searchText,
+      folded: folded ?? this.folded,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (searchText.present) {
+      map['search_text'] = Variable<String>(searchText.value);
+    }
+    if (folded.present) {
+      map['folded'] = Variable<String>(folded.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecentSearchEntriesCompanion(')
+          ..write('position: $position, ')
+          ..write('searchText: $searchText, ')
+          ..write('folded: $folded')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SpaceDatabase extends GeneratedDatabase {
   _$SpaceDatabase(QueryExecutor e) : super(e);
   $SpaceDatabaseManager get managers => $SpaceDatabaseManager(this);
   late final $SpaceSettingsTable spaceSettings = $SpaceSettingsTable(this);
+  late final $RecentSearchEntriesTable recentSearchEntries =
+      $RecentSearchEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [spaceSettings];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    spaceSettings,
+    recentSearchEntries,
+  ];
 }
 
 typedef $$SpaceSettingsTableCreateCompanionBuilder =
@@ -371,10 +638,197 @@ typedef $$SpaceSettingsTableProcessedTableManager =
       SpaceSetting,
       PrefetchHooks Function()
     >;
+typedef $$RecentSearchEntriesTableCreateCompanionBuilder =
+    RecentSearchEntriesCompanion Function({
+      Value<int> position,
+      required String searchText,
+      required String folded,
+    });
+typedef $$RecentSearchEntriesTableUpdateCompanionBuilder =
+    RecentSearchEntriesCompanion Function({
+      Value<int> position,
+      Value<String> searchText,
+      Value<String> folded,
+    });
+
+class $$RecentSearchEntriesTableFilterComposer
+    extends Composer<_$SpaceDatabase, $RecentSearchEntriesTable> {
+  $$RecentSearchEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get searchText => $composableBuilder(
+    column: $table.searchText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get folded => $composableBuilder(
+    column: $table.folded,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RecentSearchEntriesTableOrderingComposer
+    extends Composer<_$SpaceDatabase, $RecentSearchEntriesTable> {
+  $$RecentSearchEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get searchText => $composableBuilder(
+    column: $table.searchText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get folded => $composableBuilder(
+    column: $table.folded,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RecentSearchEntriesTableAnnotationComposer
+    extends Composer<_$SpaceDatabase, $RecentSearchEntriesTable> {
+  $$RecentSearchEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get searchText => $composableBuilder(
+    column: $table.searchText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get folded =>
+      $composableBuilder(column: $table.folded, builder: (column) => column);
+}
+
+class $$RecentSearchEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$SpaceDatabase,
+          $RecentSearchEntriesTable,
+          RecentSearchRow,
+          $$RecentSearchEntriesTableFilterComposer,
+          $$RecentSearchEntriesTableOrderingComposer,
+          $$RecentSearchEntriesTableAnnotationComposer,
+          $$RecentSearchEntriesTableCreateCompanionBuilder,
+          $$RecentSearchEntriesTableUpdateCompanionBuilder,
+          (
+            RecentSearchRow,
+            BaseReferences<
+              _$SpaceDatabase,
+              $RecentSearchEntriesTable,
+              RecentSearchRow
+            >,
+          ),
+          RecentSearchRow,
+          PrefetchHooks Function()
+        > {
+  $$RecentSearchEntriesTableTableManager(
+    _$SpaceDatabase db,
+    $RecentSearchEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RecentSearchEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RecentSearchEntriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$RecentSearchEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> position = const Value.absent(),
+                Value<String> searchText = const Value.absent(),
+                Value<String> folded = const Value.absent(),
+              }) => RecentSearchEntriesCompanion(
+                position: position,
+                searchText: searchText,
+                folded: folded,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> position = const Value.absent(),
+                required String searchText,
+                required String folded,
+              }) => RecentSearchEntriesCompanion.insert(
+                position: position,
+                searchText: searchText,
+                folded: folded,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RecentSearchEntriesTable, RecentSearchRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$SpaceDatabase,
+                    $RecentSearchEntriesTable,
+                    RecentSearchRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RecentSearchEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SpaceDatabase,
+      $RecentSearchEntriesTable,
+      RecentSearchRow,
+      $$RecentSearchEntriesTableFilterComposer,
+      $$RecentSearchEntriesTableOrderingComposer,
+      $$RecentSearchEntriesTableAnnotationComposer,
+      $$RecentSearchEntriesTableCreateCompanionBuilder,
+      $$RecentSearchEntriesTableUpdateCompanionBuilder,
+      (
+        RecentSearchRow,
+        BaseReferences<
+          _$SpaceDatabase,
+          $RecentSearchEntriesTable,
+          RecentSearchRow
+        >,
+      ),
+      RecentSearchRow,
+      PrefetchHooks Function()
+    >;
 
 class $SpaceDatabaseManager {
   final _$SpaceDatabase _db;
   $SpaceDatabaseManager(this._db);
   $$SpaceSettingsTableTableManager get spaceSettings =>
       $$SpaceSettingsTableTableManager(_db, _db.spaceSettings);
+  $$RecentSearchEntriesTableTableManager get recentSearchEntries =>
+      $$RecentSearchEntriesTableTableManager(_db, _db.recentSearchEntries);
 }
