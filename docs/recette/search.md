@@ -24,6 +24,8 @@ Résultat attendu :
   nombre (« 20 résultats »), que le lecteur d'écran annonce. Rien n'est ajouté aux recherches
   récentes.
 - Étape 3 : « daft punk » rejoint les recherches récentes.
+- Pendant chaque nouvelle recherche, les résultats de la précédente restent affichés sous une
+  barre de chargement (annoncée « Recherche en cours »), sans décaler la liste.
 - Effacer le texte ramène aux recherches récentes.
 - Chaque résultat montre sa pochette, son titre et une ligne de détails : genre (Titre, Clip,
   Album, Artiste, Playlist), artistes, puis durée, année ou auteur. Un résultat explicite
@@ -72,7 +74,9 @@ Préconditions : compte A connecté ; aucune recherche récente.
 Résultat attendu :
 
 - Étapes 1 et 2 : « Recherches récentes » liste « stromae » puis « daft punk ».
-- Étape 3 : « daft punk » remplit le champ et la recherche est relancée.
+- Étape 3 : « daft punk » remplit le champ ; ses résultats s'affichent aussitôt, repris du
+  cache sans réseau tant qu'ils ont moins de 30 minutes (mode avion pour le vérifier), puis
+  redemandés au serveur au-delà.
 - Étape 4 : les recherches disparaissent ; la page invite à chercher et rappelle que les
   recherches récentes restent sur l'appareil.
 - Étape 5 : le compte B ne voit pas « angèle » (espace local chiffré propre au compte,

@@ -30,6 +30,6 @@ Où passent les données personnelles (version 0.3). Mise à jour avec le
 | Base de l'espace du compte | app | dossier privé de l'app, `spaces/<SpaceId>/space.sqlite`, chiffrée (ADR 0006) | — | en clair, ou lisible depuis un autre compte |
 | Sel de l'appareil, clés d'espaces | app | stockage sécurisé | — | dans un fichier ordinaire |
 | Adresse IP | réseau | journaux serveur, tronquée, 30 jours | — | complète dans un journal |
-| Texte recherché | utilisateur | nulle part côté serveur ; sur l'appareil, les 10 dernières recherches dans la base chiffrée de l'espace du compte (texte seul, effaçables, supprimées avec l'espace ; web : en mémoire le temps de la session) | serveur (HTTPS), puis YouTube Music sans identifiant de compte | dans un journal, une erreur, avec le jeton chez YouTube Music |
+| Texte recherché | utilisateur | nulle part côté serveur ; sur l'appareil, les 10 dernières recherches dans la base chiffrée de l'espace du compte (texte seul, effaçables, supprimées avec l'espace ; web : en mémoire le temps de la session) ; leurs résultats en mémoire 30 minutes au plus, jamais écrits sur l'appareil, oubliés avec la recherche, au changement de compte ou à la fermeture de l'app | serveur (HTTPS), puis YouTube Music sans identifiant de compte | dans un journal, une erreur, avec le jeton chez YouTube Music |
 
 Aucune donnée d'écoute n'existe encore (statistiques prévues en 0.6).

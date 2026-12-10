@@ -6,6 +6,7 @@ import 'package:ytmusic_client/features/search/application/clear_recent_searches
 import 'package:ytmusic_client/features/search/application/forget_recent_search.dart';
 import 'package:ytmusic_client/features/search/application/remember_search.dart';
 import 'package:ytmusic_client/features/search/application/search_catalog.dart';
+import 'package:ytmusic_client/features/search/application/search_result_cache.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_search.dart';
 import 'package:ytmusic_client/features/search/domain/recent_searches.dart';
 import 'package:ytmusic_client/features/search/domain/search_query.dart';
@@ -34,9 +35,19 @@ final StreamProvider<List<SearchQuery>> recentSearchListProvider =
       (ref) => ref.watch(recentSearchesProvider).watch(),
     );
 
+/// Résultats gardés des recherches récentes, propres à l'espace du compte :
+/// changer de compte les oublie.
+final searchResultCacheProvider = Provider<SearchResultCache>((ref) {
+  ref.watch(recentSearchesProvider);
+  return SearchResultCache(ref.watch(clockProvider));
+});
+
 /// Recherche dans le catalogue.
 final searchCatalogProvider = Provider<SearchCatalog>(
-  (ref) => SearchCatalog(ref.watch(catalogSearchProvider)),
+  (ref) => SearchCatalog(
+    ref.watch(catalogSearchProvider),
+    ref.watch(searchResultCacheProvider),
+  ),
 );
 
 /// Ajout d'une recherche validée aux recherches récentes.
@@ -52,10 +63,16 @@ final searchDebounceProvider = Provider<Duration>(
 
 /// Effacement d'une recherche récente.
 final forgetRecentSearchProvider = Provider<ForgetRecentSearch>(
-  (ref) => ForgetRecentSearch(ref.watch(recentSearchesProvider)),
+  (ref) => ForgetRecentSearch(
+    ref.watch(recentSearchesProvider),
+    ref.watch(searchResultCacheProvider),
+  ),
 );
 
 /// Effacement de toutes les recherches récentes.
 final clearRecentSearchesProvider = Provider<ClearRecentSearches>(
-  (ref) => ClearRecentSearches(ref.watch(recentSearchesProvider)),
+  (ref) => ClearRecentSearches(
+    ref.watch(recentSearchesProvider),
+    ref.watch(searchResultCacheProvider),
+  ),
 );

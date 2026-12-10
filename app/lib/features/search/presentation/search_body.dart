@@ -4,6 +4,7 @@ import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/search/domain/search_failure.dart';
 import 'package:ytmusic_client/features/search/domain/search_query.dart';
+import 'package:ytmusic_client/features/search/domain/search_result.dart';
 import 'package:ytmusic_client/features/search/presentation/recent_search_list.dart';
 import 'package:ytmusic_client/features/search/presentation/search_controller.dart';
 import 'package:ytmusic_client/features/search/presentation/search_providers.dart';
@@ -28,6 +29,7 @@ class SearchBody extends ConsumerWidget {
         onForget: controller.forget,
         onClear: controller.clearRecent,
       ),
+      SearchLoading(:final previous?) => _Refreshing(results: previous),
       SearchLoading() => Center(
         child: CircularProgressIndicator(
           semanticsLabel: context.l10n.searchLoadingLabel,
@@ -54,3 +56,28 @@ String failureMessage(SearchFailure failure, AppLocalizations l10n) =>
       SearchFailure.signedOut => l10n.searchFailureSignedOut,
       _ => l10n.searchFailureUnexpected,
     };
+
+/// Derniers résultats reçus, gardés pendant la recherche suivante, sous une
+/// barre de chargement posée par-dessus pour ne pas décaler la liste.
+class _Refreshing extends StatelessWidget {
+  const new({required this.results});
+
+  final List<SearchResult> results;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        SearchResultsView(results: results),
+        PositionedDirectional(
+          top: 0,
+          start: 0,
+          end: 0,
+          child: LinearProgressIndicator(
+            semanticsLabel: context.l10n.searchLoadingLabel,
+          ),
+        ),
+      ],
+    );
+  }
+}

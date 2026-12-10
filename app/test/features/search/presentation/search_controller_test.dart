@@ -1,68 +1,26 @@
 import 'dart:async';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
-import 'package:ytmusic_client/features/search/domain/catalog_search.dart';
 import 'package:ytmusic_client/features/search/domain/search_failure.dart';
 import 'package:ytmusic_client/features/search/domain/search_filter.dart';
-import 'package:ytmusic_client/features/search/domain/search_query.dart';
-import 'package:ytmusic_client/features/search/domain/search_result.dart';
-import 'package:ytmusic_client/features/search/infrastructure/memory_recent_searches.dart';
 import 'package:ytmusic_client/features/search/presentation/search_controller.dart';
-import 'package:ytmusic_client/features/search/presentation/search_providers.dart';
 
 import '../application/search_fakes.dart';
 
 /// Catalogue qui ne répond qu'à la demande, pour croiser deux recherches.
-final class _SlowCatalog implements CatalogSearch {
-  final pending = <Completer<Result<List<SearchResult>, SearchFailure>>>[];
-
-  @override
-  Future<Result<List<SearchResult>, SearchFailure>> search(
-    SearchQuery query,
-    SearchFilter filter, {
-    required String languageCode,
-  }) {
-    final answer = Completer<Result<List<SearchResult>, SearchFailure>>();
-    pending.add(answer);
-    return answer.future;
-  }
-}
-
-final class _Harness {
-  new({CatalogSearch? catalog}) : catalog = catalog ?? FakeCatalogSearch() {
-    container = ProviderContainer(
-      overrides: [
-        catalogSearchProvider.overrideWithValue(this.catalog),
-        recentSearchesProvider.overrideWithValue(recent),
-        searchDebounceProvider.overrideWithValue(Duration.zero),
-      ],
-    );
-    addTearDown(container.dispose);
-    container.listen(searchControllerProvider, (_, _) {});
-  }
-
-  final CatalogSearch catalog;
-  final recent = MemoryRecentSearches();
-  late final ProviderContainer container;
-
-  SearchController get controller =>
-      container.read(searchControllerProvider.notifier);
-
-  SearchState get state => container.read(searchControllerProvider);
-}
+import 'search_controller_harness.dart';
 
 void main() {
   test('should start without a search', () {
-    final harness = _Harness();
+    final harness = SearchHarness();
 
     expect(harness.state.status, isA<SearchIdle>());
     expect(harness.state.filter, SearchFilter.all);
   });
 
   test('should show the results of a search', () async {
-    final harness = _Harness();
+    final harness = SearchHarness();
 
     await harness.controller.submit(' daft punk ', languageCode: 'fr');
 
@@ -77,7 +35,7 @@ void main() {
   });
 
   test('should remember a submitted search', () async {
-    final harness = _Harness();
+    final harness = SearchHarness();
 
     await harness.controller.submit('daft punk', languageCode: 'en');
 
@@ -87,7 +45,7 @@ void main() {
   });
 
   test('should search while typing, after a pause', () async {
-    final harness = _Harness();
+    final harness = SearchHarness();
 
     harness.controller
       ..type('d', languageCode: 'fr')
@@ -102,7 +60,7 @@ void main() {
   });
 
   test('should not remember what is only typed', () async {
-    final harness = _Harness();
+    final harness = SearchHarness();
 
     harness.controller.type('daft', languageCode: 'en');
     await pumpEventQueue();
@@ -111,7 +69,7 @@ void main() {
   });
 
   test('should go back to recent searches when the text is erased', () async {
-    final harness = _Harness();
+    final harness = SearchHarness();
     await harness.controller.submit('daft punk', languageCode: 'en');
 
     harness.controller.type('  ', languageCode: 'en');
@@ -121,7 +79,7 @@ void main() {
   });
 
   test('should drop a pending search when the text is erased', () async {
-    final harness = _Harness();
+    final harness = SearchHarness();
 
     harness.controller
       ..type('daft', languageCode: 'en')
@@ -133,7 +91,7 @@ void main() {
   });
 
   test('should apply a filter to the text being typed', () async {
-    final harness = _Harness();
+    final harness = SearchHarness();
     harness.controller.type('daft', languageCode: 'en');
 
     await harness.controller.choose(SearchFilter.songs, languageCode: 'en');
@@ -145,7 +103,7 @@ void main() {
   });
 
   test('should ignore a blank search', () async {
-    final harness = _Harness();
+    final harness = SearchHarness();
 
     await harness.controller.submit('   ', languageCode: 'en');
 
@@ -154,7 +112,7 @@ void main() {
   });
 
   test('should show the failure of a search', () async {
-    final harness = _Harness(
+    final harness = SearchHarness(
       catalog: FakeCatalogSearch(const Err(SearchFailure.offline)),
     );
 
@@ -171,7 +129,7 @@ void main() {
   });
 
   test('should search again when the filter changes', () async {
-    final harness = _Harness();
+    final harness = SearchHarness();
     await harness.controller.submit('daft punk', languageCode: 'en');
 
     await harness.controller.choose(SearchFilter.albums, languageCode: 'en');
@@ -185,7 +143,7 @@ void main() {
   });
 
   test('should only remember the filter before any search', () async {
-    final harness = _Harness();
+    final harness = SearchHarness();
 
     await harness.controller.choose(SearchFilter.artists, languageCode: 'en');
 
@@ -194,7 +152,7 @@ void main() {
   });
 
   test('should retry the last search', () async {
-    final harness = _Harness(
+    final harness = SearchHarness(
       catalog: FakeCatalogSearch(const Err(SearchFailure.unavailable)),
     );
     await harness.controller.submit('daft punk', languageCode: 'en');
@@ -206,8 +164,8 @@ void main() {
   });
 
   test('should keep only the answer of the latest search', () async {
-    final catalog = _SlowCatalog();
-    final harness = _Harness(catalog: catalog);
+    final catalog = SlowCatalog();
+    final harness = SearchHarness(catalog: catalog);
     final first = harness.controller.submit('daft', languageCode: 'en');
     await pumpEventQueue();
     final second = harness.controller.submit('stromae', languageCode: 'en');
@@ -224,8 +182,8 @@ void main() {
   });
 
   test('should show the loading state while searching', () async {
-    final catalog = _SlowCatalog();
-    final harness = _Harness(catalog: catalog);
+    final catalog = SlowCatalog();
+    final harness = SearchHarness(catalog: catalog);
 
     unawaited(harness.controller.submit('daft', languageCode: 'en'));
     await pumpEventQueue();
@@ -235,7 +193,7 @@ void main() {
   });
 
   test('should forget recent searches', () async {
-    final harness = _Harness();
+    final harness = SearchHarness();
     await harness.recent.remember(queryOf('daft punk'));
     await harness.recent.remember(queryOf('stromae'));
 

@@ -19,9 +19,12 @@ final class SearchIdle extends SearchStatus {
   const new();
 }
 
-/// Recherche en cours.
+/// Recherche en cours ; les derniers résultats reçus restent visibles.
 final class SearchLoading extends SearchStatus {
-  const new();
+  const new({this.previous});
+
+  /// Résultats de la dernière recherche terminée, s'il y en a.
+  final List<SearchResult>? previous;
 }
 
 /// Résultats reçus, peut-être aucun.
@@ -71,6 +74,9 @@ class SearchController extends Notifier<SearchState> {
   // Dernier texte valide saisi ou validé, même pas encore cherché.
   SearchQuery? _latest;
 
+  // Dernière recherche validée : ses résultats vont au cache.
+  SearchQuery? _submitted;
+
   @override
   SearchState build() {
     ref.onDispose(() => _typing?.cancel());
@@ -99,7 +105,7 @@ class SearchController extends Notifier<SearchState> {
     _typing?.cancel();
     final query = _queryOf(raw);
     if (query == null) return;
-    _latest = query;
+    _latest = _submitted = query;
     await ref.read(rememberSearchProvider)(query);
     await _run(query, state.filter, languageCode);
   }
@@ -131,6 +137,12 @@ class SearchController extends Notifier<SearchState> {
   /// Efface toutes les recherches récentes.
   Future<void> clearRecent() => ref.read(clearRecentSearchesProvider)();
 
+  List<SearchResult>? get _shownResults => switch (state.status) {
+    SearchLoaded(:final results) => results,
+    SearchLoading(:final previous) => previous,
+    _ => null,
+  };
+
   static SearchQuery? _queryOf(String raw) =>
       SearchQuery.create(raw).fold((q) => q, (_) => null);
 
@@ -143,12 +155,13 @@ class SearchController extends Notifier<SearchState> {
     state = SearchState(
       filter: filter,
       query: query,
-      status: const SearchLoading(),
+      status: SearchLoading(previous: _shownResults),
     );
     final outcome = await ref.read(searchCatalogProvider)(
       query,
       filter,
       languageCode: languageCode,
+      keep: _submitted?.sameAs(query) ?? false,
     );
     if (!ref.mounted || request != _request) return;
     state = SearchState(

@@ -1,11 +1,16 @@
+import 'package:ytmusic_client/features/search/application/search_result_cache.dart';
 import 'package:ytmusic_client/features/search/domain/recent_searches.dart';
 import 'package:ytmusic_client/features/search/domain/search_query.dart';
 
-/// Efface une recherche récente (US-SEARCH-01).
+/// Efface une recherche récente et ses résultats gardés (US-SEARCH-01).
 final class ForgetRecentSearch {
-  const new(this._recent);
+  const new(this._recent, this._cache);
 
   final RecentSearches _recent;
+  final SearchResultCache _cache;
 
-  Future<void> call(SearchQuery query) => _recent.forget(query);
+  Future<void> call(SearchQuery query) {
+    _cache.forget(query);
+    return _recent.forget(query);
+  }
 }

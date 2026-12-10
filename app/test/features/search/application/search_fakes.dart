@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_id.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_search.dart';
@@ -52,6 +54,9 @@ final class FakeCatalogSearch implements CatalogSearch {
   new([this.outcome]);
 
   Result<List<SearchResult>, SearchFailure>? outcome;
+
+  /// Retient les réponses tant qu'il n'est pas terminé.
+  Completer<void>? hold;
   final searches = <(String, SearchFilter, String)>[];
 
   @override
@@ -61,6 +66,7 @@ final class FakeCatalogSearch implements CatalogSearch {
     required String languageCode,
   }) async {
     searches.add((query.text, filter, languageCode));
+    await hold?.future;
     return outcome ?? Success(sampleResults);
   }
 }
