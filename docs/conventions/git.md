@@ -55,7 +55,10 @@ historique linéaire non exigé (merges de release/hotfix conservés).
   au démarrage et affiche un message clair si une mise à jour est nécessaire.
 - Le numéro de version est modifié **uniquement** dans une `release/*` ou une `hotfix/*`
   (`app/pubspec.yaml` et `server/pyproject.toml` ensemble).
-- Le `CHANGELOG.md` à la racine est généré depuis les Conventional Commits au moment de la release.
+- Le `CHANGELOG.md` à la racine est généré depuis les Conventional Commits au moment de la
+  release, dans la branche `release/X.Y.Z` : `uvx git-cliff@2.14.2 --tag vX.Y.Z -o CHANGELOG.md`
+  (`cliff.toml`, [ADR 0009](../adr/0009-publication-minimale-des-versions.md)). Le tag
+  `vX.Y.Z` sur `main` déclenche `release.yml`.
 
 ## Commandes types
 

@@ -1,0 +1,175 @@
+# Publication d'une version (docs/conventions/ci-cd.md, ADR 0009) : sur un tag vX.Y.Z posé
+# sur main, image du serveur sur GHCR, builds de l'app si une adresse de serveur HTTPS est
+# configurée, puis GitHub Release avec le changelog de la version.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.50.2
+
+jobs:
+  verify:
+    name: Tag sur main et versions cohérentes
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "::error::Le tag $GITHUB_REF_NAME n'est pas sur main"; exit 1; }
+          app=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' app/pubspec.yaml)
+          server=$(sed -n 's/^version = "\(.*\)"/\1/p' server/pyproject.toml)
+          [ "$app" = "$version" ] && [ "$server" = "$version" ] \
+            || { echo "::error::Tag $version, app $app, serveur $server"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  server-image:
+    name: Image du serveur (GHCR)
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build et scan
+        working-directory: server
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/ytmusic-server:$VERSION"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          docker build --pull -t "$image" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" .
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$image"
+      - name: Publication
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+          docker logout ghcr.io
+
+  app:
+    name: App ${{ matrix.target }}
+    needs: verify
+    # Sans serveur hébergé en HTTPS, un build distribué ne pourrait se connecter à rien.
+    if: vars.API_BASE_URL != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: web
+            os: ubuntu-latest
+            build: web --release
+            pack: cd build/web && zip -qr "$OUT.zip" .
+          - target: android
+            os: ubuntu-latest
+            build: apk --release --obfuscate --split-debug-info=build/symbols
+            pack: cp build/app/outputs/flutter-apk/app-release.apk "$OUT.apk"
+          - target: windows
+            os: windows-latest
+            build: windows --release --obfuscate --split-debug-info=build/symbols
+            pack: cd build/windows/x64/runner/Release && 7z a -tzip "$OUT.zip" . > /dev/null
+          - target: linux
+            os: ubuntu-latest
+            build: linux --release --obfuscate --split-debug-info=build/symbols
+            pack: tar -czf "$OUT.tar.gz" -C build/linux/x64/release/bundle .
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: app
+    env:
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
+      NAME: ytmusic-client-${{ needs.verify.outputs.version }}-${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Adresse du serveur en HTTPS (securite.md, A02)
+        run: |
+          case "$API_BASE_URL" in https://*) ;; *) echo "::error::API_BASE_URL doit être en https"; exit 1 ;; esac
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Dépendances système Linux
+        if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+      - run: flutter build ${{ matrix.build }} --dart-define=API_BASE_URL="$API_BASE_URL"
+      - name: Archive
+        # Chemin absolu au format de bash, que Git Bash convertit pour 7z sous Windows.
+        run: |
+          mkdir -p ../dist
+          OUT="$(cd ../dist && pwd)/$NAME"
+          export OUT
+          ${{ matrix.pack }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-${{ matrix.target }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: GitHub Release
+    needs: [verify, server-image, app]
+    # `app` est ignoré tant qu'aucune adresse de serveur n'est configurée.
+    if: >-
+      !cancelled() && needs.verify.result == 'success' && needs.server-image.result == 'success'
+      && (needs.app.result == 'success' || needs.app.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.13
+      - name: Notes de version (cliff.toml)
+        run: |
+          uvx git-cliff@2.14.2 --latest --strip header -o "$RUNNER_TEMP/notes.md"
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/ytmusic-server:$VERSION"
+          printf '\n### Serveur\n\nImage Docker : %s (voir server/README.md).\n' "\`$image\`" \
+            >> "$RUNNER_TEMP/notes.md"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.app.result == 'success'
+        with:
+          pattern: app-*
+          path: dist
+          merge-multiple: true
+      - name: Publication
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          shopt -s nullglob
+          assets=(dist/*)
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" "${assets[@]}"
