@@ -10,8 +10,10 @@ import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/sign_in_controller.dart';
+import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 
 import '../../features/auth/application/auth_fakes.dart';
+import '../../features/auth/application/space_fakes.dart';
 
 final _account = Account(
   id: AccountId.create('abc').fold((id) => id, (f) => throw StateError(f.code)),
@@ -46,6 +48,9 @@ Future<ProviderContainer> _pumpApp(
       // Aucun stockage ni réseau réels dans les tests du routeur.
       sessionStoreProvider.overrideWithValue(FakeSessionStore()),
       tokenRevokerProvider.overrideWithValue(FakeTokenRevoker()),
+      accountSpacesProvider.overrideWithValue(FakeAccountSpaces()),
+      spaceFilesProvider.overrideWithValue(FakeSpaceFiles()),
+      spaceDatabaseOpenerProvider.overrideWithValue(const NoSpaceDatabase()),
       signInControllerProvider.overrideWith(_LoadingSignInController.new),
     ],
   );

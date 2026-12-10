@@ -62,5 +62,11 @@
   "signOutButton": "Se déconnecter",
   "signOutConfirmTitle": "Se déconnecter ?",
   "signOutConfirmMessage": "Votre session est effacée de cet appareil et l'accès de l'app à votre compte Google est révoqué. Vous pourrez vous reconnecter à tout moment avec un code.",
-  "commonCancel": "Annuler"
+  "commonCancel": "Annuler",
+  "signOutEraseLabel": "Supprimer aussi mes données de cet appareil",
+  "signOutEraseDetail": "{size} occupés. L'historique, les statistiques et les téléchargements de ce compte sur cet appareil seront définitivement supprimés.",
+  "byteSizeBytes": "{size} o",
+  "byteSizeKilobytes": "{size} ko",
+  "byteSizeMegabytes": "{size} Mo",
+  "byteSizeGigabytes": "{size} Go"
 }
