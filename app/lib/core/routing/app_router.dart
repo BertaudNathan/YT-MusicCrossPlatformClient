@@ -1,0 +1,111 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:ytmusic_client/core/routing/app_routes.dart';
+import 'package:ytmusic_client/core/routing/auth_redirect.dart';
+import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
+import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
+import 'package:ytmusic_client/features/auth/presentation/sign_in_page.dart';
+import 'package:ytmusic_client/features/auth/presentation/starting_page.dart';
+import 'package:ytmusic_client/features/auth/presentation/welcome_page.dart';
+import 'package:ytmusic_client/features/home/presentation/home_page.dart';
+import 'package:ytmusic_client/features/legal/presentation/legal_document.dart';
+import 'package:ytmusic_client/features/legal/presentation/legal_links.dart';
+import 'package:ytmusic_client/features/legal/presentation/legal_page.dart';
+
+/// Routeur de l'app. Toutes les routes passent par la garde centrale
+/// [authRedirect] (docs/conventions/auth.md) : aucune vérification dans les
+/// pages.
+final appRouterProvider = Provider<GoRouter>((ref) {
+  // Le routeur n'est pas recréé à chaque changement d'état : il réévalue la
+  // garde quand cet écouteur change.
+  final authState = ValueNotifier<AuthState>(ref.read(authStateProvider));
+  ref.listen(authStateProvider, (_, next) => authState.value = next);
+  final auth = ref.read(authStateProvider.notifier);
+  late final GoRouter router;
+  router = GoRouter(
+    initialLocation: AppRoutes.welcome,
+    refreshListenable: authState,
+    redirect: (context, state) => authRedirect(authState.value, state.uri),
+    routes: _routes(authState, (
+      signOut: auth.signOut,
+      // Les données restent ; le nouveau code laisse Google redemander le
+      // compte ou la chaîne (US-AUTH-04).
+      switchAccount: () async {
+        await auth.signOut();
+        router.go(AppRoutes.signIn);
+      },
+      localDataSize: auth.localDataSize,
+    )),
+  );
+  ref.onDispose(() {
+    router.dispose();
+    authState.dispose();
+  });
+  return router;
+});
+
+/// Actions du compte connecté, offertes par l'accueil.
+typedef _AccountActions = ({
+  SignOutCallback signOut,
+  Future<void> Function() switchAccount,
+  Future<int?> Function() localDataSize,
+});
+
+List<RouteBase> _routes(
+  ValueListenable<AuthState> authState,
+  _AccountActions actions,
+) => [
+  _welcomeRoute(authState),
+  GoRoute(
+    path: AppRoutes.signIn,
+    builder: (context, state) => const SignInPage(),
+  ),
+  GoRoute(
+    path: AppRoutes.starting,
+    builder: (context, state) => const StartingPage(),
+  ),
+  GoRoute(
+    path: AppRoutes.home,
+    builder: (context, state) => HomePage(
+      accountName: switch (authState.value) {
+        Authenticated(:final account) => account.name.value,
+        _ => '',
+      },
+      onSignOut: actions.signOut,
+      onSwitchAccount: actions.switchAccount,
+      localDataSize: actions.localDataSize,
+    ),
+  ),
+  for (final document in LegalDocument.values) _legalRoute(document),
+];
+
+GoRoute _welcomeRoute(ValueListenable<AuthState> authState) => GoRoute(
+  path: AppRoutes.welcome,
+  builder: (context, state) => WelcomePage(
+    onSignIn: () => context.go(signInLocation(state.uri)),
+    expiredAccountName: switch (authState.value) {
+      SessionExpired(:final account) => account.name.value,
+      _ => null,
+    },
+    footer: LegalLinks(onOpen: (document) => context.push(legalPath(document))),
+  ),
+);
+
+/// Page légale : Retour revient à l'écran précédent, ou à l'accueil après un
+/// lien direct.
+GoRoute _legalRoute(LegalDocument document) => GoRoute(
+  path: legalPath(document),
+  builder: (context, state) => LegalPage(
+    document: document,
+    onClose: () =>
+        context.canPop() ? context.pop() : context.go(AppRoutes.welcome),
+  ),
+);
+
+/// Route publique d'une page légale.
+String legalPath(LegalDocument document) => switch (document) {
+  LegalDocument.privacyPolicy => AppRoutes.privacyPolicy,
+  LegalDocument.legalNotice => AppRoutes.legalNotice,
+  LegalDocument.accessibilityStatement => AppRoutes.accessibilityStatement,
+};

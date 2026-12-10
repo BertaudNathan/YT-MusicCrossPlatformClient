@@ -1,0 +1,60 @@
+[project]
+name = "ytmusic-server"
+version = "0.2.0"
+description = "API serveur du client YouTube Music multiplateforme"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.2",
+    "httpx2>=2.18.0",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "N", "UP", "B", "A", "C4", "SIM", "RET", "PTH",
+    "S",    # flake8-bandit : règles de sécurité
+    "ANN",  # annotations de type obligatoires
+    "PL",   # pylint (dont PLR0915 : trop d'instructions)
+    "C90",  # complexité cyclomatique
+    "RUF",
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.per-file-ignores]
+# S106 : les tests manipulent de faux jetons et secrets, jamais de vrais.
+"tests/**" = ["S101", "S106", "PLR2004"]
+
+[tool.mypy]
+strict = true
+packages = ["ytmusic_server"]
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --cov=ytmusic_server --cov-report=term-missing --cov-fail-under=90"
+
+[tool.coverage.run]
+branch = true
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.0",
+    "jsonschema>=4.26.0",
+    "mypy>=2.4.1",
+    "openapi-spec-validator>=0.9.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+    "types-jsonschema>=4.26.0.20261006",
+]

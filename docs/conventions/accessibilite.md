@@ -1,10 +1,11 @@
 # Ergonomie et accessibilité (RGAA 4.1 / WCAG 2.2 AA)
 
-**Design system** (`lib/core/ui/`) : toutes les couleurs, tailles, espacements et durées
+**Design system** (`app/lib/core/ui/`) : toutes les couleurs, tailles, espacements et durées
 viennent des tokens. Aucune valeur en dur (`Color(0x...)`, `EdgeInsets.all(13)`) hors tokens.
 Chaque paire couleur texte/fond des tokens est vérifiée par un test unitaire de contraste.
 
 Exigences :
+
 - Contraste ≥ 4.5:1 texte normal, ≥ 3:1 gros texte (≥ 18.66 px gras / 24 px) et icônes/bordures
   de composants. Thèmes clair **et** sombre conformes, + mode contraste élevé.
 - Cibles tactiles ≥ **48×48 dp** (y compris boutons icône du lecteur).
@@ -20,6 +21,7 @@ Exigences :
 - Web : sémantique activée (`SemanticsBinding.instance.ensureSemantics()`), `lang` défini.
 
 Test obligatoire pour chaque page :
+
 ```dart
 final handle = tester.ensureSemantics();
 await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

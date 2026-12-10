@@ -17,19 +17,26 @@ vert → refactor → relancer. Ne jamais modifier un test pour le faire passer 
 | Statistiques | `QualifiedPlay`, minutes, tops (égalités, multi-artistes, changement d'année et de fuseau, année bissextile) | `test` + horloge simulée | 100 % |
 | Chiffrement coffre | aller-retour chiffrement, nonce unique, rejet si tag GCM altéré, aucune donnée de compte dans les requêtes | `test` | 100 % |
 | Contrat | flux YouTube (résolution d'URL) et endpoints `ytmusicapi` réels | CI planifiée quotidienne | alerte si échec |
-| Serveur | domaine, cas d'usage, API | `pytest`, `httpx` | ≥ 90 % |
+| Serveur | domaine, cas d'usage, API | `pytest`, `httpx2` (TestClient) | ≥ 90 % |
 
 - Nommage : `test('should <résultat> when <condition>')`, structure Arrange / Act / Assert.
 - Un test = un comportement. Pas de logique (if/boucle) dans les tests.
-- Fixtures réseau dans `test/fixtures/`, anonymisées.
+- Fixtures réseau dans `app/test/fixtures/` (et `server/tests/fixtures/`), anonymisées.
 - Couverture globale minimale en CI : **90 %** (fichiers générés `*.g.dart`, `*.freezed.dart` exclus).
+- Taille du code : `dart run tool/check_metrics.dart` (depuis `app/`). La limite de 30 lignes
+  par fonction ne s'applique pas aux fichiers de `test/` (voir ADR 0002).
+- Contrat serveur : `docs/api/openapi.json` est écrit d'abord ([ADR 0007](../adr/0007-contrat-openapi-ecrit-d-abord.md)).
+  `server/tests/contract/` vérifie qu'il est un OpenAPI 3.1 valide et bien rédigé, que le
+  serveur sert exactement ses routes, et provoque chaque réponse documentée pour la valider
+  (statut, en-têtes, type de contenu, corps). Voir [docs/api/README.md](../api/README.md).
 
 ## Cahier de recette (`docs/recette/`)
+
 Chaque scénario suit ce format et porte un identifiant référencé dans le test E2E :
 
-```
+```text
 ## REC-PLAYER-001 — Lancer la lecture d'un titre depuis la recherche
-Priorité : critique | Plateformes : toutes | Test auto : integration_test/player/rec_player_001_test.dart
+Priorité : critique | Plateformes : toutes | Test auto : app/integration_test/player/rec_player_001_test.dart
 Préconditions : utilisateur connecté, réseau disponible
 Étapes : 1. ... 2. ...
 Résultat attendu : ...

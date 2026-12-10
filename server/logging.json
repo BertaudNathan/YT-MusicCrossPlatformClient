@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "disable_existing_loggers": false,
+  "formatters": {
+    "utc": {
+      "()": "ytmusic_server.infrastructure.log_files.UtcFormatter"
+    },
+    "default": {
+      "()": "uvicorn.logging.DefaultFormatter",
+      "fmt": "%(levelprefix)s %(message)s"
+    }
+  },
+  "handlers": {
+    "console": {
+      "class": "logging.StreamHandler",
+      "formatter": "default",
+      "stream": "ext://sys.stderr"
+    },
+    "access_file": {
+      "()": "ytmusic_server.infrastructure.log_files.RetainedFileHandler",
+      "formatter": "utc",
+      "filename": "logs/access.log"
+    }
+  },
+  "loggers": {
+    "uvicorn": {"handlers": ["console"], "level": "INFO", "propagate": false},
+    "uvicorn.error": {"level": "INFO"},
+    "uvicorn.access": {"handlers": [], "level": "CRITICAL", "propagate": false},
+    "ytmusic_server": {"handlers": ["console"], "level": "INFO", "propagate": false},
+    "ytmusic_server.access": {"handlers": ["access_file"], "level": "INFO", "propagate": false}
+  }
+}

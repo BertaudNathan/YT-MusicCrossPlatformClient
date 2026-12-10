@@ -1,0 +1,54 @@
+import 'package:drift/drift.dart';
+
+part 'space_database.g.dart';
+
+/// Réglages propres à l'espace (date de dernière ouverture, pour la durée de
+/// conservation ; rgpd.md).
+@DataClassName('SpaceSetting')
+class SpaceSettings extends Table {
+  TextColumn get name => text()();
+
+  TextColumn get value => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {name};
+}
+
+/// Base locale d'un espace de compte, chiffrée (ADR 0006). Chaque feature qui
+/// persiste des données y ajoute ses tables.
+@DriftDatabase(tables: [SpaceSettings])
+class SpaceDatabase extends _$SpaceDatabase {
+  /// Ouvre la base sur [e] (fichier chiffré, ou mémoire en test).
+  new(super.e);
+
+  @override
+  int get schemaVersion => 1;
+
+  Future<void>? _closing;
+
+  /// Ferme la base une seule fois, quel que soit le nombre d'appels :
+  /// l'effacement d'un espace et sa fermeture à la déconnexion se croisent.
+  @override
+  Future<void> close() => _closing ??= super.close();
+
+  /// Note l'ouverture de l'espace à [now] : première écriture, qui confirme
+  /// aussi que la clé ouvre bien la base.
+  Future<void> markOpened(DateTime now) =>
+      into(spaceSettings).insertOnConflictUpdate(
+        SpaceSettingsCompanion.insert(
+          name: _lastOpenedAt,
+          value: now.toUtc().toIso8601String(),
+        ),
+      );
+
+  /// Dernière ouverture notée, ou `null` pour un espace neuf.
+  Future<DateTime?> lastOpenedAt() async {
+    final row =
+        await (select(spaceSettings)
+              ..where((setting) => setting.name.equals(_lastOpenedAt)))
+            .getSingleOrNull();
+    return row == null ? null : DateTime.parse(row.value);
+  }
+
+  static const _lastOpenedAt = 'last_opened_at';
+}

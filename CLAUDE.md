@@ -23,7 +23,7 @@ recette et les échanges sont en **français**.
 5. **Sécurité** : aucun secret dans le dépôt, aucune donnée personnelle dans les logs, toute
    entrée externe validée à la frontière (value objects). Référentiels : OWASP Top 10 (web),
    OWASP MASVS / MASTG (mobile).
-6. **Réutilisation** : avant de créer un widget, chercher s'il existe dans `lib/core/ui/`.
+6. **Réutilisation** : avant de créer un widget, chercher s'il existe dans `app/lib/core/ui/`.
    Tout élément visuel utilisé deux fois devient un composant partagé.
 7. **Rien n'est « fini »** tant que `dart format`, `flutter analyze` (0 warning) et
    `flutter test` ne passent pas localement.
@@ -54,6 +54,7 @@ partie des directives au même titre que ce fichier.
 | [i18n.md](docs/conventions/i18n.md) | tout texte visible, dates, nombres, langue |
 | [tests.md](docs/conventions/tests.md) | l'écriture de tests, le cahier de recette |
 | [ci-cd.md](docs/conventions/ci-cd.md) | les workflows GitHub Actions, les builds, les releases |
+| [git.md](docs/conventions/git.md) | les branches, les commits, les PR, les versions (Gitflow) |
 
 Toute modification d'une règle se fait dans le fichier thématique ; ce fichier-ci ne garde
 que les règles transverses. Un nouveau thème = un nouveau fichier + une ligne dans ce tableau.
@@ -88,41 +89,61 @@ release), licence compatible et absence de vulnérabilité connue (`osv-scanner`
 
 ---
 
-## 4. Architecture (DDD, feature-first)
+## 4. Architecture (monorepo, DDD, feature-first)
 
-```
-lib/
-  core/                     # transverse, sans logique métier
-    domain/                 # Result<T,F>, Failure, ValueObject de base, Clock
-    ui/                     # design system : tokens, thème, composants réutilisables
-      tokens/               # couleurs, espacements, rayons, typographie, durées
-      components/           # AppButton, AppIconButton, TrackTile, Artwork, ...
-    infrastructure/         # client HTTP, stockage sécurisé, logger expurgé
-    routing/
-  features/
-    <feature>/              # player, library, search, playlist, auth, queue, lyrics, stats...
-      domain/               # entités, value objects, agrégats, interfaces de repository,
+Le dépôt contient deux projets indépendants et la documentation commune :
+
+```text
+app/                        # client Flutter (projet Dart autonome : pubspec.yaml ici)
+  lib/
+    core/                   # transverse, sans logique métier
+      domain/               # Result<T,F>, Failure, ValueObject de base, Clock
+      ui/                   # design system : tokens, thème, composants réutilisables
+        tokens/             # couleurs, espacements, rayons, typographie, durées
+        components/         # AppButton, AppIconButton, TrackTile, Artwork, ...
+      infrastructure/       # client HTTP, stockage sécurisé, logger expurgé
+      routing/
+    features/
+      <feature>/            # player, library, search, playlist, auth, queue, lyrics, stats...
+        domain/             # entités, value objects, agrégats, interfaces de repository,
                             # événements de domaine — Dart pur
-      application/          # cas d'usage (1 classe = 1 action, méthode `call`)
-      infrastructure/       # DTO, mappers DTO↔domaine, implémentations de repository
-      presentation/         # pages, widgets, controllers/notifiers Riverpod
-  main.dart
-test/                       # miroir exact de lib/
-integration_test/           # E2E, un fichier par scénario du cahier de recette
-server/                     # API FastAPI (même découpage DDD : domain/application/infra/api)
-  tests/
-docs/
+        application/        # cas d'usage (1 classe = 1 action, méthode `call`)
+        infrastructure/     # DTO, mappers DTO↔domaine, implémentations de repository
+        presentation/       # pages, widgets, controllers/notifiers Riverpod
+    l10n/                   # fichiers ARB
+    main.dart
+  test/                     # miroir exact de lib/
+  integration_test/         # E2E, un fichier par scénario du cahier de recette
+  tool/                     # scripts (check_metrics.dart, ...)
+server/                     # serveur Python (projet autonome : pyproject.toml ici, géré avec uv)
+  src/ytmusic_server/
+    domain/                 # entités, value objects, interfaces — Python pur
+    application/            # cas d'usage
+    infrastructure/         # ytmusicapi, stockage du coffre, WebSocket
+    api/                    # routes FastAPI, schémas Pydantic
+  tests/                    # miroir de src/
+docs/                       # commun aux deux projets
   conventions/              # directives détaillées par thème (voir §2)
   adr/                      # Architecture Decision Records
   recette/                  # cahier de recette
   rgpd/                     # registre des traitements, cartographie des données
+.github/workflows/          # un workflow par projet (voir ci-cd.md)
 ```
 
-**Règles de dépendance** (vérifiées en revue et par test d'architecture) :
+- `app/` et `server/` ne partagent **aucun code** ; leur seul contrat est l'API HTTP/WebSocket,
+  versionnée (`/v1/…`) et décrite par le contrat OpenAPI 3.1 écrit d'abord,
+  `docs/api/openapi.json` (ADR 0007), que des tests de conformité imposent au serveur.
+- Une modification de contrat d'API met à jour les deux côtés dans la même PR, ou garde la
+  compatibilité avec la version précédente.
+- Les chemins Dart cités dans `docs/conventions/` sans préfixe sont relatifs à `app/lib/`
+  (ex. `features/stats/` = `app/lib/features/stats/`).
+
+**Règles de dépendance** (vérifiées en revue et par test d'architecture, dans les deux projets) :
 `presentation → application → domain ← infrastructure`. Le domaine n'importe jamais
 `package:flutter`, `dio`, `drift`, ni une autre feature (passer par `core` ou un événement).
 
 **Conventions DDD**
+
 - Value objects auto-validés via factory renvoyant `Result` (`TrackId.create(raw)`), constructeur
   privé : un objet invalide ne peut pas exister.
 - Entités identifiées par un value object, jamais par `String` brut.
@@ -137,11 +158,15 @@ docs/
 
 ## 5. Conventions de travail
 
-- **Git** : branches `feat/…`, `fix/…`, `chore/…` ; Conventional Commits
-  (`feat(player): add shuffle mode`). Petits commits atomiques test + code.
+- **Git : Gitflow** ([git.md](docs/conventions/git.md)). Toute branche de travail part de
+  `develop` (`feature/<zone>-<description>`, `bugfix/…`) et y revient par PR ; `main` ne reçoit
+  que `release/X.Y.Z` et `hotfix/X.Y.Z`. Jamais de commit direct sur `main` ni `develop`.
+  Conventional Commits avec la zone en scope (`feat(app): add shuffle mode`). Petits commits
+  atomiques test + code.
 - **ADR** : toute décision structurante (choix de lib, source de données, schéma de cache)
   donne un fichier `docs/adr/NNNN-titre.md` (contexte, décision, conséquences).
-- **Hooks pré-commit** (`lefthook`) : format + analyze + tests du package modifié.
+- **Hooks pré-commit** (`lefthook.yml`) : format + analyze + métriques + tests du projet modifié,
+  et format Conventional Commits du message. Installer une fois : `npx lefthook install`.
 - Code généré (`build_runner`) non modifié à la main ; régénérer avec
   `dart run build_runner build --delete-conflicting-outputs`.
 - Pas de `// ignore:` sans commentaire justificatif. Pas de `dynamic`, pas de `!` sur un nullable
@@ -151,14 +176,28 @@ docs/
 
 ## 6. Commandes utiles
 
+Application (depuis `app/`) :
+
 ```powershell
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs
 dart format .
 flutter analyze
+dart run tool/check_metrics.dart
 flutter test --coverage
 flutter test integration_test -d chrome
 flutter run -d windows
+```
+
+Serveur (depuis `server/`) :
+
+```powershell
+uv sync
+uv run ruff check .
+uv run mypy --strict src tests
+uv run pytest
+uv run pytest tests/contract
+uv run uvicorn ytmusic_server.api.main:app --reload --no-server-header --no-access-log --log-config logging.json --env-file .env
 ```
 
 ## 7. Checklist avant de déclarer une tâche terminée

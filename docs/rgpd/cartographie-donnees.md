@@ -1,0 +1,29 @@
+# Cartographie des données
+
+Où passent les données personnelles (version 0.2). Mise à jour avec le
+[registre](registre-traitements.md).
+
+```text
+ Appareil (app)                       Serveur du projet (UE)              Google
+ ─────────────────────                ───────────────────────             ──────────────────
+ Stockage sécurisé :                  Sans état : rien n'est stocké       OAuth (code appareil,
+  - jetons OAuth                      sauf journaux techniques (T4)        jetons)
+  - nom + id de chaîne                                                     YouTube Data API
+                                                                           (identité du compte)
+   ── POST /v1/auth/device-code ──▶  ── relais ──────────────────────▶
+   ── POST /v1/auth/token ───────▶   ── relais (secret client ajouté) ─▶
+   ── POST /v1/auth/refresh ─────▶   ── relais ──────────────────────▶
+   ── GET /v1/me (Bearer) ───────▶   ── relais ──────────────────────▶
+   ── POST /v1/auth/revoke ──────▶   ── relais (sans secret) ─────────▶   (déconnexion)
+   ◀──── jetons, nom et id de chaîne ─────────────────────────────────
+```
+
+| Donnée | Créée par | Stockée | Transite par | Jamais |
+|---|---|---|---|---|
+| Jetons OAuth | Google | appareil (stockage sécurisé), effacés à la déconnexion puis révoqués chez Google | serveur (HTTPS), sans y être gardée | dans une URL, un journal, `shared_preferences` |
+| Nom et id de chaîne | Google | appareil (stockage sécurisé) | serveur (HTTPS) | dans un journal |
+| Base de l'espace du compte | app | dossier privé de l'app, `spaces/<SpaceId>/space.sqlite`, chiffrée (ADR 0006) | — | en clair, ou lisible depuis un autre compte |
+| Sel de l'appareil, clés d'espaces | app | stockage sécurisé | — | dans un fichier ordinaire |
+| Adresse IP | réseau | journaux serveur, tronquée, 30 jours | — | complète dans un journal |
+
+Aucune donnée d'écoute n'existe encore (statistiques prévues en 0.6).

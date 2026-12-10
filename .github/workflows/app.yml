@@ -1,0 +1,104 @@
+# CI du client Flutter, appelée par repo.yml (docs/conventions/ci-cd.md).
+name: App
+
+on:
+  workflow_call:
+    inputs:
+      full-build:
+        description: Construit aussi Windows, Linux, macOS et iOS.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.50.2
+
+defaults:
+  run:
+    working-directory: app
+
+jobs:
+  quality:
+    name: Format, analyse, métriques, tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Traductions générées à jour
+        run: git diff --exit-code -- lib/l10n/generated
+      - run: dart format --set-exit-if-changed .
+      - run: flutter analyze --fatal-infos
+      - name: Taille des fonctions, classes et fichiers
+        run: dart run tool/check_metrics.dart
+      - run: flutter test --coverage
+      - uses: VeryGoodOpenSource/very_good_coverage@c953fca3e24a915e111cc6f55f03f756dcb3964c # v3.0.0
+        with:
+          path: app/coverage/lcov.info
+          min_coverage: 90
+          exclude: "**/*.g.dart **/*.freezed.dart lib/l10n/generated/**"
+
+  dependencies:
+    name: Vulnérabilités (osv-scanner)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: --lockfile=./app/pubspec.lock
+
+  build-quick:
+    name: Build web et Android
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter build web --release
+      - run: flutter build apk --debug
+
+  build-full:
+    name: Build ${{ matrix.target }}
+    if: inputs.full-build
+    needs: quality
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: windows, os: windows-latest, args: windows }
+          - { target: linux, os: ubuntu-latest, args: linux }
+          - { target: macos, os: macos-latest, args: macos }
+          - { target: ios, os: macos-latest, args: ios --no-codesign }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Dépendances système Linux
+        if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libsecret-1-dev
+      - run: flutter build ${{ matrix.args }} --release
+        shell: bash

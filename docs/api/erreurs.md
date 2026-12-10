@@ -1,0 +1,79 @@
+# Erreurs de l'API
+
+Toutes les erreurs de l'API `/v1` sont des réponses `application/problem+json`
+([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)), décrites dans le contrat
+[openapi.json](openapi.json) ([ADR 0007](../adr/0007-contrat-openapi-ecrit-d-abord.md)) :
+
+```json
+{
+  "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#no_channel",
+  "title": "No YouTube channel",
+  "status": 409,
+  "code": "no_channel"
+}
+```
+
+- `type` : lien vers la section de cette page qui décrit l'erreur.
+- `title` : résumé en anglais, identique pour toutes les occurrences d'un même `code`.
+- `status` : code HTTP de la réponse.
+- `detail` (facultatif) : précision propre à l'occurrence, jamais de donnée personnelle ni de
+  valeur reçue.
+- `code` : identifiant stable, en snake_case, à tester par l'app (ne jamais analyser `title`).
+
+Un `code` n'est jamais renommé ni réutilisé pour un autre sens dans `/v1`. Toutes les
+réponses portent `Cache-Control: no-store`.
+
+## invalid_request
+
+**422.** Le corps de la requête est absent, n'est pas du JSON, ou ne respecte pas le contrat
+(champ manquant, inconnu, trop long, caractères refusés). La liste `errors` désigne chaque
+champ refusé par un pointeur JSON ([RFC 6901](https://www.rfc-editor.org/rfc/rfc6901)) :
+
+```json
+{ "errors": [{ "pointer": "#/deviceCode", "detail": "Field required" }] }
+```
+
+Les valeurs reçues ne sont jamais recopiées. Côté app : erreur de programmation, à corriger.
+
+## missing_token
+
+**401**, avec `WWW-Authenticate: Bearer`. L'en-tête `Authorization: Bearer <jeton>` est absent
+ou mal formé ; Google n'est pas appelé.
+
+## token_rejected
+
+**401**, avec `WWW-Authenticate: Bearer error="invalid_token"`. Google refuse le jeton d'accès
+(expiré ou révoqué). Côté app : rafraîchir le jeton, puis réessayer.
+
+## refresh_rejected
+
+**401**, avec `WWW-Authenticate: Bearer error="invalid_token"`. Google refuse le jeton de
+rafraîchissement (révoqué, mot de passe changé). Côté app : session expirée, reconnexion
+nécessaire sans perte de données (US-AUTH-06).
+
+## no_channel
+
+**409.** Le compte Google n'a pas de chaîne YouTube : il ne peut pas être identifié.
+
+## not_found
+
+**404.** Aucune route ne correspond au chemin demandé.
+
+## method_not_allowed
+
+**405.** La route existe mais n'accepte pas cette méthode HTTP.
+
+## oauth_unavailable
+
+**502.** Google ne répond pas, ou répond de façon inattendue. Côté app : réessayer plus tard ;
+hors-ligne, la session reste valide.
+
+## oauth_not_configured
+
+**503.** Le client OAuth du serveur n'est pas configuré (variables `YTM_OAUTH_CLIENT_ID` et
+`YTM_OAUTH_CLIENT_SECRET` absentes). Erreur de déploiement.
+
+## internal_error
+
+**500.** Erreur inattendue du serveur. La réponse ne donne aucun détail ; seul le type de
+l'exception est journalisé.

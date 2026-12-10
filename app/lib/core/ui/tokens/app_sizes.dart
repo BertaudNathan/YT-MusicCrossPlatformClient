@@ -1,0 +1,19 @@
+/// Tailles et espacements du design system (en dp).
+abstract final class AppSizes {
+  /// Cible tactile minimale (Material, WCAG 2.5.5).
+  static const double minTapTarget = 48;
+
+  static const double spaceXs = 4;
+  static const double spaceSm = 8;
+  static const double spaceMd = 16;
+  static const double spaceLg = 24;
+  static const double spaceXl = 32;
+
+  static const double radiusMd = 12;
+
+  /// Largeur maximale du contenu textuel, pour la lisibilité sur grand écran.
+  static const double maxContentWidth = 480;
+
+  /// Largeur maximale d'un texte long (environ 80 caractères par ligne).
+  static const double maxReadingWidth = 720;
+}

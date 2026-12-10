@@ -1,0 +1,1146 @@
+{
+  "openapi": "3.1.1",
+  "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base",
+  "info": {
+    "title": "YT Music Cross-Platform API",
+    "summary": "API du serveur du client YouTube Music multiplateforme.",
+    "description": "Contrat entre l'app Flutter et le serveur FastAPI, écrit d'abord : c'est la source de vérité de l'API (ADR 0007). Le serveur relaie la connexion Google par code sans état (ADR 0003) et n'enregistre ni jeton ni identifiant de compte.\n\nToutes les erreurs sont des `application/problem+json` (RFC 9457) avec un `code` stable ; voir docs/api/erreurs.md. Toutes les réponses portent `Cache-Control: no-store` et les en-têtes de sécurité `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` et `Referrer-Policy: no-referrer`.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000",
+      "description": "Développement local (uvicorn)."
+    }
+  ],
+  "tags": [
+    {
+      "name": "system",
+      "description": "État et version du service."
+    },
+    {
+      "name": "auth",
+      "description": "Connexion Google par code, relayée sans état (ADR 0003)."
+    },
+    {
+      "name": "account",
+      "description": "Compte YouTube propriétaire du jeton présenté."
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "operationId": "getHealth",
+        "tags": [
+          "system"
+        ],
+        "summary": "Vérifier que le service répond",
+        "description": "Sonde de disponibilité, sans dépendance externe.",
+        "responses": {
+          "200": {
+            "description": "Le service répond.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                },
+                "examples": {
+                  "Health": {
+                    "$ref": "#/components/examples/Health"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/info": {
+      "get": {
+        "operationId": "getServiceInfo",
+        "tags": [
+          "system"
+        ],
+        "summary": "Lire la version du service",
+        "description": "Version du serveur et version majeure de l'API servie.",
+        "responses": {
+          "200": {
+            "description": "Version du service.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceInfo"
+                },
+                "examples": {
+                  "ServiceInfo": {
+                    "$ref": "#/components/examples/ServiceInfo"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/auth/device-code": {
+      "post": {
+        "operationId": "startDeviceSignIn",
+        "tags": [
+          "auth"
+        ],
+        "summary": "Démarrer une connexion par code",
+        "description": "Demande à Google un code à saisir sur sa page de connexion (US-AUTH-01).",
+        "responses": {
+          "200": {
+            "description": "Code à afficher et à interroger.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceAuthorization"
+                },
+                "examples": {
+                  "DeviceAuthorization": {
+                    "$ref": "#/components/examples/DeviceAuthorization"
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/OAuthNotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/auth/token": {
+      "post": {
+        "operationId": "pollDeviceSignIn",
+        "tags": [
+          "auth"
+        ],
+        "summary": "Interroger une connexion par code",
+        "description": "À appeler au rythme `interval` tant que le statut est `pending` ; `slow_down` demande de ralentir. Les jetons ne sont renvoyés qu'une fois, avec le statut `granted`.",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/DeviceSignInPoll"
+        },
+        "responses": {
+          "200": {
+            "description": "État de la connexion.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceSignInPoll"
+                },
+                "examples": {
+                  "DeviceSignInPending": {
+                    "$ref": "#/components/examples/DeviceSignInPending"
+                  },
+                  "DeviceSignInGranted": {
+                    "$ref": "#/components/examples/DeviceSignInGranted"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/OAuthNotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/auth/refresh": {
+      "post": {
+        "operationId": "refreshAccessToken",
+        "tags": [
+          "auth"
+        ],
+        "summary": "Renouveler le jeton d'accès",
+        "description": "Échange le jeton de rafraîchissement contre un nouveau jeton d'accès (US-AUTH-06).",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/RefreshAccessToken"
+        },
+        "responses": {
+          "200": {
+            "description": "Nouveau jeton d'accès.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tokens"
+                },
+                "examples": {
+                  "TokensRefreshed": {
+                    "$ref": "#/components/examples/TokensRefreshed"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/RefreshRejected"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/OAuthNotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/auth/revoke": {
+      "post": {
+        "operationId": "revokeToken",
+        "tags": [
+          "auth"
+        ],
+        "summary": "Révoquer l'accès au compte",
+        "description": "Déconnexion (US-AUTH-05) : Google retire à l'app l'accès au compte. Un jeton déjà invalide est considéré comme révoqué.",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/RevokeToken"
+        },
+        "responses": {
+          "204": {
+            "description": "Accès révoqué.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/OAuthNotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "operationId": "getCurrentAccount",
+        "tags": [
+          "account"
+        ],
+        "summary": "Identifier le compte connecté",
+        "description": "Chaîne YouTube propriétaire du jeton d'accès présenté : son identifiant devient l'`AccountId` de l'app (ADR 0003). Coûte une unité de quota YouTube Data.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chaîne du compte.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                },
+                "examples": {
+                  "Account": {
+                    "$ref": "#/components/examples/Account"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/NoChannel"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Jeton d'accès Google obtenu par la connexion par code, périmètre YouTube."
+      }
+    },
+    "headers": {
+      "CacheControl": {
+        "description": "Aucune réponse n'est mise en cache (jetons, données de compte).",
+        "required": true,
+        "schema": {
+          "const": "no-store"
+        }
+      },
+      "WwwAuthenticate": {
+        "description": "Schéma d'authentification attendu (RFC 6750).",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^Bearer( .*)?$"
+        },
+        "example": "Bearer error=\"invalid_token\""
+      }
+    },
+    "requestBodies": {
+      "DeviceSignInPoll": {
+        "description": "Code de connexion reçu de `startDeviceSignIn`.",
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/DeviceSignInPollRequest"
+            },
+            "examples": {
+              "DeviceSignInPollRequest": {
+                "$ref": "#/components/examples/DeviceSignInPollRequest"
+              }
+            }
+          }
+        }
+      },
+      "RefreshAccessToken": {
+        "description": "Jeton de rafraîchissement de la session.",
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RefreshRequest"
+            },
+            "examples": {
+              "RefreshRequest": {
+                "$ref": "#/components/examples/RefreshRequest"
+              }
+            }
+          }
+        }
+      },
+      "RevokeToken": {
+        "description": "Jeton à révoquer, de préférence celui de rafraîchissement.",
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RevokeRequest"
+            },
+            "examples": {
+              "RevokeRequest": {
+                "$ref": "#/components/examples/RevokeRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "ValidationFailed": {
+        "description": "Requête refusée : corps absent, mal formé ou invalide.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 422
+                    },
+                    "code": {
+                      "const": "invalid_request"
+                    },
+                    "type": {
+                      "const": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#invalid_request"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "InvalidRequest": {
+                "$ref": "#/components/examples/InvalidRequest"
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Jeton d'accès absent, mal formé ou refusé par Google : le rafraîchir.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "WWW-Authenticate": {
+            "$ref": "#/components/headers/WwwAuthenticate"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 401
+                    },
+                    "code": {
+                      "enum": [
+                        "missing_token",
+                        "token_rejected"
+                      ]
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "MissingToken": {
+                "$ref": "#/components/examples/MissingToken"
+              },
+              "TokenRejected": {
+                "$ref": "#/components/examples/TokenRejected"
+              }
+            }
+          }
+        }
+      },
+      "RefreshRejected": {
+        "description": "Google refuse le jeton de rafraîchissement : reconnexion nécessaire.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "WWW-Authenticate": {
+            "$ref": "#/components/headers/WwwAuthenticate"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 401
+                    },
+                    "code": {
+                      "const": "refresh_rejected"
+                    },
+                    "type": {
+                      "const": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#refresh_rejected"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "RefreshRejected": {
+                "$ref": "#/components/examples/RefreshRejected"
+              }
+            }
+          }
+        }
+      },
+      "NoChannel": {
+        "description": "Le compte Google n'a pas de chaîne YouTube.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 409
+                    },
+                    "code": {
+                      "const": "no_channel"
+                    },
+                    "type": {
+                      "const": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#no_channel"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "NoChannel": {
+                "$ref": "#/components/examples/NoChannel"
+              }
+            }
+          }
+        }
+      },
+      "OAuthUnavailable": {
+        "description": "Google ne répond pas ou répond de façon inattendue.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 502
+                    },
+                    "code": {
+                      "const": "oauth_unavailable"
+                    },
+                    "type": {
+                      "const": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#oauth_unavailable"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "OAuthUnavailable": {
+                "$ref": "#/components/examples/OAuthUnavailable"
+              }
+            }
+          }
+        }
+      },
+      "OAuthNotConfigured": {
+        "description": "Le client OAuth du serveur n'est pas configuré.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 503
+                    },
+                    "code": {
+                      "const": "oauth_not_configured"
+                    },
+                    "type": {
+                      "const": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#oauth_not_configured"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "OAuthNotConfigured": {
+                "$ref": "#/components/examples/OAuthNotConfigured"
+              }
+            }
+          }
+        }
+      },
+      "UnexpectedError": {
+        "description": "Erreur inattendue du serveur, sans détail.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 500
+                    },
+                    "code": {
+                      "const": "internal_error"
+                    },
+                    "type": {
+                      "const": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#internal_error"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "InternalError": {
+                "$ref": "#/components/examples/InternalError"
+              }
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "description": "Disponibilité du service.",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ServiceInfo": {
+        "type": "object",
+        "description": "Version du service.",
+        "required": [
+          "version",
+          "apiVersion"
+        ],
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "Version SemVer du serveur.",
+            "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+          },
+          "apiVersion": {
+            "const": "v1",
+            "description": "Préfixe de version de l'API servie."
+          }
+        },
+        "additionalProperties": false
+      },
+      "OpaqueToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048,
+        "pattern": "^[A-Za-z0-9\\-._~+/]+=*$",
+        "description": "Code ou jeton OAuth opaque (RFC 6750, token68)."
+      },
+      "Seconds": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Durée en secondes."
+      },
+      "DeviceAuthorization": {
+        "type": "object",
+        "description": "Code de connexion émis par Google.",
+        "required": [
+          "deviceCode",
+          "userCode",
+          "verificationUrl",
+          "expiresIn",
+          "interval"
+        ],
+        "properties": {
+          "deviceCode": {
+            "$ref": "#/components/schemas/OpaqueToken",
+            "description": "Code secret à renvoyer à `pollDeviceSignIn`."
+          },
+          "userCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "description": "Code à afficher et à saisir sur la page Google."
+          },
+          "verificationUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Page Google où saisir le code."
+          },
+          "expiresIn": {
+            "$ref": "#/components/schemas/Seconds",
+            "description": "Validité du code."
+          },
+          "interval": {
+            "$ref": "#/components/schemas/Seconds",
+            "description": "Délai minimal entre deux interrogations."
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeviceSignInPollRequest": {
+        "type": "object",
+        "required": [
+          "deviceCode"
+        ],
+        "properties": {
+          "deviceCode": {
+            "$ref": "#/components/schemas/OpaqueToken"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeviceSignInPoll": {
+        "description": "État d'une connexion par code.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/DeviceSignInWaiting"
+          },
+          {
+            "$ref": "#/components/schemas/DeviceSignInGranted"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "status",
+          "mapping": {
+            "pending": "#/components/schemas/DeviceSignInWaiting",
+            "slow_down": "#/components/schemas/DeviceSignInWaiting",
+            "denied": "#/components/schemas/DeviceSignInWaiting",
+            "expired": "#/components/schemas/DeviceSignInWaiting",
+            "granted": "#/components/schemas/DeviceSignInGranted"
+          }
+        }
+      },
+      "DeviceSignInWaiting": {
+        "type": "object",
+        "description": "`pending` : pas encore validé ; `slow_down` : interroger moins souvent ; `denied` : refusé ; `expired` : code expiré.",
+        "required": [
+          "status",
+          "tokens"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "pending",
+              "slow_down",
+              "denied",
+              "expired"
+            ]
+          },
+          "tokens": {
+            "type": "null"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeviceSignInGranted": {
+        "type": "object",
+        "description": "Connexion validée : jetons de la session.",
+        "required": [
+          "status",
+          "tokens"
+        ],
+        "properties": {
+          "status": {
+            "const": "granted"
+          },
+          "tokens": {
+            "$ref": "#/components/schemas/Tokens"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Tokens": {
+        "type": "object",
+        "description": "Jetons Google ; à garder dans le stockage sécurisé de l'appareil.",
+        "required": [
+          "accessToken",
+          "expiresIn",
+          "refreshToken"
+        ],
+        "properties": {
+          "accessToken": {
+            "$ref": "#/components/schemas/OpaqueToken"
+          },
+          "expiresIn": {
+            "$ref": "#/components/schemas/Seconds",
+            "description": "Validité du jeton d'accès."
+          },
+          "refreshToken": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OpaqueToken"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Absent (`null`) quand Google n'en émet pas de nouveau : garder l'ancien."
+          }
+        },
+        "additionalProperties": false
+      },
+      "RefreshRequest": {
+        "type": "object",
+        "required": [
+          "refreshToken"
+        ],
+        "properties": {
+          "refreshToken": {
+            "$ref": "#/components/schemas/OpaqueToken"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RevokeRequest": {
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "$ref": "#/components/schemas/OpaqueToken"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Account": {
+        "type": "object",
+        "description": "Chaîne YouTube choisie sur l'écran de consentement Google.",
+        "required": [
+          "channelId",
+          "name"
+        ],
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "pattern": "^UC[A-Za-z0-9_-]{22}$",
+            "description": "Identifiant de la chaîne."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Nom affiché de la chaîne."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProblemCode": {
+        "description": "Code d'erreur stable, décrit dans docs/api/erreurs.md.",
+        "enum": [
+          "invalid_request",
+          "missing_token",
+          "token_rejected",
+          "refresh_rejected",
+          "no_channel",
+          "not_found",
+          "method_not_allowed",
+          "oauth_unavailable",
+          "oauth_not_configured",
+          "internal_error"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "description": "Erreur au format RFC 9457 (Problem Details).",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "description": "Page qui décrit l'erreur."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Résumé de l'erreur, identique pour un même `type`."
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599,
+            "description": "Code HTTP de la réponse."
+          },
+          "detail": {
+            "type": "string",
+            "description": "Précision propre à cette occurrence, sans donnée personnelle."
+          },
+          "code": {
+            "$ref": "#/components/schemas/ProblemCode"
+          }
+        }
+      },
+      "ValidationProblem": {
+        "description": "Erreur de validation : liste des champs refusés, sans les valeurs reçues.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Problem"
+          },
+          {
+            "type": "object",
+            "required": [
+              "errors"
+            ],
+            "properties": {
+              "errors": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/components/schemas/FieldError"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "FieldError": {
+        "type": "object",
+        "required": [
+          "pointer",
+          "detail"
+        ],
+        "properties": {
+          "pointer": {
+            "type": "string",
+            "pattern": "^#(/.*)?$",
+            "description": "Pointeur JSON (RFC 6901) vers le champ du corps, `#` pour le corps entier."
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Règle non respectée."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "examples": {
+      "Health": {
+        "value": {
+          "status": "ok"
+        }
+      },
+      "ServiceInfo": {
+        "value": {
+          "version": "0.2.0",
+          "apiVersion": "v1"
+        }
+      },
+      "DeviceAuthorization": {
+        "value": {
+          "deviceCode": "AH-1Ng2Example",
+          "userCode": "GJZ-LLW-GSRH",
+          "verificationUrl": "https://www.google.com/device",
+          "expiresIn": 1800,
+          "interval": 5
+        }
+      },
+      "DeviceSignInPollRequest": {
+        "value": {
+          "deviceCode": "AH-1Ng2Example"
+        }
+      },
+      "DeviceSignInPending": {
+        "summary": "En attente de la saisie du code.",
+        "value": {
+          "status": "pending",
+          "tokens": null
+        }
+      },
+      "DeviceSignInGranted": {
+        "summary": "Code validé.",
+        "value": {
+          "status": "granted",
+          "tokens": {
+            "accessToken": "ya29.a0Example",
+            "expiresIn": 3599,
+            "refreshToken": "1//0gExample"
+          }
+        }
+      },
+      "TokensRefreshed": {
+        "value": {
+          "accessToken": "ya29.a0Example",
+          "expiresIn": 3599,
+          "refreshToken": null
+        }
+      },
+      "RefreshRequest": {
+        "value": {
+          "refreshToken": "1//0gExample"
+        }
+      },
+      "RevokeRequest": {
+        "value": {
+          "token": "1//0gExample"
+        }
+      },
+      "Account": {
+        "value": {
+          "channelId": "UCuAXFkgsw1L7xaCfnd5JJOw",
+          "name": "Léa"
+        }
+      },
+      "InvalidRequest": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#invalid_request",
+          "title": "Invalid request",
+          "status": 422,
+          "code": "invalid_request",
+          "detail": "The request body does not match the contract.",
+          "errors": [
+            {
+              "pointer": "#/deviceCode",
+              "detail": "Field required"
+            }
+          ]
+        }
+      },
+      "MissingToken": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#missing_token",
+          "title": "Missing access token",
+          "status": 401,
+          "code": "missing_token"
+        }
+      },
+      "TokenRejected": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#token_rejected",
+          "title": "Access token rejected",
+          "status": 401,
+          "code": "token_rejected"
+        }
+      },
+      "RefreshRejected": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#refresh_rejected",
+          "title": "Refresh token rejected",
+          "status": 401,
+          "code": "refresh_rejected"
+        }
+      },
+      "NoChannel": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#no_channel",
+          "title": "No YouTube channel",
+          "status": 409,
+          "code": "no_channel"
+        }
+      },
+      "OAuthUnavailable": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#oauth_unavailable",
+          "title": "Google unavailable",
+          "status": 502,
+          "code": "oauth_unavailable"
+        }
+      },
+      "OAuthNotConfigured": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#oauth_not_configured",
+          "title": "Sign-in not configured",
+          "status": 503,
+          "code": "oauth_not_configured"
+        }
+      },
+      "InternalError": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#internal_error",
+          "title": "Internal error",
+          "status": 500,
+          "code": "internal_error"
+        }
+      }
+    }
+  }
+}

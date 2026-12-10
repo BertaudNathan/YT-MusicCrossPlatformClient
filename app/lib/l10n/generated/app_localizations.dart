@@ -1,0 +1,569 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_fr.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('fr'),
+  ];
+
+  /// Application name, shown in the window title and on the welcome screen.
+  ///
+  /// In en, this message translates to:
+  /// **'YT Music Client'**
+  String get appTitle;
+
+  /// Short sentence under the application name on the welcome screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your YouTube Music library, everywhere, even offline.'**
+  String get welcomeTagline;
+
+  /// Main button of the welcome screen that starts the sign-in flow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with YouTube Music'**
+  String get welcomeSignInButton;
+
+  /// Screen reader label of the progress indicator shown at launch while the saved session is restored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring your session'**
+  String get authStartingLabel;
+
+  /// Title of the home page, the first content page after signing in.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeTitle;
+
+  /// Title of the sign-in page that shows the code to enter on Google.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInTitle;
+
+  /// Screen reader label of the progress indicator shown while a sign-in code is requested.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting a sign-in code'**
+  String get signInLoadingLabel;
+
+  /// Instructions above the sign-in code. {url} is the Google page, e.g. www.google.com/device.
+  ///
+  /// In en, this message translates to:
+  /// **'In your browser, go to {url}, sign in to your Google account, then enter this code:'**
+  String signInInstructions(String url);
+
+  /// Screen reader label of the sign-in code. {code} is the code spelled character by character.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in code: {code}'**
+  String signInCodeSemantics(String code);
+
+  /// Expiry of the sign-in code. {time} is a local time such as 10:45.
+  ///
+  /// In en, this message translates to:
+  /// **'This code expires at {time}.'**
+  String signInCodeExpiresAt(String time);
+
+  /// Button that opens the Google page where the code is entered, in the system browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the Google page'**
+  String get signInOpenGoogleButton;
+
+  /// Button that copies the sign-in code to the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the code'**
+  String get signInCopyCodeButton;
+
+  /// Confirmation shown after the sign-in code was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get signInCodeCopied;
+
+  /// Status shown while the app waits for the code to be entered on Google.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you to enter the code on Google…'**
+  String get signInWaiting;
+
+  /// Button that discards the current sign-in code and requests a new one.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a new code'**
+  String get signInNewCodeButton;
+
+  /// Sign-in error: the server cannot be reached. The first sign-in needs the network.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection to the server. Check your network, then get a new code.'**
+  String get signInFailureNetwork;
+
+  /// Sign-in error: the code expired before the user entered it on Google.
+  ///
+  /// In en, this message translates to:
+  /// **'The code has expired before being entered. Get a new code to try again.'**
+  String get signInFailureExpired;
+
+  /// Sign-in error: the user refused access on the Google consent page.
+  ///
+  /// In en, this message translates to:
+  /// **'Access was refused on the Google page. Get a new code to try again.'**
+  String get signInFailureDenied;
+
+  /// Sign-in error: the chosen account has no YouTube channel, so it cannot be identified.
+  ///
+  /// In en, this message translates to:
+  /// **'This Google account has no YouTube channel. Choose an account with a channel, or create one on YouTube.'**
+  String get signInFailureNoChannel;
+
+  /// Sign-in error: the server or Google is temporarily unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in is temporarily unavailable. Try again in a few minutes.'**
+  String get signInFailureUnavailable;
+
+  /// Sign-in error: the secure storage of the device refused to save the session.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session could not be saved on this device. Get a new code to try again.'**
+  String get signInFailureStorage;
+
+  /// Sign-in error: unexpected answer from the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Get a new code to try again.'**
+  String get signInFailureUnexpected;
+
+  /// Shown on the welcome screen when Google refused to renew the session. {name} is the display name of the YouTube channel that was signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Sign in again with {name} to pick up where you left off: nothing has been lost.'**
+  String welcomeSessionExpired(String name);
+
+  /// Title of the privacy policy page, also used for its link on the welcome screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get legalPrivacyTitle;
+
+  /// Title of the legal notice page (French 'mentions légales'), also used for its link on the welcome screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal notice'**
+  String get legalNoticeTitle;
+
+  /// Title of the accessibility statement page, also used for its link on the welcome screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility statement'**
+  String get legalAccessibilityTitle;
+
+  /// Footer of every legal page. {date} is the date the text was last changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated: {date}'**
+  String legalLastUpdated(DateTime date);
+
+  /// Privacy policy: heading of the summary section.
+  ///
+  /// In en, this message translates to:
+  /// **'In short'**
+  String get legalPrivacySummaryHeading;
+
+  /// Privacy policy: plain-language summary.
+  ///
+  /// In en, this message translates to:
+  /// **'The app collects nothing for us. Your data stays on your device, except what Google needs so that you can use your YouTube Music account. No ads, no tracking, no audience measurement.'**
+  String get legalPrivacySummaryBody;
+
+  /// Privacy policy: heading of the section naming the data controller.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is responsible'**
+  String get legalPrivacyControllerHeading;
+
+  /// Privacy policy: data controller and how to contact them. Keep the URL unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Nathan Bertaud, who publishes this app as part of a student project (Master\'s degree).\n\nContact: open an issue at https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/issues. Issues are public: describe your request without any personal data, and we will suggest a private way to continue.'**
+  String get legalPrivacyControllerBody;
+
+  /// Privacy policy: heading of the list of personal data.
+  ///
+  /// In en, this message translates to:
+  /// **'What data the app handles'**
+  String get legalPrivacyDataHeading;
+
+  /// Privacy policy: list of the personal data the app handles, and where it is kept.
+  ///
+  /// In en, this message translates to:
+  /// **'• Your YouTube account: the name and identifier of your channel, to show who is signed in.\n• Your Google sign-in tokens, so that the app can reach your YouTube Music account on your behalf. Your password never goes through the app: you sign in on Google\'s own page.\n\nBoth stay on your device, in the system\'s secure storage (Keychain, Keystore or equivalent). This policy is updated before the app handles any new data.'**
+  String get legalPrivacyDataBody;
+
+  /// Privacy policy: heading of the section about the project's relay server.
+  ///
+  /// In en, this message translates to:
+  /// **'The project server'**
+  String get legalPrivacyServerHeading;
+
+  /// Privacy policy: what the project server does and keeps.
+  ///
+  /// In en, this message translates to:
+  /// **'To sign you in with Google, and later to reach YouTube Music, the app goes through a server run by the project. This server keeps no account, no token and no listening data: it only relays each request. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token or account identifier. It will be hosted in the European Union.'**
+  String get legalPrivacyServerBody;
+
+  /// Privacy policy: heading of the recipients section.
+  ///
+  /// In en, this message translates to:
+  /// **'Who receives your data'**
+  String get legalPrivacyRecipientsHeading;
+
+  /// Privacy policy: recipients of the data. Keep the URL unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Google, to run your YouTube Music account, under its own privacy policy: https://policies.google.com/privacy. Nothing is sold or shared with anyone else.'**
+  String get legalPrivacyRecipientsBody;
+
+  /// Privacy policy: heading of the legal basis and retention section.
+  ///
+  /// In en, this message translates to:
+  /// **'Why, and for how long'**
+  String get legalPrivacyRetentionHeading;
+
+  /// Privacy policy: legal basis (performance of the service) and retention periods.
+  ///
+  /// In en, this message translates to:
+  /// **'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out; the server logs, 30 days at most.'**
+  String get legalPrivacyRetentionBody;
+
+  /// Privacy policy: heading of the data subject rights section.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rights'**
+  String get legalPrivacyRightsHeading;
+
+  /// Privacy policy: GDPR rights, how to revoke access and how to complain. Keep the URLs unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'You can access, correct, delete or take away your data, and object to their use. To stop everything at once, remove the app\'s access from your Google account: https://myaccount.google.com/permissions. For any other request, contact us as shown above. You can also complain to the CNIL, the French data protection authority: https://www.cnil.fr.'**
+  String get legalPrivacyRightsBody;
+
+  /// Legal notice: heading of the publisher section.
+  ///
+  /// In en, this message translates to:
+  /// **'Publisher'**
+  String get legalNoticePublisherHeading;
+
+  /// Legal notice: who publishes the app and how to contact them. Keep the name and URL unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is published by Nathan Bertaud, as an individual, as part of a student project (Master\'s degree). Publication director: Nathan Bertaud.\n\nContact: https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/issues'**
+  String get legalNoticePublisherBody;
+
+  /// Legal notice: heading of the hosting section.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosting'**
+  String get legalNoticeHostingHeading;
+
+  /// Legal notice: who hosts the code, the downloads and the server. Keep the address unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The source code and the app downloads are hosted by GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States.\n\nThe project server is not publicly hosted yet: the name, address and phone number of its host will be given here when it is first deployed.'**
+  String get legalNoticeHostingBody;
+
+  /// Legal notice: heading of the trademark section. Brand names are not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube and YouTube Music'**
+  String get legalNoticeTrademarksHeading;
+
+  /// Legal notice: trademark and non-affiliation statement.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube and YouTube Music are trademarks of Google LLC. This app is not affiliated with, endorsed or sponsored by Google. Music, videos, titles and artwork belong to their rights holders.'**
+  String get legalNoticeTrademarksBody;
+
+  /// Legal notice: heading of the personal data section.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal data'**
+  String get legalNoticeDataHeading;
+
+  /// Legal notice: pointer to the privacy policy.
+  ///
+  /// In en, this message translates to:
+  /// **'How the app handles your data is explained in the privacy policy, which you can read from the welcome screen without signing in.'**
+  String get legalNoticeDataBody;
+
+  /// Accessibility statement: heading of the commitment section.
+  ///
+  /// In en, this message translates to:
+  /// **'Our commitment'**
+  String get legalAccessibilityCommitmentHeading;
+
+  /// Accessibility statement: commitment and target standard.
+  ///
+  /// In en, this message translates to:
+  /// **'We want everyone to be able to use this app, including with a screen reader, a keyboard, larger text or higher contrast. The target is the French accessibility standard RGAA 4.1, based on WCAG 2.2 level AA.'**
+  String get legalAccessibilityCommitmentBody;
+
+  /// Accessibility statement: heading of the compliance status section.
+  ///
+  /// In en, this message translates to:
+  /// **'Compliance status'**
+  String get legalAccessibilityStatusHeading;
+
+  /// Accessibility statement: official compliance status. 'not compliant' / 'non conforme' is the RGAA wording when no audit was done.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is not compliant with RGAA 4.1 yet, because no accessibility audit has been carried out. An audit of the main journeys is planned before version 1.0; this statement will then give the compliance rate.'**
+  String get legalAccessibilityStatusBody;
+
+  /// Accessibility statement: heading of the list of automated checks.
+  ///
+  /// In en, this message translates to:
+  /// **'What is already checked'**
+  String get legalAccessibilityCheckedHeading;
+
+  /// Accessibility statement: what automated tests already check.
+  ///
+  /// In en, this message translates to:
+  /// **'Automated tests check every screen for:\n• text contrast of at least 4.5:1;\n• touch targets of at least 48 × 48 dp;\n• a name read by screen readers on every control.'**
+  String get legalAccessibilityCheckedBody;
+
+  /// Accessibility statement: heading of the feedback section.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get legalAccessibilityFeedbackHeading;
+
+  /// Accessibility statement: how to report an accessibility problem. Keep the URL unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'If you cannot use part of the app, tell us at https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/issues: we will help you reach the content another way and fix the problem.'**
+  String get legalAccessibilityFeedbackBody;
+
+  /// Accessibility statement: heading of the remedies section.
+  ///
+  /// In en, this message translates to:
+  /// **'Remedies'**
+  String get legalAccessibilityRemediesHeading;
+
+  /// Accessibility statement: remedies. 'Défenseur des droits' is a French institution name, keep it. Keep the URL unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'If you reported a problem and did not get a satisfactory answer, you can contact the Défenseur des droits, the French rights ombudsman: https://www.defenseurdesdroits.fr.'**
+  String get legalAccessibilityRemediesBody;
+
+  /// Sign-out button on the home page (icon tooltip and screen reader label), and confirm button of the sign-out dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOutButton;
+
+  /// Title of the dialog that confirms signing out.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutConfirmTitle;
+
+  /// Body of the dialog that confirms signing out.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session is removed from this device and the app\'s access to your Google account is revoked. You can sign in again at any time with a code.'**
+  String get signOutConfirmMessage;
+
+  /// Generic button that closes a dialog without doing anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// Checkbox of the sign-out dialog, unchecked by default, that also erases the account's local space.
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete my data from this device'**
+  String get signOutEraseLabel;
+
+  /// Under the erase checkbox of the sign-out dialog. {size} is a formatted size such as 12.5 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} used. This account\'s history, statistics and downloads on this device will be permanently deleted.'**
+  String signOutEraseDetail(String size);
+
+  /// A size in bytes. {size} is a formatted number.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} B'**
+  String byteSizeBytes(String size);
+
+  /// A size in kilobytes (1,000 bytes). {size} is a formatted number such as 12.5.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} kB'**
+  String byteSizeKilobytes(String size);
+
+  /// A size in megabytes (1,000,000 bytes). {size} is a formatted number such as 12.5.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String byteSizeMegabytes(String size);
+
+  /// A size in gigabytes (10^9 bytes). {size} is a formatted number such as 1.2.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} GB'**
+  String byteSizeGigabytes(String size);
+
+  /// Screen reader label of the signed-in channel shown in the home page bar. {name} is the YouTube channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {name}'**
+  String homeSignedInAs(String name);
+
+  /// Button (and its confirmation) that signs out, keeping local data, and shows a new sign-in code to pick another account or channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch account'**
+  String get switchAccountButton;
+
+  /// Title of the dialog that confirms switching account.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch account?'**
+  String get switchAccountConfirmTitle;
+
+  /// Body of the dialog that confirms switching account. {name} is the current YouTube channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be signed out; its data stays on this device. A new code appears: on the Google page, pick the account or channel to use.'**
+  String switchAccountConfirmMessage(String name);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'fr'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'fr':
+      return AppLocalizationsFr();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

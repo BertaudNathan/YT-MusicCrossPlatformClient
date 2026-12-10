@@ -1,0 +1,695 @@
+# Cahier des charges — Client YouTube Music multiplateforme
+
+- Version : 1.0 (brouillon soumis à validation)
+- Date : 2026-12-07
+- Statut : à valider
+
+Ce document décrit **quoi** construire et **pourquoi**. Le **comment** (règles de
+code, de test, de sécurité) est détaillé dans [CLAUDE.md](../CLAUDE.md) et
+[docs/conventions/](conventions/) ; les décisions structurantes dans [docs/adr/](adr/).
+En cas de contradiction, les conventions font foi et ce document est corrigé.
+
+## Sommaire
+
+- [Conventions de lecture](#conventions-de-lecture)
+- [1. Contexte et besoins](#1-contexte-et-besoins)
+- [2. User stories, partie écoute](#2-user-stories-partie-écoute)
+- [3. User stories, partie données](#3-user-stories-partie-données)
+- [4. Priorisation et jalons](#4-priorisation-et-jalons)
+- [5. Choix techniques et justifications](#5-choix-techniques-et-justifications)
+- [6. Contraintes](#6-contraintes)
+- [7. Risques et questions ouvertes](#7-risques-et-questions-ouvertes)
+
+Vocabulaire métier : [glossaire](glossaire.md).
+
+## Conventions de lecture
+
+- **Identifiants** : besoins `BF-xx` (fonctionnels) et `BNF-xx` (non fonctionnels) ; user
+  stories `US-<EPIC>-nn` ; scénarios de recette `REC-<THEME>-nnn` (définis dans les fichiers
+  de conventions, puis détaillés dans `docs/recette/`).
+- **Priorité** (méthode MoSCoW, voir [§4](#4-priorisation-et-jalons)) : **M** = indispensable
+  au MVP, **S** = important, **C** = souhaitable, **W** = exclu de cette version.
+- **Taille** : estimation relative **S** (≤ 2 jours), **M** (≤ 1 semaine), **L** (> 1 semaine,
+  à découper avant d'être développée).
+
+## 1. Contexte et besoins
+
+### 1.1 Contexte
+
+YouTube Music possède l'un des plus grands catalogues musicaux (titres officiels, versions
+live, remix, reprises) mais ses applications sont jugées moins abouties que celles de Spotify :
+gestion de la file d'attente, mode hors-ligne, client de bureau (pas d'application native),
+statistiques personnelles (le « Recap » est limité et opaque).
+
+Le projet, mené dans un cadre pédagogique, vise un **client YouTube Music unique pour le web,
+Windows, macOS, Linux, Android et iOS**, dont l'ergonomie se rapproche de Spotify, tout en
+appliquant des pratiques d'ingénierie exigeantes (TDD, DDD, sécurité OWASP, accessibilité
+RGAA, RGPD dès la conception).
+
+YouTube Music n'offre **pas d'API publique officielle**. Les données passent par
+`ytmusicapi` (bibliothèque Python non officielle) derrière un serveur du projet, et les flux
+audio sont résolus sur l'appareil ([sources-donnees.md](conventions/sources-donnees.md)).
+
+### 1.2 Objectifs
+
+| # | Objectif | Indicateur de réussite |
+|---|---|---|
+| O1 | Écouter son compte YouTube Music sur tous ses appareils avec une seule application | les 6 plateformes construites par la CI ; parcours connexion → lecture validé sur chacune |
+| O2 | Offrir une expérience de lecture comparable à Spotify | file d'attente complète, lecture en arrière-plan et contrôles système sur mobile et desktop |
+| O3 | Rester utilisable sans réseau | tous les scénarios `REC-OFFLINE-*` passent en mode avion |
+| O4 | Garder l'activité cohérente avec le compte YouTube | écoutes, likes et playlists visibles sur music.youtube.com (`REC-STATS-001`) |
+| O5 | Donner à l'utilisateur ses propres statistiques et une rétrospective annuelle | tops et minutes conformes à un jeu d'écoutes connu (`REC-STATS-004`) |
+| O6 | Protéger la vie privée : personne d'autre que l'utilisateur ne peut relier ses écoutes à lui | aucune donnée d'écoute identifiable hors de l'appareil ; revue RGPD sans réserve |
+| O7 | Être accessible | RGAA 4.1 / WCAG 2.2 niveau AA sur les parcours principaux, vérifié par tests et audit manuel |
+
+### 1.3 Personas
+
+| Persona | Profil | Attentes principales |
+|---|---|---|
+| **Léa**, 22 ans, étudiante | Android, trajets en métro sans réseau, forfait limité | téléchargements, Wi-Fi uniquement, lecture fiable hors-ligne |
+| **Karim**, 34 ans, développeur | Windows au travail, iPhone le reste du temps, utilise surtout le clavier | client desktop, raccourcis clavier, reprendre l'écoute d'un appareil à l'autre |
+| **Sophie**, 45 ans, malvoyante | iPhone avec VoiceOver, texte agrandi à 200 % | tout utilisable au lecteur d'écran, annonces claires, aucune information portée par la couleur seule |
+| **Tom**, 28 ans, passionné de statistiques | plusieurs appareils, écoute beaucoup | tops précis, minutes écoutées, rétrospective de fin d'année, sans être pisté |
+
+### 1.4 Périmètre
+
+**Inclus**
+
+- Connexion obligatoire à un compte YouTube Music (comptes de marque compris).
+- Lecture audio, file d'attente, recherche, bibliothèque, likes, playlists, recommandations.
+- Mode hors-ligne : consultation, écritures différées, téléchargements chiffrés.
+- Paroles synchronisées, clips vidéo.
+- Historique d'écoute local, statistiques annuelles, rétrospective « Mon année en musique ».
+- Synchronisation entre appareils (lecture en cours, statistiques chiffrées de bout en bout).
+- Français et anglais, thèmes clair et sombre, contraste élevé.
+
+**Exclus** (voir aussi les stories **W**)
+
+- Mode invité, création de compte YouTube, abonnement ou paiement.
+- Export de fichiers audio hors de l'application.
+- Podcasts, mise en ligne de sa propre musique, fonctions sociales (amis, commentaires).
+- Android Auto, CarPlay, montres connectées, Chromecast et AirPlay (versions ultérieures).
+- Publication sur les stores (voir [§7](#7-risques-et-questions-ouvertes), R3).
+
+### 1.5 Besoins fonctionnels
+
+| ID | Besoin | Epic |
+|---|---|---|
+| BF-01 | Se connecter avec son compte YouTube Music ; aucun contenu sans session valide | AUTH |
+| BF-02 | Rechercher titres, albums, artistes, playlists et clips | SEARCH |
+| BF-03 | Écouter un titre, un album, une playlist ou une radio, en arrière-plan, avec les contrôles du système | PLAYER |
+| BF-04 | Gérer la file d'attente : ajouter, lire ensuite, réordonner, retirer, aléatoire, répétition | QUEUE |
+| BF-05 | Consulter et modifier sa bibliothèque et ses titres aimés, synchronisés avec le compte | LIBRARY |
+| BF-06 | Créer, modifier, réordonner et supprimer ses playlists | PLAYLIST |
+| BF-07 | Découvrir de la musique : accueil personnalisé, radios, titres similaires | HOME |
+| BF-08 | Afficher les paroles, synchronisées quand elles existent | LYRICS |
+| BF-09 | Regarder le clip d'un titre et basculer entre audio et vidéo | VIDEO |
+| BF-10 | Utiliser l'application sans réseau et télécharger des titres | OFFLINE |
+| BF-11 | Faire compter ses écoutes dans l'historique YouTube | STATS |
+| BF-12 | Consulter ses statistiques annuelles et sa rétrospective | STATS |
+| BF-13 | Retrouver sa lecture et ses statistiques sur ses autres appareils | SYNC |
+| BF-14 | Maîtriser ses données : réglages, export, suppression, conservation | PRIVACY |
+| BF-15 | Choisir langue, thème, qualité audio, stockage | SETTINGS |
+
+### 1.6 Besoins non fonctionnels
+
+| ID | Besoin | Cible | Détail |
+|---|---|---|---|
+| BNF-01 | Plateformes | web, Windows 10+, macOS 12+, Linux (Ubuntu 22.04+), Android 8+, iOS 15+ | navigateurs : deux dernières versions de Chrome, Edge, Firefox, Safari |
+| BNF-02 | Démarrage à froid | < 2 s sur un Android milieu de gamme | session restaurée sans réseau |
+| BNF-03 | Début de lecture | < 1,5 s en streaming (4G), < 300 ms pour un titre téléchargé | |
+| BNF-04 | Fluidité | 60 images/s en défilement de listes de 1 000 titres | listes virtualisées |
+| BNF-05 | Hors-ligne | aucune fonctionnalité ne plante ni ne bloque sans réseau | [§6](#6-contraintes), [offline.md](conventions/offline.md) |
+| BNF-06 | Accessibilité | RGAA 4.1 / WCAG 2.2 AA | [§6](#6-contraintes) |
+| BNF-07 | Sécurité | OWASP Top 10, MASVS L1, OWASP API Top 10 | [§6](#6-contraintes) |
+| BNF-08 | Vie privée | RGPD, protection dès la conception, aucun traceur | [§6](#6-contraintes) |
+| BNF-09 | Langues | anglais et français, ajout d'une langue sans toucher au code | [i18n.md](conventions/i18n.md) |
+| BNF-10 | Qualité | couverture ≥ 90 %, 0 avertissement d'analyse, fonctions ≤ 30 lignes | [tests.md](conventions/tests.md) |
+| BNF-11 | Maintenabilité | DDD, source de données remplaçable sans toucher au domaine | [ADR 0001](adr/0001-monorepo-flutter-et-serveur-python.md) |
+| BNF-12 | Résilience aux changements YouTube | panne de décodage détectée en moins de 24 h | tests de contrat quotidiens |
+
+## 2. User stories, partie écoute
+
+Format : *En tant que… je veux… afin de…*. Prio (MoSCoW) et taille : voir le
+[conventions de lecture](#conventions-de-lecture). La version cible est définie dans
+[§4](#4-priorisation-et-jalons). Les critères d'acceptation
+listés sont le minimum ; les scénarios `REC-*` les vérifient de bout en bout.
+
+### AUTH — Connexion et compte
+
+| ID | Story | Prio | Taille | Version |
+|---|---|---|---|---|
+| US-AUTH-01 | En tant qu'utilisateur, je veux me connecter avec mon compte YouTube Music par un code à saisir sur la page Google, afin d'accéder à ma musique sans donner mon mot de passe à l'app | M | M | 0.2 |
+| US-AUTH-02 | En tant qu'utilisateur non connecté, je ne veux voir que la connexion et les pages légales, afin que personne n'accède au contenu sans compte | M | S | 0.2 |
+| US-AUTH-03 | En tant qu'utilisateur, je veux que ma session soit restaurée au lancement, même sans réseau, afin de ne pas me reconnecter à chaque fois | M | S | 0.2 |
+| US-AUTH-04 | En tant qu'utilisateur avec plusieurs chaînes, je veux choisir mon compte ou compte de marque, afin d'écouter le bon profil | S | S | 0.2 |
+| US-AUTH-05 | En tant qu'utilisateur, je veux me déconnecter en gardant ou non mes données locales, afin de choisir entre retrouver ma rétrospective et tout effacer | M | M | 0.2 |
+| US-AUTH-06 | En tant qu'utilisateur dont la session a expiré, je veux me reconnecter sans rien perdre, afin de reprendre là où j'en étais | M | S | 0.2 |
+| US-AUTH-07 | En tant qu'utilisateur partageant un appareil, je veux que les données d'un autre compte me restent invisibles, afin de protéger la vie privée de chacun | M | M | 0.2 |
+
+Critères d'acceptation :
+
+- **US-AUTH-01** : le code est affiché en gros, copiable, lu caractère par caractère par le
+  lecteur d'écran, avec son délai d'expiration et un bouton pour en obtenir un nouveau ; la
+  page Google s'ouvre dans le navigateur système, jamais dans une WebView ; hors-ligne, un
+  message explique que la première connexion exige le réseau (`REC-AUTH-002`, `REC-AUTH-003`).
+- **US-AUTH-02** : toute route non publique, y compris par lien profond, redirige vers la
+  connexion, puis vers la route demandée une fois connecté (`REC-AUTH-001`).
+- **US-AUTH-04** : le compte Google ou le compte de marque se choisit sur la page Google
+  (le jeton est lié à une seule chaîne) ; l'accueil affiche la chaîne connectée et « Changer de
+  compte » déconnecte en gardant les données puis affiche un nouveau code (`REC-AUTH-010`).
+- **US-AUTH-05** : la case « Supprimer aussi mes données de cet appareil » est décochée par
+  défaut et affiche la taille occupée ; sans elle, historique et téléchargements sont retrouvés
+  à la reconnexion du même compte (`REC-AUTH-008`, `REC-OFFLINE-005`).
+- **US-AUTH-07** : vérifié par `REC-AUTH-006` ; aucun identifiant de compte en clair sur le disque.
+
+### PLAYER — Lecture
+
+| ID | Story | Prio | Taille | Version |
+|---|---|---|---|---|
+| US-PLAYER-01 | En tant qu'auditeur, je veux lire, mettre en pause, passer au titre suivant ou précédent et me déplacer dans le titre, afin de contrôler mon écoute | M | M | 0.3 |
+| US-PLAYER-02 | En tant qu'auditeur mobile, je veux que la lecture continue écran verrouillé ou app en arrière-plan, avec les contrôles du système, afin d'écouter en faisant autre chose | M | M | 0.3 |
+| US-PLAYER-03 | En tant qu'auditeur, je veux un mini-lecteur toujours visible et un lecteur plein écran, afin de garder la main sur la lecture où que je sois | M | S | 0.3 |
+| US-PLAYER-04 | En tant qu'utilisateur de clavier, je veux des raccourcis (espace, flèches, touches média), afin de piloter la lecture sans souris | M | S | 0.3 |
+| US-PLAYER-05 | En tant qu'auditeur, je veux choisir la qualité audio, distincte en Wi-Fi et en données mobiles, afin de maîtriser mon forfait | S | S | 0.3 |
+| US-PLAYER-06 | En tant qu'auditeur, je veux que la lecture reprenne là où je l'avais laissée au relancement, afin de ne pas chercher ma position | S | S | 0.3 |
+| US-PLAYER-07 | En tant qu'auditeur, je veux une minuterie de mise en veille, afin de m'endormir en musique | C | S | 1.1 |
+| US-PLAYER-08 | En tant qu'auditeur, je veux un enchaînement sans blanc et un fondu entre les titres, afin d'écouter les albums comme prévu | C | M | 1.2 |
+
+Critères d'acceptation :
+
+- **US-PLAYER-01** : chaque contrôle est une cible ≥ 48×48 dp avec un label ; le changement de
+  titre est annoncé au lecteur d'écran ; une erreur de flux affiche un message et passe au
+  titre suivant, sans plantage (`REC-OFFLINE-003`).
+- **US-PLAYER-02** : contrôles sur l'écran verrouillé (Android, iOS), dans la zone de
+  notification, et via les touches média sur desktop ; titre, artiste et pochette affichés.
+
+### QUEUE — File d'attente
+
+| ID | Story | Prio | Taille | Version |
+|---|---|---|---|---|
+| US-QUEUE-01 | En tant qu'auditeur, je veux voir la file d'attente, afin de savoir ce qui va suivre | M | S | 0.3 |
+| US-QUEUE-02 | En tant qu'auditeur, je veux « lire ensuite » ou « ajouter à la file » depuis n'importe quel titre, afin de composer mon écoute | M | S | 0.3 |
+| US-QUEUE-03 | En tant qu'auditeur, je veux réordonner et retirer des titres de la file, au doigt comme au clavier, afin de l'ajuster | M | M | 0.3 |
+| US-QUEUE-04 | En tant qu'auditeur, je veux les modes aléatoire et répétition (file, titre), afin de varier l'écoute | M | S | 0.3 |
+| US-QUEUE-05 | En tant qu'auditeur, je veux que la lecture enchaîne sur une radio quand la file est finie, afin que la musique ne s'arrête pas | S | S | 1.1 |
+
+Critères d'acceptation :
+
+- **US-QUEUE-03** : le glisser-déposer a une alternative accessible (boutons « monter » /
+  « descendre » ou actions du lecteur d'écran) ; hors-ligne, la file n'affiche que les titres
+  disponibles.
+
+### SEARCH — Recherche
+
+| ID | Story | Prio | Taille | Version |
+|---|---|---|---|---|
+| US-SEARCH-01 | En tant qu'utilisateur, je veux rechercher titres, albums, artistes et playlists, avec des résultats filtrables, afin de trouver vite ce que je veux écouter | M | M | 0.3 |
+| US-SEARCH-02 | En tant qu'utilisateur, je veux des suggestions pendant la saisie et mes recherches récentes, afin de taper moins | S | S | 0.3 |
+| US-SEARCH-03 | En tant qu'utilisateur hors-ligne, je veux rechercher dans mon contenu local, avec une mention claire, afin de trouver ce que je peux écouter | M | S | 0.5 |
+
+Critères d'acceptation :
+
+- **US-SEARCH-01** : le nombre de résultats est annoncé au lecteur d'écran ; les recherches
+  récentes restent sur l'appareil et sont effaçables.
+
+### LIBRARY — Bibliothèque et titres aimés
+
+| ID | Story | Prio | Taille | Version |
+|---|---|---|---|---|
+| US-LIBRARY-01 | En tant qu'utilisateur, je veux retrouver ma bibliothèque (playlists, albums, artistes, titres aimés), afin d'accéder à ma musique | M | M | 0.4 |
+| US-LIBRARY-02 | En tant qu'utilisateur, je veux aimer ou ne plus aimer un titre, synchronisé avec mon compte, afin de garder mes favoris partout | M | S | 0.4 |
+| US-LIBRARY-03 | En tant qu'utilisateur, je veux ajouter ou retirer un album ou une playlist de ma bibliothèque, afin de l'organiser | M | S | 0.4 |
+| US-LIBRARY-04 | En tant qu'utilisateur, je veux trier et filtrer ma bibliothèque, afin de m'y retrouver | S | S | 0.4 |
+| US-LIBRARY-05 | En tant qu'utilisateur, je veux consulter la page d'un artiste et d'un album, afin d'explorer leur discographie | M | M | 0.4 |
+
+Critères d'acceptation :
+
+- **US-LIBRARY-02** : appliqué immédiatement, même hors-ligne, puis envoyé au compte via
+  l'outbox ; visible sur music.youtube.com une fois synchronisé.
+
+### PLAYLIST — Playlists
+
+| ID | Story | Prio | Taille | Version |
+|---|---|---|---|---|
+| US-PLAYLIST-01 | En tant qu'utilisateur, je veux créer une playlist (nom, description, visibilité), afin de regrouper des titres | M | S | 0.4 |
+| US-PLAYLIST-02 | En tant qu'utilisateur, je veux ajouter un titre à une playlist depuis n'importe où, afin de l'enrichir sans changer d'écran | M | S | 0.4 |
+| US-PLAYLIST-03 | En tant qu'utilisateur, je veux retirer et réordonner les titres d'une playlist, afin de la soigner | M | M | 0.4 |
+| US-PLAYLIST-04 | En tant qu'utilisateur, je veux renommer ou supprimer une playlist, avec confirmation, afin de la gérer | M | S | 0.4 |
+| US-PLAYLIST-05 | En tant qu'utilisateur hors-ligne, je veux modifier mes playlists et les voir synchronisées au retour du réseau, sans perte, afin de ne pas dépendre du réseau | M | M | 0.4 |
+
+Critères d'acceptation :
+
+- **US-PLAYLIST-05** : synchronisation par opérations (ajout, retrait, déplacement) ; en cas
+  de conflit l'utilisateur est prévenu, jamais de perte silencieuse (`REC-OFFLINE-002`).
+
+### HOME — Découverte
+
+| ID | Story | Prio | Taille | Version |
+|---|---|---|---|---|
+| US-HOME-01 | En tant qu'utilisateur, je veux un accueil avec mes recommandations et mes écoutes récentes, afin de lancer de la musique en un geste | S | M | 1.1 |
+| US-HOME-02 | En tant qu'utilisateur, je veux lancer une radio à partir d'un titre ou d'un artiste, afin de découvrir des titres proches | S | S | 1.1 |
+| US-HOME-03 | En tant qu'utilisateur, je veux parcourir les ambiances et genres, afin de trouver de la musique selon le moment | C | S | 1.1 |
+
+Critères d'acceptation :
+
+- **US-HOME-01** : hors-ligne, l'accueil affiche la dernière version en cache, datée.
+
+### LYRICS — Paroles
+
+| ID | Story | Prio | Taille | Version |
+|---|---|---|---|---|
+| US-LYRICS-01 | En tant qu'auditeur, je veux voir les paroles du titre en cours, afin de chanter ou de comprendre | S | S | 1.1 |
+| US-LYRICS-02 | En tant qu'auditeur, je veux des paroles synchronisées qui défilent avec la musique et me placer sur une ligne en la touchant, afin de suivre le texte | S | M | 1.1 |
+| US-LYRICS-03 | En tant qu'auditeur hors-ligne, je veux les paroles des titres téléchargés, afin de les avoir partout | S | S | 1.1 |
+
+Critères d'acceptation :
+
+- **US-LYRICS-02** : défilement automatique désactivable et respectueux de la réduction des
+  animations ; lecture d'écran des lignes sans annonces répétées à chaque changement de ligne.
+
+### VIDEO — Clips
+
+| ID | Story | Prio | Taille | Version |
+|---|---|---|---|---|
+| US-VIDEO-01 | En tant qu'auditeur, je veux basculer entre l'audio et le clip d'un titre sans perdre ma position, afin de regarder le clip quand je veux | C | M | 1.2 |
+| US-VIDEO-02 | En tant que spectateur, je veux le plein écran et l'image dans l'image, afin de regarder confortablement | C | M | 1.2 |
+
+## 3. User stories, partie données
+
+Même format que [§2](#2-user-stories-partie-écoute).
+
+### OFFLINE — Hors-ligne et téléchargements
+
+| ID | Story | Prio | Taille | Version |
+|---|---|---|---|---|
+| US-OFFLINE-01 | En tant qu'utilisateur sans réseau, je veux consulter ma bibliothèque et mes playlists telles qu'à la dernière synchronisation, afin de rester autonome | M | M | 0.4 |
+| US-OFFLINE-02 | En tant qu'utilisateur, je veux télécharger un titre, un album ou une playlist, afin de l'écouter sans réseau | M | L | 0.5 |
+| US-OFFLINE-03 | En tant qu'utilisateur au forfait limité, je veux télécharger en Wi-Fi uniquement et choisir la qualité, afin de maîtriser mes données | M | S | 0.5 |
+| US-OFFLINE-04 | En tant qu'utilisateur, je veux voir l'espace occupé, fixer un quota et supprimer des téléchargements, afin de gérer mon stockage | S | M | 0.5 |
+| US-OFFLINE-05 | En tant qu'utilisateur, je veux savoir clairement que je suis hors connexion et ce qui est indisponible, afin de ne pas être surpris | M | S | 0.4 |
+| US-OFFLINE-06 | En tant qu'utilisateur, je veux voir les modifications en attente d'envoi et celles en échec, afin de savoir ce qui est synchronisé | S | S | 0.4 |
+
+Critères d'acceptation :
+
+- **US-OFFLINE-02** : téléchargement uniquement en ligne, avec reprise après coupure ; fichiers
+  chiffrés, lisibles uniquement par l'app, exclus des sauvegardes cloud ; aucune URL de flux
+  conservée ; non disponible sur le web, ce que l'interface explique (`REC-OFFLINE-001`).
+- **US-OFFLINE-05** : bandeau persistant icône + texte, annoncé au lecteur d'écran à chaque
+  changement ; contenu indisponible désactivé **et** expliqué (`REC-OFFLINE-004`).
+
+### STATS — Historique, statistiques et rétrospective
+
+| ID | Story | Prio | Taille | Version |
+|---|---|---|---|---|
+| US-STATS-01 | En tant qu'utilisateur, je veux que mes écoutes faites dans l'app comptent dans mon historique YouTube, afin que mes recommandations et mon Recap restent justes | M | M | 0.6 |
+| US-STATS-02 | En tant qu'utilisateur, je veux que mon historique d'écoute soit enregistré sur mon appareil, afin de calculer mes statistiques | M | M | 0.6 |
+| US-STATS-03 | En tant qu'utilisateur, je veux voir mes minutes écoutées, mon top 5 artistes et mon top 5 titres de l'année, afin de connaître mes habitudes | M | M | 0.6 |
+| US-STATS-04 | En tant qu'utilisateur, je veux une rétrospective « Mon année en musique » en cartes successives, afin de revivre mon année | M | L | 0.6 |
+| US-STATS-05 | En tant qu'utilisateur, je veux partager une image de ma rétrospective sans mon nom ni ma photo, afin de la montrer sans m'exposer | S | S | 1.1 |
+| US-STATS-06 | En tant qu'utilisateur, je veux consulter les statistiques des années précédentes conservées, afin de comparer | S | S | 0.6 |
+
+Critères d'acceptation :
+
+- **US-STATS-01** : seules les écoutes qualifiées (≥ 30 s ou titre entier) sont envoyées,
+  via l'outbox (hors-ligne → au retour du réseau) ; désactivable (`REC-STATS-001`,
+  `REC-STATS-002`, `REC-STATS-003`, `REC-STATS-005`).
+- **US-STATS-03** : règles de calcul de [stats.md](conventions/stats.md) ; calcul sur
+  l'appareil, hors-ligne ; chaque graphique a une alternative textuelle (`REC-STATS-004`).
+- **US-STATS-04** : disponible dès le 1er décembre pour l'année en cours ; générée depuis les
+  seules données locales, hors-ligne compris ; réservée au compte concerné connecté ;
+  défilement manuel, animations désactivables ; données incomplètes signalées
+  (`REC-STATS-006`).
+
+### SYNC — Synchronisation entre appareils
+
+| ID | Story | Prio | Taille | Version |
+|---|---|---|---|---|
+| US-SYNC-01 | En tant qu'utilisateur multi-appareils, je veux reprendre sur un appareil la lecture commencée sur un autre (titre, position, file), afin de continuer sans chercher | C | L | 1.2 |
+| US-SYNC-02 | En tant qu'utilisateur multi-appareils, je veux piloter la lecture d'un appareil depuis un autre, afin de m'en servir comme télécommande | C | L | 1.2 |
+| US-SYNC-03 | En tant qu'utilisateur multi-appareils, je veux retrouver mes statistiques sur tous mes appareils sans que le serveur sache qu'elles sont à moi, afin d'avoir des tops complets sans être pisté | C | L | 1.2 |
+
+Critères d'acceptation :
+
+- **US-SYNC-03** : opt-in, chiffrement de bout en bout, clé transférée par QR code ou clé de
+  récupération, jamais par le serveur ; aucune requête du coffre ne porte le jeton Google
+  (`REC-RGPD-004`).
+
+### PRIVACY — Vie privée et droits RGPD
+
+| ID | Story | Prio | Taille | Version |
+|---|---|---|---|---|
+| US-PRIVACY-01 | En tant qu'utilisateur, je veux comprendre à l'installation quelles données sont gardées et où, afin de consentir en connaissance de cause | M | S | 0.6 |
+| US-PRIVACY-02 | En tant qu'utilisateur, je veux activer ou désactiver séparément le partage avec YouTube et l'enregistrement local, afin de choisir ce que je partage | M | S | 0.6 |
+| US-PRIVACY-03 | En tant qu'utilisateur, je veux exporter mon historique et mes statistiques en JSON et CSV, afin d'en disposer librement | M | S | 1.0 |
+| US-PRIVACY-04 | En tant qu'utilisateur, je veux supprimer une écoute, une année ou tout mon historique, afin d'exercer mon droit à l'effacement | M | S | 1.0 |
+| US-PRIVACY-05 | En tant qu'utilisateur, je veux choisir la durée de conservation de mon historique, afin de limiter ce qui est gardé | M | S | 1.0 |
+| US-PRIVACY-06 | En tant que visiteur, je veux lire la politique de confidentialité, les mentions légales et la déclaration d'accessibilité sans me connecter, afin de m'informer avant | M | S | 0.2 |
+| US-PRIVACY-07 | En tant qu'utilisateur, je veux voir et supprimer les espaces d'autres sessions présents sur l'appareil, afin de libérer de la place | S | S | 1.0 |
+
+Critères d'acceptation :
+
+- **US-PRIVACY-03 à 05** : `REC-RGPD-001`, `REC-RGPD-002`, `REC-RGPD-003` ; la purge
+  automatique est testée.
+- **US-PRIVACY-06** : `REC-RGPD-005` ; textes en langage clair, en français et en anglais.
+
+### SETTINGS — Réglages et personnalisation
+
+| ID | Story | Prio | Taille | Version |
+|---|---|---|---|---|
+| US-SETTINGS-01 | En tant qu'utilisateur, je veux que l'app soit dans la langue de mon système, ou en choisir une, afin de la comprendre | M | S | 0.1 / 0.3 |
+| US-SETTINGS-02 | En tant qu'utilisateur, je veux choisir le thème clair, sombre, système ou contraste élevé, afin d'être à l'aise visuellement | M | S | 0.3 |
+| US-SETTINGS-03 | En tant qu'utilisateur, je veux réduire les animations indépendamment du système, afin d'éviter l'inconfort | S | S | 0.3 |
+
+Critères d'acceptation :
+
+- **US-SETTINGS-01** : la détection de la langue système est livrée (0.1) ; le choix manuel
+  persistant arrive en 0.3 (`REC-I18N-001`, `REC-I18N-002`).
+
+### A11Y — Accessibilité (stories transverses)
+
+Ces stories s'appliquent à **chaque** epic ; elles sont vérifiées par les tests d'accessibilité
+de chaque page et par un audit manuel avant 1.0 ([§6](#6-contraintes)).
+
+| ID | Story | Prio |
+|---|---|---|
+| US-A11Y-01 | En tant qu'utilisatrice de lecteur d'écran, je veux que chaque élément ait un nom clair et que les changements d'état soient annoncés, afin d'utiliser l'app sans voir l'écran | M |
+| US-A11Y-02 | En tant qu'utilisateur de clavier, je veux atteindre et activer chaque fonction au clavier, avec un focus visible, afin de ne pas dépendre de la souris | M |
+| US-A11Y-03 | En tant qu'utilisatrice malvoyante, je veux agrandir le texte à 200 % sans perte d'information, afin de lire confortablement | M |
+| US-A11Y-04 | En tant qu'utilisateur ayant des difficultés motrices, je veux des cibles d'au moins 48 dp et des alternatives aux gestes complexes, afin de toucher sans erreur | M |
+
+## 4. Priorisation et jalons
+
+### 4.1 Méthode
+
+**MoSCoW**, appliquée à chaque story selon trois questions, dans l'ordre :
+
+1. **La story est-elle exigée par une règle non négociable** (connexion obligatoire,
+   hors-ligne, vie privée, accessibilité) ? → **M**.
+2. **Sans elle, le produit répond-il encore aux objectifs O1 à O7** ([§1](#1-contexte-et-besoins)) ?
+   Non → **M** ; oui mais l'expérience « type Spotify » en souffre nettement → **S**.
+3. **Valeur / coût** : forte valeur et taille S ou M → **S** ; valeur d'agrément ou taille L
+   avec dépendance technique risquée → **C**. Hors périmètre ou contraire aux CGU → **W**.
+
+Le **MVP (version 1.0)** contient toutes les stories **M**. Les stories **S** et **C** suivent
+par ordre de valeur, sans jamais bloquer une version.
+
+### 4.2 Dépendances qui imposent l'ordre
+
+```text
+Socle (0.1) ─► Connexion (0.2) ─► Lecture + recherche (0.3)
+                                       │
+                                       ▼
+                 Base locale + outbox + bibliothèque (0.4)
+                       │                         │
+                       ▼                         ▼
+             Téléchargements (0.5)     Historique + statistiques (0.6)
+                       └──────────┬──────────────┘
+                                  ▼
+                   Vie privée, recette complète, audit (1.0 = MVP)
+```
+
+- La **connexion** précède tout écran de contenu (règle 9).
+- La **base locale et l'outbox** précèdent les écritures (likes, playlists) et l'envoi des
+  écoutes à YouTube, qui doivent marcher hors-ligne dès leur première version.
+- L'**historique** dépend du lecteur, qui mesure le temps réellement écouté.
+
+### 4.3 Versions
+
+| Version | Thème | Contenu (stories **M** sauf mention) | Statut |
+|---|---|---|---|
+| 0.1 | Socle | projet Flutter et serveur, design system, détection de langue, CI, hooks | livrée |
+| 0.2 | Connexion | US-AUTH-01 à 07, US-PRIVACY-06 | livrée |
+| 0.3 | Écouter | US-PLAYER-01 à 06, US-QUEUE-01 à 04, US-SEARCH-01 et 02, US-SETTINGS-01 à 03 | à faire |
+| 0.4 | Ma bibliothèque | US-LIBRARY-*, US-PLAYLIST-*, US-OFFLINE-01, 05, 06 | à faire |
+| 0.5 | Hors-ligne complet | US-OFFLINE-02 à 04, US-SEARCH-03 | à faire |
+| 0.6 | Mes statistiques | US-STATS-01 à 04 et 06, US-PRIVACY-01 et 02 | à faire |
+| **1.0** | **MVP** | US-PRIVACY-03 à 05 et 07, audit accessibilité, recette complète sur les 6 plateformes | à faire |
+| 1.1 | Découvrir | US-HOME-*, US-LYRICS-*, US-QUEUE-05, US-STATS-05, US-PLAYER-07 (**S/C**) | à faire |
+| 1.2 | Multi-appareils | US-SYNC-*, US-VIDEO-*, US-PLAYER-08 (**C**) | à faire |
+
+Chaque version suit le flux Gitflow `release/X.Y.Z` ([git.md](conventions/git.md)).
+
+### 4.4 Synthèse MoSCoW
+
+| Priorité | Stories |
+|---|---|
+| **M** | AUTH 01-03, 05-07 · PLAYER 01-04 · QUEUE 01-04 · SEARCH 01, 03 · LIBRARY 01-03, 05 · PLAYLIST 01-05 · OFFLINE 01-03, 05 · STATS 01-04 · PRIVACY 01-06 · SETTINGS 01-02 · A11Y 01-04 |
+| **S** | AUTH 04 · PLAYER 05-06 · QUEUE 05 · SEARCH 02 · LIBRARY 04 · HOME 01-02 · LYRICS 01-03 · OFFLINE 04, 06 · STATS 05-06 · PRIVACY 07 · SETTINGS 03 |
+| **C** | PLAYER 07-08 · HOME 03 · VIDEO 01-02 · SYNC 01-03 |
+| **W** | mode invité ; export de fichiers audio ; podcasts ; mise en ligne de musique ; fonctions sociales ; Android Auto, CarPlay, montres ; Chromecast, AirPlay ; égaliseur |
+
+Les stories **S** placées avant 1.0 (AUTH-04, PLAYER-05 et 06, SEARCH-02, LIBRARY-04,
+OFFLINE-04 et 06, STATS-06, PRIVACY-07, SETTINGS-03) le sont parce qu'elles sont de petite
+taille et touchent un écran développé dans la même version ; elles peuvent glisser en 1.1
+sans bloquer la sortie.
+
+### 4.5 Définition de « terminé »
+
+Une story est terminée quand :
+
+- ses critères d'acceptation et ses scénarios de recette passent ;
+- la checklist de [CLAUDE.md](../CLAUDE.md) §7 est respectée (tests d'abord, métriques,
+  accessibilité, i18n, hors-ligne, RGPD) ;
+- la CI (`ci-ok`) est verte et la PR relue.
+
+### 4.6 Critères de sortie d'une version
+
+- Toutes les stories **M** de la version terminées ; scénarios de recette de la version
+  exécutés sur au moins Android, iOS, Windows et le web (les six plateformes pour 1.0).
+- Aucune anomalie bloquante ou majeure ouverte.
+- `/security-review` passé sur les changements touchant auth, réseau ou stockage.
+- Pour 1.0 : audit RGAA manuel des parcours principaux, registre RGPD à jour
+  ([§6](#6-contraintes)).
+
+## 5. Choix techniques et justifications
+
+Chaque choix est justifié par un besoin de [§1](#1-contexte-et-besoins) ou une contrainte de
+[§6](#6-contraintes). Une décision structurante nouvelle ou remise en cause fait l'objet d'un
+ADR dans [docs/adr/](adr/).
+
+### 5.1 Architecture d'ensemble
+
+```text
+┌──────────── Appareil ────────────┐          ┌──── Serveur (UE) ────┐
+│ app/ Flutter                     │  HTTPS   │ server/ FastAPI      │
+│  ├─ base locale chiffrée (drift) │◄────────►│  ├─ ytmusicapi        │──► YouTube Music
+│  ├─ outbox (écritures différées) │ WebSocket│  ├─ sync temps réel   │
+│  ├─ statistiques (calcul local)  │          │  └─ coffre chiffré    │
+│  └─ youtube_explode_dart ────────┼──────────┼───────────────────────┼──► flux googlevideo
+└──────────────────────────────────┘          └───────────────────────┘
+```
+
+| Décision | Justification | Alternatives écartées |
+|---|---|---|
+| **Monorepo** `app/` + `server/`, contrat = API `/v1` + schéma OpenAPI commité | un changement de contrat et ses deux côtés dans la même PR ; revue visible du contrat (BNF-11) | deux dépôts : synchronisation des versions et des PR plus lourde |
+| **DDD**, features verticales, `Result` au lieu d'exceptions | domaine testable à 100 % sans framework ; source de données remplaçable (BNF-11, R1) | architecture en couches techniques : features couplées, tests plus lents |
+| **Offline-first** : l'UI lit la base locale, le réseau la synchronise | O3 et BNF-05 ; interface instantanée, même avec un réseau lent | cache HTTP seul : pas d'écritures hors-ligne, états incohérents |
+| **Flux audio résolus sur l'appareil** | les URL googlevideo sont liées à l'adresse IP qui les demande ; le serveur ne relaie pas d'audio (coût, CGU) ; cas du web : risque R2, question Q1 | résolution serveur : URL inutilisables par le client ; relais audio : bande passante et exposition juridique |
+| **Statistiques calculées sur l'appareil** | O6 : aucune donnée d'écoute identifiable hors de l'appareil | statistiques serveur : le serveur saurait à qui elles appartiennent |
+
+### 5.2 Client
+
+| Besoin | Choix | Justification | Alternatives écartées |
+|---|---|---|---|
+| Framework multiplateforme | **Flutter** (Dart 3) | une base de code et un rendu identique sur les 6 plateformes (O1) ; sémantique d'accessibilité testable (`meetsGuideline`) ; sealed classes et pattern matching pour le DDD | React Native : desktop et web moins mûrs ; Kotlin Multiplatform : UI à écrire par plateforme ; applications natives : 6 bases de code |
+| État et injection | **Riverpod** (+ générateur) | dépendances surchargeables en test, sans `BuildContext` ; flux réactifs adaptés à une base locale qui émet des `Stream` | Bloc : plus verbeux ; Provider : dépend du contexte de widget |
+| Navigation | **go_router** | garde centrale (`redirect`) pour la connexion obligatoire ; liens profonds et URL web | Navigator 2.0 brut : beaucoup de code ; auto_route : génération de code supplémentaire |
+| Modèles immuables | **freezed** + json_serializable | égalité, copie et unions générées ; moins de code à la main, donc moins de bugs | écriture manuelle : répétitive et source d'erreurs |
+| Base locale | **drift** (SQLite ; WASM sur le web ; SQLCipher sur natif) | requêtes typées et réactives ; migrations testables ; seule option mûre qui couvre le web et le chiffrement | Isar, Hive : maintenance incertaine ; sqflite : pas de web, pas de flux réactifs |
+| Audio | **just_audio** + **audio_service** | lecture en arrière-plan, contrôles de l'écran verrouillé et des touches média sur toutes les plateformes (US-PLAYER-02) | audioplayers : pas d'intégration aux contrôles système |
+| Résolution des flux | **youtube_explode_dart** | bibliothèque Dart maintenue qui suit les changements de YouTube ; tourne sur l'appareil | yt-dlp : Python, inutilisable sur mobile |
+| Clips vidéo | **media_kit** | lecture vidéo performante sur desktop et mobile, image dans l'image | video_player : desktop limité |
+| HTTP | **dio** | intercepteurs pour l'authentification, les nouveaux essais et l'expurgation des journaux | `http` : pas d'intercepteurs |
+| Téléchargements | **background_downloader** | reprise, arrière-plan, Wi-Fi uniquement (US-OFFLINE-02, 03) | téléchargement maison : fragile en arrière-plan |
+| Chiffrement | **cryptography** (AES-256-GCM, HKDF) | chiffrement authentifié des téléchargements et du coffre ; détection de fichier altéré | chiffrement sans authentification (CBC) : altération non détectée |
+| Secrets | **flutter_secure_storage** | Keychain / Keystore (MASVS) | shared_preferences : stockage en clair, interdit |
+| Connectivité | **connectivity_plus** + sonde du serveur | l'état du réseau ne garantit pas l'accès à Internet | connectivity_plus seul : faux « en ligne » sur un Wi-Fi captif |
+| Pochettes | **cached_network_image** | cache disque persistant, pochettes visibles hors-ligne | cache mémoire : perdu au redémarrage |
+| Traductions | **gen-l10n** + ARB + intl | outil officiel ; une langue = un fichier ; pluriels ICU | easy_localization : chaînes non typées |
+| Qualité | **very_good_analysis**, `check_metrics.dart`, lefthook | règles strictes appliquées automatiquement, en local et en CI ([ADR 0002](adr/0002-ci-workflows-reutilisables.md)) | revue manuelle seule : non reproductible |
+
+### 5.3 Serveur
+
+| Besoin | Choix | Justification | Alternatives écartées |
+|---|---|---|---|
+| Accès à YouTube Music | **ytmusicapi** | bibliothèque la plus complète et la mieux maintenue : bibliothèque, playlists, likes, historique, paroles, recommandations | réimplémenter l'API interne en Dart : énorme et à maintenir seul ; API YouTube Data officielle : pas de bibliothèque musicale ni d'historique |
+| Langage et framework | **Python 3.12+**, **FastAPI** | imposé par ytmusicapi ; validation Pydantic aux frontières ; schéma OpenAPI et WebSocket intégrés | Flask : pas de validation ni d'OpenAPI natifs ; Django : trop lourd pour une API sans état |
+| Outils | **uv**, **ruff** (règles de sécurité Bandit), **mypy strict**, **pytest** | installation reproductible (`uv.lock`), lint et types stricts, symétriques de l'app | pip + requirements : pas de verrouillage complet |
+| Authentification | **sans état** : jeton OAuth envoyé par le client à chaque requête | le serveur ne stocke aucun jeton ; une fuite du serveur n'expose aucun compte | session serveur : stockage de jetons à protéger |
+| Synchronisation temps réel | **WebSocket** FastAPI, cloisonné par compte | US-SYNC-01 et 02 ; ytmusicapi ne fournit rien de tel | sondage HTTP : latence et charge |
+| Coffre de statistiques | lots chiffrés côté client, indexés par un `VaultId` aléatoire | le serveur ne peut ni lire ni attribuer les statistiques (O6) | stockage en clair lié au compte : contraire à O6 |
+
+### 5.4 Authentification
+
+| Choix | Justification | Alternatives écartées |
+|---|---|---|
+| **OAuth 2.0 Google, flux « appareil »** (code saisi sur la page Google), client ID propre au projet | aucun mot de passe dans l'app ; Google interdit la connexion dans une WebView ; même parcours sur les 6 plateformes ; accessible (WCAG 3.3.8) | copie des cookies du navigateur : fragile, contraire aux CGU, risque de fuite ; WebView : bloquée par Google |
+| **Espace local par compte**, identifiant = HMAC(sel de l'appareil, identifiant du compte) | données conservées à la déconnexion pour la rétrospective, mais cloisonnées et sans identité en clair | purge à la déconnexion : perte de l'historique ; base unique : fuite entre comptes |
+
+### 5.5 Sources complémentaires
+
+| Besoin | Choix | Justification |
+|---|---|---|
+| Paroles synchronisées | ytmusicapi (LyricFind) puis **LRCLIB** en repli | couverture maximale ; LRCLIB est ouvert et sans clé |
+| Historique YouTube | `add_history_item` de ytmusicapi, pour les écoutes qualifiées | US-STATS-01 ; même seuil de 30 s que les plateformes de streaming |
+
+### 5.6 Outillage du projet
+
+| Besoin | Choix | Justification |
+|---|---|---|
+| Flux Git | **Gitflow**, Conventional Commits, SemVer commune | versions stables sur `main`, intégration continue sur `develop` ([git.md](conventions/git.md)) |
+| CI/CD | **GitHub Actions** : `repo.yml` → workflows réutilisables, check unique `ci-ok` | ne lance que le projet modifié sans bloquer les PR ([ADR 0002](adr/0002-ci-workflows-reutilisables.md)) |
+| Dépendances | Dependabot, osv-scanner, pip-audit, actions épinglées par SHA | OWASP A06 et A08 |
+| Tests E2E | integration_test (web), patrol (mobile natif) | patrol pilote les dialogues système (autorisations, notifications) |
+
+## 6. Contraintes
+
+Chaque section résume l'exigence et renvoie au fichier de conventions qui la détaille et fait
+foi.
+
+### 6.1 RGPD et vie privée
+
+Détail : [rgpd.md](conventions/rgpd.md), [stats.md](conventions/stats.md).
+
+**Principe** : seul l'utilisateur peut relier ses données d'écoute à sa personne ; ni le
+serveur, ni les mainteneurs, ni un tiers.
+
+| Donnée | Finalité | Base légale | Lieu | Conservation |
+|---|---|---|---|---|
+| Jetons OAuth Google | accéder au compte YouTube Music | exécution du service demandé | appareil (stockage sécurisé) | jusqu'à la déconnexion |
+| Historique d'écoute local | statistiques et rétrospective | exécution du service (fonction demandée ; données qui ne quittent pas l'appareil ; information à l'installation, désactivable) | appareil (base chiffrée) | année en cours + précédente par défaut (1, 2 ou 5 ans) |
+| Écoutes envoyées à YouTube | historique et recommandations du compte | exécution du service (comportement attendu d'un client YouTube Music ; désactivable) | Google | règles du compte Google |
+| Bibliothèque et playlists en cache | consultation hors-ligne | exécution du service | appareil | tant que l'espace du compte existe |
+| Coffre de statistiques (opt-in) | synchronisation entre appareils | consentement explicite | serveur, chiffré de bout en bout | même durée que l'historique ; supprimé après 2 ans d'inactivité |
+| Journaux serveur | sécurité et diagnostic | intérêt légitime | serveur (UE) | 30 jours, IP tronquée, sans jeton ni identifiant |
+
+Exigences :
+
+- **Bases légales** : un réglage activé par défaut ne vaut pas consentement au sens du
+  RGPD ; les deux usages activés par défaut reposent donc sur l'exécution du service, et seul
+  le coffre (opt-in) repose sur le consentement. À valider lors de la rédaction du registre.
+- **Minimisation** : une écoute ne contient ni appareil, ni localisation, ni IP, ni identifiant
+  de compte ; aucun identifiant de compte en clair sur le disque.
+- **Aucun traceur** : pas d'analytics, de publicité ni de SDK tiers ; rapports de crash opt-in
+  et anonymes ; web sans ressource tierce ni cookie non essentiel.
+- **Droits exercés dans l'app**, sans contacter personne : accès et portabilité (export JSON
+  et CSV), effacement (une écoute, une année, tout), opposition (chaque réglage), information
+  (politique de confidentialité publique, FR et EN).
+- **Documentation** : registre des traitements et cartographie des données dans
+  `docs/rgpd/`, mis à jour par toute PR qui ajoute ou déplace une donnée personnelle.
+- **Limite assumée** : la protection entre comptes d'un même appareil est applicative ; une
+  personne contrôlant totalement l'appareil déverrouillé pourrait extraire les clés.
+
+### 6.2 Sécurité
+
+Détail : [securite.md](conventions/securite.md), [auth.md](conventions/auth.md).
+Référentiels : OWASP Top 10, OWASP MASVS L1 / MASTG (mobile), OWASP API Security Top 10
+(serveur).
+
+- **Contrôle d'accès** : garde centrale dans le routeur ; le serveur refuse toute requête sans
+  jeton valide ; espaces locaux cloisonnés et chiffrés par compte.
+- **Données au repos** : jetons en Keychain / Keystore ; base SQLCipher ; téléchargements
+  AES-256-GCM, exclus des sauvegardes cloud.
+- **Données en transit** : HTTPS uniquement, aucun trafic en clair autorisé (Android, iOS) ;
+  liste blanche des hôtes appelés.
+- **Entrées** : validées à la frontière (value objects côté app, Pydantic côté serveur), y
+  compris les liens profonds et les opérations de l'outbox au moment du rejeu.
+- **Journaux** : logger centralisé qui expurge jetons, emails et identifiants ; aucun `print`.
+- **Serveur** : limitation de débit par client, CORS restreint, en-têtes de sécurité,
+  WebSocket authentifié et cloisonné.
+- **Chaîne d'approvisionnement** : dépendances verrouillées et auditées en CI, actions épinglées
+  par SHA, builds signés, secrets uniquement dans GitHub Secrets.
+- **Processus** : modélisation des menaces par feature dans son ADR ; `/security-review` avant
+  toute PR touchant auth, réseau ou stockage.
+
+### 6.3 Accessibilité
+
+Détail : [accessibilite.md](conventions/accessibilite.md). Référentiel : **RGAA 4.1 /
+WCAG 2.2 niveau AA**.
+
+- Contraste ≥ 4,5:1 pour le texte, ≥ 3:1 pour le gros texte et les composants ; thèmes clair,
+  sombre et contraste élevé conformes ; vérifié par test sur chaque paire de couleurs.
+- Cibles tactiles ≥ 48×48 dp ; alternative à chaque geste complexe (glisser-déposer).
+- Nom accessible sur chaque élément interactif ; changements d'état annoncés.
+- Texte agrandi à 200 % sans perte ; navigation complète au clavier avec focus visible.
+- Information jamais portée par la couleur seule ; animations réductibles ; aucun
+  défilement automatique imposé (rétrospective, paroles).
+- **Vérification** : 4 tests d'accessibilité Flutter sur chaque page, scénarios de recette au
+  lecteur d'écran (TalkBack, VoiceOver, NVDA), audit manuel des parcours principaux avant 1.0
+  et déclaration d'accessibilité publique.
+
+### 6.4 Internationalisation
+
+Détail : [i18n.md](conventions/i18n.md).
+
+- Anglais (repli) et français ; langue du système détectée, choix manuel persistant ; ajout
+  d'une langue par simple fichier ARB.
+- Aucune chaîne visible en dur ; dates, durées et nombres formatés selon la langue ; mise en
+  page compatible avec les langues de droite à gauche ; textes jusqu'à 40 % plus longs.
+
+### 6.5 Hors-ligne
+
+Détail : [offline.md](conventions/offline.md).
+
+- Base locale = source de vérité de l'interface ; écritures différées par outbox, rejouées
+  dans l'ordre et idempotentes ; conflits signalés, jamais de perte silencieuse.
+- Session existante utilisable sans réseau ; contenu téléchargé lisible jusqu'à 30 jours sans
+  validation en ligne de la session.
+- Web : hors-ligne limité à la consultation (pas de téléchargement audio), annoncé à
+  l'utilisateur.
+
+### 6.6 Performance et compatibilité
+
+Cibles : BNF-01 à BNF-04 de [§1](#1-contexte-et-besoins). Les listes longues sont
+virtualisées, les pochettes mises en cache, les calculs de statistiques faits hors du fil
+d'interface.
+
+### 6.7 Qualité et méthode
+
+Détail : [CLAUDE.md](../CLAUDE.md), [tests.md](conventions/tests.md),
+[ci-cd.md](conventions/ci-cd.md), [git.md](conventions/git.md).
+
+- TDD strict ; couverture ≥ 90 % (100 % pour le domaine et les cas d'usage).
+- Fonctions ≤ 30 lignes, classes ≤ 200, fichiers ≤ 300, ≤ 4 paramètres positionnels,
+  vérifiés automatiquement.
+- Le domaine ne dépend d'aucun framework ; dépendances entre couches vérifiées par test.
+- Composants d'interface réutilisables et documentés dans le design system.
+- Cahier de recette : un scénario par comportement utilisateur, automatisé en E2E quand
+  c'est possible.
+
+### 6.8 Contraintes juridiques et de cadre
+
+- **Cadre pédagogique** ; YouTube Music n'a pas d'API publique : l'accès passe par une
+  bibliothèque non officielle, ce qui expose aux risques R1 à R3 ([§7](#7-risques-et-questions-ouvertes)).
+- **Pas d'export de fichiers audio** : les téléchargements ne sont lisibles que par l'app.
+- **Marques** : ni le nom, ni le logo, ni l'identité visuelle de YouTube ou de Spotify (pas de
+  reprise de « Wrapped ») ; nom et visuels propres au projet.
+- **Licences** : chaque dépendance a une licence compatible, vérifiée à son ajout.
+
+## 7. Risques et questions ouvertes
+
+Probabilité et impact : **F** (faible), **M** (moyen), **E** (élevé).
+
+### 7.1 Risques
+
+| ID | Risque | Prob. | Impact | Parade |
+|---|---|---|---|---|
+| R1 | YouTube modifie ses API internes et casse ytmusicapi ou le décodage des flux | E | E | tests de contrat quotidiens (`contract.yml`) ; source isolée derrière des interfaces de repository ; mise à jour du serveur sans republier l'app ; message clair à l'utilisateur, jamais de plantage |
+| R2 | **Lecture sur le web** : le navigateur ne peut pas appeler directement les serveurs de YouTube (CORS), donc la résolution des flux sur l'appareil n'y fonctionne pas | E | E | à trancher par un ADR avant la version 0.3 (voir Q1) |
+| R3 | Publication sur les stores refusée (application tierce reposant sur une API non officielle, lecture en arrière-plan normalement réservée à YouTube Premium) | E | M | cadre pédagogique : distribution par builds signés (GitHub Releases) ; pas de publication sur les stores prévue |
+| R4 | Google restreint ou révoque le client OAuth du projet (quota, validation de l'application) | M | E | client ID propre au projet, périmètres minimaux ; parcours de reconnexion testé ; procédure documentée de remplacement du client ID |
+| R5 | `add_history_item` ne fait pas apparaître les écoutes dans le Recap officiel de YouTube | M | F | la rétrospective de l'app ne dépend que des données locales ; le Recap YouTube n'est jamais promis |
+| R6 | Perte de la clé du coffre de statistiques | M | M | clé de récupération proposée à l'activation ; conséquence expliquée ; les statistiques locales restent intactes |
+| R7 | Performances de la base chiffrée et du calcul des statistiques sur des appareils modestes | M | M | index et requêtes agrégées testées contre le calcul de référence ; calcul hors du fil d'interface ; mesure dans la recette |
+| R8 | Portée du projet trop large pour l'équipe | E | M | MVP limité aux stories **M** ; stories **C** sacrifiables ; versions courtes et livrables |
+| R9 | Écarts entre plateformes (audio en arrière-plan, téléchargements, stockage sécurisé sur le web) | M | M | builds des 6 plateformes en CI ; recette multi-plateformes avant chaque version ; limites du web affichées |
+
+### 7.2 Questions ouvertes
+
+| ID | Question | Options | À décider avant |
+|---|---|---|---|
+| Q1 | Comment lire l'audio sur le web (R2) ? | **a.** le serveur résout les flux et relaie l'audio pour le web uniquement (coût de bande passante, exposition aux CGU, l'IP du serveur porte toutes les lectures) ; **b.** web limité à la bibliothèque, aux statistiques et au pilotage d'un autre appareil (US-SYNC-02) ; **c.** retirer le web des plateformes de lecture | version 0.3 (ADR) |
+| Q2 | Hébergement du serveur dans l'UE : quel fournisseur, quel budget ? | conteneur chez un hébergeur européen ; offre gratuite ou étudiante | version 0.2 |
+| Q3 | Nom et identité visuelle de l'application | à proposer, sans reprise des marques YouTube et Spotify | version 1.0 |
+| Q4 | Les cibles de performance BNF-02 à BNF-04 et les versions minimales de BNF-01 sont des propositions : sont-elles validées ? | valider ou ajuster après les premières mesures | version 0.3 |

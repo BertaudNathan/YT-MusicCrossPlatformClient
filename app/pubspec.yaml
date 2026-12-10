@@ -1,0 +1,50 @@
+name: ytmusic_client
+description: "Client YouTube Music multiplateforme"
+publish_to: 'none'
+
+# Version commune avec server/pyproject.toml, modifiée uniquement dans une
+# branche release/* ou hotfix/* (docs/conventions/git.md).
+version: 0.2.0+2
+
+environment:
+  sdk: ^3.14.2
+
+# Toute nouvelle dépendance est justifiée (CLAUDE.md §3) : maintenance,
+# licence, absence de vulnérabilité connue (osv-scanner).
+dependencies:
+  cryptography: ^2.9.0
+  dio: ^5.11.1
+  drift: ^2.36.0
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  flutter_secure_storage: ^11.2.0
+  go_router: ^18.1.5
+  intl: ^0.20.3
+  material_ui: ^1.1.0
+  meta: ^1.19.0
+  path_provider: ^2.1.6
+  sqlite3: ^3.9.3
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  analyzer: ^14.7.0
+  build_runner: ^2.17.1
+  drift_dev: ^2.36.0
+  flutter_test:
+    sdk: flutter
+  mocktail: ^1.0.5
+  very_good_analysis: ^11.1.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+# SQLite3MultipleCiphers à la place de SQLite : bases chiffrées par espace de
+# compte (ADR 0006).
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc

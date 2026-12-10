@@ -1,0 +1,36 @@
+# Mises à jour de dépendances (docs/conventions/securite.md, A06). Les PR
+# visent develop, comme toute branche de travail (docs/conventions/git.md).
+version: 2
+updates:
+  - package-ecosystem: pub
+    directory: /app
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build(app)
+
+  - package-ecosystem: uv
+    directory: /server
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build(server)
+
+  # Images de base du Dockerfile, épinglées par digest (ADR 0008).
+  - package-ecosystem: docker
+    directory: /server
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build(server)
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci

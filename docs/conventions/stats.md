@@ -9,6 +9,7 @@ Deux usages distincts de chaque écoute, avec deux réglages indépendants :
 | Synchroniser l'historique entre mes appareils (chiffré de bout en bout) | « Synchronisation chiffrée des statistiques » | **désactivé** (opt-in) |
 
 ## Règles métier (domaine, Dart pur, 100 % testé)
+
 - `ListeningEvent` : une écoute = `eventId` (UUID v4 aléatoire), `trackId`, titre, artistes
   (id + nom, instantané au moment de l'écoute), `startedAt` (UTC) + décalage horaire local,
   `listenedDuration`. **Rien d'autre** : ni appareil, ni localisation, ni adresse IP, ni
@@ -23,6 +24,7 @@ Deux usages distincts de chaque écoute, avec deux réglages indépendants :
   dans les paramètres ; les statistiques locales continuent de fonctionner.
 
 ## Statistiques annuelles (`YearlyStats`)
+
 - Année = année civile **dans le fuseau local au moment de l'écoute**.
 - **Minutes écoutées** = somme des `listenedDuration` de l'année (toutes écoutes), arrondie
   à la minute inférieure.
@@ -39,6 +41,7 @@ Deux usages distincts de chaque écoute, avec deux réglages indépendants :
   par lecteur d'écran), aucune information portée par la couleur seule.
 
 ## Rétrospective annuelle (« Mon année en musique »)
+
 - Expérience façon « story » générée **uniquement depuis les données locales** de l'espace
   du compte : minutes écoutées, top 5 artistes, top 5 titres, puis écran récapitulatif.
   Ne dépend ni du réseau ni du Recap officiel de YouTube. Nom et visuels propres à l'app
@@ -56,8 +59,10 @@ Deux usages distincts de chaque écoute, avec deux réglages indépendants :
   l'utilisateur, **sans nom, email ni photo de compte** par défaut.
 
 ## Synchronisation chiffrée de bout en bout (opt-in)
+
 But : retrouver ses statistiques sur tous ses appareils **sans que le serveur puisse savoir
 à qui elles appartiennent ni les lire**.
+
 - À l'activation, l'appareil génère une `StatsKey` aléatoire (256 bits) et un `VaultId`
   aléatoire (UUID v4), **sans lien avec le compte Google**. Stockés en stockage sécurisé.
 - Ajout d'un appareil : transfert de la clé par **QR code** affiché sur un appareil déjà
@@ -75,6 +80,7 @@ But : retrouver ses statistiques sur tous ses appareils **sans que le serveur pu
 - Désactivation : suppression du coffre côté serveur (preuve de clé) puis de la clé locale.
 
 ## Scénarios de recette obligatoires
+
 - `REC-STATS-001` une écoute de plus de 30 s apparaît dans l'historique sur music.youtube.com.
 - `REC-STATS-002` une écoute de moins de 30 s n'y apparaît pas mais compte dans les minutes.
 - `REC-STATS-003` écoutes hors-ligne envoyées au retour du réseau.

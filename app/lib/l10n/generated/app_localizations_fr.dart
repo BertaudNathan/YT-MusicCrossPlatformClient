@@ -1,0 +1,282 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for French (`fr`).
+class AppLocalizationsFr extends AppLocalizations {
+  AppLocalizationsFr([String locale = 'fr']) : super(locale);
+
+  @override
+  String get appTitle => 'YT Music Client';
+
+  @override
+  String get welcomeTagline =>
+      'Votre bibliothèque YouTube Music, partout, même hors connexion.';
+
+  @override
+  String get welcomeSignInButton => 'Se connecter avec YouTube Music';
+
+  @override
+  String get authStartingLabel => 'Restauration de votre session';
+
+  @override
+  String get homeTitle => 'Accueil';
+
+  @override
+  String get signInTitle => 'Connexion';
+
+  @override
+  String get signInLoadingLabel => 'Obtention d\'un code de connexion';
+
+  @override
+  String signInInstructions(String url) {
+    return 'Dans votre navigateur, allez sur $url, connectez-vous à votre compte Google, puis saisissez ce code :';
+  }
+
+  @override
+  String signInCodeSemantics(String code) {
+    return 'Code de connexion : $code';
+  }
+
+  @override
+  String signInCodeExpiresAt(String time) {
+    return 'Ce code expire à $time.';
+  }
+
+  @override
+  String get signInOpenGoogleButton => 'Ouvrir la page Google';
+
+  @override
+  String get signInCopyCodeButton => 'Copier le code';
+
+  @override
+  String get signInCodeCopied => 'Code copié';
+
+  @override
+  String get signInWaiting => 'En attente de la saisie du code sur Google…';
+
+  @override
+  String get signInNewCodeButton => 'Obtenir un nouveau code';
+
+  @override
+  String get signInFailureNetwork =>
+      'Pas de connexion au serveur. Vérifiez votre réseau, puis demandez un nouveau code.';
+
+  @override
+  String get signInFailureExpired =>
+      'Le code a expiré avant d\'être saisi. Demandez un nouveau code pour réessayer.';
+
+  @override
+  String get signInFailureDenied =>
+      'L\'accès a été refusé sur la page Google. Demandez un nouveau code pour réessayer.';
+
+  @override
+  String get signInFailureNoChannel =>
+      'Ce compte Google n\'a pas de chaîne YouTube. Choisissez un compte qui en a une, ou créez-en une sur YouTube.';
+
+  @override
+  String get signInFailureUnavailable =>
+      'La connexion est temporairement indisponible. Réessayez dans quelques minutes.';
+
+  @override
+  String get signInFailureStorage =>
+      'Votre session n\'a pas pu être enregistrée sur cet appareil. Demandez un nouveau code pour réessayer.';
+
+  @override
+  String get signInFailureUnexpected =>
+      'Une erreur est survenue. Demandez un nouveau code pour réessayer.';
+
+  @override
+  String welcomeSessionExpired(String name) {
+    return 'Votre session a expiré. Reconnectez-vous avec $name pour reprendre là où vous en étiez : rien n\'a été perdu.';
+  }
+
+  @override
+  String get legalPrivacyTitle => 'Politique de confidentialité';
+
+  @override
+  String get legalNoticeTitle => 'Mentions légales';
+
+  @override
+  String get legalAccessibilityTitle => 'Déclaration d\'accessibilité';
+
+  @override
+  String legalLastUpdated(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Dernière mise à jour : $dateString';
+  }
+
+  @override
+  String get legalPrivacySummaryHeading => 'En bref';
+
+  @override
+  String get legalPrivacySummaryBody =>
+      'L\'app ne collecte rien pour nous. Vos données restent sur votre appareil, sauf ce dont Google a besoin pour que vous utilisiez votre compte YouTube Music. Ni publicité, ni pistage, ni mesure d\'audience.';
+
+  @override
+  String get legalPrivacyControllerHeading => 'Qui est responsable';
+
+  @override
+  String get legalPrivacyControllerBody =>
+      'Nathan Bertaud, qui publie cette app dans le cadre d\'un projet étudiant (Master 2).\n\nContact : ouvrez une issue sur https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/issues. Les issues sont publiques : décrivez votre demande sans donnée personnelle, nous vous proposerons un moyen d\'échange privé.';
+
+  @override
+  String get legalPrivacyDataHeading => 'Quelles données l\'app traite';
+
+  @override
+  String get legalPrivacyDataBody =>
+      '• Votre compte YouTube : le nom et l\'identifiant de votre chaîne, pour afficher qui est connecté.\n• Vos jetons de connexion Google, pour que l\'app accède à votre compte YouTube Music à votre place. Votre mot de passe ne passe jamais par l\'app : vous vous connectez sur la page de Google.\n\nLes deux restent sur votre appareil, dans le stockage sécurisé du système (Trousseau, Keystore ou équivalent). Cette politique est mise à jour avant que l\'app traite toute nouvelle donnée.';
+
+  @override
+  String get legalPrivacyServerHeading => 'Le serveur du projet';
+
+  @override
+  String get legalPrivacyServerBody =>
+      'Pour vous connecter avec Google, puis pour accéder à YouTube Music, l\'app passe par un serveur du projet. Ce serveur ne garde ni compte, ni jeton, ni écoute : il relaie seulement chaque requête. Ses journaux techniques sont conservés 30 jours au plus, avec une adresse IP raccourcie et sans jeton ni identifiant de compte. Il sera hébergé dans l\'Union européenne.';
+
+  @override
+  String get legalPrivacyRecipientsHeading => 'Qui reçoit vos données';
+
+  @override
+  String get legalPrivacyRecipientsBody =>
+      'Seulement Google, pour faire fonctionner votre compte YouTube Music, selon ses propres règles : https://policies.google.com/privacy. Rien n\'est vendu ni transmis à qui que ce soit d\'autre.';
+
+  @override
+  String get legalPrivacyRetentionHeading => 'Pourquoi, et combien de temps';
+
+  @override
+  String get legalPrivacyRetentionBody =>
+      'Ces données sont nécessaires au service que vous demandez : c\'est leur base légale. Vos jetons sont conservés jusqu\'à votre déconnexion ; les journaux du serveur, 30 jours au plus.';
+
+  @override
+  String get legalPrivacyRightsHeading => 'Vos droits';
+
+  @override
+  String get legalPrivacyRightsBody =>
+      'Vous pouvez accéder à vos données, les corriger, les effacer, les récupérer et vous opposer à leur utilisation. Pour tout arrêter d\'un coup, retirez l\'accès de l\'app depuis votre compte Google : https://myaccount.google.com/permissions. Pour toute autre demande, contactez-nous comme indiqué plus haut. Vous pouvez aussi adresser une réclamation à la CNIL : https://www.cnil.fr.';
+
+  @override
+  String get legalNoticePublisherHeading => 'Éditeur';
+
+  @override
+  String get legalNoticePublisherBody =>
+      'Cette app est éditée par Nathan Bertaud, à titre personnel, dans le cadre d\'un projet étudiant (Master 2). Directeur de la publication : Nathan Bertaud.\n\nContact : https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/issues';
+
+  @override
+  String get legalNoticeHostingHeading => 'Hébergement';
+
+  @override
+  String get legalNoticeHostingBody =>
+      'Le code source et les téléchargements de l\'app sont hébergés par GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.\n\nLe serveur du projet n\'est pas encore hébergé publiquement : le nom, l\'adresse et le téléphone de son hébergeur seront indiqués ici lors de son premier déploiement.';
+
+  @override
+  String get legalNoticeTrademarksHeading => 'YouTube et YouTube Music';
+
+  @override
+  String get legalNoticeTrademarksBody =>
+      'YouTube et YouTube Music sont des marques de Google LLC. Cette app n\'est ni affiliée à Google, ni approuvée ou soutenue par Google. Musiques, vidéos, titres et pochettes appartiennent à leurs ayants droit.';
+
+  @override
+  String get legalNoticeDataHeading => 'Données personnelles';
+
+  @override
+  String get legalNoticeDataBody =>
+      'La façon dont l\'app traite vos données est expliquée dans la politique de confidentialité, consultable depuis l\'écran d\'accueil sans être connecté.';
+
+  @override
+  String get legalAccessibilityCommitmentHeading => 'Notre engagement';
+
+  @override
+  String get legalAccessibilityCommitmentBody =>
+      'Nous voulons que chacun puisse utiliser cette app, y compris avec un lecteur d\'écran, au clavier, avec un texte agrandi ou un contraste renforcé. L\'objectif est le référentiel RGAA 4.1, fondé sur les WCAG 2.2 niveau AA.';
+
+  @override
+  String get legalAccessibilityStatusHeading => 'État de conformité';
+
+  @override
+  String get legalAccessibilityStatusBody =>
+      'L\'app est non conforme au RGAA 4.1 : aucun audit d\'accessibilité n\'a encore été réalisé. Un audit des parcours principaux est prévu avant la version 1.0 ; cette déclaration donnera alors le taux de conformité.';
+
+  @override
+  String get legalAccessibilityCheckedHeading => 'Ce qui est déjà vérifié';
+
+  @override
+  String get legalAccessibilityCheckedBody =>
+      'Des tests automatiques vérifient sur chaque écran :\n• un contraste du texte d\'au moins 4,5:1 ;\n• des zones tactiles d\'au moins 48 × 48 dp ;\n• un nom lu par les lecteurs d\'écran sur chaque commande.';
+
+  @override
+  String get legalAccessibilityFeedbackHeading => 'Signaler un problème';
+
+  @override
+  String get legalAccessibilityFeedbackBody =>
+      'Si vous ne pouvez pas utiliser une partie de l\'app, signalez-le sur https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/issues : nous vous aiderons à accéder au contenu autrement et corrigerons le problème.';
+
+  @override
+  String get legalAccessibilityRemediesHeading => 'Voies de recours';
+
+  @override
+  String get legalAccessibilityRemediesBody =>
+      'Si vous avez signalé un problème sans obtenir de réponse satisfaisante, vous pouvez saisir le Défenseur des droits : https://www.defenseurdesdroits.fr.';
+
+  @override
+  String get signOutButton => 'Se déconnecter';
+
+  @override
+  String get signOutConfirmTitle => 'Se déconnecter ?';
+
+  @override
+  String get signOutConfirmMessage =>
+      'Votre session est effacée de cet appareil et l\'accès de l\'app à votre compte Google est révoqué. Vous pourrez vous reconnecter à tout moment avec un code.';
+
+  @override
+  String get commonCancel => 'Annuler';
+
+  @override
+  String get signOutEraseLabel => 'Supprimer aussi mes données de cet appareil';
+
+  @override
+  String signOutEraseDetail(String size) {
+    return '$size occupés. L\'historique, les statistiques et les téléchargements de ce compte sur cet appareil seront définitivement supprimés.';
+  }
+
+  @override
+  String byteSizeBytes(String size) {
+    return '$size o';
+  }
+
+  @override
+  String byteSizeKilobytes(String size) {
+    return '$size ko';
+  }
+
+  @override
+  String byteSizeMegabytes(String size) {
+    return '$size Mo';
+  }
+
+  @override
+  String byteSizeGigabytes(String size) {
+    return '$size Go';
+  }
+
+  @override
+  String homeSignedInAs(String name) {
+    return 'Connecté en tant que $name';
+  }
+
+  @override
+  String get switchAccountButton => 'Changer de compte';
+
+  @override
+  String get switchAccountConfirmTitle => 'Changer de compte ?';
+
+  @override
+  String switchAccountConfirmMessage(String name) {
+    return '$name sera déconnecté ; ses données restent sur cet appareil. Un nouveau code s\'affiche : sur la page Google, choisissez le compte ou la chaîne à utiliser.';
+  }
+}
