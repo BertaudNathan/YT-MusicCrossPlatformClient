@@ -35,3 +35,32 @@ jobs:
         run: |
           uv export --frozen --no-emit-project --format requirements-txt -o "$RUNNER_TEMP/requirements.txt"
           uvx pip-audit@2.10.1 --disable-pip -r "$RUNNER_TEMP/requirements.txt"
+
+  image:
+    name: Image Docker (build, démarrage, scan)
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ytmusic-server:ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build --pull -t "$IMAGE" .
+      # Démarrage durci, comme en production (ADR 0008) : système de fichiers en lecture
+      # seule, aucune capacité, sans configuration OAuth (les routes /v1/auth répondent 503).
+      - name: Démarrage
+        run: |
+          docker run -d --name smoke --read-only --cap-drop ALL \
+            --security-opt no-new-privileges -p 127.0.0.1:8000:8000 "$IMAGE"
+          for _ in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/v1/health && exit 0
+            sleep 1
+          done
+          docker logs smoke
+          exit 1
+      # Vulnérabilités corrigeables HIGH/CRITICAL du système et des paquets Python.
+      - name: Scan (Trivy)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$IMAGE"
