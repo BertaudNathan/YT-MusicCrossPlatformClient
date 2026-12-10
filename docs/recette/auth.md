@@ -258,7 +258,7 @@ connecté avec la chaîne personnelle.
 Résultat attendu :
 
 - Étape 1 : le nom de la chaîne connectée ; le lecteur d'écran annonce « Connecté en tant que
-  <nom> ».
+  `<nom>` ».
 - Étape 2 : la boîte « Changer de compte ? » nomme la chaîne et précise que ses données restent
   sur l'appareil ; Annuler ne change rien.
 - Étape 3 : l'écran du code s'affiche directement, avec un nouveau code, et la page Google
