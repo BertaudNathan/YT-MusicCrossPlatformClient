@@ -387,7 +387,49 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String searchTrackDuration(String minutes, String seconds) {
+  String durationMinutesSeconds(String minutes, String seconds) {
     return '$minutes:$seconds';
+  }
+
+  @override
+  String get playerPlayButton => 'Play';
+
+  @override
+  String get playerPauseButton => 'Pause';
+
+  @override
+  String get playerPreviousButton => 'Previous track';
+
+  @override
+  String get playerNextButton => 'Next track';
+
+  @override
+  String get playerSeekLabel => 'Position in the track';
+
+  @override
+  String get playerLoadingLabel => 'Loading the track';
+
+  @override
+  String get playerFailureUnavailable => 'This track can\'t be played.';
+
+  @override
+  String get playerFailureOffline =>
+      'You\'re offline. This track needs a connection.';
+
+  @override
+  String get playerFailureUnsupported =>
+      'Playback is available in the installed app.';
+
+  @override
+  String get playerFailureUnexpected => 'This track couldn\'t be played.';
+
+  @override
+  String playerNowPlaying(String title) {
+    return 'Now playing $title';
+  }
+
+  @override
+  String playerPositionValue(String position, String duration) {
+    return '$position of $duration';
   }
 }

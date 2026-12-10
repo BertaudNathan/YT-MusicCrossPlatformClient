@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
+import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 import 'package:ytmusic_client/features/search/domain/search_failure.dart';
 import 'package:ytmusic_client/features/search/domain/search_query.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
+import 'package:ytmusic_client/features/search/presentation/play_results.dart';
 import 'package:ytmusic_client/features/search/presentation/recent_search_list.dart';
 import 'package:ytmusic_client/features/search/presentation/search_controller.dart';
 import 'package:ytmusic_client/features/search/presentation/search_providers.dart';
@@ -29,13 +33,15 @@ class SearchBody extends ConsumerWidget {
         onForget: controller.forget,
         onClear: controller.clearRecent,
       ),
-      SearchLoading(:final previous?) => _Refreshing(results: previous),
-      SearchLoading() => Center(
-        child: CircularProgressIndicator(
-          semanticsLabel: context.l10n.searchLoadingLabel,
-        ),
+      SearchLoading(:final previous?) => _Refreshing(
+        results: previous,
+        onPlay: (chosen) => _play(ref, previous, chosen),
       ),
-      SearchLoaded(:final results) => SearchResultsView(results: results),
+      SearchLoading() => const _Loading(),
+      SearchLoaded(:final results) => SearchResultsView(
+        results: results,
+        onPlay: (chosen) => _play(ref, results, chosen),
+      ),
       SearchFailed(:final failure) => StateMessage(
         icon: failure == SearchFailure.offline
             ? Icons.cloud_off
@@ -46,6 +52,16 @@ class SearchBody extends ConsumerWidget {
       ),
     };
   }
+}
+
+/// Lit les titres et clips des résultats, à partir de celui touché.
+void _play(WidgetRef ref, List<SearchResult> results, TrackResult chosen) {
+  final queue = queueFrom(results, chosen);
+  unawaited(
+    ref
+        .read(playerControllerProvider.notifier)
+        .playAll(queue.tracks, queue.index),
+  );
 }
 
 /// Message d'un échec de recherche.
@@ -60,15 +76,16 @@ String failureMessage(SearchFailure failure, AppLocalizations l10n) =>
 /// Derniers résultats reçus, gardés pendant la recherche suivante, sous une
 /// barre de chargement posée par-dessus pour ne pas décaler la liste.
 class _Refreshing extends StatelessWidget {
-  const new({required this.results});
+  const new({required this.results, required this.onPlay});
 
   final List<SearchResult> results;
+  final ValueChanged<TrackResult> onPlay;
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        SearchResultsView(results: results),
+        SearchResultsView(results: results, onPlay: onPlay),
         PositionedDirectional(
           top: 0,
           start: 0,
@@ -80,4 +97,15 @@ class _Refreshing extends StatelessWidget {
       ],
     );
   }
+}
+
+class _Loading extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: CircularProgressIndicator(
+      semanticsLabel: context.l10n.searchLoadingLabel,
+    ),
+  );
 }

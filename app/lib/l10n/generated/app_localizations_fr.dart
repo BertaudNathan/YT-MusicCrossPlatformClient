@@ -388,7 +388,49 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String searchTrackDuration(String minutes, String seconds) {
+  String durationMinutesSeconds(String minutes, String seconds) {
     return '$minutes:$seconds';
+  }
+
+  @override
+  String get playerPlayButton => 'Lire';
+
+  @override
+  String get playerPauseButton => 'Mettre en pause';
+
+  @override
+  String get playerPreviousButton => 'Titre précédent';
+
+  @override
+  String get playerNextButton => 'Titre suivant';
+
+  @override
+  String get playerSeekLabel => 'Position dans le titre';
+
+  @override
+  String get playerLoadingLabel => 'Chargement du titre';
+
+  @override
+  String get playerFailureUnavailable => 'Ce titre ne peut pas être lu.';
+
+  @override
+  String get playerFailureOffline =>
+      'Vous êtes hors connexion. Ce titre nécessite une connexion.';
+
+  @override
+  String get playerFailureUnsupported =>
+      'La lecture est disponible dans l\'app installée.';
+
+  @override
+  String get playerFailureUnexpected => 'Ce titre n\'a pas pu être lu.';
+
+  @override
+  String playerNowPlaying(String title) {
+    return 'Lecture de $title';
+  }
+
+  @override
+  String playerPositionValue(String position, String duration) {
+    return '$position sur $duration';
   }
 }

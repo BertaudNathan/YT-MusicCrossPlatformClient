@@ -12,7 +12,9 @@ class AppIconButton extends StatelessWidget {
 
   final IconData icon;
   final String label;
-  final VoidCallback onPressed;
+
+  /// `null` désactive le bouton.
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
