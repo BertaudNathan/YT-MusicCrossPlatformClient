@@ -38,6 +38,7 @@ Toutes les versions publiées, générées depuis les messages de commit
 - **server** : Write OpenAPI schema with LF line endings
 - **app** : Drop a token renewal that finishes after the session changed
 - **app** : Count the space size without following links
+- **repo** : Generate a changelog that passes markdownlint
 
 ### Documentation
 
@@ -62,4 +63,4 @@ Toutes les versions publiées, générées depuis les messages de commit
 
 - Add GitHub Actions pipeline, Dependabot and lefthook hooks
 - Publish releases minimally from a vX.Y.Z tag on main
-
+- **app** : Install libsecret for the Linux build
