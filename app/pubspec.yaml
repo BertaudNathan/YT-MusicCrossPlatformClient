@@ -12,7 +12,9 @@ environment:
 # Toute nouvelle dépendance est justifiée (CLAUDE.md §3) : maintenance,
 # licence, absence de vulnérabilité connue (osv-scanner).
 dependencies:
+  cryptography: ^2.9.0
   dio: ^5.11.1
+  drift: ^2.36.0
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -23,10 +25,14 @@ dependencies:
   intl: ^0.20.3
   material_ui: ^1.1.0
   meta: ^1.19.0
+  path_provider: ^2.1.6
+  sqlite3: ^3.9.3
   url_launcher: ^6.3.3
 
 dev_dependencies:
   analyzer: ^14.7.0
+  build_runner: ^2.17.1
+  drift_dev: ^2.36.0
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.5
@@ -35,3 +41,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+
+# SQLite3MultipleCiphers à la place de SQLite : bases chiffrées par espace de
+# compte (ADR 0006).
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
