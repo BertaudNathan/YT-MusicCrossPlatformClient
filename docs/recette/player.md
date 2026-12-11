@@ -157,3 +157,40 @@ Résultat attendu :
   le titre et l'artiste ; chaque bouton du plein écran a son nom.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-PLAYER-006 — Piloter la lecture au clavier
+
+Priorité : haute | Plateformes : Windows, macOS, Linux, web | Test auto : app/test/features/player/presentation/player_shortcuts_test.dart, app/test/core/routing/player_route_test.dart
+
+Préconditions : utilisateur connecté, un titre en lecture, au moins deux titres dans la file,
+pas de souris.
+
+Étapes :
+
+1. Sur l'accueil, appuyer sur Espace, puis de nouveau sur Espace.
+2. Appuyer sur Flèche droite, puis sur Flèche gauche.
+3. Appuyer sur Ctrl + Flèche droite (Cmd sur macOS), puis sur Ctrl + Flèche gauche.
+4. Ouvrir la recherche, taper « daft punk » dans le champ, déplacer le curseur avec les
+   flèches.
+5. Avec Tab, placer le focus sur « File d'attente » du mini-lecteur, appuyer sur Espace.
+6. Ouvrir le lecteur plein écran et refaire les étapes 1 à 3.
+
+Résultat attendu :
+
+- Étape 1 : la lecture se met en pause puis reprend ; le bouton du mini-lecteur suit.
+- Étape 2 : la position avance de 5 secondes, puis recule de 5 secondes, sans sortir du
+  titre.
+- Étape 3 : le titre suivant démarre, puis « précédent » agit comme le bouton (début du
+  titre passé ses 3 premières secondes, titre précédent sinon).
+- Étape 4 : l'espace s'écrit dans le champ et les flèches déplacent le curseur ; la lecture
+  n'est pas touchée.
+- Étape 5 : la file d'attente s'ouvre ; la lecture n'est pas mise en pause.
+- Étape 6 : mêmes résultats dans le plein écran.
+- Touches média du clavier : voir REC-PLAYER-004 (elles passent par les contrôles du
+  système, même app en arrière-plan).
+
+Critères d'accessibilité : aucun piège au clavier ; Tab parcourt les contrôles dans l'ordre
+sans s'arrêter sur un élément invisible ; Espace et Entrée activent toujours le bouton qui a
+le focus.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
