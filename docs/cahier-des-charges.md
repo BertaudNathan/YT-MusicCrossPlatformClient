@@ -198,6 +198,12 @@ Critères d'acceptation :
   Avec `audio_service` (contrôles média de Windows par `audio_service_win`, MPRIS sous Linux
   par `audio_service_mpris`) : [ADR 0012](adr/0012-lecture-en-arriere-plan.md). Recette :
   [REC-PLAYER-004](recette/player.md).
+- **US-PLAYER-06** : au lancement, le lecteur retrouve la file, le titre et la position, en
+  pause ; rien n'est chargé avant que l'utilisateur relance la lecture. Point de reprise
+  gardé dans l'espace chiffré du compte, enregistré toutes les 10 s d'écoute et à chaque
+  changement ; jamais montré à un autre compte ; pas de reprise sur le web
+  ([ADR 0015](adr/0015-reprise-de-la-lecture.md)). Recette :
+  [REC-PLAYER-007](recette/player.md).
 
 ### QUEUE — File d'attente
 
