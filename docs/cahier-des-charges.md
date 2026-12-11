@@ -186,6 +186,9 @@ Critères d'acceptation :
   [REC-PLAYER-001 à 003](recette/player.md).
 - **US-PLAYER-02** : contrôles sur l'écran verrouillé (Android, iOS), dans la zone de
   notification, et via les touches média sur desktop ; titre, artiste et pochette affichés.
+  Avec `audio_service` (contrôles média de Windows par `audio_service_win`, MPRIS sous Linux
+  par `audio_service_mpris`) : [ADR 0012](adr/0012-lecture-en-arriere-plan.md). Recette :
+  [REC-PLAYER-004](recette/player.md).
 
 ### QUEUE — File d'attente
 

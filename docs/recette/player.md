@@ -85,3 +85,35 @@ Résultat attendu :
   pas la file.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-PLAYER-004 — Lecture en arrière-plan et contrôles du système
+
+Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux | Test auto :
+app/test/features/player/ (lien et adaptateur), app/test/android/, app/test/ios/
+
+Préconditions : utilisateur connecté, un titre de la recherche en lecture, au moins deux
+titres dans la file.
+
+Étapes :
+
+1. Mobile : verrouiller l'écran pendant 2 minutes, puis regarder l'écran verrouillé.
+2. Mobile : depuis l'écran verrouillé ou la notification, mettre en pause, reprendre, passer
+   au titre suivant, puis déplacer la barre de position.
+3. Mobile : revenir à l'accueil du système et ouvrir une autre app pendant la lecture.
+4. Desktop : avec la fenêtre de l'app réduite, utiliser les touches média du clavier
+   (lecture/pause, suivant, précédent) ; ouvrir la fenêtre média du système (Windows : le
+   volume ; macOS : le centre de contrôle).
+5. Se déconnecter pendant la lecture.
+
+Résultat attendu :
+
+- Étape 1 : la musique ne s'est pas arrêtée ; l'écran verrouillé montre le titre, l'artiste
+  et la pochette.
+- Étape 2 : chaque commande agit sur l'app comme son bouton du mini-lecteur ; le
+  mini-lecteur suit à la réouverture ; « Titre suivant » est absent au dernier titre.
+- Étape 3 : la lecture continue ; la notification montre le titre et ses boutons, dans la
+  langue de l'appareil.
+- Étape 4 : les touches agissent sur l'app ; la fenêtre média montre le titre et l'artiste.
+- Étape 5 : la musique s'arrête, la notification et les contrôles du système disparaissent.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
