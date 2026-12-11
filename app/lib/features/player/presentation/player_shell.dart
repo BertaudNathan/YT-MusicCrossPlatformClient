@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/features/player/presentation/player_bar.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
+import 'package:ytmusic_client/features/player/presentation/player_shortcuts.dart';
 import 'package:ytmusic_client/features/player/presentation/queue_panel_controller.dart';
 
 /// Pages du compte connecté, avec le mini-lecteur dessous : il reste visible
@@ -29,11 +30,13 @@ class PlayerShell extends ConsumerWidget {
       ..watch(systemControlsLinkProvider)
       // Lu dès l'accueil : le plein écran s'ouvre avec son panneau tel quel.
       ..listen(queuePanelOpenProvider, (_, _) {});
-    return Column(
-      children: [
-        Expanded(child: child),
-        PlayerBar(onOpenQueue: onOpenQueue, onOpenPlayer: onOpenPlayer),
-      ],
+    return PlayerShortcuts(
+      child: Column(
+        children: [
+          Expanded(child: child),
+          PlayerBar(onOpenQueue: onOpenQueue, onOpenPlayer: onOpenPlayer),
+        ],
+      ),
     );
   }
 }

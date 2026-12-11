@@ -1,9 +1,11 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ytmusic_client/core/routing/app_routes.dart';
 import 'package:ytmusic_client/features/auth/domain/account.dart';
 import 'package:ytmusic_client/features/auth/domain/account_id.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
+import 'package:ytmusic_client/features/player/application/playback_state.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 
 import '../../features/player/player_fakes.dart';
@@ -93,6 +95,39 @@ void main() {
       await tester.tap(find.byTooltip('Queue'));
       await tester.pumpAndSettle();
       expect(find.text('Next up').hitTestable(), findsNothing);
+    });
+
+    testWidgets('should pause with the space bar in the full player', (
+      tester,
+    ) async {
+      final container = await _playing(tester);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pumpAndSettle();
+
+      expect(
+        container.read(playerControllerProvider).status,
+        PlaybackStatus.paused,
+      );
+    });
+
+    testWidgets('should pause with the space bar on the account pages', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester, Authenticated(_account));
+      await openDeepLink(tester, container, AppRoutes.home);
+      await container.read(playerControllerProvider.notifier).playAll([
+        trackOf('one'),
+      ], 0);
+      await tester.pumpAndSettle();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pumpAndSettle();
+
+      expect(
+        container.read(playerControllerProvider).status,
+        PlaybackStatus.paused,
+      );
     });
 
     testWidgets('should say that nothing plays, and close to home', (
