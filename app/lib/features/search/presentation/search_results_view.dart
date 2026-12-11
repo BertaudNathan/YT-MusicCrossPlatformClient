@@ -32,6 +32,8 @@ class SearchResultsView extends StatelessWidget {
       );
     }
     return ListView.builder(
+      // Parcourir les résultats ferme le clavier tactile, qui les cachait.
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       itemCount: results.length + 1,
       itemBuilder: (context, index) => index == 0
           ? _ResultCount(count: results.length)

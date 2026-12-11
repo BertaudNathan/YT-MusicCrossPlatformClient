@@ -34,5 +34,18 @@ void main() {
 
       expect(tester.testTextInput.isVisible, isFalse);
     });
+
+    testWidgets('should close when the results are scrolled', (tester) async {
+      // Écran bas : la liste des résultats défile.
+      tester.view.physicalSize = const Size(400, 500);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _typing(tester);
+
+      await tester.drag(find.text('Instant Crush'), const Offset(0, -200));
+      await tester.pumpAndSettle();
+
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
   });
 }
