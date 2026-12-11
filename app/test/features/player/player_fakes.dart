@@ -5,6 +5,7 @@ import 'package:ytmusic_client/features/player/domain/audio_engine.dart';
 import 'package:ytmusic_client/features/player/domain/playback_failure.dart';
 import 'package:ytmusic_client/features/player/domain/queued_track.dart';
 import 'package:ytmusic_client/features/player/domain/stream_resolver.dart';
+import 'package:ytmusic_client/features/player/domain/system_media_controls.dart';
 import 'package:ytmusic_client/features/player/domain/track_id.dart';
 
 /// Titre de test : identifiant à 11 caractères tiré de [name].
@@ -108,4 +109,25 @@ final class FakeResolver implements StreamResolver {
       ),
     );
   }
+}
+
+/// Contrôles du système simulés : ce qu'ils montrent, et les commandes que
+/// le test y envoie.
+final class FakeSystemControls implements SystemMediaControls {
+  final shown = <NowPlaying>[];
+  int cleared = 0;
+  final _commands = StreamController<MediaCommand>.broadcast(sync: true);
+
+  void press(MediaCommand command) => _commands.add(command);
+
+  NowPlaying get last => shown.last;
+
+  @override
+  Stream<MediaCommand> get commands => _commands.stream;
+
+  @override
+  void show(NowPlaying nowPlaying) => shown.add(nowPlaying);
+
+  @override
+  void clear() => cleared++;
 }

@@ -910,6 +910,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{title} removed from the queue'**
   String queueRemoved(String title);
+
+  /// Name of the Android notification channel of the playback controls, shown in the system settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback'**
+  String get playerNotificationChannel;
 }
 
 class _AppLocalizationsDelegate

@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/player/application/playback_session.dart';
+import 'package:ytmusic_client/features/player/application/system_controls_link.dart';
 import 'package:ytmusic_client/features/player/domain/playback_opener.dart';
+import 'package:ytmusic_client/features/player/domain/system_media_controls.dart';
+import 'package:ytmusic_client/features/player/infrastructure/no_system_media_controls.dart';
 import 'package:ytmusic_client/features/player/infrastructure/platform_playback.dart';
 
 /// Résolution et lecture de la plateforme, remplacées dans les tests.
@@ -31,3 +36,20 @@ final StreamProvider<PlaybackEvent> playbackEventsProvider =
     StreamProvider<PlaybackEvent>(
       (ref) => ref.watch(playbackSessionProvider).events,
     );
+
+/// Contrôles média du système, ouverts au lancement (`main`) ; aucun dans
+/// les tests ni sur le web.
+final systemMediaControlsProvider = Provider<SystemMediaControls>(
+  (ref) => const NoSystemMediaControls(),
+);
+
+/// Contrôles du système reliés à la session du compte connecté
+/// (US-PLAYER-02) ; retirés à la déconnexion.
+final systemControlsLinkProvider = Provider<SystemControlsLink>((ref) {
+  final link = SystemControlsLink(
+    ref.watch(playbackSessionProvider),
+    ref.watch(systemMediaControlsProvider),
+  );
+  ref.onDispose(() => unawaited(link.dispose()));
+  return link;
+});

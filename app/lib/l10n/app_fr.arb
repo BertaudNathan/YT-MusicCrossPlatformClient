@@ -135,5 +135,6 @@
   "trackAddToQueue": "Ajouter à la file",
   "queueAddedNext": "{title} sera lu ensuite",
   "queueAdded": "{title} ajouté à la file",
-  "queueRemoved": "{title} retiré de la file"
+  "queueRemoved": "{title} retiré de la file",
+  "playerNotificationChannel": "Lecture"
 }

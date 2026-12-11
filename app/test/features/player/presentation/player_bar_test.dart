@@ -6,8 +6,9 @@ import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
 import 'package:ytmusic_client/features/player/domain/playback_failure.dart';
 import 'package:ytmusic_client/features/player/domain/playback_queue.dart';
-import 'package:ytmusic_client/features/player/presentation/player_bar.dart';
+import 'package:ytmusic_client/features/player/domain/system_media_controls.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
+import 'package:ytmusic_client/features/player/presentation/player_shell.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
 import '../player_fakes.dart';
@@ -32,10 +33,9 @@ final class _Bar {
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(
-            body: SizedBox.expand(),
-            bottomNavigationBar: PlayerBar(),
-          ),
+          // La coquille des pages du compte : la barre et les contrôles du
+          // système.
+          home: const Scaffold(body: PlayerShell(child: SizedBox.expand())),
         ),
       ),
     );
@@ -72,6 +72,27 @@ void main() {
       tester.takeAnnouncements().map((a) => a.message),
       contains('Now playing one'),
     );
+  });
+
+  testWidgets('should show the track in the system controls', (tester) async {
+    final bar = _Bar();
+    await bar.pump(tester);
+
+    await bar.play(tester);
+
+    expect(bar.doubles.controls.last.track.title, 'one');
+    expect(bar.doubles.controls.last.playing, isTrue);
+  });
+
+  testWidgets('should obey the system controls', (tester) async {
+    final bar = _Bar();
+    await bar.pump(tester);
+    await bar.play(tester);
+
+    bar.doubles.controls.press(const NextCommand());
+    await tester.pumpAndSettle();
+
+    expect(find.text('two'), findsOneWidget);
   });
 
   testWidgets('should pause, skip and seek', (tester) async {
