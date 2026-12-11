@@ -1,19 +1,25 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
 import 'package:ytmusic_client/features/search/presentation/search_result_tile.dart';
 
+/// Ce qu'on peut faire d'un titre ou d'un clip des résultats.
+typedef TrackResultActions = ({
+  ValueChanged<TrackResult> play,
+  ValueChanged<TrackResult> playNext,
+  ValueChanged<TrackResult> addToQueue,
+});
+
 /// Résultats d'une recherche, précédés de leur nombre (titre de la liste,
 /// annoncé par la page au lecteur d'écran).
 class SearchResultsView extends StatelessWidget {
-  const new({required this.results, required this.onPlay, super.key});
+  const new({required this.results, required this.actions, super.key});
 
   final List<SearchResult> results;
-
-  /// Titre ou clip touché.
-  final ValueChanged<TrackResult> onPlay;
+  final TrackResultActions actions;
 
   @override
   Widget build(BuildContext context) {
@@ -29,14 +35,32 @@ class SearchResultsView extends StatelessWidget {
       itemCount: results.length + 1,
       itemBuilder: (context, index) => index == 0
           ? _ResultCount(count: results.length)
-          : _tileOf(results[index - 1]),
+          : _tileOf(context, results[index - 1]),
     );
   }
 
-  SearchResultTile _tileOf(SearchResult result) => SearchResultTile(
-    result: result,
-    onTap: result is TrackResult ? () => onPlay(result) : null,
-  );
+  SearchResultTile _tileOf(BuildContext context, SearchResult result) =>
+      switch (result) {
+        TrackResult() => SearchResultTile(
+          result: result,
+          onTap: () => actions.play(result),
+          actions: _menuOf(context, result),
+        ),
+        _ => SearchResultTile(result: result),
+      };
+
+  List<MenuAction> _menuOf(BuildContext context, TrackResult result) => [
+    MenuAction(
+      label: context.l10n.trackPlayNext,
+      icon: Icons.playlist_play,
+      onSelected: () => actions.playNext(result),
+    ),
+    MenuAction(
+      label: context.l10n.trackAddToQueue,
+      icon: Icons.queue_music,
+      onSelected: () => actions.addToQueue(result),
+    ),
+  ];
 }
 
 class _ResultCount extends StatelessWidget {

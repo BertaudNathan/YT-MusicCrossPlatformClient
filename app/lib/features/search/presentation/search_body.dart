@@ -35,12 +35,12 @@ class SearchBody extends ConsumerWidget {
       ),
       SearchLoading(:final previous?) => _Refreshing(
         results: previous,
-        onPlay: (chosen) => _play(ref, previous, chosen),
+        actions: _actionsOn(context, ref, previous),
       ),
       SearchLoading() => const _Loading(),
       SearchLoaded(:final results) => SearchResultsView(
         results: results,
-        onPlay: (chosen) => _play(ref, results, chosen),
+        actions: _actionsOn(context, ref, results),
       ),
       SearchFailed(:final failure) => StateMessage(
         icon: failure == SearchFailure.offline
@@ -52,6 +52,37 @@ class SearchBody extends ConsumerWidget {
       ),
     };
   }
+}
+
+TrackResultActions _actionsOn(
+  BuildContext context,
+  WidgetRef ref,
+  List<SearchResult> results,
+) => (
+  play: (chosen) => _play(ref, results, chosen),
+  playNext: (chosen) => _enqueue(context, ref, chosen, next: true),
+  addToQueue: (chosen) => _enqueue(context, ref, chosen, next: false),
+);
+
+/// Place [chosen] dans la file (ensuite ou à la fin) et le confirme.
+void _enqueue(
+  BuildContext context,
+  WidgetRef ref,
+  TrackResult chosen, {
+  required bool next,
+}) {
+  final track = queuedTrackOf(chosen);
+  if (track == null) return;
+  final player = ref.read(playerControllerProvider.notifier);
+  unawaited(next ? player.playNext(track) : player.addToQueue(track));
+  final l10n = context.l10n;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(
+        next ? l10n.queueAddedNext(track.title) : l10n.queueAdded(track.title),
+      ),
+    ),
+  );
 }
 
 /// Lit les titres et clips des résultats, à partir de celui touché.
@@ -76,16 +107,16 @@ String failureMessage(SearchFailure failure, AppLocalizations l10n) =>
 /// Derniers résultats reçus, gardés pendant la recherche suivante, sous une
 /// barre de chargement posée par-dessus pour ne pas décaler la liste.
 class _Refreshing extends StatelessWidget {
-  const new({required this.results, required this.onPlay});
+  const new({required this.results, required this.actions});
 
   final List<SearchResult> results;
-  final ValueChanged<TrackResult> onPlay;
+  final TrackResultActions actions;
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        SearchResultsView(results: results, onPlay: onPlay),
+        SearchResultsView(results: results, actions: actions),
         PositionedDirectional(
           top: 0,
           start: 0,

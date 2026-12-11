@@ -12,7 +12,7 @@ import 'package:ytmusic_client/features/search/domain/search_result.dart';
   var index = 0;
   for (final result in results) {
     if (result is! TrackResult) continue;
-    final track = _queued(result);
+    final track = queuedTrackOf(result);
     if (track == null) continue;
     if (identical(result, chosen)) index = tracks.length;
     tracks.add(track);
@@ -20,7 +20,8 @@ import 'package:ytmusic_client/features/search/domain/search_result.dart';
   return (tracks: tracks, index: index);
 }
 
-QueuedTrack? _queued(TrackResult result) =>
+/// Titre à lire tiré de [result] ; `null` si son identifiant est invalide.
+QueuedTrack? queuedTrackOf(TrackResult result) =>
     TrackId.create(result.id.value).fold(
       (id) => QueuedTrack(
         id: id,

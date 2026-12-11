@@ -1,21 +1,44 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
 import 'package:ytmusic_client/features/search/presentation/search_result_details.dart';
 
 /// Un résultat de recherche : pochette, titre, détails et mention
-/// « explicite ». Lu d'un seul tenant par les lecteurs d'écran.
+/// « explicite ». Lu d'un seul tenant par les lecteurs d'écran ; le menu
+/// d'[actions], à côté, reste un bouton à part.
 class SearchResultTile extends StatelessWidget {
-  const new({required this.result, this.onTap, super.key});
+  const new({
+    required this.result,
+    this.onTap,
+    this.actions = const [],
+    super.key,
+  });
 
   final SearchResult result;
 
   /// `null` : le résultat ne s'ouvre pas encore.
   final VoidCallback? onTap;
 
+  /// Vide : pas de menu.
+  final List<MenuAction> actions;
+
   @override
   Widget build(BuildContext context) {
+    if (actions.isEmpty) return _tile(context);
+    return Row(
+      children: [
+        Expanded(child: _tile(context)),
+        ActionsMenuButton(
+          label: context.l10n.queueTrackActions(result.title),
+          actions: actions,
+        ),
+      ],
+    );
+  }
+
+  Widget _tile(BuildContext context) {
     final l10n = context.l10n;
     return MergeSemantics(
       child: ListTile(
