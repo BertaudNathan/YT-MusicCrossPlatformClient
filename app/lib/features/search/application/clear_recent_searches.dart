@@ -9,8 +9,8 @@ final class ClearRecentSearches {
   final RecentSearches _recent;
   final SearchResultCache _cache;
 
-  Future<void> call() {
-    _cache.clear();
-    return _recent.clear();
+  Future<void> call() async {
+    await _cache.clear();
+    await _recent.clear();
   }
 }

@@ -8,6 +8,7 @@ import 'package:ytmusic_client/features/search/domain/search_failure.dart';
 import 'package:ytmusic_client/features/search/domain/search_filter.dart';
 import 'package:ytmusic_client/features/search/domain/search_query.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
+import 'package:ytmusic_client/features/search/infrastructure/memory_kept_search_results.dart';
 import 'package:ytmusic_client/features/search/infrastructure/memory_recent_searches.dart';
 import 'package:ytmusic_client/features/search/presentation/search_controller.dart';
 import 'package:ytmusic_client/features/search/presentation/search_providers.dart';
@@ -38,6 +39,7 @@ final class SearchHarness {
       overrides: [
         catalogSearchProvider.overrideWithValue(this.catalog),
         recentSearchesProvider.overrideWithValue(recent),
+        keptSearchResultsProvider.overrideWithValue(MemoryKeptSearchResults()),
         searchDebounceProvider.overrideWithValue(Duration.zero),
       ],
     );

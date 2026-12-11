@@ -28,6 +28,40 @@ void main() {
 
     expect(await db.select(db.recentSearchEntries).get(), hasLength(1));
     expect(await db.lastOpenedAt(), DateTime.utc(2026, 12));
-    expect(Variable.withInt(db.schemaVersion).value, 2);
+    expect(Variable.withInt(db.schemaVersion).value, 3);
+  });
+
+  test('should add the kept search results to a version 2 space', () async {
+    final executor = NativeDatabase.memory(
+      setup: (raw) => raw
+        ..execute(
+          'CREATE TABLE space_settings (name TEXT NOT NULL PRIMARY KEY, '
+          'value TEXT NOT NULL)',
+        )
+        ..execute(
+          'CREATE TABLE recent_searches (position INTEGER NOT NULL PRIMARY '
+          'KEY AUTOINCREMENT, search_text TEXT NOT NULL, folded TEXT NOT '
+          'NULL UNIQUE)',
+        )
+        ..execute("INSERT INTO recent_searches VALUES (1, 'Daft', 'daft')")
+        ..execute('PRAGMA user_version = 2'),
+    );
+    final db = SpaceDatabase(executor);
+    addTearDown(db.close);
+
+    await db
+        .into(db.keptSearchResultEntries)
+        .insert(
+          KeptSearchResultEntriesCompanion.insert(
+            folded: 'daft',
+            filter: 'all',
+            languageCode: 'fr',
+            keptAt: DateTime.utc(2026, 12, 11),
+            results: '{"results": []}',
+          ),
+        );
+
+    expect(await db.select(db.keptSearchResultEntries).get(), hasLength(1));
+    expect(await db.select(db.recentSearchEntries).get(), hasLength(1));
   });
 }

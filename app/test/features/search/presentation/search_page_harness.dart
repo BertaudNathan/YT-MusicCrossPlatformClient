@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
+import 'package:ytmusic_client/features/search/infrastructure/memory_kept_search_results.dart';
 import 'package:ytmusic_client/features/search/infrastructure/memory_recent_searches.dart';
 import 'package:ytmusic_client/features/search/presentation/search_page.dart';
 import 'package:ytmusic_client/features/search/presentation/search_providers.dart';
@@ -26,6 +27,9 @@ final class SearchPageHarness {
         overrides: [
           catalogSearchProvider.overrideWithValue(catalog),
           recentSearchesProvider.overrideWithValue(recent),
+          keptSearchResultsProvider.overrideWithValue(
+            MemoryKeptSearchResults(),
+          ),
           ...player.overrides,
         ],
         child: MaterialApp(

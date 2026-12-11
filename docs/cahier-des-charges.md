@@ -215,7 +215,8 @@ Critères d'acceptation :
 Critères d'acceptation :
 
 - **US-SEARCH-01** : le nombre de résultats est annoncé au lecteur d'écran ; les recherches
-  récentes restent sur l'appareil et sont effaçables. Résultats non personnalisés : YouTube
+  récentes restent sur l'appareil et sont effaçables ; leurs résultats se rouvrent sans
+  réseau pendant 30 minutes, app relancée comprise. Résultats non personnalisés : YouTube
   Music refuse les jetons OAuth ([ADR 0010](adr/0010-recherche-anonyme-et-jeton-verifie.md)).
   Recette : [REC-SEARCH-001 à 004](recette/search.md).
 

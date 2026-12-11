@@ -75,8 +75,8 @@ Résultat attendu :
 
 - Étapes 1 et 2 : « Recherches récentes » liste « stromae » puis « daft punk ».
 - Étape 3 : « daft punk » remplit le champ ; ses résultats s'affichent aussitôt, repris du
-  cache sans réseau tant qu'ils ont moins de 30 minutes (mode avion pour le vérifier), puis
-  redemandés au serveur au-delà.
+  cache sans réseau tant qu'ils ont moins de 30 minutes (mode avion pour le vérifier), y
+  compris après avoir fermé puis relancé l'app ; au-delà, redemandés au serveur.
 - Étape 4 : les recherches disparaissent ; la page invite à chercher et rappelle que les
   recherches récentes restent sur l'appareil.
 - Étape 5 : le compte B ne voit pas « angèle » (espace local chiffré propre au compte,

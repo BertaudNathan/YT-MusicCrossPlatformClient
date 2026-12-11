@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
@@ -8,10 +10,13 @@ import 'package:ytmusic_client/features/search/application/remember_search.dart'
 import 'package:ytmusic_client/features/search/application/search_catalog.dart';
 import 'package:ytmusic_client/features/search/application/search_result_cache.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_search.dart';
+import 'package:ytmusic_client/features/search/domain/kept_search_results.dart';
 import 'package:ytmusic_client/features/search/domain/recent_searches.dart';
 import 'package:ytmusic_client/features/search/domain/search_query.dart';
+import 'package:ytmusic_client/features/search/infrastructure/drift_kept_search_results.dart';
 import 'package:ytmusic_client/features/search/infrastructure/drift_recent_searches.dart';
 import 'package:ytmusic_client/features/search/infrastructure/http_catalog_search.dart';
+import 'package:ytmusic_client/features/search/infrastructure/memory_kept_search_results.dart';
 import 'package:ytmusic_client/features/search/infrastructure/memory_recent_searches.dart';
 
 // Assemblage de la feature search ; les tests remplacent ces providers.
@@ -35,11 +40,24 @@ final StreamProvider<List<SearchQuery>> recentSearchListProvider =
       (ref) => ref.watch(recentSearchesProvider).watch(),
     );
 
-/// Résultats gardés des recherches récentes, propres à l'espace du compte :
-/// changer de compte les oublie.
+/// Résultats gardés des recherches récentes : dans la base chiffrée de
+/// l'espace du compte (retrouvés après une relance de l'app), ou en mémoire
+/// sans espace (web).
+final keptSearchResultsProvider = Provider<KeptSearchResults>((ref) {
+  final space = ref.watch(openSpaceProvider).value;
+  if (space case Success(value: final db)) return DriftKeptSearchResults(db);
+  return MemoryKeptSearchResults();
+});
+
+/// Résultats encore frais des recherches récentes ; les périmés sont
+/// effacés dès l'ouverture.
 final searchResultCacheProvider = Provider<SearchResultCache>((ref) {
-  ref.watch(recentSearchesProvider);
-  return SearchResultCache(ref.watch(clockProvider));
+  final cache = SearchResultCache(
+    ref.watch(keptSearchResultsProvider),
+    ref.watch(clockProvider),
+  );
+  unawaited(cache.forgetStale());
+  return cache;
 });
 
 /// Recherche dans le catalogue.
