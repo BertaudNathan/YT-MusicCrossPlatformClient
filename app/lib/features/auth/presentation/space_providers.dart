@@ -79,5 +79,22 @@ final openSpaceProvider = FutureProvider<Result<SpaceDatabase, SpaceFailure>?>((
   return opened;
 });
 
+/// Base de l'espace du compte connecté, seulement une fois ouverte
+/// (US-AUTH-07).
+/// `null` pendant l'ouverture, en cas d'échec ou sans compte connecté : les
+/// stockages se replient alors sur la mémoire.
+final readySpaceProvider = Provider<SpaceDatabase?>((ref) {
+  // Reconstruit dès le changement de compte, sans attendre l'ouverture.
+  ref.watch(authStateProvider.select((state) => _signedInAccount(state)?.id));
+  final space = ref.watch(openSpaceProvider);
+  // Pendant un changement de compte, `value` garde l'espace du compte
+  // précédent, en train d'être fermé : ses données doivent rester invisibles.
+  if (space.isLoading) return null;
+  return switch (space.value) {
+    Success(value: final db) => db,
+    _ => null,
+  };
+});
+
 Account? _signedInAccount(AuthState state) =>
     state is Authenticated ? state.account : null;
