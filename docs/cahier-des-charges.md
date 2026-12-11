@@ -383,7 +383,18 @@ Critères d'acceptation :
 Critères d'acceptation :
 
 - **US-SETTINGS-01** : la détection de la langue système est livrée (0.1) ; le choix manuel
-  persistant arrive en 0.3 (`REC-I18N-001`, `REC-I18N-002`).
+  persistant arrive en 0.3 (`REC-I18N-001`, [REC-I18N-002](recette/settings.md)) : page
+  Paramètres (route `/settings`, protégée) ouverte depuis l'accueil, « Langue du système » par
+  défaut, chaque langue écrite dans sa propre langue, appliquée tout de suite et dès le
+  premier écran au lancement suivant, y compris la connexion et les contrôles du système.
+- **US-SETTINGS-02** : thème appliqué tout de suite ; « Système » par défaut ; le contraste
+  élevé (≥ 7:1, clair ou sombre comme le système) est aussi pris quand le système le demande.
+  Recette : [REC-SETTINGS-001](recette/settings.md).
+- **US-SETTINGS-03** : réduit les animations du design system et les changements de page ;
+  la réduction demandée par le système l'emporte toujours. Recette :
+  [REC-SETTINGS-002](recette/settings.md).
+- Les trois réglages valent pour l'appareil, tous comptes confondus, et sont lus avant la
+  première image ([ADR 0014](adr/0014-reglages-d-affichage-de-l-appareil.md)).
 
 ### A11Y — Accessibilité (stories transverses)
 
