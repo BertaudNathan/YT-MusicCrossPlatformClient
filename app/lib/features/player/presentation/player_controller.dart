@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ytmusic_client/features/player/application/playback_session.dart';
+import 'package:ytmusic_client/features/player/application/queue_actions.dart';
 import 'package:ytmusic_client/features/player/domain/playback_queue.dart';
 import 'package:ytmusic_client/features/player/domain/queued_track.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
@@ -37,4 +38,19 @@ class PlayerController extends Notifier<PlaybackState> {
   Future<void> previous() => _session.previous();
 
   Future<void> seek(Duration position) => _session.seek(position);
+
+  /// Lit le titre [position] de la file.
+  Future<void> jumpTo(int position) => _session.jumpTo(position);
+
+  Future<void> playNext(QueuedTrack track) => _session.playNext(track);
+
+  Future<void> addToQueue(QueuedTrack track) => _session.addToQueue(track);
+
+  void removeFromQueue(int position) => _session.removeFromQueue(position);
+
+  void moveInQueue(int from, int to) => _session.moveInQueue(from, to);
+
+  void toggleShuffle() => _session.toggleShuffle();
+
+  void cycleRepeat() => _session.cycleRepeat();
 }

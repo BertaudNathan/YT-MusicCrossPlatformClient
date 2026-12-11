@@ -562,5 +562,109 @@
         "description": "Track duration, formatted as a duration."
       }
     }
+  },
+  "playerQueueButtonLabel": "Queue",
+  "@playerQueueButtonLabel": {
+    "description": "Mini player button that opens the queue."
+  },
+  "queueTitle": "Queue",
+  "@queueTitle": {
+    "description": "Title of the queue page."
+  },
+  "queueNowPlaying": "Now playing",
+  "@queueNowPlaying": {
+    "description": "Heading above the track being played, on the queue page."
+  },
+  "queueUpNext": "Next up",
+  "@queueUpNext": {
+    "description": "Heading above the tracks to come, on the queue page."
+  },
+  "queueNothingNext": "No track after this one.",
+  "@queueNothingNext": {
+    "description": "Shown on the queue page when no track follows the current one."
+  },
+  "queueEmpty": "Nothing is playing",
+  "@queueEmpty": {
+    "description": "Queue page message when nothing is playing."
+  },
+  "queueEmptyHint": "Choose a track in the search to start listening.",
+  "@queueEmptyHint": {
+    "description": "Hint under the empty queue message."
+  },
+  "queueShuffleLabel": "Shuffle",
+  "@queueShuffleLabel": {
+    "description": "Toggle button that shuffles the tracks to come; its on/off state is read separately."
+  },
+  "queueRepeatOff": "Repeat: off",
+  "@queueRepeatOff": {
+    "description": "Repeat button label when nothing repeats; pressing it repeats the queue."
+  },
+  "queueRepeatAll": "Repeat: queue",
+  "@queueRepeatAll": {
+    "description": "Repeat button label when the whole queue repeats."
+  },
+  "queueRepeatOne": "Repeat: track",
+  "@queueRepeatOne": {
+    "description": "Repeat button label when the current track repeats."
+  },
+  "queueTrackActions": "More actions for {title}",
+  "@queueTrackActions": {
+    "description": "Tooltip of the menu button of a track.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "description": "Title of the track."
+      }
+    }
+  },
+  "queueMoveUp": "Move up",
+  "@queueMoveUp": {
+    "description": "Queue action that moves a track one place earlier."
+  },
+  "queueMoveDown": "Move down",
+  "@queueMoveDown": {
+    "description": "Queue action that moves a track one place later."
+  },
+  "queueRemove": "Remove from queue",
+  "@queueRemove": {
+    "description": "Queue action that removes a track."
+  },
+  "trackPlayNext": "Play next",
+  "@trackPlayNext": {
+    "description": "Track action that plays the track right after the current one."
+  },
+  "trackAddToQueue": "Add to queue",
+  "@trackAddToQueue": {
+    "description": "Track action that adds the track at the end of the queue."
+  },
+  "queueAddedNext": "{title} will play next",
+  "@queueAddedNext": {
+    "description": "Confirmation after choosing Play next.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "description": "Title of the track."
+      }
+    }
+  },
+  "queueAdded": "{title} added to the queue",
+  "@queueAdded": {
+    "description": "Confirmation after choosing Add to queue.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "description": "Title of the track."
+      }
+    }
+  },
+  "queueRemoved": "{title} removed from the queue",
+  "@queueRemoved": {
+    "description": "Announced after a track is removed from the queue.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "description": "Title of the track."
+      }
+    }
   }
 }

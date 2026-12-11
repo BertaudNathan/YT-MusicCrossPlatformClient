@@ -433,4 +433,73 @@ class AppLocalizationsFr extends AppLocalizations {
   String playerPositionValue(String position, String duration) {
     return '$position sur $duration';
   }
+
+  @override
+  String get playerQueueButtonLabel => 'File d\'attente';
+
+  @override
+  String get queueTitle => 'File d\'attente';
+
+  @override
+  String get queueNowPlaying => 'En cours';
+
+  @override
+  String get queueUpNext => 'À suivre';
+
+  @override
+  String get queueNothingNext => 'Aucun titre après celui-ci.';
+
+  @override
+  String get queueEmpty => 'Rien en lecture';
+
+  @override
+  String get queueEmptyHint =>
+      'Choisissez un titre dans la recherche pour lancer l\'écoute.';
+
+  @override
+  String get queueShuffleLabel => 'Lecture aléatoire';
+
+  @override
+  String get queueRepeatOff => 'Répétition : désactivée';
+
+  @override
+  String get queueRepeatAll => 'Répétition : la file';
+
+  @override
+  String get queueRepeatOne => 'Répétition : le titre';
+
+  @override
+  String queueTrackActions(String title) {
+    return 'Autres actions pour $title';
+  }
+
+  @override
+  String get queueMoveUp => 'Monter';
+
+  @override
+  String get queueMoveDown => 'Descendre';
+
+  @override
+  String get queueRemove => 'Retirer de la file';
+
+  @override
+  String get trackPlayNext => 'Lire ensuite';
+
+  @override
+  String get trackAddToQueue => 'Ajouter à la file';
+
+  @override
+  String queueAddedNext(String title) {
+    return '$title sera lu ensuite';
+  }
+
+  @override
+  String queueAdded(String title) {
+    return '$title ajouté à la file';
+  }
+
+  @override
+  String queueRemoved(String title) {
+    return '$title retiré de la file';
+  }
 }

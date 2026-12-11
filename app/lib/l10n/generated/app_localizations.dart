@@ -790,6 +790,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{position} of {duration}'**
   String playerPositionValue(String position, String duration);
+
+  /// Mini player button that opens the queue.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get playerQueueButtonLabel;
+
+  /// Title of the queue page.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get queueTitle;
+
+  /// Heading above the track being played, on the queue page.
+  ///
+  /// In en, this message translates to:
+  /// **'Now playing'**
+  String get queueNowPlaying;
+
+  /// Heading above the tracks to come, on the queue page.
+  ///
+  /// In en, this message translates to:
+  /// **'Next up'**
+  String get queueUpNext;
+
+  /// Shown on the queue page when no track follows the current one.
+  ///
+  /// In en, this message translates to:
+  /// **'No track after this one.'**
+  String get queueNothingNext;
+
+  /// Queue page message when nothing is playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is playing'**
+  String get queueEmpty;
+
+  /// Hint under the empty queue message.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a track in the search to start listening.'**
+  String get queueEmptyHint;
+
+  /// Toggle button that shuffles the tracks to come; its on/off state is read separately.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get queueShuffleLabel;
+
+  /// Repeat button label when nothing repeats; pressing it repeats the queue.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat: off'**
+  String get queueRepeatOff;
+
+  /// Repeat button label when the whole queue repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat: queue'**
+  String get queueRepeatAll;
+
+  /// Repeat button label when the current track repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat: track'**
+  String get queueRepeatOne;
+
+  /// Tooltip of the menu button of a track.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions for {title}'**
+  String queueTrackActions(String title);
+
+  /// Queue action that moves a track one place earlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get queueMoveUp;
+
+  /// Queue action that moves a track one place later.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get queueMoveDown;
+
+  /// Queue action that removes a track.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from queue'**
+  String get queueRemove;
+
+  /// Track action that plays the track right after the current one.
+  ///
+  /// In en, this message translates to:
+  /// **'Play next'**
+  String get trackPlayNext;
+
+  /// Track action that adds the track at the end of the queue.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to queue'**
+  String get trackAddToQueue;
+
+  /// Confirmation after choosing Play next.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} will play next'**
+  String queueAddedNext(String title);
+
+  /// Confirmation after choosing Add to queue.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} added to the queue'**
+  String queueAdded(String title);
+
+  /// Announced after a track is removed from the queue.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} removed from the queue'**
+  String queueRemoved(String title);
 }
 
 class _AppLocalizationsDelegate

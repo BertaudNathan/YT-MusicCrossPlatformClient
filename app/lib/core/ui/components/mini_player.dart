@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/components/playback_controls.dart';
 import 'package:ytmusic_client/core/ui/components/seek_bar.dart';
+import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 
 /// Lecteur réduit, sous les pages : pochette, titre, contrôles et position.
@@ -18,6 +20,7 @@ class MiniPlayer extends StatelessWidget {
     required this.onToggle,
     required this.onNext,
     required this.onSeek,
+    this.onOpenQueue,
     super.key,
   });
 
@@ -32,6 +35,9 @@ class MiniPlayer extends StatelessWidget {
   final VoidCallback onToggle;
   final VoidCallback? onNext;
   final ValueChanged<Duration> onSeek;
+
+  /// `null` : pas de bouton « File d'attente » (déjà sur la file).
+  final VoidCallback? onOpenQueue;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +59,12 @@ class MiniPlayer extends StatelessWidget {
                 onToggle: onToggle,
                 onNext: onNext,
               ),
+              if (onOpenQueue case final open?)
+                AppIconButton(
+                  icon: Icons.queue_music,
+                  label: context.l10n.playerQueueButtonLabel,
+                  onPressed: open,
+                ),
             ],
           ),
           SeekBar(position: position, duration: duration, onSeek: onSeek),

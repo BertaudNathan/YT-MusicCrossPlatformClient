@@ -7,19 +7,21 @@ import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
 
 import 'component_harness.dart';
 
-MiniPlayer _player({void Function(String)? on}) => MiniPlayer(
-  title: 'Instant Crush',
-  subtitle: 'Daft Punk, Julian Casablancas',
-  artwork: null,
-  playing: true,
-  loading: false,
-  position: const Duration(seconds: 30),
-  duration: const Duration(minutes: 5, seconds: 38),
-  onPrevious: () => on?.call('previous'),
-  onToggle: () => on?.call('toggle'),
-  onNext: () => on?.call('next'),
-  onSeek: (_) => on?.call('seek'),
-);
+MiniPlayer _player({void Function(String)? on, bool queue = true}) =>
+    MiniPlayer(
+      title: 'Instant Crush',
+      subtitle: 'Daft Punk, Julian Casablancas',
+      artwork: null,
+      playing: true,
+      loading: false,
+      position: const Duration(seconds: 30),
+      duration: const Duration(minutes: 5, seconds: 38),
+      onPrevious: () => on?.call('previous'),
+      onToggle: () => on?.call('toggle'),
+      onNext: () => on?.call('next'),
+      onSeek: (_) => on?.call('seek'),
+      onOpenQueue: queue ? () => on?.call('queue') : null,
+    );
 
 void main() {
   testWidgets('should show the track and its controls', (tester) async {
@@ -38,6 +40,23 @@ void main() {
     await tester.tap(find.byTooltip('Pause'));
 
     expect(calls, ['toggle']);
+  });
+
+  testWidgets('should open the queue', (tester) async {
+    final calls = <String>[];
+    await pumpComponent(tester, _player(on: calls.add));
+
+    await tester.tap(find.byTooltip('Queue'));
+
+    expect(calls, ['queue']);
+  });
+
+  testWidgets('should hide the queue button where it leads nowhere', (
+    tester,
+  ) async {
+    await pumpComponent(tester, _player(queue: false));
+
+    expect(find.byTooltip('Queue'), findsNothing);
   });
 
   for (final (label, theme) in [

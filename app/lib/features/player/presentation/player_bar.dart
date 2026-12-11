@@ -14,7 +14,10 @@ import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 /// Mini-lecteur du compte connecté, sous les pages (US-PLAYER-01). Annonce
 /// le titre qui commence et explique un titre illisible.
 class PlayerBar extends ConsumerWidget {
-  const new({super.key});
+  const new({this.onOpenQueue, super.key});
+
+  /// Ouvre la file d'attente ; `null` : pas de bouton.
+  final VoidCallback? onOpenQueue;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,6 +44,7 @@ class PlayerBar extends ConsumerWidget {
             ? () => unawaited(player.next())
             : null,
         onSeek: (position) => unawaited(player.seek(position)),
+        onOpenQueue: onOpenQueue,
       ),
     );
   }

@@ -432,4 +432,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String playerPositionValue(String position, String duration) {
     return '$position of $duration';
   }
+
+  @override
+  String get playerQueueButtonLabel => 'Queue';
+
+  @override
+  String get queueTitle => 'Queue';
+
+  @override
+  String get queueNowPlaying => 'Now playing';
+
+  @override
+  String get queueUpNext => 'Next up';
+
+  @override
+  String get queueNothingNext => 'No track after this one.';
+
+  @override
+  String get queueEmpty => 'Nothing is playing';
+
+  @override
+  String get queueEmptyHint =>
+      'Choose a track in the search to start listening.';
+
+  @override
+  String get queueShuffleLabel => 'Shuffle';
+
+  @override
+  String get queueRepeatOff => 'Repeat: off';
+
+  @override
+  String get queueRepeatAll => 'Repeat: queue';
+
+  @override
+  String get queueRepeatOne => 'Repeat: track';
+
+  @override
+  String queueTrackActions(String title) {
+    return 'More actions for $title';
+  }
+
+  @override
+  String get queueMoveUp => 'Move up';
+
+  @override
+  String get queueMoveDown => 'Move down';
+
+  @override
+  String get queueRemove => 'Remove from queue';
+
+  @override
+  String get trackPlayNext => 'Play next';
+
+  @override
+  String get trackAddToQueue => 'Add to queue';
+
+  @override
+  String queueAddedNext(String title) {
+    return '$title will play next';
+  }
+
+  @override
+  String queueAdded(String title) {
+    return '$title added to the queue';
+  }
+
+  @override
+  String queueRemoved(String title) {
+    return '$title removed from the queue';
+  }
 }
