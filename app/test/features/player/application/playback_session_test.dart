@@ -55,6 +55,18 @@ void main() {
       expect((s.events.single as TrackStarted).track.title, 'one');
     });
 
+    test('should keep the tracks around the current one ready', () async {
+      final s = _Session();
+
+      await s.start(1);
+      await s.session.next();
+
+      expect(s.resolver.kept, [
+        [_tracks[1].id, _tracks[2].id, _tracks[0].id],
+        [_tracks[2].id, _tracks[1].id, _tracks[0].id],
+      ]);
+    });
+
     test('should show the track as loading first', () async {
       final s = _Session();
       final states = <PlaybackStatus>[];

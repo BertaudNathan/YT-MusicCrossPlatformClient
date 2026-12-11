@@ -18,4 +18,8 @@ final class StreamSource {
 /// expire : jamais conservée ni journalisée.
 abstract interface class StreamResolver {
   Future<Result<StreamSource, PlaybackFailure>> resolve(TrackId track);
+
+  /// Prépare d'avance [tracks], par priorité, pour les lire sans attendre ;
+  /// oublie les autres.
+  void keepReady(List<TrackId> tracks);
 }

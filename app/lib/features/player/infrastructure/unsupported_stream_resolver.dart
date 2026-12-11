@@ -11,4 +11,7 @@ final class UnsupportedStreamResolver implements StreamResolver {
   @override
   Future<Result<StreamSource, PlaybackFailure>> resolve(TrackId track) async =>
       const Err(PlaybackFailure.unsupported);
+
+  @override
+  void keepReady(List<TrackId> tracks) {}
 }

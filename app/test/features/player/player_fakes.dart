@@ -91,6 +91,10 @@ final class FakeEngine implements AudioEngine {
 final class FakeResolver implements StreamResolver {
   final failing = <String, PlaybackFailure>{};
   final asked = <String>[];
+  final kept = <List<TrackId>>[];
+
+  @override
+  void keepReady(List<TrackId> tracks) => kept.add(tracks);
 
   @override
   Future<Result<StreamSource, PlaybackFailure>> resolve(TrackId track) async {

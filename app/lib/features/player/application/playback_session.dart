@@ -112,6 +112,7 @@ final class PlaybackSession {
 
   Future<Result<Duration?, PlaybackFailure>> _load(PlaybackQueue queue) async {
     final request = _request;
+    _resolver.keepReady(queue.readyWindow());
     final stream = await _resolver.resolve(queue.current.id);
     if (request != _request) return const Success(null);
     return switch (stream) {

@@ -36,6 +36,12 @@ sont liées à l'adresse IP qui les a demandées : celle du serveur.
   (mpv, réglé par `media_kit` à 5 s non modifiables ; ExoPlayer, 8 s par défaut) : l'app
   prépare chaque titre (30 s de patience) avant de confier l'adresse au lecteur, dont le
   `GET` trouve alors la résolution en cache et répond en moins d'une seconde.
+- **Préchargement** : à chaque titre lu, l'app garde prêts le titre en cours, les 10
+  suivants et les 2 précédents, dans cet ordre de priorité, 3 préparations à la fois au plus
+  (le titre choisi passe devant). Une préparation en cours n'est jamais relancée : changer de
+  titre la laisse se terminer, et y revenir attend la même requête. Une préparation réussie
+  sert 30 min (le serveur garde la résolution 1 h au plus) ; un échec n'est retenté que si le
+  titre est demandé. Le jeton est relu à chaque lecture, jamais gardé avec la préparation.
 - **Choix du flux** : le meilleur débit audio ; `container=mp4` (AAC) pour iOS et macOS, qui
   ne lisent pas l'Opus/WebM. Le choix de la qualité viendra avec US-PLAYER-05.
 - **Résolution en mémoire**, une heure au plus et avant l'expiration de l'URL, par titre et
@@ -59,8 +65,10 @@ sont liées à l'adresse IP qui les a demandées : celle du serveur.
 ## Conséquences
 
 - La lecture marche sous Windows, Android, iOS, macOS et Linux. Le premier son arrive après
-  7 à 9 s (résolution + attente de YouTube) : préparer le titre suivant pendant la lecture
-  (suivi à faire, avec la même requête `HEAD`) ramène les enchaînements à zéro.
+  7 à 9 s (résolution + attente de YouTube) ; grâce au préchargement, les titres voisins
+  démarrent en moins de 2 s.
+- Chaque titre lancé fait préparer jusqu'à 12 autres titres par le serveur : plus de
+  résolutions yt-dlp, et le serveur voit aussi les titres à venir de la file (T7).
 - Bande passante du serveur : environ 1,2 Mo par minute d'écoute et par utilisateur, en
   entrée et en sortie. À dimensionner avant d'héberger (cahier des charges, Q2).
 - Image Docker plus lourde (Deno, environ 100 Mo). yt-dlp casse quand YouTube change :

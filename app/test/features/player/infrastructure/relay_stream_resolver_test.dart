@@ -57,6 +57,9 @@ final class _Server implements HttpClientAdapter {
 final TrackId _track = TrackId.create('khnokW3Mw24')
     .fold((id) => id, (f) => throw StateError(f.code));
 
+TrackId _other(String raw) =>
+    TrackId.create(raw).fold((id) => id, (f) => throw StateError(f.code));
+
 Future<Result<StreamSource, PlaybackFailure>> _resolve({
   _Server? server,
   Result<String, Failure> token = const Success('ya29.access'),
@@ -172,4 +175,34 @@ void main() {
       expect(_failureOf(outcome), PlaybackFailure.offline);
     });
   }
+
+  group('Tracks kept ready', () {
+    RelayStreamResolver resolverOn(_Server server) => RelayStreamResolver(
+      _Tokens(const Success('ya29.access')),
+      Dio(BaseOptions(baseUrl: 'https://api.test'))..httpClientAdapter = server,
+      mp4Only: false,
+    );
+
+    test('should prepare the next tracks ahead of time', () async {
+      final server = _Server();
+
+      resolverOn(server).keepReady([_track, _other('4whD6uAryMs')]);
+      await pumpEventQueue();
+
+      expect(server.requests.map((r) => (r.method, r.uri.path)), [
+        ('HEAD', '/v1/streams/khnokW3Mw24'),
+        ('HEAD', '/v1/streams/4whD6uAryMs'),
+      ]);
+    });
+
+    test('should play a prepared track without asking again', () async {
+      final server = _Server();
+      final resolver = resolverOn(server)..keepReady([_track]);
+
+      final source = _sourceOf(await resolver.resolve(_track));
+
+      expect(server.requests, hasLength(1));
+      expect(source.headers, {'Authorization': 'Bearer ya29.access'});
+    });
+  });
 }

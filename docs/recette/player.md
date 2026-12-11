@@ -41,7 +41,8 @@ Préconditions : un titre de la recherche en lecture, au moins deux titres dans 
 
 1. Mettre en pause, puis reprendre.
 2. Déplacer la barre de position au milieu du titre.
-3. « Titre suivant ».
+3. Après 15 secondes de lecture, « Titre suivant » ; puis trois fois « Titre suivant » en
+   moins de 2 secondes.
 4. Après plus de 3 secondes, « Titre précédent » ; puis de nouveau dans les 3 premières
    secondes.
 5. Laisser le dernier titre de la file aller au bout.
@@ -51,8 +52,9 @@ Résultat attendu :
 - Étape 1 : le son s'arrête et reprend au même endroit ; le bouton devient « Lire » puis
   « Mettre en pause ».
 - Étape 2 : la lecture reprend à la position choisie, en moins d'une seconde.
-- Étape 3 : le titre suivant démarre et est annoncé ; « Titre suivant » est désactivé au
-  dernier titre.
+- Étape 3 : le titre suivant démarre et est annoncé en moins de 2 secondes (préparé
+  d'avance) ; après les appuis rapides, le titre atteint démarre sans message d'erreur ;
+  « Titre suivant » est désactivé au dernier titre.
 - Étape 4 : le premier appui revient au début du titre, le second au titre précédent.
 - Étape 5 : la lecture s'arrête, le mini-lecteur reste sur le dernier titre.
 
