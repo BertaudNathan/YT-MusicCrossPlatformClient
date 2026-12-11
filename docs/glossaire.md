@@ -21,7 +21,7 @@ ajouté ici dans la PR qui l'introduit ([CLAUDE.md](../CLAUDE.md) §4).
 | **PlaybackSession** | Lecture en cours : titre, position, état, file d'attente. Synchronisable entre appareils. |
 | **Playlist** | Liste ordonnée de titres créée par un utilisateur ou par YouTube. |
 | **QualifiedPlay** | Écoute qui compte : au moins 30 s écoutées, ou le titre entier s'il dure moins. Seules celles-ci sont envoyées à YouTube et comptent dans les tops de titres. |
-| **Queue** | File d'attente de lecture (`PlaybackQueue`) : des titres et celui en cours. Depuis la recherche, les titres et clips des résultats, à partir de celui touché. |
+| **Queue** | File d'attente de lecture (`PlaybackQueue`) : des titres et celui en cours. Depuis la recherche, les titres et clips des résultats, à partir de celui touché ; « lire ensuite » insère après le titre en cours, « ajouter à la file » à la fin. Un même titre peut y figurer plusieurs fois (`QueueEntry`). Aléatoire : seuls les titres à venir sont mélangés, l'ordre d'origine est gardé pour revenir en arrière. Répétition (`PlaybackRepeat`) : aucune, la file, le titre. Vit en mémoire, jamais enregistrée. |
 | **RecentSearches** | Les 10 dernières recherches d'un compte, gardées dans son `AccountSpace` (texte seul), effaçables une à une ou toutes. |
 | **SearchQuery** | Texte recherché, validé : 1 à 200 caractères visibles, sans caractère de contrôle. Jamais journalisé. |
 | **SearchResult** | Résultat d'une recherche dans le `Catalog` : titre ou clip, album, artiste ou playlist, dans l'ordre de pertinence de YouTube Music. |
