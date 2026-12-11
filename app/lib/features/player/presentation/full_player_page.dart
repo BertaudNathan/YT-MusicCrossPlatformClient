@@ -12,6 +12,7 @@ import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/player/application/playback_session.dart';
 import 'package:ytmusic_client/features/player/presentation/playback_mode_buttons.dart';
+import 'package:ytmusic_client/features/player/presentation/playback_resume.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
 import 'package:ytmusic_client/features/player/presentation/player_shortcuts.dart';
@@ -28,7 +29,9 @@ class FullPlayerPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Ouvert directement (lien), les contrôles du système suivent aussi.
-    ref.watch(systemControlsLinkProvider);
+    ref
+      ..watch(systemControlsLinkProvider)
+      ..watch(playbackResumeProvider);
     final l10n = context.l10n;
     return PlayerShortcuts(
       child: Scaffold(

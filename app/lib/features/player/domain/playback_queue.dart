@@ -202,3 +202,32 @@ final class PlaybackQueue {
     return [...list]..insert(at + 1, entry);
   }
 }
+
+/// File enregistrée rendue telle quelle (US-PLAYER-06) ; `null` si elle est
+/// incohérente : vide, titre en cours hors de la file, clés en double, ordre
+/// d'avant l'aléatoire avec d'autres places.
+PlaybackQueue? restorePlaybackQueue({
+  required List<QueueEntry> entries,
+  required int index,
+  List<QueueEntry>? original,
+  PlaybackRepeat repeat = PlaybackRepeat.off,
+}) {
+  if (index < 0 || index >= entries.length) return null;
+  final keys = {for (final entry in entries) entry.key};
+  if (keys.length != entries.length) return null;
+  if (original != null && !_sameKeys(original, keys)) return null;
+  return PlaybackQueue._(
+    List.unmodifiable(entries),
+    index,
+    nextKey: keys.reduce(max) + 1,
+    original: original == null ? null : List.unmodifiable(original),
+    repeat: repeat,
+  );
+}
+
+bool _sameKeys(List<QueueEntry> entries, Set<int> keys) {
+  final others = {for (final entry in entries) entry.key};
+  return entries.length == keys.length &&
+      others.length == keys.length &&
+      others.containsAll(keys);
+}
