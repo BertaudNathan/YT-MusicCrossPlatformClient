@@ -12,6 +12,7 @@ final class NowPlaying {
     required this.position,
     required this.duration,
     required this.hasNext,
+    this.shuffled = false,
   });
 
   final QueuedTrack track;
@@ -26,13 +27,17 @@ final class NowPlaying {
   /// « Titre suivant » proposé.
   final bool hasNext;
 
+  /// Lecture aléatoire activée.
+  final bool shuffled;
+
   /// Même affichage, à la position près.
   bool looksLike(NowPlaying other) =>
       identical(track, other.track) &&
       playing == other.playing &&
       loading == other.loading &&
       duration == other.duration &&
-      hasNext == other.hasNext;
+      hasNext == other.hasNext &&
+      shuffled == other.shuffled;
 }
 
 /// Commande reçue des contrôles du système (bouton, casque, touche média).
@@ -59,6 +64,16 @@ final class PreviousCommand extends MediaCommand {
 
 /// Le système demande l'arrêt (notification balayée, casque débranché).
 final class StopCommand extends MediaCommand {
+  const new();
+}
+
+/// Active ou coupe la lecture aléatoire.
+final class ShuffleCommand extends MediaCommand {
+  const new();
+}
+
+/// « J'aime » sur le titre en cours.
+final class LikeCommand extends MediaCommand {
   const new();
 }
 

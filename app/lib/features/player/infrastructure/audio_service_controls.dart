@@ -10,6 +10,8 @@ typedef SystemControlTexts = ({
   String play,
   String pause,
   String next,
+  String like,
+  String shuffle,
   String channel,
 });
 
@@ -24,6 +26,9 @@ final class AudioServiceControls extends BaseAudioHandler
     : _forgetArtwork = forgetArtwork ?? _nothing;
 
   static Future<void> _nothing() async {}
+
+  static const _like = 'like';
+  static const _shuffle = 'shuffle';
 
   final SystemControlTexts _texts;
   final Future<void> Function() _forgetArtwork;
@@ -73,6 +78,16 @@ final class AudioServiceControls extends BaseAudioHandler
   @override
   Future<void> stop() async => _commands.add(const StopCommand());
 
+  @override
+  Future<void> customAction(String name, [Map<String, dynamic>? extras]) async {
+    final command = switch (name) {
+      _like => const LikeCommand(),
+      _shuffle => const ShuffleCommand(),
+      _ => null,
+    };
+    if (command != null) _commands.add(command);
+  }
+
   PlaybackState _stateOf(NowPlaying nowPlaying) {
     final controls = [
       MediaControl.skipToPrevious.copyWith(label: _texts.previous),
@@ -82,12 +97,16 @@ final class AudioServiceControls extends BaseAudioHandler
         MediaControl.play.copyWith(label: _texts.play),
       if (nowPlaying.hasNext)
         MediaControl.skipToNext.copyWith(label: _texts.next),
+      ..._customOf(nowPlaying),
     ];
     return PlaybackState(
       controls: controls,
       systemActions: const {MediaAction.seek},
+      // Vue compacte : précédent, lecture, suivant ; Android 13+ place les
+      // actions personnalisées à droite de la barre de position.
       androidCompactActionIndices: [
-        for (var i = 0; i < controls.length; i++) i,
+        for (var i = 0; i < controls.length; i++)
+          if (controls[i].action != MediaAction.custom) i,
       ],
       processingState: nowPlaying.loading
           ? AudioProcessingState.loading
@@ -96,4 +115,20 @@ final class AudioServiceControls extends BaseAudioHandler
       updatePosition: nowPlaying.position,
     );
   }
+
+  // Icônes de `android/app/src/main/res/drawable`, gardées par `raw/keep.xml`.
+  List<MediaControl> _customOf(NowPlaying nowPlaying) => [
+    MediaControl.custom(
+      androidIcon: 'drawable/media_like',
+      label: _texts.like,
+      name: _like,
+    ),
+    MediaControl.custom(
+      androidIcon: nowPlaying.shuffled
+          ? 'drawable/media_shuffle_on'
+          : 'drawable/media_shuffle',
+      label: _texts.shuffle,
+      name: _shuffle,
+    ),
+  ];
 }

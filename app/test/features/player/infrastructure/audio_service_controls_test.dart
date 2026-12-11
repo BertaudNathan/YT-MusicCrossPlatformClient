@@ -10,6 +10,8 @@ const SystemControlTexts _labels = (
   play: 'Lire',
   pause: 'Mettre en pause',
   next: 'Titre suivant',
+  like: "J'aime",
+  shuffle: 'Lecture aléatoire',
   channel: 'Lecture',
 );
 
@@ -17,6 +19,7 @@ NowPlaying _nowPlaying({
   bool playing = true,
   bool loading = false,
   bool hasNext = true,
+  bool shuffled = false,
 }) => NowPlaying(
   track: trackOf('one'),
   playing: playing,
@@ -24,6 +27,7 @@ NowPlaying _nowPlaying({
   position: const Duration(seconds: 30),
   duration: const Duration(minutes: 5),
   hasNext: hasNext,
+  shuffled: shuffled,
 );
 
 void main() {
@@ -48,6 +52,8 @@ void main() {
       'Titre précédent',
       'Mettre en pause',
       'Titre suivant',
+      "J'aime",
+      'Lecture aléatoire',
     ]);
     expect(state.androidCompactActionIndices, [0, 1, 2]);
   });
@@ -60,8 +66,31 @@ void main() {
     expect(state.controls.map((c) => c.action), [
       MediaAction.skipToPrevious,
       MediaAction.play,
+      MediaAction.custom,
+      MediaAction.custom,
     ]);
     expect(state.androidCompactActionIndices, [0, 1]);
+  });
+
+  test('should offer like and shuffle beside the progress bar', () {
+    final controls = AudioServiceControls(_labels)..show(_nowPlaying());
+
+    final custom = controls.playbackState.value.controls.skip(3);
+    expect(custom.map((c) => c.customAction?.name), ['like', 'shuffle']);
+    expect(custom.map((c) => c.androidIcon), [
+      'drawable/media_like',
+      'drawable/media_shuffle',
+    ]);
+  });
+
+  test('should show when shuffle is on', () {
+    final controls = AudioServiceControls(_labels)
+      ..show(_nowPlaying(shuffled: true));
+
+    expect(
+      controls.playbackState.value.controls.last.androidIcon,
+      'drawable/media_shuffle_on',
+    );
   });
 
   test('should say when the track is loading', () {
@@ -117,6 +146,18 @@ void main() {
       StopCommand,
     ]);
     expect((commands[4] as SeekCommand).position, const Duration(seconds: 42));
+  });
+
+  test('should turn like and shuffle into commands', () async {
+    final controls = AudioServiceControls(_labels);
+    final commands = <MediaCommand>[];
+    controls.commands.listen(commands.add);
+
+    await controls.customAction('like');
+    await controls.customAction('shuffle');
+    await controls.customAction('unknown');
+
+    expect(commands.map((c) => c.runtimeType), [LikeCommand, ShuffleCommand]);
   });
 
   test('should toggle on a headset button click', () async {

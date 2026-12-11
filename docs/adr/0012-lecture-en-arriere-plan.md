@@ -28,6 +28,12 @@ ne déclare pas jouer de l'audio.
   suivant », ou après un saut de position de plus de 2 s (le système fait avancer la position
   seul). « Arrêter » met en pause. Le lien vit avec la coquille des pages du compte : à la
   déconnexion, les contrôles sont retirés.
+- **Disposition Android 13+** : le système dessine la carte (pochette en fond, lecture,
+  barre de position entre précédent et suivant). À sa droite, deux actions personnalisées :
+  « J'aime » (sans effet tant que les « J'aime » n'existent pas, bouton déjà placé) et
+  « Lecture aléatoire », dont l'icône montre l'état. Icônes vectorielles Material
+  (`res/drawable/media_*`, Apache-2.0), gardées au build par `res/raw/keep.xml`. Windows et
+  Linux n'affichent pas ces deux actions.
 - **Initialisation** dans `main`, avant `runApp` (exigence d'`audio_service`), avec les
   libellés dans la langue de l'appareil. `MainActivity` hérite d'`AudioServiceActivity`
   (moteur Flutter partagé avec le service).

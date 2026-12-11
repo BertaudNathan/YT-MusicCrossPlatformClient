@@ -670,5 +670,9 @@
   "playerNotificationChannel": "Playback",
   "@playerNotificationChannel": {
     "description": "Name of the Android notification channel of the playback controls, shown in the system settings."
+  },
+  "playerLikeButton": "Like",
+  "@playerLikeButton": {
+    "description": "Like button of the system media controls (notification, lock screen) for the current track."
   }
 }

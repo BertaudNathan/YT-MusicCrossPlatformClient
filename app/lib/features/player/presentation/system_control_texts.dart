@@ -14,6 +14,8 @@ SystemControlTexts systemControlTextsFor(List<Locale> preferred) {
     play: l10n.playerPlayButton,
     pause: l10n.playerPauseButton,
     next: l10n.playerNextButton,
+    like: l10n.playerLikeButton,
+    shuffle: l10n.queueShuffleLabel,
     channel: l10n.playerNotificationChannel,
   );
 }

@@ -505,4 +505,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get playerNotificationChannel => 'Lecture';
+
+  @override
+  String get playerLikeButton => 'J\'aime';
 }

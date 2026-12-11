@@ -111,6 +111,9 @@ Résultat attendu :
   et la pochette.
 - Étape 2 : chaque commande agit sur l'app comme son bouton du mini-lecteur ; le
   mini-lecteur suit à la réouverture ; « Titre suivant » est absent au dernier titre.
+  Android 13+ : pochette en fond, barre de position entre précédent et suivant, puis
+  « J'aime » (sans effet pour l'instant) et « Lecture aléatoire », qui change d'icône et
+  mélange la file.
 - Étape 3 : la lecture continue ; la notification montre le titre et ses boutons, dans la
   langue de l'appareil.
 - Étape 4 : les touches agissent sur l'app ; la fenêtre média montre le titre et l'artiste.

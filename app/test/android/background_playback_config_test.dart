@@ -44,4 +44,13 @@ void main() {
 
     expect(activity, contains('class MainActivity : AudioServiceActivity()'));
   });
+
+  test('should ship the like and shuffle icons of the media controls', () {
+    for (final name in ['media_like', 'media_shuffle', 'media_shuffle_on']) {
+      expect(File('$_main/res/drawable/$name.xml').existsSync(), isTrue);
+    }
+    // Nommées seulement depuis Dart : le réducteur de ressources les
+    // supprimerait.
+    expect(_read('$_main/res/raw/keep.xml'), contains('@drawable/media_*'));
+  });
 }

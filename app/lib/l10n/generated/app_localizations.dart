@@ -916,6 +916,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Playback'**
   String get playerNotificationChannel;
+
+  /// Like button of the system media controls (notification, lock screen) for the current track.
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get playerLikeButton;
 }
 
 class _AppLocalizationsDelegate

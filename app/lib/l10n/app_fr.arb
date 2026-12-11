@@ -136,5 +136,6 @@
   "queueAddedNext": "{title} sera lu ensuite",
   "queueAdded": "{title} ajouté à la file",
   "queueRemoved": "{title} retiré de la file",
-  "playerNotificationChannel": "Lecture"
+  "playerNotificationChannel": "Lecture",
+  "playerLikeButton": "J'aime"
 }

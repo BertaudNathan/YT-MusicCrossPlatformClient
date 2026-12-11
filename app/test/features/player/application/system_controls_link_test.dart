@@ -121,6 +121,29 @@ void main() {
     expect(linked.engine.calls, isNot(contains('pause')));
   });
 
+  test('should shuffle from the system controls', () async {
+    final linked = _Linked();
+    await linked.start();
+
+    linked.controls.press(const ShuffleCommand());
+    await pumpEventQueue();
+
+    expect(linked.session.state.queue?.shuffled, isTrue);
+    expect(linked.controls.last.shuffled, isTrue);
+  });
+
+  test('should ignore like until likes exist', () async {
+    final linked = _Linked();
+    await linked.start();
+    final before = linked.controls.shown.length;
+
+    linked.controls.press(const LikeCommand());
+    await pumpEventQueue();
+
+    expect(linked.controls.shown, hasLength(before));
+    expect(linked.session.state.status, PlaybackStatus.playing);
+  });
+
   test('should pause when the system asks to stop', () async {
     final linked = _Linked();
     await linked.start();

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ytmusic_client/features/player/application/playback_session.dart';
+import 'package:ytmusic_client/features/player/application/queue_actions.dart';
 import 'package:ytmusic_client/features/player/domain/system_media_controls.dart';
 
 /// Relie la session aux contrôles du système (US-PLAYER-02) : ils montrent
@@ -45,6 +46,7 @@ final class SystemControlsLink {
       position: state.position,
       duration: state.duration,
       hasNext: state.queue?.hasNext ?? false,
+      shuffled: state.queue?.shuffled ?? false,
     );
     if (!jumped && (_shown?.looksLike(next) ?? false)) return;
     _shown = next;
@@ -57,6 +59,9 @@ final class SystemControlsLink {
     NextCommand() => _session.next(),
     PreviousCommand() => _session.previous(),
     SeekCommand(:final position) => _session.seek(position),
+    ShuffleCommand() => Future.sync(_session.toggleShuffle),
+    // Les « J'aime » viendront avec la bibliothèque : le bouton est déjà là.
+    LikeCommand() => Future<void>.value(),
   };
 
   Future<void> _setPlaying(bool playing) async {

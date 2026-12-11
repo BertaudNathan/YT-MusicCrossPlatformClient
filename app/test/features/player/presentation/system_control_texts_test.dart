@@ -8,6 +8,8 @@ void main() {
 
     expect(texts.previous, 'Titre précédent');
     expect(texts.pause, 'Mettre en pause');
+    expect(texts.like, "J'aime");
+    expect(texts.shuffle, 'Lecture aléatoire');
     expect(texts.channel, 'Lecture');
   });
 
@@ -16,6 +18,7 @@ void main() {
 
     expect(texts.next, 'Next track');
     expect(texts.play, 'Play');
+    expect(texts.like, 'Like');
     expect(texts.channel, 'Playback');
   });
 }
