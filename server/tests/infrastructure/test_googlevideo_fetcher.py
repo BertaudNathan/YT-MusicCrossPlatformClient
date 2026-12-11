@@ -71,3 +71,59 @@ def test_should_stop_when_a_later_chunk_is_refused() -> None:
 
     with pytest.raises(YouTubeUnavailableError):
         list(chunks)
+
+
+def _redirecting(sent: list[httpx2.Request], *locations: str) -> GoogleVideoFetcher:
+    """googlevideo renvoie vers [locations], dans l'ordre, puis sert le fichier."""
+    pending = list(locations)
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        sent.append(request)
+        if pending:
+            return httpx2.Response(302, headers={"Location": pending.pop(0)})
+        start, end = (int(n) for n in request.headers["Range"].removeprefix("bytes=").split("-"))
+        return httpx2.Response(206, content=_FILE[start : end + 1])
+
+    return GoogleVideoFetcher(httpx2.Client(transport=httpx2.MockTransport(handler)), chunk=400)
+
+
+def test_should_follow_youtube_to_another_stream_server() -> None:
+    sent: list[httpx2.Request] = []
+    other = "https://rr5---sn-b.googlevideo.com/videoplayback?expire=1"
+
+    body = b"".join(_redirecting(sent, other).open(AUDIO, ByteRange(0, 99)))
+
+    assert body == _FILE[:100]
+    assert str(sent[1].url) == other
+    # Même plage et mêmes en-têtes sur le nouveau serveur.
+    assert sent[1].headers["Range"] == "bytes=0-99"
+    assert sent[1].headers["User-Agent"] == "Mozilla/5.0"
+
+
+@pytest.mark.parametrize(
+    "location",
+    [
+        "https://evil.example/videoplayback",
+        "http://rr5---sn-b.googlevideo.com/videoplayback",
+        "https://googlevideo.com.evil.example/videoplayback",
+        "https://user@rr5---sn-b.googlevideo.com/videoplayback",
+        "https://rr5---sn-b.googlevideo.com:8443/videoplayback",
+    ],
+)
+def test_should_not_follow_youtube_outside_its_stream_servers(location: str) -> None:
+    sent: list[httpx2.Request] = []
+
+    with pytest.raises(YouTubeUnavailableError):
+        _redirecting(sent, location).open(AUDIO, ByteRange(0, 99))
+
+    assert len(sent) == 1
+
+
+def test_should_give_up_after_a_few_redirects() -> None:
+    sent: list[httpx2.Request] = []
+    hop = "https://rr5---sn-b.googlevideo.com/videoplayback"
+
+    with pytest.raises(YouTubeUnavailableError):
+        _redirecting(sent, *[hop] * 10).open(AUDIO, ByteRange(0, 99))
+
+    assert len(sent) == 4

@@ -50,6 +50,9 @@ sont liées à l'adresse IP qui les a demandées : celle du serveur.
 - **Défense** : identifiant de vidéo validé (11 caractères `[A-Za-z0-9_-]`) avant toute
   résolution, URL YouTube construite par le serveur, extracteur YouTube seul, octets relayés
   seulement depuis `https://*.googlevideo.com` (A10), pas de composant distant de yt-dlp.
+  googlevideo renvoie parfois (HTTP 302) vers un autre de ses serveurs : la redirection est
+  suivie 3 fois au plus, et seulement vers `https://*.googlevideo.com` sans identifiants ni
+  port.
 - **Lecture dans l'app** avec `just_audio` 0.10.6 (Apache-2.0), derrière l'interface
   `AudioEngine`, qui ouvre l'adresse du serveur avec `Authorization: Bearer` (jamais le jeton
   dans l'URL). Sous Windows et Linux, `just_audio_media_kit` 2.1.0 (Unlicense) et
