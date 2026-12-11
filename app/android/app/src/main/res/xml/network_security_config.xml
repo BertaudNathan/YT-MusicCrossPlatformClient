@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HTTPS uniquement (docs/conventions/securite.md, A02). Le build debug remplace ce
+     fichier pour joindre le serveur de développement sur la machine elle-même. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

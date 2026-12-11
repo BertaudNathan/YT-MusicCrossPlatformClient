@@ -15,6 +15,9 @@ abstract final class AppRoutes {
   /// Recherche dans le catalogue (US-SEARCH-01), pour les comptes connectés.
   static const search = '/search';
 
+  /// File d'attente du lecteur.
+  static const queue = '/queue';
+
   /// Politique de confidentialité (US-PRIVACY-06).
   static const privacyPolicy = '/legal/privacy';
 

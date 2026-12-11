@@ -26,11 +26,12 @@ final class PlaybackState {
   QueuedTrack? get track => queue?.current;
 
   PlaybackState copyWith({
+    PlaybackQueue? queue,
     PlaybackStatus? status,
     Duration? position,
     Duration? duration,
   }) => PlaybackState(
-    queue: queue,
+    queue: queue ?? this.queue,
     status: status ?? this.status,
     position: position ?? this.position,
     duration: duration ?? this.duration,

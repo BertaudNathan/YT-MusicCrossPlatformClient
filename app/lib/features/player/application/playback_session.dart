@@ -74,6 +74,22 @@ final class PlaybackSession {
     await _open(previous);
   }
 
+  /// Lit le titre [position] de la file.
+  Future<void> jumpTo(int position) async {
+    final queue = _state.queue?.jumpTo(position);
+    if (queue != null) await _open(queue);
+  }
+
+  /// Change la file sans interrompre le titre en cours ; [change] rend `null`
+  /// si le changement est impossible.
+  void editQueue(PlaybackQueue? Function(PlaybackQueue queue) change) {
+    final queue = _state.queue;
+    final changed = queue == null ? null : change(queue);
+    if (changed == null) return;
+    _emit(_state.copyWith(queue: changed));
+    _resolver.keepReady(changed.readyWindow());
+  }
+
   /// Arrête la lecture et libère le moteur.
   Future<void> close() async {
     _request++;
@@ -126,8 +142,12 @@ final class PlaybackSession {
     final queue = _state.queue;
     if (queue == null) return;
     _events.add(TrackFailed(queue.current, failure));
-    // Sans lecture sur la plateforme, les titres suivants échoueraient aussi.
-    final next = failure == PlaybackFailure.unsupported ? null : queue.next();
+    // Sans lecture sur la plateforme, les titres suivants échoueraient aussi ;
+    // après le dernier, on ne recommence pas : tous pourraient échouer.
+    final last = queue.index == queue.entries.length - 1;
+    final next = failure == PlaybackFailure.unsupported || last
+        ? null
+        : queue.next();
     if (next != null) {
       await _open(next);
       return;
@@ -138,6 +158,11 @@ final class PlaybackSession {
   }
 
   Future<void> _onCompleted() async {
+    if (_state.queue?.repeat == PlaybackRepeat.one) {
+      await _engine.seek(Duration.zero);
+      await _engine.play();
+      return;
+    }
     final next = _state.queue?.next();
     if (next != null) {
       await _open(next);

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ytmusic_client/core/routing/app_routes.dart';
@@ -13,6 +14,7 @@ import 'package:ytmusic_client/features/legal/presentation/legal_document.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_links.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_page.dart';
 import 'package:ytmusic_client/features/player/presentation/player_shell.dart';
+import 'package:ytmusic_client/features/player/presentation/queue_page.dart';
 import 'package:ytmusic_client/features/search/presentation/search_page.dart';
 
 /// Routeur de l'app. Toutes les routes passent par la garde centrale
@@ -76,7 +78,7 @@ ShellRoute _accountShell(
   ValueListenable<AuthState> authState,
   _AccountActions actions,
 ) => ShellRoute(
-  builder: (context, state, child) => PlayerShell(child: child),
+  builder: _playerShell,
   routes: [
     GoRoute(
       path: AppRoutes.home,
@@ -95,8 +97,21 @@ ShellRoute _accountShell(
       path: AppRoutes.search,
       builder: (context, state) => const SearchPage(),
     ),
+    GoRoute(
+      path: AppRoutes.queue,
+      builder: (context, state) => const QueuePage(),
+    ),
   ],
 );
+
+Widget _playerShell(BuildContext context, GoRouterState state, Widget child) =>
+    PlayerShell(
+      // Sur la file elle-même, le mini-lecteur ne la propose pas.
+      onOpenQueue: state.uri.path == AppRoutes.queue
+          ? null
+          : () => context.push(AppRoutes.queue),
+      child: child,
+    );
 
 GoRoute _welcomeRoute(ValueListenable<AuthState> authState) => GoRoute(
   path: AppRoutes.welcome,

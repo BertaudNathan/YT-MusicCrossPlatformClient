@@ -15,6 +15,10 @@ abstract final class AppSizes {
   /// Côté d'une pochette dans une liste.
   static const double artworkSm = 56;
 
+  /// En deçà (téléphone, fenêtre étroite), la mise en page est compacte
+  /// (Material : « compact window size class »).
+  static const double compactWidth = 600;
+
   /// Largeur maximale du contenu textuel, pour la lisibilité sur grand écran.
   static const double maxContentWidth = 480;
 

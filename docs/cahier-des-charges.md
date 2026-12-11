@@ -201,7 +201,8 @@ Critères d'acceptation :
 
 - **US-QUEUE-03** : le glisser-déposer a une alternative accessible (boutons « monter » /
   « descendre » ou actions du lecteur d'écran) ; hors-ligne, la file n'affiche que les titres
-  disponibles.
+  disponibles (à venir avec les téléchargements et la sonde de connectivité).
+- **US-QUEUE-01 à 04** : recette [REC-QUEUE-001 à 004](recette/queue.md).
 
 ### SEARCH — Recherche
 

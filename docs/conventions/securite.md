@@ -3,7 +3,7 @@
 | Risque | Mesure |
 |---|---|
 | A01 Contrôle d'accès | Connexion obligatoire : garde centrale dans le routeur (`redirect`) sur toutes les routes non publiques, jamais seulement dans l'UI ; le serveur refuse toute requête sans jeton valide ; données locales cloisonnées par compte |
-| A02 Crypto / stockage | Tokens en `flutter_secure_storage` ; HTTPS uniquement ; pas de cleartext (`android:usesCleartextTraffic="false"`, ATS iOS actif) ; base locale chiffrée (SQLCipher) et téléchargements chiffrés AES-256-GCM, exclus des sauvegardes cloud |
+| A02 Crypto / stockage | Tokens en `flutter_secure_storage` ; HTTPS uniquement ; pas de cleartext (`network_security_config.xml` : `cleartextTrafficPermitted="false"` ; seul le build debug l'autorise vers 127.0.0.1, localhost et 10.0.2.2, pour le serveur de développement ; ATS iOS actif) ; base locale chiffrée (SQLCipher) et téléchargements chiffrés AES-256-GCM, exclus des sauvegardes cloud |
 | A03 Injection | Requêtes `drift` paramétrées ; échappement des données affichées en WebView ; aucune construction d'URL par concaténation (utiliser `Uri`) |
 | A04 Conception | Modélisation des menaces par feature dans l'ADR correspondant |
 | A05 Configuration | CSP stricte sur le web (`app/web/index.html`), build release avec `--obfuscate --split-debug-info`, `debugPrint` désactivé en release |
