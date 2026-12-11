@@ -9,10 +9,12 @@ import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/sign_in_controller.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
+import 'package:ytmusic_client/features/settings/presentation/display_settings_controller.dart';
 
 import '../../features/auth/application/auth_fakes.dart';
 import '../../features/auth/application/space_fakes.dart';
 import '../../features/player/player_fakes.dart';
+import '../../features/settings/settings_fakes.dart';
 
 // Application complète avec doubles, pour les tests du routeur.
 
@@ -51,6 +53,8 @@ Future<ProviderContainer> pumpApp(
       playbackOpenerProvider.overrideWithValue(
         (_) => (resolver: FakeResolver(), engine: FakeEngine()),
       ),
+      // Réglages d'affichage en mémoire, sans préférences de la plateforme.
+      settingsStoreProvider.overrideWithValue(FakeSettingsStore()),
     ],
   );
   addTearDown(container.dispose);

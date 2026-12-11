@@ -516,4 +516,41 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get playerMinimize => 'Réduire le lecteur';
+
+  @override
+  String get languageNativeName => 'Français';
+
+  @override
+  String get settingsOpenButton => 'Paramètres';
+
+  @override
+  String get settingsTitle => 'Paramètres';
+
+  @override
+  String get settingsLanguageTitle => 'Langue';
+
+  @override
+  String get settingsLanguageSystem => 'Langue du système';
+
+  @override
+  String get settingsThemeTitle => 'Thème';
+
+  @override
+  String get settingsThemeSystem => 'Système';
+
+  @override
+  String get settingsThemeLight => 'Clair';
+
+  @override
+  String get settingsThemeDark => 'Sombre';
+
+  @override
+  String get settingsThemeHighContrast => 'Contraste élevé';
+
+  @override
+  String get settingsReduceMotion => 'Réduire les animations';
+
+  @override
+  String get settingsReduceMotionDetail =>
+      'Les panneaux et les pages apparaissent sans mouvement, quel que soit le réglage de l\'appareil.';
 }

@@ -21,6 +21,9 @@ abstract final class AppRoutes {
   /// Lecteur plein écran (US-PLAYER-03).
   static const player = '/player';
 
+  /// Réglages d'affichage (US-SETTINGS-01 à 03).
+  static const settings = '/settings';
+
   /// Politique de confidentialité (US-PRIVACY-06).
   static const privacyPolicy = '/legal/privacy';
 

@@ -26,6 +26,32 @@ enum AppPalette {
     onPrimary: Color(0xFF000000),
     error: Color(0xFFFF8A80),
     onError: Color(0xFF000000),
+  ),
+
+  /// Contraste élevé (US-SETTINGS-02) : chaque paire atteint 7:1.
+  highContrastLight._(
+    brightness: Brightness.light,
+    background: Color(0xFFFFFFFF),
+    surface: Color(0xFFF0F0F0),
+    onBackground: Color(0xFF000000),
+    onSurface: Color(0xFF000000),
+    textSecondary: Color(0xFF2E2E2E),
+    primary: Color(0xFF8A0008),
+    onPrimary: Color(0xFFFFFFFF),
+    error: Color(0xFF8B0000),
+    onError: Color(0xFFFFFFFF),
+  ),
+  highContrastDark._(
+    brightness: Brightness.dark,
+    background: Color(0xFF000000),
+    surface: Color(0xFF121212),
+    onBackground: Color(0xFFFFFFFF),
+    onSurface: Color(0xFFFFFFFF),
+    textSecondary: Color(0xFFE0E0E0),
+    primary: Color(0xFFFF9A94),
+    onPrimary: Color(0xFF000000),
+    error: Color(0xFFFFB4AB),
+    onError: Color(0xFF000000),
   );
 
   new _({

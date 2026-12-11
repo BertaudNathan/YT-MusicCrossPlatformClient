@@ -934,6 +934,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Minimize the player'**
   String get playerMinimize;
+
+  /// Name of this file's language, written in that language (for example Français in French). Shown in the language list of the settings so everyone can find their own language.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageNativeName;
+
+  /// Tooltip and screen reader label of the home page button that opens the settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsOpenButton;
+
+  /// Title of the settings page (language, theme, animations).
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// Heading of the settings section where the app language is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguageTitle;
+
+  /// Language option that follows the language of the device (the default).
+  ///
+  /// In en, this message translates to:
+  /// **'System language'**
+  String get settingsLanguageSystem;
+
+  /// Heading of the settings section where the colour theme is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsThemeTitle;
+
+  /// Theme option: light or dark like the device (the default).
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get settingsThemeSystem;
+
+  /// Theme option: always light.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsThemeLight;
+
+  /// Theme option: always dark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get settingsThemeDark;
+
+  /// Theme option: stronger contrast between text and background, light or dark like the device.
+  ///
+  /// In en, this message translates to:
+  /// **'High contrast'**
+  String get settingsThemeHighContrast;
+
+  /// Switch that removes movement from the app (panels, page changes), even if the device does not ask for it.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce animations'**
+  String get settingsReduceMotion;
+
+  /// Explanation under the Reduce animations switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Panels and pages appear without moving, whatever the device setting.'**
+  String get settingsReduceMotionDetail;
 }
 
 class _AppLocalizationsDelegate

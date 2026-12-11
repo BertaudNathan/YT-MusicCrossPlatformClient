@@ -139,5 +139,17 @@
   "playerNotificationChannel": "Lecture",
   "playerLikeButton": "J'aime",
   "playerOpenFullScreen": "Ouvrir le lecteur, {title}, {artists}",
-  "playerMinimize": "Réduire le lecteur"
+  "playerMinimize": "Réduire le lecteur",
+  "languageNativeName": "Français",
+  "settingsOpenButton": "Paramètres",
+  "settingsTitle": "Paramètres",
+  "settingsLanguageTitle": "Langue",
+  "settingsLanguageSystem": "Langue du système",
+  "settingsThemeTitle": "Thème",
+  "settingsThemeSystem": "Système",
+  "settingsThemeLight": "Clair",
+  "settingsThemeDark": "Sombre",
+  "settingsThemeHighContrast": "Contraste élevé",
+  "settingsReduceMotion": "Réduire les animations",
+  "settingsReduceMotionDetail": "Les panneaux et les pages apparaissent sans mouvement, quel que soit le réglage de l'appareil."
 }
