@@ -15,6 +15,7 @@ class HomePage extends StatelessWidget {
     required this.onSwitchAccount,
     required this.localDataSize,
     required this.onSearch,
+    required this.onOpenSettings,
     super.key,
   });
 
@@ -34,6 +35,9 @@ class HomePage extends StatelessWidget {
   /// Ouvre la recherche (US-SEARCH-01).
   final VoidCallback onSearch;
 
+  /// Ouvre les réglages d'affichage (US-SETTINGS-01 à 03).
+  final VoidCallback onOpenSettings;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -45,6 +49,11 @@ class HomePage extends StatelessWidget {
             label: context.l10n.searchOpenButton,
             onPressed: onSearch,
           ),
+          AppIconButton(
+            icon: Icons.settings_outlined,
+            label: context.l10n.settingsOpenButton,
+            onPressed: onOpenSettings,
+          ),
           SwitchAccountButton(
             accountName: accountName,
             onSwitch: onSwitchAccount,
@@ -52,17 +61,22 @@ class HomePage extends StatelessWidget {
           SignOutButton(onSignOut: onSignOut, localDataSize: localDataSize),
         ],
       ),
-      body: SafeArea(
-        child: Center(
-          child: Semantics(
-            header: true,
-            child: Text(
-              context.l10n.homeTitle,
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ),
-        ),
-      ),
+      body: const SafeArea(child: _HomeTitle()),
     );
   }
+}
+
+class _HomeTitle extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Semantics(
+      header: true,
+      child: Text(
+        context.l10n.homeTitle,
+        style: Theme.of(context).textTheme.headlineMedium,
+      ),
+    ),
+  );
 }

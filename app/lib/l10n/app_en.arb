@@ -692,5 +692,53 @@
   "playerMinimize": "Minimize the player",
   "@playerMinimize": {
     "description": "Button that closes the full-screen player and returns to the previous page."
+  },
+  "languageNativeName": "English",
+  "@languageNativeName": {
+    "description": "Name of this file's language, written in that language (for example Français in French). Shown in the language list of the settings so everyone can find their own language."
+  },
+  "settingsOpenButton": "Settings",
+  "@settingsOpenButton": {
+    "description": "Tooltip and screen reader label of the home page button that opens the settings."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the settings page (language, theme, animations)."
+  },
+  "settingsLanguageTitle": "Language",
+  "@settingsLanguageTitle": {
+    "description": "Heading of the settings section where the app language is chosen."
+  },
+  "settingsLanguageSystem": "System language",
+  "@settingsLanguageSystem": {
+    "description": "Language option that follows the language of the device (the default)."
+  },
+  "settingsThemeTitle": "Theme",
+  "@settingsThemeTitle": {
+    "description": "Heading of the settings section where the colour theme is chosen."
+  },
+  "settingsThemeSystem": "System",
+  "@settingsThemeSystem": {
+    "description": "Theme option: light or dark like the device (the default)."
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "Theme option: always light."
+  },
+  "settingsThemeDark": "Dark",
+  "@settingsThemeDark": {
+    "description": "Theme option: always dark."
+  },
+  "settingsThemeHighContrast": "High contrast",
+  "@settingsThemeHighContrast": {
+    "description": "Theme option: stronger contrast between text and background, light or dark like the device."
+  },
+  "settingsReduceMotion": "Reduce animations",
+  "@settingsReduceMotion": {
+    "description": "Switch that removes movement from the app (panels, page changes), even if the device does not ask for it."
+  },
+  "settingsReduceMotionDetail": "Panels and pages appear without moving, whatever the device setting.",
+  "@settingsReduceMotionDetail": {
+    "description": "Explanation under the Reduce animations switch."
   }
 }

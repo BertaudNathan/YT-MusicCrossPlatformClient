@@ -9,6 +9,7 @@ final class _SignOuts {
   final asked = <bool>[];
   int switches = 0;
   int searches = 0;
+  int settings = 0;
 
   void call({required bool eraseLocalData}) => asked.add(eraseLocalData);
 }
@@ -31,6 +32,7 @@ Future<_SignOuts> _pump(
         onSwitchAccount: () => signOuts.switches++,
         localDataSize: () async => size,
         onSearch: () => signOuts.searches++,
+        onOpenSettings: () => signOuts.settings++,
       ),
     ),
   );
@@ -148,6 +150,14 @@ void main() {
       await tester.tap(find.byTooltip('Search'));
 
       expect(signOuts.searches, 1);
+    });
+
+    testWidgets('should open the settings', (tester) async {
+      final signOuts = await _pump(tester);
+
+      await tester.tap(find.byTooltip('Settings'));
+
+      expect(signOuts.settings, 1);
     });
   });
 

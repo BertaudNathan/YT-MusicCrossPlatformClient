@@ -1,0 +1,68 @@
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ytmusic_client/core/domain/result.dart';
+import 'package:ytmusic_client/features/settings/domain/app_locale.dart';
+import 'package:ytmusic_client/features/settings/domain/display_settings.dart';
+import 'package:ytmusic_client/features/settings/domain/settings_store.dart';
+
+const _language = 'display.language';
+const _theme = 'display.theme';
+const _reduceMotion = 'display.reduceMotion';
+
+/// Réglages d'affichage dans les préférences de la plateforme (ADR 0014) :
+/// ni secret ni donnée de compte, seulement des choix d'affichage. Chaque
+/// valeur relue est validée ; une valeur illisible redevient celle par défaut.
+final class PreferencesSettingsStore implements SettingsStore {
+  const new(this._preferences);
+
+  final SharedPreferencesAsync _preferences;
+
+  @override
+  Future<DisplaySettings> load() async => DisplaySettings(
+    language: _localeOf(await _read(_preferences.getString, _language)),
+    theme:
+        ThemeChoice.parse(await _read(_preferences.getString, _theme) ?? '') ??
+        ThemeChoice.system,
+    reduceMotion: await _read(_preferences.getBool, _reduceMotion) ?? false,
+  );
+
+  @override
+  Future<Result<void, SettingsNotSavedFailure>> save(
+    DisplaySettings settings,
+  ) async {
+    try {
+      final language = settings.language;
+      await (language == null
+          ? _preferences.remove(_language)
+          : _preferences.setString(_language, language.toString()));
+      await _preferences.setString(_theme, settings.theme.name);
+      await _preferences.setBool(_reduceMotion, settings.reduceMotion);
+      return const Success(null);
+    } on Exception {
+      return const Err(SettingsNotSavedFailure());
+    }
+  }
+
+  /// Valeur de [key], ou `null` si elle manque ou n'a pas le bon type.
+  static Future<T?> _read<T>(
+    Future<T?> Function(String key) read,
+    String key,
+  ) async {
+    try {
+      return await read(key);
+      // Une valeur d'un autre type lève une TypeError, pas une Exception.
+      // ignore: avoid_catches_without_on_clauses
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static AppLocale? _localeOf(String? raw) {
+    if (raw == null) return null;
+    final [language, ...country] = raw.split('_');
+    if (country.length > 1) return null;
+    return AppLocale.create(
+      language,
+      country.firstOrNull,
+    ).fold((locale) => locale, (_) => null);
+  }
+}

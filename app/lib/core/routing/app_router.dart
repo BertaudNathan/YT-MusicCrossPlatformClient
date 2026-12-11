@@ -17,6 +17,7 @@ import 'package:ytmusic_client/features/player/presentation/full_player_page.dar
 import 'package:ytmusic_client/features/player/presentation/player_shell.dart';
 import 'package:ytmusic_client/features/player/presentation/queue_page.dart';
 import 'package:ytmusic_client/features/search/presentation/search_page.dart';
+import 'package:ytmusic_client/features/settings/presentation/settings_page.dart';
 
 /// Routeur de l'app. Toutes les routes passent par la garde centrale
 /// [authRedirect] (docs/conventions/auth.md) : aucune vérification dans les
@@ -86,19 +87,7 @@ ShellRoute _accountShell(
 ) => ShellRoute(
   builder: _playerShell,
   routes: [
-    GoRoute(
-      path: AppRoutes.home,
-      builder: (context, state) => HomePage(
-        accountName: switch (authState.value) {
-          Authenticated(:final account) => account.name.value,
-          _ => '',
-        },
-        onSignOut: actions.signOut,
-        onSwitchAccount: actions.switchAccount,
-        localDataSize: actions.localDataSize,
-        onSearch: () => context.push(AppRoutes.search),
-      ),
-    ),
+    _homeRoute(authState, actions),
     GoRoute(
       path: AppRoutes.search,
       builder: (context, state) => const SearchPage(),
@@ -107,7 +96,29 @@ ShellRoute _accountShell(
       path: AppRoutes.queue,
       builder: (context, state) => const QueuePage(),
     ),
+    GoRoute(
+      path: AppRoutes.settings,
+      builder: (context, state) => const SettingsPage(),
+    ),
   ],
+);
+
+GoRoute _homeRoute(
+  ValueListenable<AuthState> authState,
+  _AccountActions actions,
+) => GoRoute(
+  path: AppRoutes.home,
+  builder: (context, state) => HomePage(
+    accountName: switch (authState.value) {
+      Authenticated(:final account) => account.name.value,
+      _ => '',
+    },
+    onSignOut: actions.signOut,
+    onSwitchAccount: actions.switchAccount,
+    localDataSize: actions.localDataSize,
+    onSearch: () => context.push(AppRoutes.search),
+    onOpenSettings: () => context.push(AppRoutes.settings),
+  ),
 );
 
 Widget _playerShell(BuildContext context, GoRouterState state, Widget child) =>

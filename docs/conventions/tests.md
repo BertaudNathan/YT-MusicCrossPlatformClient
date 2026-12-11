@@ -24,7 +24,9 @@ vert → refactor → relancer. Ne jamais modifier un test pour le faire passer 
 - Fixtures réseau dans `app/test/fixtures/` (et `server/tests/fixtures/`), anonymisées.
 - Couverture globale minimale en CI : **90 %** (fichiers générés `*.g.dart`, `*.freezed.dart` exclus).
 - Taille du code : `dart run tool/check_metrics.dart` (depuis `app/`). La limite de 30 lignes
-  par fonction ne s'applique pas aux fichiers de `test/` (voir ADR 0002).
+  par fonction ne s'applique pas aux fichiers de `test/` (voir ADR 0002). La limite de
+  4 paramètres positionnels ne s'applique pas à une méthode `@override`, dont la signature
+  est imposée par la classe parente (ex. `PageTransitionsBuilder.buildTransitions`).
 - Contrat serveur : `docs/api/openapi.json` est écrit d'abord ([ADR 0007](../adr/0007-contrat-openapi-ecrit-d-abord.md)).
   `server/tests/contract/` vérifie qu'il est un OpenAPI 3.1 valide et bien rédigé, que le
   serveur sert exactement ses routes, et provoque chaque réponse documentée pour la valider

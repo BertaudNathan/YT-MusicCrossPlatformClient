@@ -1,0 +1,118 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/section_header.dart';
+import 'package:ytmusic_client/core/ui/l10n_extension.dart';
+import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
+import 'package:ytmusic_client/features/settings/domain/app_locale.dart';
+import 'package:ytmusic_client/features/settings/domain/display_settings.dart';
+import 'package:ytmusic_client/features/settings/presentation/display_settings_controller.dart';
+import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
+
+/// Réglages d'affichage (US-SETTINGS-01 à 03) : chaque choix s'applique tout
+/// de suite et vaut pour tous les comptes de l'appareil.
+class SettingsPage extends StatelessWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppSizes.maxReadingWidth,
+            ),
+            child: ListView(
+              children: [
+                SectionHeader(l10n.settingsLanguageTitle),
+                const _LanguageChoices(),
+                SectionHeader(l10n.settingsThemeTitle),
+                const _ThemeChoices(),
+                const Divider(),
+                const _MotionSwitch(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Langue du système, ou l'une des langues de l'app, chacune écrite dans
+/// sa propre langue (i18n.md) : une langue ajoutée par un fichier ARB y
+/// apparaît seule.
+class _LanguageChoices extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final chosen = ref.watch(displaySettingsProvider.select((s) => s.language));
+    final controller = ref.read(displaySettingsProvider.notifier);
+    return RadioGroup<AppLocale?>(
+      groupValue: chosen,
+      onChanged: controller.chooseLanguage,
+      child: Column(
+        children: [
+          RadioListTile<AppLocale?>(
+            value: null,
+            title: Text(context.l10n.settingsLanguageSystem),
+          ),
+          for (final locale in AppLocalizations.supportedLocales)
+            RadioListTile<AppLocale?>(
+              value: AppLocale.of(locale.languageCode, locale.countryCode),
+              title: Text(
+                lookupAppLocalizations(locale).languageNativeName,
+                locale: locale,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ThemeChoices extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final controller = ref.read(displaySettingsProvider.notifier);
+    return RadioGroup<ThemeChoice>(
+      groupValue: ref.watch(displaySettingsProvider.select((s) => s.theme)),
+      onChanged: (choice) {
+        if (choice != null) unawaited(controller.chooseTheme(choice));
+      },
+      child: Column(
+        children: [
+          for (final (choice, label) in [
+            (ThemeChoice.system, l10n.settingsThemeSystem),
+            (ThemeChoice.light, l10n.settingsThemeLight),
+            (ThemeChoice.dark, l10n.settingsThemeDark),
+            (ThemeChoice.highContrast, l10n.settingsThemeHighContrast),
+          ])
+            RadioListTile<ThemeChoice>(value: choice, title: Text(label)),
+        ],
+      ),
+    );
+  }
+}
+
+class _MotionSwitch extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => SwitchListTile(
+    value: ref.watch(displaySettingsProvider.select((s) => s.reduceMotion)),
+    onChanged: (reduce) => unawaited(
+      ref.read(displaySettingsProvider.notifier).reduceMotion(reduce: reduce),
+    ),
+    title: Text(context.l10n.settingsReduceMotion),
+    subtitle: Text(context.l10n.settingsReduceMotionDetail),
+  );
+}

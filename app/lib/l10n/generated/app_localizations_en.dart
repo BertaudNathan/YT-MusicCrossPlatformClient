@@ -515,4 +515,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playerMinimize => 'Minimize the player';
+
+  @override
+  String get languageNativeName => 'English';
+
+  @override
+  String get settingsOpenButton => 'Settings';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsLanguageTitle => 'Language';
+
+  @override
+  String get settingsLanguageSystem => 'System language';
+
+  @override
+  String get settingsThemeTitle => 'Theme';
+
+  @override
+  String get settingsThemeSystem => 'System';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get settingsThemeHighContrast => 'High contrast';
+
+  @override
+  String get settingsReduceMotion => 'Reduce animations';
+
+  @override
+  String get settingsReduceMotionDetail =>
+      'Panels and pages appear without moving, whatever the device setting.';
 }

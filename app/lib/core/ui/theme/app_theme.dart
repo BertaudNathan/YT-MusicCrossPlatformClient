@@ -8,6 +8,12 @@ abstract final class AppTheme {
 
   static ThemeData dark() => _build(AppPalette.dark);
 
+  /// Contraste élevé, clair.
+  static ThemeData highContrastLight() => _build(AppPalette.highContrastLight);
+
+  /// Contraste élevé, sombre.
+  static ThemeData highContrastDark() => _build(AppPalette.highContrastDark);
+
   static ThemeData _build(AppPalette palette) {
     return ThemeData(
       colorScheme: _colorScheme(palette),
