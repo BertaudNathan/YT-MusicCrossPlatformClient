@@ -39,6 +39,9 @@ class PlayerController extends Notifier<PlaybackState> {
 
   Future<void> seek(Duration position) => _session.seek(position);
 
+  /// Avance de [offset] dans le titre (recule s'il est négatif).
+  Future<void> seekBy(Duration offset) => _session.seekBy(offset);
+
   /// Lit le titre [position] de la file.
   Future<void> jumpTo(int position) => _session.jumpTo(position);
 

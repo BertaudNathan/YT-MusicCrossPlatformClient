@@ -13,7 +13,10 @@ Exigences :
   images décoratives exclues (`excludeSemantics`).
 - Texte redimensionnable jusqu'à 200 % sans perte d'information ni débordement.
 - Navigation complète au clavier sur desktop/web (ordre de focus logique, focus visible,
-  raccourcis : espace = lecture/pause, flèches = seek/volume) ; aucun piège au clavier.
+  raccourcis du lecteur dans `PlayerShortcuts` : espace = lecture/pause, ← / → = seek,
+  Ctrl/Cmd + ← / → = titre précédent/suivant ; ↑ / ↓ = volume quand l'app le réglera) ;
+  aucun piège au clavier. Un raccourci ne prend jamais une touche à un champ de texte ni
+  l'espace au bouton qui a le focus.
 - Respect de `MediaQuery.disableAnimations` (réduction des animations).
 - L'information n'est jamais portée par la couleur seule.
 - Annonces lecteur d'écran (`SemanticsService.announce`) pour les changements d'état

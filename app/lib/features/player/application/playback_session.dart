@@ -57,6 +57,17 @@ final class PlaybackSession {
 
   Future<void> seek(Duration position) => _engine.seek(position);
 
+  /// Avance (ou recule si [offset] est négatif) dans le titre en cours, sans
+  /// sortir du titre.
+  Future<void> seekBy(Duration offset) async {
+    if (_state.track == null) return;
+    var target = _state.position + offset;
+    final duration = _state.duration;
+    if (duration != null && target > duration) target = duration;
+    if (target < Duration.zero) target = Duration.zero;
+    await _engine.seek(target);
+  }
+
   /// Titre suivant, s'il y en a un.
   Future<void> next() async {
     final next = _state.queue?.next();

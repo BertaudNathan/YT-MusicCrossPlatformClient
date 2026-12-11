@@ -187,6 +187,12 @@ Critères d'acceptation :
 - **US-PLAYER-03** : la pochette ou le titre du mini-lecteur ouvrent le lecteur plein écran
   (route `/player`, protégée) ; « Réduire le lecteur » y ramène. Recette :
   [REC-PLAYER-005](recette/player.md).
+- **US-PLAYER-04** : Espace = lecture/pause, ← / → = reculer/avancer de 5 s,
+  Ctrl (Cmd sur macOS) + ← / → = titre précédent/suivant, sur les pages du compte et dans le
+  plein écran. Un champ de texte garde ses touches et Espace active toujours le bouton qui a
+  le focus. Les touches média passent par les contrôles du système (US-PLAYER-02). Le volume
+  aux flèches haut/bas attendra un réglage du volume dans l'app. Recette :
+  [REC-PLAYER-006](recette/player.md).
 - **US-PLAYER-02** : contrôles sur l'écran verrouillé (Android, iOS), dans la zone de
   notification, et via les touches média sur desktop ; titre, artiste et pochette affichés.
   Avec `audio_service` (contrôles média de Windows par `audio_service_win`, MPRIS sous Linux

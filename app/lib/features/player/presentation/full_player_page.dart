@@ -14,6 +14,7 @@ import 'package:ytmusic_client/features/player/application/playback_session.dart
 import 'package:ytmusic_client/features/player/presentation/playback_mode_buttons.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
+import 'package:ytmusic_client/features/player/presentation/player_shortcuts.dart';
 import 'package:ytmusic_client/features/player/presentation/queue_list.dart';
 import 'package:ytmusic_client/features/player/presentation/queue_page.dart';
 import 'package:ytmusic_client/features/player/presentation/queue_panel_controller.dart';
@@ -29,20 +30,22 @@ class FullPlayerPage extends ConsumerWidget {
     // Ouvert directement (lien), les contrôles du système suivent aussi.
     ref.watch(systemControlsLinkProvider);
     final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(
-        leading: AppIconButton(
-          icon: Icons.keyboard_arrow_down,
-          label: l10n.playerMinimize,
-          onPressed: () => _minimize(context),
+    return PlayerShortcuts(
+      child: Scaffold(
+        appBar: AppBar(
+          leading: AppIconButton(
+            icon: Icons.keyboard_arrow_down,
+            label: l10n.playerMinimize,
+            onPressed: () => _minimize(context),
+          ),
+          actions: const [_QueueToggle()],
         ),
-        actions: const [_QueueToggle()],
-      ),
-      body: SafeArea(
-        child: SidePanelLayout(
-          open: ref.watch(queuePanelOpenProvider),
-          body: const _NowPlaying(),
-          panel: const _QueuePanel(),
+        body: SafeArea(
+          child: SidePanelLayout(
+            open: ref.watch(queuePanelOpenProvider),
+            body: const _NowPlaying(),
+            panel: const _QueuePanel(),
+          ),
         ),
       ),
     );

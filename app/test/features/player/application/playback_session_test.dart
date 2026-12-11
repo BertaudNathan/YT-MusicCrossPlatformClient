@@ -101,6 +101,44 @@ void main() {
       expect(s.session.state.position, const Duration(seconds: 42));
     });
 
+    test('should skip forward from the current position', () async {
+      final s = _Session();
+      await s.start(0);
+      await s.session.seek(const Duration(seconds: 42));
+
+      await s.session.seekBy(const Duration(seconds: 5));
+
+      expect(s.engine.calls.last, 'seek 47');
+    });
+
+    test('should not skip back before the start of the track', () async {
+      final s = _Session();
+      await s.start(0);
+      await s.session.seek(const Duration(seconds: 2));
+
+      await s.session.seekBy(const Duration(seconds: -5));
+
+      expect(s.engine.calls.last, 'seek 0');
+    });
+
+    test('should not skip forward past the end of the track', () async {
+      final s = _Session();
+      await s.start(0);
+      await s.session.seek(const Duration(minutes: 4, seconds: 58));
+
+      await s.session.seekBy(const Duration(seconds: 5));
+
+      expect(s.engine.calls.last, 'seek 300');
+    });
+
+    test('should not skip when nothing plays', () async {
+      final s = _Session();
+
+      await s.session.seekBy(const Duration(seconds: 5));
+
+      expect(s.engine.calls, isEmpty);
+    });
+
     test('should go to the next track', () async {
       final s = _Session();
       await s.start(0);
