@@ -89,9 +89,11 @@ Statut : ☐ OK ☐ KO — Version / date / testeur
 
 ## REC-QUEUE-004 — Aléatoire et répétition
 
-Priorité : haute | Plateformes : Windows, Android, iOS, macOS, Linux | Test auto : app/test/features/player/domain/playback_queue_edits_test.dart, app/test/features/player/application/queue_actions_test.dart
+Priorité : haute | Plateformes : Windows, Android, iOS, macOS, Linux | Test auto : app/test/features/player/domain/playback_queue_edits_test.dart, app/test/features/player/application/queue_actions_test.dart, app/test/features/player/presentation/player_bar_test.dart, app/test/core/ui/components/mini_player_test.dart
 
-Préconditions : au moins cinq titres dans la file, la page « File d'attente » ouverte.
+Préconditions : au moins cinq titres dans la file, la page « File d'attente » ouverte. Les
+boutons sont dans le mini-lecteur, de part et d'autre de précédent / lecture / suivant ; sur
+un téléphone (largeur < 600 dp), ces contrôles occupent une seconde ligne sous le titre.
 
 Étapes :
 

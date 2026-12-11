@@ -5,6 +5,7 @@ import 'package:ytmusic_client/core/ui/components/mini_player.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
 import 'package:ytmusic_client/features/player/domain/playback_failure.dart';
+import 'package:ytmusic_client/features/player/domain/playback_queue.dart';
 import 'package:ytmusic_client/features/player/presentation/player_bar.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
@@ -47,6 +48,8 @@ final class _Bar {
     ], index);
     await tester.pumpAndSettle();
   }
+
+  PlaybackQueue? get queue => container.read(playerControllerProvider).queue;
 }
 
 void main() {
@@ -84,6 +87,48 @@ void main() {
 
     expect(find.text('two'), findsOneWidget);
     expect(bar.doubles.engine.calls, contains('pause'));
+  });
+
+  testWidgets('should switch shuffle on and off', (tester) async {
+    final handle = tester.ensureSemantics();
+    final bar = _Bar();
+    await bar.pump(tester);
+    await bar.play(tester);
+
+    await tester.tap(find.byTooltip('Shuffle'));
+    await tester.pumpAndSettle();
+
+    expect(bar.queue?.shuffled, isTrue);
+    expect(
+      tester.getSemantics(find.byTooltip('Shuffle')),
+      matchesSemantics(
+        tooltip: 'Shuffle',
+        isButton: true,
+        hasTapAction: true,
+        hasFocusAction: true,
+        isFocusable: true,
+        hasEnabledState: true,
+        isEnabled: true,
+        hasSelectedState: true,
+        isSelected: true,
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('should cycle the repeat modes', (tester) async {
+    final bar = _Bar();
+    await bar.pump(tester);
+    await bar.play(tester);
+
+    await tester.tap(find.byTooltip('Repeat: off'));
+    await tester.pumpAndSettle();
+    expect(bar.queue?.repeat, PlaybackRepeat.all);
+
+    await tester.tap(find.byTooltip('Repeat: queue'));
+    await tester.pumpAndSettle();
+    expect(bar.queue?.repeat, PlaybackRepeat.one);
+    expect(find.byTooltip('Repeat: track'), findsOneWidget);
   });
 
   testWidgets('should explain a track that cannot be played', (tester) async {

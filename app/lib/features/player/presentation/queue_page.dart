@@ -8,10 +8,8 @@ import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/player/domain/playback_queue.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 import 'package:ytmusic_client/features/player/presentation/queue_list.dart';
-import 'package:ytmusic_client/features/player/presentation/queue_mode_buttons.dart';
 
-/// File d'attente (US-QUEUE-01 à 04) : titre en cours, titres à venir,
-/// aléatoire et répétition.
+/// File d'attente (US-QUEUE-01 à 03) : titre en cours et titres à venir.
 class QueuePage extends ConsumerWidget {
   const new({super.key});
 
@@ -20,18 +18,8 @@ class QueuePage extends ConsumerWidget {
     final queue = ref.watch(playerControllerProvider).queue;
     final player = ref.read(playerControllerProvider.notifier);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.queueTitle),
-        actions: [
-          if (queue != null)
-            QueueModeButtons(
-              shuffled: queue.shuffled,
-              repeat: queue.repeat,
-              onShuffle: player.toggleShuffle,
-              onRepeat: player.cycleRepeat,
-            ),
-        ],
-      ),
+      // Aléatoire et répétition sont dans le mini-lecteur, dessous.
+      appBar: AppBar(title: Text(context.l10n.queueTitle)),
       body: queue == null
           ? StateMessage(
               icon: Icons.queue_music,

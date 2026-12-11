@@ -121,46 +121,15 @@ void main() {
     expect(find.byTooltip('More actions for one'), findsNothing);
   });
 
-  testWidgets('should switch shuffle on and off', (tester) async {
-    final handle = tester.ensureSemantics();
+  testWidgets('should leave shuffle and repeat to the player bar', (
+    tester,
+  ) async {
     final page = _Page();
     await page.pump(tester);
     await page.play(tester);
 
-    await tester.tap(find.byTooltip('Shuffle'));
-    await tester.pumpAndSettle();
-
-    expect(page.queue?.shuffled, isTrue);
-    expect(
-      tester.getSemantics(find.byTooltip('Shuffle')),
-      matchesSemantics(
-        tooltip: 'Shuffle',
-        isButton: true,
-        hasTapAction: true,
-        hasFocusAction: true,
-        isFocusable: true,
-        hasEnabledState: true,
-        isEnabled: true,
-        hasSelectedState: true,
-        isSelected: true,
-      ),
-    );
-    handle.dispose();
-  });
-
-  testWidgets('should cycle the repeat modes', (tester) async {
-    final page = _Page();
-    await page.pump(tester);
-    await page.play(tester);
-
-    await tester.tap(find.byTooltip('Repeat: off'));
-    await tester.pumpAndSettle();
-    expect(page.queue?.repeat, PlaybackRepeat.all);
-
-    await tester.tap(find.byTooltip('Repeat: queue'));
-    await tester.pumpAndSettle();
-    expect(page.queue?.repeat, PlaybackRepeat.one);
-    expect(find.byTooltip('Repeat: track'), findsOneWidget);
+    expect(find.byTooltip('Shuffle'), findsNothing);
+    expect(find.byTooltip('Repeat: off'), findsNothing);
   });
 
   for (final (name, theme) in [
