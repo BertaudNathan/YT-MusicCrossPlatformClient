@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ytmusic_client/core/routing/app_routes.dart';
 import 'package:ytmusic_client/features/auth/domain/account.dart';
@@ -13,6 +14,20 @@ final _account = Account(
   name: AccountName.create('Léa')
       .fold((n) => n, (f) => throw StateError(f.code)),
 );
+
+/// Accueil, « one » puis « two » dans la file, et le lecteur plein écran.
+Future<ProviderContainer> _playing(WidgetTester tester) async {
+  final container = await pumpApp(tester, Authenticated(_account));
+  await openDeepLink(tester, container, AppRoutes.home);
+  await container.read(playerControllerProvider.notifier).playAll([
+    trackOf('one'),
+    trackOf('two'),
+  ], 0);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('one'));
+  await tester.pumpAndSettle();
+  return container;
+}
 
 void main() {
   group('Full player route', () {
@@ -42,7 +57,7 @@ void main() {
 
       expect(visiblePath(container), AppRoutes.player);
       // Le plein écran remplace le mini-lecteur : une seule fois le titre.
-      expect(find.text('one'), findsOneWidget);
+      expect(find.text('one').hitTestable(), findsOneWidget);
 
       await tester.tap(find.byTooltip('Minimize the player'));
       await tester.pumpAndSettle();
@@ -50,19 +65,34 @@ void main() {
       expect(visiblePath(container), AppRoutes.home);
     });
 
-    testWidgets('should open the queue from the full player', (tester) async {
-      final container = await pumpApp(tester, Authenticated(_account));
-      await openDeepLink(tester, container, AppRoutes.home);
-      await container.read(playerControllerProvider.notifier).playAll([
-        trackOf('one'),
-      ], 0);
-      await openDeepLink(tester, container, AppRoutes.player);
-      await tester.pumpAndSettle();
+    testWidgets('should unfold the queue in the full player', (tester) async {
+      final container = await _playing(tester);
 
       await tester.tap(find.byTooltip('Queue'));
       await tester.pumpAndSettle();
 
-      expect(visiblePath(container), AppRoutes.queue);
+      expect(visiblePath(container), AppRoutes.player);
+      expect(find.text('Next up').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('should keep the queue unfolded when coming back', (
+      tester,
+    ) async {
+      final container = await _playing(tester);
+      await tester.tap(find.byTooltip('Queue'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Minimize the player'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('one'));
+      await tester.pumpAndSettle();
+
+      expect(visiblePath(container), AppRoutes.player);
+      expect(find.text('Next up').hitTestable(), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Queue'));
+      await tester.pumpAndSettle();
+      expect(find.text('Next up').hitTestable(), findsNothing);
     });
 
     testWidgets('should say that nothing plays, and close to home', (
@@ -72,7 +102,7 @@ void main() {
       await openDeepLink(tester, container, AppRoutes.player);
       await tester.pumpAndSettle();
 
-      expect(find.text('Nothing is playing'), findsOneWidget);
+      expect(find.text('Nothing is playing').hitTestable(), findsOneWidget);
 
       await tester.tap(find.byTooltip('Minimize the player'));
       await tester.pumpAndSettle();
@@ -88,6 +118,8 @@ void main() {
         trackOf('one'),
       ], 0);
       await openDeepLink(tester, container, AppRoutes.player);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Queue'));
       await tester.pumpAndSettle();
 
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

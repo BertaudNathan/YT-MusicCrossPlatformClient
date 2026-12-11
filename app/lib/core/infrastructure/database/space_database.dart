@@ -51,21 +51,27 @@ class SpaceDatabase extends _$SpaceDatabase {
   /// Note l'ouverture de l'espace à [now] : première écriture, qui confirme
   /// aussi que la clé ouvre bien la base.
   Future<void> markOpened(DateTime now) =>
-      into(spaceSettings).insertOnConflictUpdate(
-        SpaceSettingsCompanion.insert(
-          name: _lastOpenedAt,
-          value: now.toUtc().toIso8601String(),
-        ),
-      );
+      saveSetting(_lastOpenedAt, now.toUtc().toIso8601String());
 
   /// Dernière ouverture notée, ou `null` pour un espace neuf.
   Future<DateTime?> lastOpenedAt() async {
-    final row =
-        await (select(spaceSettings)
-              ..where((setting) => setting.name.equals(_lastOpenedAt)))
-            .getSingleOrNull();
-    return row == null ? null : DateTime.parse(row.value);
+    final value = await setting(_lastOpenedAt);
+    return value == null ? null : DateTime.parse(value);
   }
+
+  /// Réglage [name] de l'espace, ou `null` s'il n'a jamais été enregistré.
+  Future<String?> setting(String name) async {
+    final row = await (select(
+      spaceSettings,
+    )..where((setting) => setting.name.equals(name))).getSingleOrNull();
+    return row?.value;
+  }
+
+  /// Enregistre le réglage [name].
+  Future<void> saveSetting(String name, String value) => into(spaceSettings)
+      .insertOnConflictUpdate(
+        SpaceSettingsCompanion.insert(name: name, value: value),
+      );
 
   static const _lastOpenedAt = 'last_opened_at';
 }

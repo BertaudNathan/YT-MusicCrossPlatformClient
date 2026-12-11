@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/features/player/presentation/player_bar.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
+import 'package:ytmusic_client/features/player/presentation/queue_panel_controller.dart';
 
 /// Pages du compte connecté, avec le mini-lecteur dessous : il reste visible
 /// d'une page à l'autre. Les contrôles du système (écran verrouillé,
@@ -24,7 +25,10 @@ class PlayerShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(systemControlsLinkProvider);
+    ref
+      ..watch(systemControlsLinkProvider)
+      // Lu dès l'accueil : le plein écran s'ouvre avec son panneau tel quel.
+      ..listen(queuePanelOpenProvider, (_, _) {});
     return Column(
       children: [
         Expanded(child: child),
