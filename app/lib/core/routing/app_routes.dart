@@ -18,6 +18,9 @@ abstract final class AppRoutes {
   /// File d'attente du lecteur.
   static const queue = '/queue';
 
+  /// Lecteur plein écran (US-PLAYER-03).
+  static const player = '/player';
+
   /// Politique de confidentialité (US-PRIVACY-06).
   static const privacyPolicy = '/legal/privacy';
 

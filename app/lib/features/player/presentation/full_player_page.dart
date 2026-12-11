@@ -1,0 +1,140 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/routing/app_routes.dart';
+import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
+import 'package:ytmusic_client/core/ui/components/full_player.dart';
+import 'package:ytmusic_client/core/ui/components/side_panel_layout.dart';
+import 'package:ytmusic_client/core/ui/components/state_message.dart';
+import 'package:ytmusic_client/core/ui/l10n_extension.dart';
+import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
+import 'package:ytmusic_client/features/player/application/playback_session.dart';
+import 'package:ytmusic_client/features/player/presentation/playback_mode_buttons.dart';
+import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
+import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
+import 'package:ytmusic_client/features/player/presentation/queue_list.dart';
+import 'package:ytmusic_client/features/player/presentation/queue_page.dart';
+import 'package:ytmusic_client/features/player/presentation/queue_panel_controller.dart';
+
+/// Lecteur plein écran (US-PLAYER-03), ouvert depuis le mini-lecteur. Il le
+/// remplace : « Réduire » y ramène. La file se déplie depuis la droite et
+/// reste ouverte ou fermée d'une visite à l'autre.
+class FullPlayerPage extends ConsumerWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Ouvert directement (lien), les contrôles du système suivent aussi.
+    ref.watch(systemControlsLinkProvider);
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(
+        leading: AppIconButton(
+          icon: Icons.keyboard_arrow_down,
+          label: l10n.playerMinimize,
+          onPressed: () => _minimize(context),
+        ),
+        actions: const [_QueueToggle()],
+      ),
+      body: SafeArea(
+        child: SidePanelLayout(
+          open: ref.watch(queuePanelOpenProvider),
+          body: const _NowPlaying(),
+          panel: const _QueuePanel(),
+        ),
+      ),
+    );
+  }
+
+  static void _minimize(BuildContext context) {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.home);
+    }
+  }
+}
+
+class _NowPlaying extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(playerControllerProvider);
+    final track = state.track;
+    if (track == null) {
+      return StateMessage(
+        icon: Icons.music_note,
+        message: context.l10n.queueEmpty,
+        detail: context.l10n.queueEmptyHint,
+      );
+    }
+    final player = ref.read(playerControllerProvider.notifier);
+    return FullPlayer(
+      title: track.title,
+      subtitle: track.artists.join(', '),
+      artwork: track.artwork,
+      playing: state.status == PlaybackStatus.playing,
+      loading: state.status == PlaybackStatus.loading,
+      position: state.position,
+      duration: state.duration,
+      onPrevious: () => unawaited(player.previous()),
+      onToggle: () => unawaited(player.toggle()),
+      onNext: state.queue?.hasNext ?? false
+          ? () => unawaited(player.next())
+          : null,
+      onSeek: (position) => unawaited(player.seek(position)),
+      shuffleControl: shuffleControlOf(state.queue, player),
+      repeatControl: repeatControlOf(state.queue, player),
+    );
+  }
+}
+
+/// Ouvre ou ferme le panneau de la file ; l'état est annoncé « sélectionné ».
+class _QueueToggle extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => IconButton(
+    isSelected: ref.watch(queuePanelOpenProvider),
+    icon: const Icon(Icons.queue_music_outlined),
+    selectedIcon: const Icon(Icons.queue_music),
+    tooltip: context.l10n.playerQueueButtonLabel,
+    onPressed: ref.read(queuePanelOpenProvider.notifier).toggle,
+  );
+}
+
+class _QueuePanel extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final queue = ref.watch(playerControllerProvider.select((s) => s.queue));
+    final player = ref.read(playerControllerProvider.notifier);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.all(AppSizes.spaceMd),
+          child: Text(
+            context.l10n.queueTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        Expanded(
+          child: queue == null
+              ? StateMessage(
+                  icon: Icons.queue_music,
+                  message: context.l10n.queueEmpty,
+                )
+              : QueueList(
+                  queue: queue,
+                  actions: queueListActions(context, player, queue),
+                ),
+        ),
+      ],
+    );
+  }
+}

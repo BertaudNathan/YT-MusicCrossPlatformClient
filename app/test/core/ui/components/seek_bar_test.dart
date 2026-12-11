@@ -41,6 +41,60 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('should expose the slider as a single node', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpComponent(
+      tester,
+      SeekBar(
+        position: const Duration(minutes: 1, seconds: 5),
+        duration: const Duration(minutes: 5, seconds: 38),
+        onSeek: (_) {},
+      ),
+    );
+
+    // Sans enfants fusionnés : le pont d'accessibilité de Windows perd sinon
+    // le fil de l'arbre à chaque mise à jour de la position.
+    final node = tester.getSemantics(
+      find.bySemanticsLabel('Position in the track'),
+    );
+    expect(node.mergeAllDescendantsIntoThisNode, isFalse);
+    expect(node.childrenCount, 0);
+    handle.dispose();
+  });
+
+  testWidgets('should step ten seconds from the screen reader', (tester) async {
+    final handle = tester.ensureSemantics();
+    final seeks = <Duration>[];
+    await pumpComponent(
+      tester,
+      SeekBar(
+        position: const Duration(minutes: 1, seconds: 5),
+        duration: const Duration(minutes: 5, seconds: 38),
+        onSeek: seeks.add,
+      ),
+    );
+    final node = tester.getSemantics(
+      find.bySemanticsLabel('Position in the track'),
+    );
+
+    expect(
+      node,
+      isSemantics(
+        increasedValue: '1:15 of 5:38',
+        decreasedValue: '0:55 of 5:38',
+        hasIncreaseAction: true,
+        hasDecreaseAction: true,
+      ),
+    );
+    tester.semantics.increase(find.semantics.byLabel('Position in the track'));
+    tester.semantics.decrease(find.semantics.byLabel('Position in the track'));
+    expect(seeks, const [
+      Duration(minutes: 1, seconds: 15),
+      Duration(seconds: 55),
+    ]);
+    handle.dispose();
+  });
+
   testWidgets('should seek once the thumb is released', (tester) async {
     final seeks = <Duration>[];
     await pumpComponent(

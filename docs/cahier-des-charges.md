@@ -184,6 +184,9 @@ Critères d'acceptation :
   Lecture sur Windows, Android, iOS, macOS et Linux ; reportée sur le web
   ([ADR 0011](adr/0011-lecture-relayee-par-le-serveur.md)). Recette :
   [REC-PLAYER-001 à 003](recette/player.md).
+- **US-PLAYER-03** : la pochette ou le titre du mini-lecteur ouvrent le lecteur plein écran
+  (route `/player`, protégée) ; « Réduire le lecteur » y ramène. Recette :
+  [REC-PLAYER-005](recette/player.md).
 - **US-PLAYER-02** : contrôles sur l'écran verrouillé (Android, iOS), dans la zone de
   notification, et via les touches média sur desktop ; titre, artiste et pochette affichés.
   Avec `audio_service` (contrôles média de Windows par `audio_service_win`, MPRIS sous Linux

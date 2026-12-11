@@ -674,5 +674,23 @@
   "playerLikeButton": "Like",
   "@playerLikeButton": {
     "description": "Like button of the system media controls (notification, lock screen) for the current track."
+  },
+  "playerOpenFullScreen": "Open the player, {title}, {artists}",
+  "@playerOpenFullScreen": {
+    "description": "Accessible name of the mini player's track area, which opens the full-screen player: the action, then the track title and its artists.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Instant Crush"
+      },
+      "artists": {
+        "type": "String",
+        "example": "Daft Punk, Julian Casablancas"
+      }
+    }
+  },
+  "playerMinimize": "Minimize the player",
+  "@playerMinimize": {
+    "description": "Button that closes the full-screen player and returns to the previous page."
   }
 }

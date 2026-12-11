@@ -24,6 +24,8 @@ class SeekBar extends StatefulWidget {
 }
 
 class _SeekBarState extends State<SeekBar> {
+  static const _step = Duration(seconds: 10);
+
   // Position suivie pendant le déplacement du curseur, en millisecondes.
   double? _dragged;
 
@@ -33,30 +35,55 @@ class _SeekBarState extends State<SeekBar> {
     final max = (widget.duration?.inMilliseconds ?? 0).toDouble();
     final value = _dragged ?? widget.position.inMilliseconds.toDouble();
     final shown = Duration(milliseconds: value.clamp(0, max).round());
-    final total = widget.duration ?? Duration.zero;
     return Row(
       children: [
         Text(durationText(shown, l10n)),
         Expanded(
-          // Libellé et valeur lus ensemble, sur le curseur.
-          child: MergeSemantics(
-            child: Semantics(
-              label: l10n.playerSeekLabel,
-              child: Slider(
-                max: max == 0 ? 1 : max,
-                value: max == 0 ? 0 : value.clamp(0, max),
-                semanticFormatterCallback: (_) => l10n.playerPositionValue(
-                  durationText(shown, l10n),
-                  durationText(total, l10n),
-                ),
-                onChanged: max == 0 ? null : _drag,
-                onChangeEnd: max == 0 ? null : _seek,
-              ),
+          child: _described(
+            context,
+            shown,
+            Slider(
+              max: max == 0 ? 1 : max,
+              value: max == 0 ? 0 : value.clamp(0, max),
+              onChanged: max == 0 ? null : _drag,
+              onChangeEnd: max == 0 ? null : _seek,
             ),
           ),
         ),
-        Text(durationText(total, l10n)),
+        Text(durationText(widget.duration ?? Duration.zero, l10n)),
       ],
+    );
+  }
+
+  // Un seul nœud, décrit ici plutôt que fusionné avec celui du curseur : le
+  // pont d'accessibilité de Windows perd sinon le fil de l'arbre à chaque
+  // mise à jour de la position. Le lecteur d'écran avance par pas de 10 s.
+  Widget _described(BuildContext context, Duration shown, Widget slider) {
+    final total = widget.duration;
+    if (total == null || total == Duration.zero) {
+      return Semantics(label: context.l10n.playerSeekLabel, child: slider);
+    }
+    Duration at(Duration step) => Duration(
+      milliseconds: (shown + step).inMilliseconds.clamp(
+        0,
+        total.inMilliseconds,
+      ),
+    );
+    String read(Duration at) => context.l10n.playerPositionValue(
+      durationText(at, context.l10n),
+      durationText(total, context.l10n),
+    );
+    return Semantics(
+      slider: true,
+      enabled: true,
+      label: context.l10n.playerSeekLabel,
+      value: read(shown),
+      increasedValue: read(at(_step)),
+      decreasedValue: read(at(-_step)),
+      onIncrease: () => widget.onSeek(at(_step)),
+      onDecrease: () => widget.onSeek(at(-_step)),
+      excludeSemantics: true,
+      child: slider,
     );
   }
 

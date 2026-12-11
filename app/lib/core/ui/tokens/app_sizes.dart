@@ -15,9 +15,25 @@ abstract final class AppSizes {
   /// Côté d'une pochette dans une liste.
   static const double artworkSm = 56;
 
+  /// Côté maximal de la pochette du lecteur plein écran.
+  static const double artworkLg = 480;
+
+  /// Icônes des commandes principales du lecteur plein écran.
+  static const double iconLg = 40;
+
   /// En deçà (téléphone, fenêtre étroite), la mise en page est compacte
   /// (Material : « compact window size class »).
   static const double compactWidth = 600;
+
+  /// Au-delà, un panneau latéral se place à côté du contenu au lieu de le
+  /// recouvrir (Material : « expanded window size class »).
+  static const double expandedWidth = 840;
+
+  /// Largeur d'un panneau latéral (file d'attente).
+  static const double sidePanelWidth = 360;
+
+  /// Élévation d'un panneau posé par-dessus le contenu.
+  static const double elevationOverlay = 8;
 
   /// Largeur maximale du contenu textuel, pour la lisibilité sur grand écran.
   static const double maxContentWidth = 480;

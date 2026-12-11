@@ -22,6 +22,7 @@ MiniPlayer _player({void Function(String)? on, bool queue = true}) =>
       onNext: () => on?.call('next'),
       onSeek: (_) => on?.call('seek'),
       onOpenQueue: queue ? () => on?.call('queue') : null,
+      onOpenPlayer: () => on?.call('player'),
       shuffleControl: AppIconButton(
         icon: Icons.shuffle,
         label: 'Shuffle',
@@ -79,6 +80,40 @@ void main() {
     await tester.tap(find.byTooltip('Queue'));
 
     expect(calls, ['queue']);
+  });
+
+  testWidgets('should open the full player from the track', (tester) async {
+    final calls = <String>[];
+    await pumpComponent(tester, _player(on: calls.add));
+
+    await tester.tap(find.text('Instant Crush'));
+    await tester.tap(find.bySemanticsLabel(RegExp('Open the player')));
+
+    expect(calls, ['player', 'player']);
+  });
+
+  testWidgets('should expose the track area as a single button', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpComponent(tester, _player());
+
+    // Un seul nœud, sans enfants fusionnés : le pont d'accessibilité de
+    // Windows perd sinon le fil de l'arbre à chaque mise à jour de position.
+    final node = tester.getSemantics(
+      find.bySemanticsLabel(RegExp('^Open the player')),
+    );
+    expect(
+      node,
+      isSemantics(
+        label: 'Open the player, Instant Crush, Daft Punk, Julian Casablancas',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    expect(node.mergeAllDescendantsIntoThisNode, isFalse);
+    expect(node.childrenCount, 0);
+    handle.dispose();
   });
 
   testWidgets('should frame the controls with shuffle and repeat', (

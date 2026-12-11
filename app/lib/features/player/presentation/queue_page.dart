@@ -26,27 +26,31 @@ class QueuePage extends ConsumerWidget {
               message: context.l10n.queueEmpty,
               detail: context.l10n.queueEmptyHint,
             )
-          : QueueList(queue: queue, actions: _actions(context, player, queue)),
+          : QueueList(
+              queue: queue,
+              actions: queueListActions(context, player, queue),
+            ),
     );
   }
-
-  static QueueListActions _actions(
-    BuildContext context,
-    PlayerController player,
-    PlaybackQueue queue,
-  ) => (
-    onPlay: (position) => unawaited(player.jumpTo(position)),
-    onMove: player.moveInQueue,
-    onRemove: (position) {
-      final title = queue.entries[position].track.title;
-      player.removeFromQueue(position);
-      unawaited(
-        SemanticsService.sendAnnouncement(
-          View.of(context),
-          context.l10n.queueRemoved(title),
-          Directionality.of(context),
-        ),
-      );
-    },
-  );
 }
+
+/// Actions de la file, depuis sa page ou le panneau du lecteur plein écran.
+QueueListActions queueListActions(
+  BuildContext context,
+  PlayerController player,
+  PlaybackQueue queue,
+) => (
+  onPlay: (position) => unawaited(player.jumpTo(position)),
+  onMove: player.moveInQueue,
+  onRemove: (position) {
+    final title = queue.entries[position].track.title;
+    player.removeFromQueue(position);
+    unawaited(
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        context.l10n.queueRemoved(title),
+        Directionality.of(context),
+      ),
+    );
+  },
+);

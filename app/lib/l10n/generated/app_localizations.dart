@@ -922,6 +922,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Like'**
   String get playerLikeButton;
+
+  /// Accessible name of the mini player's track area, which opens the full-screen player: the action, then the track title and its artists.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the player, {title}, {artists}'**
+  String playerOpenFullScreen(String title, String artists);
+
+  /// Button that closes the full-screen player and returns to the previous page.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize the player'**
+  String get playerMinimize;
 }
 
 class _AppLocalizationsDelegate

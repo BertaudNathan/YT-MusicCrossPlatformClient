@@ -3,6 +3,7 @@ import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/components/playback_controls.dart';
 import 'package:ytmusic_client/core/ui/components/seek_bar.dart';
+import 'package:ytmusic_client/core/ui/components/track_text.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 
@@ -22,6 +23,7 @@ class MiniPlayer extends StatelessWidget {
     required this.onNext,
     required this.onSeek,
     this.onOpenQueue,
+    this.onOpenPlayer,
     this.shuffleControl,
     this.repeatControl,
     super.key,
@@ -41,6 +43,9 @@ class MiniPlayer extends StatelessWidget {
 
   /// `null` : pas de bouton « File d'attente » (déjà sur la file).
   final VoidCallback? onOpenQueue;
+
+  /// Ouvre le lecteur plein écran, depuis la pochette ou le titre.
+  final VoidCallback? onOpenPlayer;
 
   /// Placé avant « Titre précédent » (aléatoire).
   final Widget? shuffleControl;
@@ -77,6 +82,20 @@ class MiniPlayer extends StatelessWidget {
     );
   }
 
+  Widget _track(BuildContext context) => _OpenPlayer(
+    onOpen: onOpenPlayer,
+    label: context.l10n.playerOpenFullScreen(title, subtitle),
+    child: Row(
+      spacing: AppSizes.spaceMd,
+      children: [
+        ArtworkImage(uri: artwork, placeholder: Icons.music_note),
+        Expanded(
+          child: TrackText(title: title, subtitle: subtitle),
+        ),
+      ],
+    ),
+  );
+
   List<Widget> _rows(BuildContext context, Widget controls, double width) {
     final compact = width < AppSizes.compactWidth;
     final open = onOpenQueue;
@@ -84,10 +103,7 @@ class MiniPlayer extends StatelessWidget {
       Row(
         spacing: AppSizes.spaceMd,
         children: [
-          ArtworkImage(uri: artwork, placeholder: Icons.music_note),
-          Expanded(
-            child: _TrackText(title: title, subtitle: subtitle),
-          ),
+          Expanded(child: _track(context)),
           if (!compact) controls,
           if (open != null)
             AppIconButton(
@@ -121,32 +137,30 @@ class _Panel extends StatelessWidget {
   );
 }
 
-class _TrackText extends StatelessWidget {
-  const new({required this.title, required this.subtitle});
+/// Zone de la pochette et du titre, qui ouvre le lecteur plein écran. Un
+/// seul nœud d'accessibilité, au libellé complet : fusionner ses enfants fait
+/// perdre le fil de l'arbre au pont d'accessibilité de Windows.
+class _OpenPlayer extends StatelessWidget {
+  const new({required this.onOpen, required this.label, required this.child});
 
-  final String title;
-  final String subtitle;
+  final VoidCallback? onOpen;
+  final String label;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: text.titleSmall,
-        ),
-        Text(
-          subtitle,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: text.bodySmall,
-        ),
-      ],
+    final open = onOpen;
+    if (open == null) return child;
+    return Semantics(
+      button: true,
+      label: label,
+      onTap: open,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: open,
+        borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+        child: child,
+      ),
     );
   }
 }

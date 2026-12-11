@@ -13,6 +13,7 @@ import 'package:ytmusic_client/features/home/presentation/home_page.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_document.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_links.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_page.dart';
+import 'package:ytmusic_client/features/player/presentation/full_player_page.dart';
 import 'package:ytmusic_client/features/player/presentation/player_shell.dart';
 import 'package:ytmusic_client/features/player/presentation/queue_page.dart';
 import 'package:ytmusic_client/features/search/presentation/search_page.dart';
@@ -70,6 +71,11 @@ List<RouteBase> _routes(
     builder: (context, state) => const StartingPage(),
   ),
   _accountShell(authState, actions),
+  // Hors de la coquille : le plein écran remplace le mini-lecteur.
+  GoRoute(
+    path: AppRoutes.player,
+    builder: (context, state) => const FullPlayerPage(),
+  ),
   for (final document in LegalDocument.values) _legalRoute(document),
 ];
 
@@ -110,6 +116,7 @@ Widget _playerShell(BuildContext context, GoRouterState state, Widget child) =>
       onOpenQueue: state.uri.path == AppRoutes.queue
           ? null
           : () => context.push(AppRoutes.queue),
+      onOpenPlayer: () => context.push(AppRoutes.player),
       child: child,
     );
 
