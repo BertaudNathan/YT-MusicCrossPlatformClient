@@ -94,3 +94,46 @@ String? _text(Object? raw) => raw is String && raw.isNotEmpty ? raw : null;
 
 ArtworkUrl? _artwork(Map<String, Object?> json) =>
     ArtworkUrl.parse(_text(json['artwork']));
+
+/// [result] au format du contrat (`SearchResults`), pour le garder sur
+/// l'appareil : relu ensuite par [searchResultsFrom], validé comme une
+/// réponse du serveur.
+Map<String, Object?> searchResultToJson(SearchResult result) => {
+  ...switch (result) {
+    TrackResult() => _trackJson(result),
+    AlbumResult() => _albumJson(result),
+    ArtistResult() => {'kind': 'artist', 'artistId': result.id.value},
+    PlaylistResult() => {
+      'kind': 'playlist',
+      'playlistId': result.id.value,
+      'title': result.title,
+      'author': ?result.author,
+    },
+  },
+  if (result is ArtistResult) 'name': result.title,
+  'artwork': ?result.artwork?.uri.toString(),
+};
+
+Map<String, Object?> _trackJson(TrackResult track) => {
+  'kind': 'track',
+  'videoId': track.id.value,
+  'title': track.title,
+  'type': track.isVideo ? 'video' : 'song',
+  'artists': _creditsOf(track.artists),
+  'albumTitle': ?track.albumTitle,
+  'durationSeconds': ?track.duration?.inSeconds,
+  'explicit': track.explicit,
+};
+
+Map<String, Object?> _albumJson(AlbumResult album) => {
+  'kind': 'album',
+  'albumId': album.id.value,
+  'title': album.title,
+  'artists': _creditsOf(album.artists),
+  'year': ?album.year,
+  'explicit': album.explicit,
+};
+
+List<Map<String, String>> _creditsOf(List<String> names) => [
+  for (final name in names) {'name': name},
+];

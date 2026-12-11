@@ -8,7 +8,10 @@ import 'package:ytmusic_client/features/search/application/search_result_cache.d
 import 'package:ytmusic_client/features/search/domain/search_failure.dart';
 import 'package:ytmusic_client/features/search/domain/search_filter.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
+import 'package:ytmusic_client/features/search/infrastructure/memory_kept_search_results.dart';
 import 'package:ytmusic_client/features/search/infrastructure/memory_recent_searches.dart';
+
+import '../infrastructure/kept_search_results_contract.dart' show keyOf;
 
 import 'search_fakes.dart';
 
@@ -21,65 +24,76 @@ final class _Clock implements Clock {
 
 void main() {
   late _Clock clock;
+  late MemoryKeptSearchResults stored;
   late SearchResultCache cache;
 
   setUp(() {
     clock = _Clock();
-    cache = SearchResultCache(clock);
+    stored = MemoryKeptSearchResults();
+    cache = SearchResultCache(stored, clock);
   });
 
   group('SearchResultCache', () {
-    test('should give back results kept less than 30 minutes ago', () {
-      cache.keep(queryOf('Daft Punk'), SearchFilter.all, 'fr', sampleResults);
+    Future<List<SearchResult>?> find(String text, [String language = 'fr']) =>
+        cache.find(queryOf(text), SearchFilter.all, language);
+
+    Future<void> keep(String text, [SearchFilter filter = SearchFilter.all]) =>
+        cache.keep(queryOf(text), filter, 'fr', sampleResults);
+
+    test('should give back results kept less than 30 minutes ago', () async {
+      await keep('Daft Punk');
       clock.time = clock.time.add(const Duration(minutes: 29));
 
-      expect(
-        cache.find(queryOf('daft punk'), SearchFilter.all, 'fr'),
-        sampleResults,
-      );
+      expect(await find('daft punk'), sampleResults);
     });
 
-    test('should drop results after 30 minutes', () {
-      cache.keep(queryOf('daft punk'), SearchFilter.all, 'fr', sampleResults);
+    test('should drop results after 30 minutes', () async {
+      await keep('daft punk');
       clock.time = clock.time.add(const Duration(minutes: 30));
 
-      expect(cache.find(queryOf('daft punk'), SearchFilter.all, 'fr'), isNull);
+      expect(await find('daft punk'), isNull);
     });
 
-    test('should keep each filter and language apart', () {
-      cache.keep(queryOf('daft punk'), SearchFilter.all, 'fr', sampleResults);
+    test('should erase stale results from the storage', () async {
+      await keep('daft punk');
+      clock.time = clock.time.add(const Duration(minutes: 31));
+
+      await cache.forgetStale();
+
+      expect(await stored.find(keyOf('daft punk')), isNull);
+    });
+
+    test('should keep each filter and language apart', () async {
+      await keep('daft punk');
 
       expect(
-        cache.find(queryOf('daft punk'), SearchFilter.songs, 'fr'),
+        await cache.find(queryOf('daft punk'), SearchFilter.songs, 'fr'),
         isNull,
       );
-      expect(cache.find(queryOf('daft punk'), SearchFilter.all, 'en'), isNull);
+      expect(await find('daft punk', 'en'), isNull);
     });
 
-    test('should forget every filter of a query', () {
-      cache
-        ..keep(queryOf('daft punk'), SearchFilter.all, 'fr', sampleResults)
-        ..keep(queryOf('daft punk'), SearchFilter.songs, 'fr', sampleResults)
-        ..keep(queryOf('stromae'), SearchFilter.all, 'fr', sampleResults)
-        ..forget(queryOf('DAFT PUNK'));
+    test('should forget every filter of a query', () async {
+      await keep('daft punk');
+      await keep('daft punk', SearchFilter.songs);
+      await keep('stromae');
 
-      expect(cache.find(queryOf('daft punk'), SearchFilter.all, 'fr'), isNull);
+      await cache.forget(queryOf('DAFT PUNK'));
+
+      expect(await find('daft punk'), isNull);
       expect(
-        cache.find(queryOf('daft punk'), SearchFilter.songs, 'fr'),
+        await cache.find(queryOf('daft punk'), SearchFilter.songs, 'fr'),
         isNull,
       );
-      expect(
-        cache.find(queryOf('stromae'), SearchFilter.all, 'fr'),
-        sampleResults,
-      );
+      expect(await find('stromae'), sampleResults);
     });
 
-    test('should forget everything', () {
-      cache
-        ..keep(queryOf('stromae'), SearchFilter.all, 'fr', sampleResults)
-        ..clear();
+    test('should forget everything', () async {
+      await keep('stromae');
 
-      expect(cache.find(queryOf('stromae'), SearchFilter.all, 'fr'), isNull);
+      await cache.clear();
+
+      expect(await find('stromae'), isNull);
     });
   });
 
@@ -150,21 +164,37 @@ void main() {
 
   group('Erasing recent searches', () {
     test('should drop the kept results of a forgotten search', () async {
-      cache.keep(queryOf('stromae'), SearchFilter.all, 'fr', sampleResults);
+      await cache.keep(
+        queryOf('stromae'),
+        SearchFilter.all,
+        'fr',
+        sampleResults,
+      );
 
       await ForgetRecentSearch(MemoryRecentSearches(), cache)(
         queryOf('stromae'),
       );
 
-      expect(cache.find(queryOf('stromae'), SearchFilter.all, 'fr'), isNull);
+      expect(
+        await cache.find(queryOf('stromae'), SearchFilter.all, 'fr'),
+        isNull,
+      );
     });
 
     test('should drop every kept result when clearing', () async {
-      cache.keep(queryOf('stromae'), SearchFilter.all, 'fr', sampleResults);
+      await cache.keep(
+        queryOf('stromae'),
+        SearchFilter.all,
+        'fr',
+        sampleResults,
+      );
 
       await ClearRecentSearches(MemoryRecentSearches(), cache)();
 
-      expect(cache.find(queryOf('stromae'), SearchFilter.all, 'fr'), isNull);
+      expect(
+        await cache.find(queryOf('stromae'), SearchFilter.all, 'fr'),
+        isNull,
+      );
     });
   });
 }

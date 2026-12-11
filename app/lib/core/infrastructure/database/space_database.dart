@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
+import 'package:ytmusic_client/core/infrastructure/database/kept_search_results_table.dart';
 import 'package:ytmusic_client/core/infrastructure/database/recent_searches_table.dart';
 
+export 'package:ytmusic_client/core/infrastructure/database/kept_search_results_table.dart';
 export 'package:ytmusic_client/core/infrastructure/database/recent_searches_table.dart';
 
 part 'space_database.g.dart';
@@ -19,19 +21,23 @@ class SpaceSettings extends Table {
 
 /// Base locale d'un espace de compte, chiffrée (ADR 0006). Chaque feature qui
 /// persiste des données y ajoute ses tables.
-@DriftDatabase(tables: [SpaceSettings, RecentSearchEntries])
+@DriftDatabase(
+  tables: [SpaceSettings, RecentSearchEntries, KeptSearchResultEntries],
+)
 class SpaceDatabase extends _$SpaceDatabase {
   /// Ouvre la base sur [e] (fichier chiffré, ou mémoire en test).
   new(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, from, to) async {
       // Version 2 : recherches récentes (US-SEARCH-01).
       if (from < 2) await m.createTable(recentSearchEntries);
+      // Version 3 : résultats des recherches récentes, gardés 30 minutes.
+      if (from < 3) await m.createTable(keptSearchResultEntries);
     },
   );
 

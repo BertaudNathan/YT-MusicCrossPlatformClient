@@ -9,8 +9,8 @@ final class ForgetRecentSearch {
   final RecentSearches _recent;
   final SearchResultCache _cache;
 
-  Future<void> call(SearchQuery query) {
-    _cache.forget(query);
-    return _recent.forget(query);
+  Future<void> call(SearchQuery query) async {
+    await _cache.forget(query);
+    await _recent.forget(query);
   }
 }

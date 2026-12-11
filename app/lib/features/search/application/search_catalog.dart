@@ -21,7 +21,7 @@ final class SearchCatalog {
     required String languageCode,
     bool keep = false,
   }) async {
-    final kept = _cache.find(query, filter, languageCode);
+    final kept = await _cache.find(query, filter, languageCode);
     if (kept != null) return Success(kept);
     final outcome = await _catalog.search(
       query,
@@ -29,7 +29,7 @@ final class SearchCatalog {
       languageCode: languageCode,
     );
     if (outcome case Success(value: final results) when keep) {
-      _cache.keep(query, filter, languageCode, results);
+      await _cache.keep(query, filter, languageCode, results);
     }
     return outcome;
   }

@@ -9,6 +9,7 @@ import 'package:ytmusic_client/features/search/application/search_result_cache.d
 import 'package:ytmusic_client/features/search/domain/search_failure.dart';
 import 'package:ytmusic_client/features/search/domain/search_filter.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
+import 'package:ytmusic_client/features/search/infrastructure/memory_kept_search_results.dart';
 import 'package:ytmusic_client/features/search/infrastructure/memory_recent_searches.dart';
 
 import 'search_fakes.dart';
@@ -16,7 +17,8 @@ import 'search_fakes.dart';
 Future<List<String>> _recent(MemoryRecentSearches recent) async =>
     (await recent.watch().first).map((q) => q.text).toList();
 
-SearchResultCache _cache() => SearchResultCache(const SystemClock());
+SearchResultCache _cache() =>
+    SearchResultCache(MemoryKeptSearchResults(), const SystemClock());
 
 void main() {
   group('SearchCatalog', () {
