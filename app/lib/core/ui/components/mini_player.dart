@@ -82,8 +82,9 @@ class MiniPlayer extends StatelessWidget {
     );
   }
 
-  Widget _track() => _OpenPlayer(
+  Widget _track(BuildContext context) => _OpenPlayer(
     onOpen: onOpenPlayer,
+    label: context.l10n.playerOpenFullScreen(title, subtitle),
     child: Row(
       spacing: AppSizes.spaceMd,
       children: [
@@ -102,7 +103,7 @@ class MiniPlayer extends StatelessWidget {
       Row(
         spacing: AppSizes.spaceMd,
         children: [
-          Expanded(child: _track()),
+          Expanded(child: _track(context)),
           if (!compact) controls,
           if (open != null)
             AppIconButton(
@@ -136,26 +137,29 @@ class _Panel extends StatelessWidget {
   );
 }
 
-/// Zone de la pochette et du titre, qui ouvre le lecteur plein écran.
+/// Zone de la pochette et du titre, qui ouvre le lecteur plein écran. Un
+/// seul nœud d'accessibilité, au libellé complet : fusionner ses enfants fait
+/// perdre le fil de l'arbre au pont d'accessibilité de Windows.
 class _OpenPlayer extends StatelessWidget {
-  const new({required this.onOpen, required this.child});
+  const new({required this.onOpen, required this.label, required this.child});
 
   final VoidCallback? onOpen;
+  final String label;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final open = onOpen;
     if (open == null) return child;
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        label: context.l10n.playerOpenFullScreen,
-        child: InkWell(
-          onTap: open,
-          borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-          child: child,
-        ),
+    return Semantics(
+      button: true,
+      label: label,
+      onTap: open,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: open,
+        borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+        child: child,
       ),
     );
   }

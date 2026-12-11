@@ -510,7 +510,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get playerLikeButton => 'J\'aime';
 
   @override
-  String get playerOpenFullScreen => 'Ouvrir le lecteur';
+  String playerOpenFullScreen(String title, String artists) {
+    return 'Ouvrir le lecteur, $title, $artists';
+  }
 
   @override
   String get playerMinimize => 'Réduire le lecteur';

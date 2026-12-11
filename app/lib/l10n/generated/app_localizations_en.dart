@@ -509,7 +509,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerLikeButton => 'Like';
 
   @override
-  String get playerOpenFullScreen => 'Open the player';
+  String playerOpenFullScreen(String title, String artists) {
+    return 'Open the player, $title, $artists';
+  }
 
   @override
   String get playerMinimize => 'Minimize the player';

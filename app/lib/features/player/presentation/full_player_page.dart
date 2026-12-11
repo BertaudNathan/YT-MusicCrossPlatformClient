@@ -111,7 +111,7 @@ class _QueuePanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final queue = ref.watch(playerControllerProvider).queue;
+    final queue = ref.watch(playerControllerProvider.select((s) => s.queue));
     final player = ref.read(playerControllerProvider.notifier);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
