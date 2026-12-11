@@ -4,10 +4,18 @@ import 'package:ytmusic_client/features/player/domain/audio_engine.dart';
 import 'package:ytmusic_client/features/player/domain/playback_failure.dart';
 import 'package:ytmusic_client/features/player/domain/playback_opener.dart';
 import 'package:ytmusic_client/features/player/domain/stream_resolver.dart';
+import 'package:ytmusic_client/features/player/domain/system_media_controls.dart';
+import 'package:ytmusic_client/features/player/infrastructure/audio_service_controls.dart';
+import 'package:ytmusic_client/features/player/infrastructure/no_system_media_controls.dart';
 import 'package:ytmusic_client/features/player/infrastructure/unsupported_stream_resolver.dart';
 
 /// Rien à préparer sur le web.
 void preparePlayback() {}
+
+/// Pas de contrôles du système sur le web : rien n'y est lu.
+Future<SystemMediaControls> openSystemControls(
+  SystemControlTexts texts,
+) async => const NoSystemMediaControls();
 
 /// Pas de lecture sur le web (ADR 0011) : l'élément audio du navigateur ne
 /// peut pas envoyer le jeton ; chaque titre est refusé.

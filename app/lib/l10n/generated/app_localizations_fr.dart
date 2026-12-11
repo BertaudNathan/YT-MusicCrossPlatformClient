@@ -502,4 +502,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String queueRemoved(String title) {
     return '$title retiré de la file';
   }
+
+  @override
+  String get playerNotificationChannel => 'Lecture';
+
+  @override
+  String get playerLikeButton => 'J\'aime';
 }

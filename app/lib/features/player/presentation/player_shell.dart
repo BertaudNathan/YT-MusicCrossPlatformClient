@@ -1,9 +1,12 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/features/player/presentation/player_bar.dart';
+import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
 
 /// Pages du compte connecté, avec le mini-lecteur dessous : il reste visible
-/// d'une page à l'autre.
-class PlayerShell extends StatelessWidget {
+/// d'une page à l'autre. Les contrôles du système (écran verrouillé,
+/// notification, touches média) suivent la lecture tant qu'elle existe.
+class PlayerShell extends ConsumerWidget {
   const new({required this.child, this.onOpenQueue, super.key});
 
   final Widget child;
@@ -12,7 +15,8 @@ class PlayerShell extends StatelessWidget {
   final VoidCallback? onOpenQueue;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(systemControlsLinkProvider);
     return Column(
       children: [
         Expanded(child: child),

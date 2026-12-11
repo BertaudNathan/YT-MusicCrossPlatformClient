@@ -501,4 +501,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String queueRemoved(String title) {
     return '$title removed from the queue';
   }
+
+  @override
+  String get playerNotificationChannel => 'Playback';
+
+  @override
+  String get playerLikeButton => 'Like';
 }

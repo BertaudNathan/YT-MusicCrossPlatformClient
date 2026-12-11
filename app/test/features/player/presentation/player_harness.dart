@@ -13,6 +13,7 @@ import '../player_fakes.dart';
 final class PlayerDoubles {
   final engine = FakeEngine();
   final resolver = FakeResolver();
+  final controls = FakeSystemControls();
 
   List<Override> get overrides => [
     authStateProvider.overrideWith(
@@ -21,6 +22,7 @@ final class PlayerDoubles {
     playbackOpenerProvider.overrideWithValue(
       (_) => (resolver: resolver, engine: engine),
     ),
+    systemMediaControlsProvider.overrideWithValue(controls),
   ];
 }
 

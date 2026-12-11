@@ -12,6 +12,9 @@ environment:
 # Toute nouvelle dépendance est justifiée (CLAUDE.md §3) : maintenance,
 # licence, absence de vulnérabilité connue (osv-scanner).
 dependencies:
+  audio_service: ^0.18.19
+  audio_service_mpris: ^0.2.1
+  audio_service_win: ^0.1.0
   cryptography: ^2.9.0
   dio: ^5.11.1
   drift: ^2.36.0
