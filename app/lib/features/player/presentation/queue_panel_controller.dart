@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/player/domain/queue_panel_store.dart';
 import 'package:ytmusic_client/features/player/infrastructure/drift_queue_panel_store.dart';
@@ -10,9 +9,8 @@ import 'package:ytmusic_client/features/player/infrastructure/memory_queue_panel
 /// Où est gardé l'état du panneau : réglages de l'espace du compte, ou
 /// mémoire sans espace (web).
 final queuePanelStoreProvider = Provider<QueuePanelStore>((ref) {
-  final space = ref.watch(openSpaceProvider).value;
-  if (space case Success(value: final db)) return DriftQueuePanelStore(db);
-  return MemoryQueuePanelStore();
+  final db = ref.watch(readySpaceProvider);
+  return db == null ? MemoryQueuePanelStore() : DriftQueuePanelStore(db);
 });
 
 /// Panneau de la file du lecteur plein écran ouvert ?

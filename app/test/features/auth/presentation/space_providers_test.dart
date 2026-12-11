@@ -15,6 +15,7 @@ import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 
 import '../application/auth_fakes.dart';
 import '../application/space_fakes.dart';
+import 'space_switch_harness.dart';
 
 final class _TrackedDatabase extends SpaceDatabase {
   new(this.space) : super(NativeDatabase.memory());
@@ -82,6 +83,8 @@ final class _Harness {
 }
 
 void main() {
+  _readySpaceTests();
+
   group('openSpaceProvider', () {
     test('should open the space of the signed-in account', () async {
       final harness = _Harness(Authenticated(testAccount));
@@ -168,5 +171,43 @@ void main() {
       container.read(spaceDatabaseOpenerProvider),
       isA<SpaceDatabaseOpener>(),
     );
+  });
+}
+
+void _readySpaceTests() {
+  group('readySpaceProvider', () {
+    test('should give the space once it is open', () async {
+      final switching = SpaceSwitch();
+      final container = ProviderContainer(overrides: switching.overrides);
+      addTearDown(container.dispose);
+      container.listen(readySpaceProvider, (_, _) {});
+
+      await pumpEventQueue();
+
+      expect(container.read(readySpaceProvider), same(switching.db));
+    });
+
+    test('should not give the last space while the next one opens', () async {
+      final switching = SpaceSwitch();
+      final container = ProviderContainer(overrides: switching.overrides);
+      addTearDown(container.dispose);
+      container.listen(readySpaceProvider, (_, _) {});
+      await pumpEventQueue();
+
+      switching.switchAccount(container);
+      await pumpEventQueue();
+
+      expect(container.read(readySpaceProvider), isNull);
+    });
+
+    test('should give no space when it did not open', () async {
+      final harness = _Harness(
+        Authenticated(testAccount),
+        failure: SpaceFailure.storage,
+      );
+      await harness.space();
+
+      expect(harness.container.read(readySpaceProvider), isNull);
+    });
   });
 }

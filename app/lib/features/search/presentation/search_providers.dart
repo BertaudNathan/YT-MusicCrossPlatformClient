@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/search/application/clear_recent_searches.dart';
@@ -29,9 +28,8 @@ final catalogSearchProvider = Provider<CatalogSearch>(
 /// Recherches récentes du compte connecté : dans la base chiffrée de son
 /// espace, ou en mémoire le temps de la session sans espace (web).
 final recentSearchesProvider = Provider<RecentSearches>((ref) {
-  final space = ref.watch(openSpaceProvider).value;
-  if (space case Success(value: final db)) return DriftRecentSearches(db);
-  return MemoryRecentSearches();
+  final db = ref.watch(readySpaceProvider);
+  return db == null ? MemoryRecentSearches() : DriftRecentSearches(db);
 });
 
 /// Recherches récentes, de la plus récente à la plus ancienne.
@@ -44,9 +42,8 @@ final StreamProvider<List<SearchQuery>> recentSearchListProvider =
 /// l'espace du compte (retrouvés après une relance de l'app), ou en mémoire
 /// sans espace (web).
 final keptSearchResultsProvider = Provider<KeptSearchResults>((ref) {
-  final space = ref.watch(openSpaceProvider).value;
-  if (space case Success(value: final db)) return DriftKeptSearchResults(db);
-  return MemoryKeptSearchResults();
+  final db = ref.watch(readySpaceProvider);
+  return db == null ? MemoryKeptSearchResults() : DriftKeptSearchResults(db);
 });
 
 /// Résultats encore frais des recherches récentes ; les périmés sont
