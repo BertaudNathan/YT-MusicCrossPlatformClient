@@ -54,15 +54,29 @@ class SearchBody extends ConsumerWidget {
   }
 }
 
+/// Choisir un résultat ferme le clavier tactile : il cachait la moitié de
+/// la liste et le mini-lecteur qui apparaît.
 TrackResultActions _actionsOn(
   BuildContext context,
   WidgetRef ref,
   List<SearchResult> results,
-) => (
-  play: (chosen) => _play(ref, results, chosen),
-  playNext: (chosen) => _enqueue(context, ref, chosen, next: true),
-  addToQueue: (chosen) => _enqueue(context, ref, chosen, next: false),
-);
+) {
+  void closeKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
+  return (
+    play: (chosen) {
+      closeKeyboard();
+      _play(ref, results, chosen);
+    },
+    playNext: (chosen) {
+      closeKeyboard();
+      _enqueue(context, ref, chosen, next: true);
+    },
+    addToQueue: (chosen) {
+      closeKeyboard();
+      _enqueue(context, ref, chosen, next: false);
+    },
+  );
+}
 
 /// Place [chosen] dans la file (ensuite ou à la fin) et le confirme.
 void _enqueue(
