@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ytmusic_client/features/search/domain/artwork_url.dart';
+import 'package:ytmusic_client/core/domain/artwork_url.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_id.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
 import 'package:ytmusic_client/features/search/infrastructure/search_result_mapper.dart';

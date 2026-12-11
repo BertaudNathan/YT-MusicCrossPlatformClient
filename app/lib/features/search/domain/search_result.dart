@@ -1,5 +1,5 @@
 import 'package:meta/meta.dart';
-import 'package:ytmusic_client/features/search/domain/artwork_url.dart';
+import 'package:ytmusic_client/core/domain/artwork_url.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_id.dart';
 
 /// Un résultat de recherche dans le catalogue (US-SEARCH-01). Les libellés
