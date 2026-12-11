@@ -5,9 +5,11 @@ import 'package:ytmusic_client/features/player/application/playback_state.dart';
 import 'package:ytmusic_client/features/player/domain/audio_engine.dart';
 import 'package:ytmusic_client/features/player/domain/playback_failure.dart';
 import 'package:ytmusic_client/features/player/domain/playback_queue.dart';
+import 'package:ytmusic_client/features/player/domain/resume_point.dart';
 import 'package:ytmusic_client/features/player/domain/stream_resolver.dart';
 
 export 'package:ytmusic_client/features/player/application/playback_state.dart';
+export 'package:ytmusic_client/features/player/application/track_navigation.dart';
 
 /// Session de lecture (US-PLAYER-01) : résout le flux du titre en cours, le
 /// fait lire, enchaîne sur le suivant et passe les titres illisibles.
@@ -21,9 +23,6 @@ final class PlaybackSession {
     ];
   }
 
-  /// Au-delà, « précédent » revient au début du titre au lieu de changer.
-  static const restartAfter = Duration(seconds: 3);
-
   final StreamResolver _resolver;
   final AudioEngine _engine;
   late final List<StreamSubscription<Object?>> _subscriptions;
@@ -34,6 +33,9 @@ final class PlaybackSession {
   // Chaque ouverture de titre a son numéro : seule la dernière compte.
   int _request = 0;
 
+  // Position où reprendre le titre restauré, pas encore chargé.
+  Duration? _resumeAt;
+
   PlaybackState get state => _state;
 
   Stream<PlaybackState> get states => _states.stream;
@@ -43,8 +45,29 @@ final class PlaybackSession {
   /// Lit [queue] depuis son titre en cours.
   Future<void> start(PlaybackQueue queue) => _open(queue);
 
+  /// Remet la file et la position d'avant la relance (US-PLAYER-06), en
+  /// pause : rien n'est chargé avant que l'utilisateur lance la lecture.
+  /// Sans effet si une file est déjà là.
+  void restore(ResumePoint point) {
+    if (_state.queue != null) return;
+    _resumeAt = point.position;
+    _emit(
+      PlaybackState(
+        queue: point.queue,
+        status: PlaybackStatus.paused,
+        position: point.position,
+      ),
+    );
+  }
+
   /// Met en pause ou reprend.
   Future<void> toggle() async {
+    final queue = _state.queue;
+    final resumeAt = _resumeAt;
+    if (queue != null && resumeAt != null) {
+      await _open(queue, from: resumeAt);
+      return;
+    }
     switch (_state.status) {
       case PlaybackStatus.playing:
         await _engine.pause();
@@ -55,34 +78,19 @@ final class PlaybackSession {
     }
   }
 
-  Future<void> seek(Duration position) => _engine.seek(position);
-
-  /// Avance (ou recule si [offset] est négatif) dans le titre en cours, sans
-  /// sortir du titre.
-  Future<void> seekBy(Duration offset) async {
-    if (_state.track == null) return;
-    var target = _state.position + offset;
-    final duration = _state.duration;
-    if (duration != null && target > duration) target = duration;
-    if (target < Duration.zero) target = Duration.zero;
-    await _engine.seek(target);
+  /// Se place à [position] ; avant le chargement d'un titre restauré, change
+  /// seulement l'endroit où il reprendra.
+  Future<void> seek(Duration position) {
+    if (_resumeAt == null) return _engine.seek(position);
+    _resumeAt = position;
+    _emit(_state.copyWith(position: position));
+    return Future.value();
   }
 
   /// Titre suivant, s'il y en a un.
   Future<void> next() async {
     final next = _state.queue?.next();
     if (next != null) await _open(next);
-  }
-
-  /// Titre précédent, ou début du titre en cours passé ses premières
-  /// secondes (ou au premier titre).
-  Future<void> previous() async {
-    final previous = _state.queue?.previous();
-    if (previous == null || _state.position > restartAfter) {
-      await _engine.seek(Duration.zero);
-      return;
-    }
-    await _open(previous);
   }
 
   /// Lit le titre [position] de la file.
@@ -113,13 +121,15 @@ final class PlaybackSession {
     unawaited(_events.close());
   }
 
-  Future<void> _open(PlaybackQueue queue) async {
+  Future<void> _open(PlaybackQueue queue, {Duration from = .zero}) async {
     final request = ++_request;
+    _resumeAt = null;
     final track = queue.current;
     _emit(
       PlaybackState(
         queue: queue,
         status: PlaybackStatus.loading,
+        position: from,
         duration: track.duration,
       ),
     );
@@ -129,6 +139,7 @@ final class PlaybackSession {
       case Success(:final value):
         // Le moteur ne redit pas « en lecture » d'un titre au suivant : la
         // session l'annonce elle-même ; pauses et reprises viennent du moteur.
+        if (from > Duration.zero) await _engine.seek(from);
         _emit(_state.copyWith(status: PlaybackStatus.playing, duration: value));
         await _engine.play();
         _events.add(TrackStarted(track));

@@ -1,6 +1,6 @@
 # Cahier de recette — Lecture
 
-Scénarios de US-PLAYER-01 ([cahier des charges](../cahier-des-charges.md),
+Scénarios de US-PLAYER-01 à 06 ([cahier des charges](../cahier-des-charges.md),
 [ADR 0011](../adr/0011-lecture-relayee-par-le-serveur.md)). Format : [tests.md](../conventions/tests.md).
 
 ## REC-PLAYER-001 — Lancer la lecture d'un titre depuis la recherche
@@ -192,5 +192,40 @@ Résultat attendu :
 Critères d'accessibilité : aucun piège au clavier ; Tab parcourt les contrôles dans l'ordre
 sans s'arrêter sur un élément invisible ; Espace et Entrée activent toujours le bouton qui a
 le focus.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-PLAYER-007 — Reprendre la lecture au relancement
+
+Priorité : moyenne | Plateformes : Windows, Android, iOS, macOS, Linux | Test auto : app/test/features/player/application/playback_session_resume_test.dart, app/test/features/player/application/resume_recorder_test.dart, app/test/features/player/infrastructure/resume_store_test.dart, app/test/core/routing/player_route_test.dart
+
+Préconditions : utilisateur connecté, réseau disponible, au moins trois titres dans la file,
+aléatoire activé.
+
+Étapes :
+
+1. Lancer le deuxième titre de la file, l'écouter environ 1 min 30, le mettre en pause.
+2. Fermer complètement l'app, puis la relancer.
+3. Regarder le mini-lecteur, puis ouvrir la file d'attente.
+4. Dans le plein écran, déplacer le curseur de position vers 0:30, puis appuyer sur
+   « Lecture ».
+5. Pendant la lecture, fermer l'app de force (gestionnaire des tâches ou balayage), la
+   relancer.
+6. Se déconnecter, se connecter avec un autre compte.
+
+Résultat attendu :
+
+- Étape 3 : le mini-lecteur montre le même titre, en pause, à la position où on l'avait
+  laissé ; la file a le même ordre, l'aléatoire et la répétition sont dans le même état.
+  Aucun son, aucune demande réseau avant l'étape 4.
+- Étape 4 : la lecture reprend à 0:30.
+- Étape 5 : le titre revient, en pause, au plus 10 secondes avant l'endroit où l'app a été
+  fermée.
+- Étape 6 : le lecteur de l'autre compte est vide ; la file du premier compte n'apparaît
+  jamais.
+- Web : rien n'est repris au relancement (pas d'espace local).
+
+Critères d'accessibilité : le lecteur d'écran annonce le titre et l'état « en pause » du
+mini-lecteur restauré ; le bouton « Lecture » a le focus clavier attendu.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur

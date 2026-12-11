@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/app.dart';
@@ -35,8 +36,9 @@ final class LoadingSignInController extends SignInController {
 
 Future<ProviderContainer> pumpApp(
   WidgetTester tester,
-  AuthState initial,
-) async {
+  AuthState initial, {
+  List<Override> overrides = const [],
+}) async {
   tester.platformDispatcher.localesTestValue = const [Locale('en')];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   final container = ProviderContainer(
@@ -55,6 +57,7 @@ Future<ProviderContainer> pumpApp(
       ),
       // Réglages d'affichage en mémoire, sans préférences de la plateforme.
       settingsStoreProvider.overrideWithValue(FakeSettingsStore()),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);

@@ -6,6 +6,10 @@ import 'package:ytmusic_client/features/auth/domain/account.dart';
 import 'package:ytmusic_client/features/auth/domain/account_id.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
 import 'package:ytmusic_client/features/player/application/playback_state.dart';
+import 'package:ytmusic_client/features/player/domain/playback_queue.dart';
+import 'package:ytmusic_client/features/player/domain/resume_point.dart';
+import 'package:ytmusic_client/features/player/infrastructure/memory_resume_store.dart';
+import 'package:ytmusic_client/features/player/presentation/playback_resume.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 
 import '../../features/player/player_fakes.dart';
@@ -33,6 +37,29 @@ Future<ProviderContainer> _playing(WidgetTester tester) async {
 
 void main() {
   group('Full player route', () {
+    testWidgets('should show the track listened to before the restart', (
+      tester,
+    ) async {
+      final store = MemoryResumeStore();
+      await store.save(
+        ResumePoint(
+          queue: PlaybackQueue.startingAt([trackOf('one'), trackOf('two')], 1)!,
+          position: const Duration(seconds: 42),
+        ),
+      );
+      final container = await pumpApp(
+        tester,
+        Authenticated(_account),
+        overrides: [resumeStoreProvider.overrideWithValue(store)],
+      );
+
+      await openDeepLink(tester, container, AppRoutes.home);
+      await tester.pumpAndSettle();
+
+      expect(find.text('two'), findsOneWidget);
+      expect(find.byTooltip('Play'), findsOneWidget);
+    });
+
     testWidgets('should keep the player for signed-in accounts', (
       tester,
     ) async {

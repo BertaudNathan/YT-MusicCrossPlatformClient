@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/features/player/presentation/playback_resume.dart';
 import 'package:ytmusic_client/features/player/presentation/player_bar.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
 import 'package:ytmusic_client/features/player/presentation/player_shortcuts.dart';
@@ -28,6 +29,8 @@ class PlayerShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref
       ..watch(systemControlsLinkProvider)
+      // Au lancement, le lecteur retrouve le titre d'avant la relance.
+      ..watch(playbackResumeProvider)
       // Lu dès l'accueil : le plein écran s'ouvre avec son panneau tel quel.
       ..listen(queuePanelOpenProvider, (_, _) {});
     return PlayerShortcuts(
