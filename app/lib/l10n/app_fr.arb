@@ -137,5 +137,7 @@
   "queueAdded": "{title} ajouté à la file",
   "queueRemoved": "{title} retiré de la file",
   "playerNotificationChannel": "Lecture",
-  "playerLikeButton": "J'aime"
+  "playerLikeButton": "J'aime",
+  "playerOpenFullScreen": "Ouvrir le lecteur",
+  "playerMinimize": "Réduire le lecteur"
 }

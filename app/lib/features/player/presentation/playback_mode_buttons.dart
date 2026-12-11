@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/player/domain/playback_queue.dart';
+import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 
 /// Lecture aléatoire (US-QUEUE-04). L'état se lit dans l'icône (version
 /// « activée ») et est annoncé « sélectionné », pas dans la couleur seule.
@@ -48,3 +49,17 @@ class RepeatButton extends StatelessWidget {
     );
   }
 }
+
+/// Bouton « aléatoire » de [queue] (mini-lecteur, plein écran).
+Widget shuffleControlOf(PlaybackQueue? queue, PlayerController player) =>
+    ShuffleButton(
+      shuffled: queue?.shuffled ?? false,
+      onPressed: player.toggleShuffle,
+    );
+
+/// Bouton « répétition » de [queue] (mini-lecteur, plein écran).
+Widget repeatControlOf(PlaybackQueue? queue, PlayerController player) =>
+    RepeatButton(
+      repeat: queue?.repeat ?? PlaybackRepeat.off,
+      onPressed: player.cycleRepeat,
+    );

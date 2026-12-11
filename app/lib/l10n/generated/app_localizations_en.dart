@@ -507,4 +507,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playerLikeButton => 'Like';
+
+  @override
+  String get playerOpenFullScreen => 'Open the player';
+
+  @override
+  String get playerMinimize => 'Minimize the player';
 }

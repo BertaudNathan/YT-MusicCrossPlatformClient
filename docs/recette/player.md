@@ -120,3 +120,34 @@ Résultat attendu :
 - Étape 5 : la musique s'arrête, la notification et les contrôles du système disparaissent.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-PLAYER-005 — Lecteur plein écran
+
+Priorité : haute | Plateformes : toutes (lecture : hors web) | Test auto :
+app/test/core/ui/components/full_player_test.dart, app/test/core/routing/player_route_test.dart
+
+Préconditions : utilisateur connecté, un titre de la recherche en lecture, au moins deux
+titres dans la file.
+
+Étapes :
+
+1. Toucher la pochette ou le titre dans le mini-lecteur.
+2. Mettre en pause, passer au titre suivant, déplacer la barre de position, activer
+   l'aléatoire et la répétition.
+3. Toucher « File d'attente », revenir, puis « Réduire le lecteur ».
+4. Sur téléphone, tourner l'écran ; agrandir le texte du système à 200 %.
+5. Avec un lecteur d'écran, parcourir le mini-lecteur puis le plein écran.
+
+Résultat attendu :
+
+- Étape 1 : le lecteur plein écran s'ouvre et remplace le mini-lecteur : grande pochette,
+  titre, artistes, barre de position, puis aléatoire, précédent, lecture, suivant et
+  répétition, plus grands que dans le mini-lecteur.
+- Étape 2 : chaque commande agit comme dans le mini-lecteur ; l'écran suit la lecture.
+- Étape 3 : la file s'ouvre ; « Réduire le lecteur » ramène à la page d'où on venait, avec le
+  mini-lecteur.
+- Étape 4 : tout reste lisible et atteignable en défilant ; rien ne déborde.
+- Étape 5 : la zone du titre du mini-lecteur est annoncée « Ouvrir le lecteur, bouton » avec
+  le titre et l'artiste ; chaque bouton du plein écran a son nom.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur

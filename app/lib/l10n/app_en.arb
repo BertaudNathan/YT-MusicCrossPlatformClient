@@ -674,5 +674,13 @@
   "playerLikeButton": "Like",
   "@playerLikeButton": {
     "description": "Like button of the system media controls (notification, lock screen) for the current track."
+  },
+  "playerOpenFullScreen": "Open the player",
+  "@playerOpenFullScreen": {
+    "description": "Accessible name of the mini player's track area, which opens the full-screen player."
+  },
+  "playerMinimize": "Minimize the player",
+  "@playerMinimize": {
+    "description": "Button that closes the full-screen player and returns to the previous page."
   }
 }

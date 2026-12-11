@@ -1,0 +1,137 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
+import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
+import 'package:ytmusic_client/core/ui/components/full_player.dart';
+import 'package:ytmusic_client/core/ui/components/playback_controls.dart';
+import 'package:ytmusic_client/core/ui/components/seek_bar.dart';
+import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
+
+import 'component_harness.dart';
+
+FullPlayer _player({void Function(String)? on}) => FullPlayer(
+  title: 'Instant Crush',
+  subtitle: 'Daft Punk, Julian Casablancas',
+  artwork: null,
+  playing: true,
+  loading: false,
+  position: const Duration(seconds: 30),
+  duration: const Duration(minutes: 5, seconds: 38),
+  onPrevious: () => on?.call('previous'),
+  onToggle: () => on?.call('toggle'),
+  onNext: () => on?.call('next'),
+  onSeek: (_) => on?.call('seek'),
+  shuffleControl: AppIconButton(
+    icon: Icons.shuffle,
+    label: 'Shuffle',
+    onPressed: () => on?.call('shuffle'),
+  ),
+  repeatControl: AppIconButton(
+    icon: Icons.repeat,
+    label: 'Repeat: off',
+    onPressed: () => on?.call('repeat'),
+  ),
+);
+
+Future<void> _pumpAt(
+  WidgetTester tester,
+  Size size, {
+  double scale = 1,
+  ThemeData? theme,
+}) {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  return pumpComponent(
+    tester,
+    MediaQuery(
+      data: MediaQueryData(size: size, textScaler: TextScaler.linear(scale)),
+      child: _player(),
+    ),
+    theme: theme,
+  );
+}
+
+double _artworkSide(WidgetTester tester) =>
+    tester.getSize(find.byType(ArtworkImage)).width;
+
+void main() {
+  const phone = Size(360, 780);
+
+  testWidgets('should show the track, its controls and position', (
+    tester,
+  ) async {
+    await _pumpAt(tester, phone);
+
+    expect(find.text('Instant Crush'), findsOneWidget);
+    expect(find.text('Daft Punk, Julian Casablancas'), findsOneWidget);
+    expect(find.byType(PlaybackControls), findsOneWidget);
+    expect(find.byType(SeekBar), findsOneWidget);
+  });
+
+  testWidgets('should give the artwork most of a phone width', (tester) async {
+    await _pumpAt(tester, phone);
+
+    expect(_artworkSide(tester), greaterThan(phone.width * 0.7));
+  });
+
+  testWidgets('should keep the artwork reasonable on a desktop', (
+    tester,
+  ) async {
+    await _pumpAt(tester, const Size(1600, 1000));
+
+    expect(_artworkSide(tester), lessThanOrEqualTo(480));
+  });
+
+  testWidgets('should frame the controls with shuffle and repeat', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    await pumpComponent(tester, _player(on: calls.add));
+
+    for (final tooltip in ['Shuffle', 'Previous track', 'Pause']) {
+      await tester.tap(find.byTooltip(tooltip));
+    }
+    await tester.tap(find.byTooltip('Next track'));
+    await tester.tap(find.byTooltip('Repeat: off'));
+
+    expect(calls, ['shuffle', 'previous', 'toggle', 'next', 'repeat']);
+  });
+
+  testWidgets('should make the play button larger than in the mini player', (
+    tester,
+  ) async {
+    await _pumpAt(tester, phone);
+
+    expect(tester.getSize(find.byTooltip('Pause')).width, greaterThan(48));
+  });
+
+  testWidgets('should scroll on a phone held sideways', (tester) async {
+    await _pumpAt(tester, const Size(780, 360), scale: 1.5);
+
+    expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(find.byTooltip('Repeat: off'), 100);
+    expect(find.byTooltip('Repeat: off').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('should fit large text on a phone', (tester) async {
+    await _pumpAt(tester, phone, scale: 2);
+
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final (label, theme) in [
+    ('light', AppTheme.light()),
+    ('dark', AppTheme.dark()),
+  ]) {
+    testWidgets('should meet accessibility guidelines ($label)', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pumpAt(tester, phone, theme: theme);
+
+      await expectAccessibleComponent(tester);
+      handle.dispose();
+    });
+  }
+}
