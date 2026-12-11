@@ -7,15 +7,19 @@ import 'package:ytmusic_client/features/search/presentation/search_result_detail
 /// Un résultat de recherche : pochette, titre, détails et mention
 /// « explicite ». Lu d'un seul tenant par les lecteurs d'écran.
 class SearchResultTile extends StatelessWidget {
-  const new({required this.result, super.key});
+  const new({required this.result, this.onTap, super.key});
 
   final SearchResult result;
+
+  /// `null` : le résultat ne s'ouvre pas encore.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return MergeSemantics(
       child: ListTile(
+        onTap: onTap,
         leading: ArtworkImage(
           uri: result.artwork?.uri,
           placeholder: _placeholderOf(result),

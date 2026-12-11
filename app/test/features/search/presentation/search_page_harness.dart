@@ -7,12 +7,14 @@ import 'package:ytmusic_client/features/search/presentation/search_page.dart';
 import 'package:ytmusic_client/features/search/presentation/search_providers.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
+import '../../player/presentation/player_harness.dart';
 import '../application/search_fakes.dart';
 
 /// Page de recherche branchée sur des doubles.
 final class SearchPageHarness {
   final catalog = FakeCatalogSearch();
   final recent = MemoryRecentSearches();
+  final player = PlayerDoubles();
 
   Future<void> pump(
     WidgetTester tester, {
@@ -24,6 +26,7 @@ final class SearchPageHarness {
         overrides: [
           catalogSearchProvider.overrideWithValue(catalog),
           recentSearchesProvider.overrideWithValue(recent),
+          ...player.overrides,
         ],
         child: MaterialApp(
           theme: theme ?? AppTheme.light(),
@@ -36,6 +39,10 @@ final class SearchPageHarness {
     );
     await tester.pumpAndSettle();
   }
+
+  /// Conteneur des providers de la page affichée.
+  ProviderContainer container(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(SearchPage)));
 }
 
 /// Saisit [text] et valide.

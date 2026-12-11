@@ -485,9 +485,9 @@
       }
     }
   },
-  "searchTrackDuration": "{minutes}:{seconds}",
-  "@searchTrackDuration": {
-    "description": "Duration of a song, minutes and two-digit seconds (e.g. 5:38).",
+  "durationMinutesSeconds": "{minutes}:{seconds}",
+  "@durationMinutesSeconds": {
+    "description": "Duration or position in a track, minutes and two-digit seconds (e.g. 5:38).",
     "placeholders": {
       "minutes": {
         "type": "String",
@@ -496,6 +496,70 @@
       "seconds": {
         "type": "String",
         "description": "Seconds on two digits, formatted for the locale."
+      }
+    }
+  },
+  "playerPlayButton": "Play",
+  "@playerPlayButton": {
+    "description": "Button that resumes playback."
+  },
+  "playerPauseButton": "Pause",
+  "@playerPauseButton": {
+    "description": "Button that pauses playback."
+  },
+  "playerPreviousButton": "Previous track",
+  "@playerPreviousButton": {
+    "description": "Button that goes back to the previous track, or to the start of the current one."
+  },
+  "playerNextButton": "Next track",
+  "@playerNextButton": {
+    "description": "Button that skips to the next track."
+  },
+  "playerSeekLabel": "Position in the track",
+  "@playerSeekLabel": {
+    "description": "Screen reader label of the slider that moves within the track."
+  },
+  "playerLoadingLabel": "Loading the track",
+  "@playerLoadingLabel": {
+    "description": "Screen reader label of the indicator shown while a track loads."
+  },
+  "playerFailureUnavailable": "This track can't be played.",
+  "@playerFailureUnavailable": {
+    "description": "Shown when a track is removed, private or blocked; the next track plays."
+  },
+  "playerFailureOffline": "You're offline. This track needs a connection.",
+  "@playerFailureOffline": {
+    "description": "Shown when a track cannot be streamed without network."
+  },
+  "playerFailureUnsupported": "Playback is available in the installed app.",
+  "@playerFailureUnsupported": {
+    "description": "Shown on the web, where tracks cannot be played yet."
+  },
+  "playerFailureUnexpected": "This track couldn't be played.",
+  "@playerFailureUnexpected": {
+    "description": "Shown when a track's stream fails for another reason; the next track plays."
+  },
+  "playerNowPlaying": "Now playing {title}",
+  "@playerNowPlaying": {
+    "description": "Announced to screen readers when a track starts.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "description": "Title of the track."
+      }
+    }
+  },
+  "playerPositionValue": "{position} of {duration}",
+  "@playerPositionValue": {
+    "description": "Screen reader value of the position slider (e.g. 1:05 of 5:38).",
+    "placeholders": {
+      "position": {
+        "type": "String",
+        "description": "Position, formatted as a duration."
+      },
+      "duration": {
+        "type": "String",
+        "description": "Track duration, formatted as a duration."
       }
     }
   }

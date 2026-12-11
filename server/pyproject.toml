@@ -8,6 +8,7 @@ dependencies = [
     "fastapi>=0.165.2",
     "httpx2>=2.18.0",
     "uvicorn[standard]>=0.55.0",
+    "yt-dlp[default,deno]>=2026.12.6",
     "ytmusicapi>=1.12.4",
 ]
 
@@ -58,4 +59,5 @@ dev = [
     "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
     "types-jsonschema>=4.26.0.20261006",
+    "types-yt-dlp>=2026.8.19.20261204",
 ]

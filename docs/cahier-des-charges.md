@@ -181,6 +181,9 @@ Critères d'acceptation :
 - **US-PLAYER-01** : chaque contrôle est une cible ≥ 48×48 dp avec un label ; le changement de
   titre est annoncé au lecteur d'écran ; une erreur de flux affiche un message et passe au
   titre suivant, sans plantage (`REC-OFFLINE-003`).
+  Lecture sur Windows, Android, iOS, macOS et Linux ; reportée sur le web
+  ([ADR 0011](adr/0011-lecture-relayee-par-le-serveur.md)). Recette :
+  [REC-PLAYER-001 à 003](recette/player.md).
 - **US-PLAYER-02** : contrôles sur l'écran verrouillé (Android, iOS), dans la zone de
   notification, et via les touches média sur desktop ; titre, artiste et pochette affichés.
 
@@ -476,9 +479,9 @@ ADR dans [docs/adr/](adr/).
 ┌──────────── Appareil ────────────┐          ┌──── Serveur (UE) ────┐
 │ app/ Flutter                     │  HTTPS   │ server/ FastAPI      │
 │  ├─ base locale chiffrée (drift) │◄────────►│  ├─ ytmusicapi        │──► YouTube Music
-│  ├─ outbox (écritures différées) │ WebSocket│  ├─ sync temps réel   │
-│  ├─ statistiques (calcul local)  │          │  └─ coffre chiffré    │
-│  └─ youtube_explode_dart ────────┼──────────┼───────────────────────┼──► flux googlevideo
+│  ├─ outbox (écritures différées) │ WebSocket│  ├─ yt-dlp (relais)   │──► flux googlevideo
+│  ├─ statistiques (calcul local)  │          │  ├─ sync temps réel   │
+│  └─ lecteur (just_audio)         │          │  └─ coffre chiffré    │
 └──────────────────────────────────┘          └───────────────────────┘
 ```
 
@@ -487,7 +490,7 @@ ADR dans [docs/adr/](adr/).
 | **Monorepo** `app/` + `server/`, contrat = API `/v1` + schéma OpenAPI commité | un changement de contrat et ses deux côtés dans la même PR ; revue visible du contrat (BNF-11) | deux dépôts : synchronisation des versions et des PR plus lourde |
 | **DDD**, features verticales, `Result` au lieu d'exceptions | domaine testable à 100 % sans framework ; source de données remplaçable (BNF-11, R1) | architecture en couches techniques : features couplées, tests plus lents |
 | **Offline-first** : l'UI lit la base locale, le réseau la synchronise | O3 et BNF-05 ; interface instantanée, même avec un réseau lent | cache HTTP seul : pas d'écritures hors-ligne, états incohérents |
-| **Flux audio résolus sur l'appareil** | les URL googlevideo sont liées à l'adresse IP qui les demande ; le serveur ne relaie pas d'audio (coût, CGU) ; cas du web : risque R2, question Q1 | résolution serveur : URL inutilisables par le client ; relais audio : bande passante et exposition juridique |
+| **Flux audio résolus et relayés par le serveur** ([ADR 0011](adr/0011-lecture-relayee-par-le-serveur.md)) | YouTube n'autorise plus le téléchargement complet des flux sans « PO token » ni défi JavaScript : seul yt-dlp (Python + Deno) les lit en entier ; les URL googlevideo étant liées à l'IP qui les demande, le serveur relaie l'audio | résolution sur l'appareil (`youtube_explode_dart`) : coupée au premier Mo (essai du 10/12/2026) ; solveur JavaScript embarqué : flux sans URL |
 | **Statistiques calculées sur l'appareil** | O6 : aucune donnée d'écoute identifiable hors de l'appareil | statistiques serveur : le serveur saurait à qui elles appartiennent |
 
 ### 5.2 Client
@@ -500,7 +503,7 @@ ADR dans [docs/adr/](adr/).
 | Modèles immuables | **freezed** + json_serializable | égalité, copie et unions générées ; moins de code à la main, donc moins de bugs | écriture manuelle : répétitive et source d'erreurs |
 | Base locale | **drift** (SQLite ; WASM sur le web ; SQLCipher sur natif) | requêtes typées et réactives ; migrations testables ; seule option mûre qui couvre le web et le chiffrement | Isar, Hive : maintenance incertaine ; sqflite : pas de web, pas de flux réactifs |
 | Audio | **just_audio** + **audio_service** | lecture en arrière-plan, contrôles de l'écran verrouillé et des touches média sur toutes les plateformes (US-PLAYER-02) | audioplayers : pas d'intégration aux contrôles système |
-| Résolution des flux | **youtube_explode_dart** | bibliothèque Dart maintenue qui suit les changements de YouTube ; tourne sur l'appareil | yt-dlp : Python, inutilisable sur mobile |
+| Résolution des flux | **yt-dlp** + Deno, sur le serveur (ADR 0011) | le plus maintenu et le seul à lire les flux en entier en 2026 ; résout les défis JavaScript de YouTube | youtube_explode_dart sur l'appareil : flux coupés au premier Mo |
 | Clips vidéo | **media_kit** | lecture vidéo performante sur desktop et mobile, image dans l'image | video_player : desktop limité |
 | HTTP | **dio** | intercepteurs pour l'authentification, les nouveaux essais et l'expurgation des journaux | `http` : pas d'intercepteurs |
 | Téléchargements | **background_downloader** | reprise, arrière-plan, Wi-Fi uniquement (US-OFFLINE-02, 03) | téléchargement maison : fragile en arrière-plan |
@@ -678,7 +681,7 @@ Probabilité et impact : **F** (faible), **M** (moyen), **E** (élevé).
 | ID | Risque | Prob. | Impact | Parade |
 |---|---|---|---|---|
 | R1 | YouTube modifie ses API internes et casse ytmusicapi ou le décodage des flux | E | E | tests de contrat quotidiens (`contract.yml`) ; source isolée derrière des interfaces de repository ; mise à jour du serveur sans republier l'app ; message clair à l'utilisateur, jamais de plantage |
-| R2 | **Lecture sur le web** : le navigateur ne peut pas appeler directement les serveurs de YouTube (CORS), donc la résolution des flux sur l'appareil n'y fonctionne pas | E | E | à trancher par un ADR avant la version 0.3 (voir Q1) |
+| R2 | **Lecture sur le web** : le navigateur ne peut pas appeler directement les serveurs de YouTube (CORS), donc la résolution des flux sur l'appareil n'y fonctionne pas | E | E | en partie levé : le serveur relaie l'audio (ADR 0011) ; reste à authentifier l'élément audio du navigateur, qui ne peut pas envoyer l'en-tête `Authorization` (voir Q1) |
 | R3 | Publication sur les stores refusée (application tierce reposant sur une API non officielle, lecture en arrière-plan normalement réservée à YouTube Premium) | E | M | cadre pédagogique : distribution par builds signés (GitHub Releases) ; pas de publication sur les stores prévue |
 | R4 | Google restreint ou révoque le client OAuth du projet (quota, validation de l'application) | M | E | client ID propre au projet, périmètres minimaux ; parcours de reconnexion testé ; procédure documentée de remplacement du client ID |
 | R5 | `add_history_item` ne fait pas apparaître les écoutes dans le Recap officiel de YouTube | M | F | la rétrospective de l'app ne dépend que des données locales ; le Recap YouTube n'est jamais promis |
@@ -691,7 +694,7 @@ Probabilité et impact : **F** (faible), **M** (moyen), **E** (élevé).
 
 | ID | Question | Options | À décider avant |
 |---|---|---|---|
-| Q1 | Comment lire l'audio sur le web (R2) ? | **a.** le serveur résout les flux et relaie l'audio pour le web uniquement (coût de bande passante, exposition aux CGU, l'IP du serveur porte toutes les lectures) ; **b.** web limité à la bibliothèque, aux statistiques et au pilotage d'un autre appareil (US-SYNC-02) ; **c.** retirer le web des plateformes de lecture | version 0.3 (ADR) |
+| Q1 | Comment lire l'audio sur le web (R2) ? | **a.** le serveur résout les flux et relaie l'audio pour le web uniquement (coût de bande passante, exposition aux CGU, l'IP du serveur porte toutes les lectures) ; **b.** web limité à la bibliothèque, aux statistiques et au pilotage d'un autre appareil (US-SYNC-02) ; **c.** retirer le web des plateformes de lecture | ADR 0011 : relais par le serveur pour toutes les plateformes ; pour le web, reste un jeton de flux à usage unique à définir |
 | Q2 | Hébergement du serveur dans l'UE : quel fournisseur, quel budget ? | conteneur chez un hébergeur européen ; offre gratuite ou étudiante | version 0.2 |
 | Q3 | Nom et identité visuelle de l'application | à proposer, sans reprise des marques YouTube et Spotify | version 1.0 |
 | Q4 | Les cibles de performance BNF-02 à BNF-04 et les versions minimales de BNF-01 sont des propositions : sont-elles validées ? | valider ou ajuster après les premières mesures | version 0.3 |

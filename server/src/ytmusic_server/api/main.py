@@ -2,6 +2,7 @@
 
 import logging
 import os
+import time
 from collections.abc import Mapping
 
 import httpx2
@@ -23,20 +24,27 @@ from ytmusic_server.api.problems import (
 from ytmusic_server.api.routes import router
 from ytmusic_server.api.search_routes import router as search_router
 from ytmusic_server.api.security_headers import add_security_headers
+from ytmusic_server.api.stream_routes import router as stream_router
+from ytmusic_server.api.stream_routes import youtube_unavailable_handler
 from ytmusic_server.application.get_current_account import GetCurrentAccount
 from ytmusic_server.application.get_service_info import GetServiceInfo
 from ytmusic_server.application.search_catalog import SearchCatalog
+from ytmusic_server.application.stream_track import StreamTrack
 from ytmusic_server.domain.account import AccountDirectory, TokenVerifier
 from ytmusic_server.domain.catalog import Catalog
 from ytmusic_server.domain.oauth import OAuthGateway, OAuthUnavailableError
 from ytmusic_server.domain.service_info import VersionProvider
+from ytmusic_server.domain.streams import StreamFetcher, StreamResolver, YouTubeUnavailableError
+from ytmusic_server.infrastructure.cached_stream_resolver import CachedStreamResolver
 from ytmusic_server.infrastructure.google_oauth_gateway import (
     GoogleOAuthGateway,
     OAuthClientCredentials,
 )
 from ytmusic_server.infrastructure.google_token_verifier import GoogleTokenVerifier
+from ytmusic_server.infrastructure.googlevideo_fetcher import GoogleVideoFetcher
 from ytmusic_server.infrastructure.package_version_provider import PackageVersionProvider
 from ytmusic_server.infrastructure.youtube_account_directory import YouTubeAccountDirectory
+from ytmusic_server.infrastructure.ytdlp_stream_resolver import YtDlpStreamResolver
 from ytmusic_server.infrastructure.ytmusic_catalog import YTMusicCatalog
 
 logger = logging.getLogger(__name__)
@@ -49,10 +57,13 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     account_directory: AccountDirectory | None = None,
     catalog: Catalog | None = None,
     token_verifier: TokenVerifier | None = None,
+    stream_resolver: StreamResolver | None = None,
+    stream_fetcher: StreamFetcher | None = None,
     env: Mapping[str, str] | None = None,
 ) -> FastAPI:
     """Assemble l'app. Sans `oauth_gateway`, le client OAuth est lu dans `env` (défaut :
-    variables d'environnement) ; s'il manque, `/v1/auth` et `/v1/search` répondent 503."""
+    variables d'environnement) ; s'il manque, `/v1/auth`, `/v1/search` et `/v1/streams`
+    répondent 503."""
     provider = version_provider or PackageVersionProvider()
     # Le contrat est docs/api/openapi.json (ADR 0007) : pas de second schéma généré.
     app = FastAPI(
@@ -75,11 +86,17 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     app.state.search_catalog = (
         None if verifier is None else SearchCatalog(verifier, catalog or YTMusicCatalog())
     )
+    app.state.stream_track = (
+        None
+        if verifier is None
+        else StreamTrack(verifier, stream_resolver or _resolver(), time.time, time.sleep)
+    )
+    app.state.stream_fetcher = stream_fetcher or GoogleVideoFetcher(http)
     app.middleware("http")(add_security_headers)
     # Ajouté en dernier : le plus externe, il journalise aussi les réponses des autres.
     app.middleware("http")(log_access)
     _add_problem_handlers(app)
-    for routes in (router, auth_router, me_router, search_router):
+    for routes in (router, auth_router, me_router, search_router, stream_router):
         app.include_router(routes)
     return app
 
@@ -88,9 +105,17 @@ def _add_problem_handlers(app: FastAPI) -> None:
     """Toutes les erreurs deviennent des `application/problem+json` (RFC 9457)."""
     app.add_exception_handler(ApiProblemError, api_problem_handler)
     app.add_exception_handler(OAuthUnavailableError, oauth_unavailable_handler)
+    app.add_exception_handler(YouTubeUnavailableError, youtube_unavailable_handler)
     app.add_exception_handler(RequestValidationError, validation_error_handler)
     app.add_exception_handler(StarletteHTTPException, http_error_handler)
     app.add_exception_handler(Exception, unexpected_error_handler)
+
+
+def _resolver() -> StreamResolver:
+    """yt-dlp, résolutions gardées une heure au plus en mémoire (ADR 0011)."""
+    return CachedStreamResolver(
+        YtDlpStreamResolver(), time.time, lifetime=3600, margin=600, capacity=256
+    )
 
 
 def _google_adapters(

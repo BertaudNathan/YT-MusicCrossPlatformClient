@@ -1,5 +1,7 @@
 """Doubles partagés par les tests de l'API et du contrat."""
 
+from collections.abc import Iterator
+
 from ytmusic_server.domain.account import AccountLookup, TokenAccepted, TokenCheck, TokenRejected
 from ytmusic_server.domain.catalog import SearchFilter, SearchQuery, SearchResults
 from ytmusic_server.domain.oauth import (
@@ -11,6 +13,14 @@ from ytmusic_server.domain.oauth import (
     TokenGrant,
 )
 from ytmusic_server.domain.semantic_version import SemanticVersion
+from ytmusic_server.domain.streams import (
+    AudioContainer,
+    AudioStream,
+    ByteRange,
+    Resolution,
+    VideoId,
+    YouTubeUnavailableError,
+)
 
 AUTHORIZATION = DeviceAuthorization(
     device_code="AH-device",
@@ -101,3 +111,41 @@ class FakeVerifier:
         if self._accepted is None:
             raise OAuthUnavailableError("Google unreachable")
         return TokenAccepted() if self._accepted else TokenRejected()
+
+
+AUDIO = AudioStream(
+    url="https://rr1---sn-a.googlevideo.com/videoplayback?expire=1",
+    headers={"User-Agent": "Mozilla/5.0"},
+    size=1000,
+    mime_type="audio/webm",
+    available_at=0.0,
+    expires_at=3600.0,
+)
+
+
+class FakeStreamResolver:
+    """Résolveur factice : renvoie `outcome`, ou lève si `outcome` vaut None."""
+
+    def __init__(self, outcome: Resolution | None = AUDIO) -> None:
+        self._outcome = outcome
+        self.asked: list[tuple[str, AudioContainer]] = []
+
+    def resolve(self, video_id: VideoId, container: AudioContainer) -> Resolution:
+        self.asked.append((video_id.value, container))
+        if self._outcome is None:
+            raise YouTubeUnavailableError("YouTube unreachable")
+        return self._outcome
+
+
+class FakeStreamFetcher:
+    """Relais factice : des octets `x` à la taille de la plage, ou lève si `available` est faux."""
+
+    def __init__(self, *, available: bool = True) -> None:
+        self._available = available
+        self.opened: list[ByteRange] = []
+
+    def open(self, stream: AudioStream, byte_range: ByteRange) -> Iterator[bytes]:
+        self.opened.append(byte_range)
+        if not self._available:
+            raise YouTubeUnavailableError("googlevideo refused the stream")
+        return iter([b"x" * byte_range.length])

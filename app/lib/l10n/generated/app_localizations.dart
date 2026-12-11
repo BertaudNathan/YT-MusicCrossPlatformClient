@@ -713,11 +713,83 @@ abstract class AppLocalizations {
   /// **'Remove “{query}” from recent searches'**
   String searchRecentForgetButton(String query);
 
-  /// Duration of a song, minutes and two-digit seconds (e.g. 5:38).
+  /// Duration or position in a track, minutes and two-digit seconds (e.g. 5:38).
   ///
   /// In en, this message translates to:
   /// **'{minutes}:{seconds}'**
-  String searchTrackDuration(String minutes, String seconds);
+  String durationMinutesSeconds(String minutes, String seconds);
+
+  /// Button that resumes playback.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get playerPlayButton;
+
+  /// Button that pauses playback.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get playerPauseButton;
+
+  /// Button that goes back to the previous track, or to the start of the current one.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous track'**
+  String get playerPreviousButton;
+
+  /// Button that skips to the next track.
+  ///
+  /// In en, this message translates to:
+  /// **'Next track'**
+  String get playerNextButton;
+
+  /// Screen reader label of the slider that moves within the track.
+  ///
+  /// In en, this message translates to:
+  /// **'Position in the track'**
+  String get playerSeekLabel;
+
+  /// Screen reader label of the indicator shown while a track loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the track'**
+  String get playerLoadingLabel;
+
+  /// Shown when a track is removed, private or blocked; the next track plays.
+  ///
+  /// In en, this message translates to:
+  /// **'This track can\'t be played.'**
+  String get playerFailureUnavailable;
+
+  /// Shown when a track cannot be streamed without network.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. This track needs a connection.'**
+  String get playerFailureOffline;
+
+  /// Shown on the web, where tracks cannot be played yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback is available in the installed app.'**
+  String get playerFailureUnsupported;
+
+  /// Shown when a track's stream fails for another reason; the next track plays.
+  ///
+  /// In en, this message translates to:
+  /// **'This track couldn\'t be played.'**
+  String get playerFailureUnexpected;
+
+  /// Announced to screen readers when a track starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Now playing {title}'**
+  String playerNowPlaying(String title);
+
+  /// Screen reader value of the position slider (e.g. 1:05 of 5:38).
+  ///
+  /// In en, this message translates to:
+  /// **'{position} of {duration}'**
+  String playerPositionValue(String position, String duration);
 }
 
 class _AppLocalizationsDelegate

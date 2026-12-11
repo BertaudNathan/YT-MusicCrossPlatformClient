@@ -29,6 +29,10 @@
     {
       "name": "catalog",
       "description": "Catalogue YouTube Music, interrogé sans compte après vérification du jeton de l'utilisateur (ADR 0010)."
+    },
+    {
+      "name": "playback",
+      "description": "Audio des titres, résolu et relayé par le serveur (ADR 0011)."
     }
   ],
   "security": [],
@@ -412,6 +416,212 @@
           }
         }
       }
+    },
+    "/v1/streams/{videoId}": {
+      "get": {
+        "operationId": "streamTrackAudio",
+        "tags": [
+          "playback"
+        ],
+        "summary": "Écouter un titre",
+        "description": "Audio d'un titre, résolu par le serveur avec yt-dlp, sans compte, puis relayé depuis YouTube (ADR 0011, US-PLAYER-01). Le jeton est vérifié auprès de Google comme pour la recherche. Le premier octet peut tarder jusqu'à une dizaine de secondes : YouTube ne sert le flux qu'après la durée de sa publicité d'avant-titre. La résolution est gardée en mémoire une heure au plus, sans lien avec le compte ; ni l'identifiant du titre ni l'URL du flux ne sont journalisés.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "in": "path",
+            "required": true,
+            "description": "Titre à écouter.",
+            "schema": {
+              "$ref": "#/components/schemas/VideoId"
+            },
+            "example": "khnokW3Mw24"
+          },
+          {
+            "name": "container",
+            "in": "query",
+            "required": false,
+            "description": "Format audio voulu.",
+            "schema": {
+              "$ref": "#/components/schemas/AudioContainer"
+            },
+            "example": "mp4"
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "required": false,
+            "description": "Plage d'octets, pour reprendre ou se déplacer dans le titre ; une plage qui dépasse la fin est ramenée à la fin.",
+            "schema": {
+              "$ref": "#/components/schemas/ByteRangeRequest"
+            },
+            "example": "bytes=1048576-"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Le fichier audio entier (requête sans `Range`).",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Accept-Ranges": {
+                "$ref": "#/components/headers/AcceptRanges"
+              },
+              "Content-Length": {
+                "$ref": "#/components/headers/ContentLength"
+              }
+            },
+            "content": {
+              "audio/webm": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioBytes"
+                }
+              },
+              "audio/mp4": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioBytes"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "La plage demandée du fichier audio.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Accept-Ranges": {
+                "$ref": "#/components/headers/AcceptRanges"
+              },
+              "Content-Length": {
+                "$ref": "#/components/headers/ContentLength"
+              },
+              "Content-Range": {
+                "$ref": "#/components/headers/ContentRange"
+              }
+            },
+            "content": {
+              "audio/webm": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioBytes"
+                }
+              },
+              "audio/mp4": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioBytes"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/TrackUnavailable"
+          },
+          "416": {
+            "$ref": "#/components/responses/RangeNotSatisfiable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/SourceUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/OAuthNotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      },
+      "head": {
+        "operationId": "prepareTrackAudio",
+        "tags": [
+          "playback"
+        ],
+        "summary": "Préparer l'écoute d'un titre",
+        "description": "Résout le titre et attend que YouTube le serve (durée de sa publicité d'avant-titre), sans relayer d'audio : la réponse arrive quand le `GET` suivant peut répondre aussitôt depuis le cache. Les lecteurs abandonnent un flux muet trop longtemps (5 s pour mpv, 8 s pour ExoPlayer) : l'app prépare donc chaque titre avant de le confier au lecteur (ADR 0011). Mêmes règles d'authentification et de journalisation que `GET`.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "in": "path",
+            "required": true,
+            "description": "Titre à écouter.",
+            "schema": {
+              "$ref": "#/components/schemas/VideoId"
+            },
+            "example": "khnokW3Mw24"
+          },
+          {
+            "name": "container",
+            "in": "query",
+            "required": false,
+            "description": "Format audio voulu.",
+            "schema": {
+              "$ref": "#/components/schemas/AudioContainer"
+            },
+            "example": "mp4"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Titre prêt : en-têtes de la réponse `GET` sans `Range`, sans corps.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Accept-Ranges": {
+                "$ref": "#/components/headers/AcceptRanges"
+              },
+              "Content-Length": {
+                "$ref": "#/components/headers/ContentLength"
+              }
+            },
+            "content": {
+              "audio/webm": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioBytes"
+                }
+              },
+              "audio/mp4": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioBytes"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/TrackUnavailable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/SourceUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/OAuthNotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -438,6 +648,39 @@
           "pattern": "^Bearer( .*)?$"
         },
         "example": "Bearer error=\"invalid_token\""
+      },
+      "AcceptRanges": {
+        "description": "Le flux accepte les requêtes `Range` (déplacement dans le titre).",
+        "required": true,
+        "schema": {
+          "const": "bytes"
+        }
+      },
+      "ContentLength": {
+        "description": "Nombre d'octets envoyés.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        }
+      },
+      "ContentRange": {
+        "description": "Plage envoyée et taille totale du fichier.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^bytes [0-9]+-[0-9]+/[0-9]+$"
+        },
+        "example": "bytes 0-6126037/6126038"
+      },
+      "UnsatisfiedRange": {
+        "description": "Taille totale du fichier, la plage demandée étant hors du fichier.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^bytes \\*/[0-9]+$"
+        },
+        "example": "bytes */6126038"
       }
     },
     "requestBodies": {
@@ -768,6 +1011,123 @@
             }
           }
         }
+      },
+      "TrackUnavailable": {
+        "description": "Le titre n'existe pas, est retiré, bloqué dans le pays du serveur ou sans flux audio.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 404
+                    },
+                    "code": {
+                      "const": "track_unavailable"
+                    },
+                    "type": {
+                      "const": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#track_unavailable"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "TrackUnavailable": {
+                "$ref": "#/components/examples/TrackUnavailable"
+              }
+            }
+          }
+        }
+      },
+      "RangeNotSatisfiable": {
+        "description": "La plage demandée commence après la fin du fichier.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Content-Range": {
+            "$ref": "#/components/headers/UnsatisfiedRange"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 416
+                    },
+                    "code": {
+                      "const": "range_not_satisfiable"
+                    },
+                    "type": {
+                      "const": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#range_not_satisfiable"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "RangeNotSatisfiable": {
+                "$ref": "#/components/examples/RangeNotSatisfiable"
+              }
+            }
+          }
+        }
+      },
+      "SourceUnavailable": {
+        "description": "Google (vérification du jeton) ou YouTube (résolution, transfert du flux) ne répond pas ou répond de façon inattendue.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 502
+                    },
+                    "code": {
+                      "enum": [
+                        "oauth_unavailable",
+                        "youtube_unavailable"
+                      ]
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "YouTubeUnavailable": {
+                "$ref": "#/components/examples/YouTubeUnavailable"
+              }
+            }
+          }
+        }
       }
     },
     "schemas": {
@@ -1013,6 +1373,9 @@
           "method_not_allowed",
           "oauth_unavailable",
           "oauth_not_configured",
+          "track_unavailable",
+          "range_not_satisfiable",
+          "youtube_unavailable",
           "internal_error"
         ]
       },
@@ -1390,6 +1753,30 @@
           }
         },
         "additionalProperties": false
+      },
+      "VideoId": {
+        "description": "Identifiant d'une vidéo YouTube.",
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{11}$"
+      },
+      "AudioContainer": {
+        "description": "Format audio voulu : `webm` (Opus, meilleur débit) ou `mp4` (AAC, seul lu par iOS et macOS).",
+        "enum": [
+          "webm",
+          "mp4"
+        ],
+        "default": "webm"
+      },
+      "ByteRangeRequest": {
+        "description": "Plage d'octets demandée (RFC 9110), une seule.",
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^bytes=[0-9]*-[0-9]*$"
+      },
+      "AudioBytes": {
+        "description": "Octets du fichier audio.",
+        "type": "string",
+        "contentEncoding": "binary"
       }
     },
     "examples": {
@@ -1600,6 +1987,30 @@
               "detail": "Field required"
             }
           ]
+        }
+      },
+      "TrackUnavailable": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#track_unavailable",
+          "title": "Track unavailable",
+          "status": 404,
+          "code": "track_unavailable"
+        }
+      },
+      "RangeNotSatisfiable": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#range_not_satisfiable",
+          "title": "Range not satisfiable",
+          "status": 416,
+          "code": "range_not_satisfiable"
+        }
+      },
+      "YouTubeUnavailable": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#youtube_unavailable",
+          "title": "YouTube unavailable",
+          "status": 502,
+          "code": "youtube_unavailable"
         }
       }
     }

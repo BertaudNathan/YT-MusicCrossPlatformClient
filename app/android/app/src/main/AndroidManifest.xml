@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Serveur du projet et flux audio de YouTube (ADR 0011). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="ytmusic_client"
         android:name="${applicationName}"

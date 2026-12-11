@@ -83,3 +83,39 @@ def test_should_silence_uvicorn_access_log_when_config_is_loaded() -> None:
 
     assert uvicorn_access["handlers"] == []
     assert uvicorn_access["propagate"] is False
+
+
+def test_should_silence_request_logs_of_the_http_client_when_config_is_loaded() -> None:
+    # httpx2 écrit chaque URL demandée à INFO : celles des flux googlevideo (ADR 0011).
+    http_client = _logging_config()["loggers"]["httpx2"]
+
+    assert http_client["level"] == "WARNING"
+
+
+def _record(message: str) -> logging.LogRecord:
+    return logging.LogRecord("access", logging.INFO, __file__, 1, message, None, None)
+
+
+def test_should_not_open_the_file_before_the_first_record(tmp_path: Path) -> None:
+    # Avec `uvicorn --reload`, le processus de surveillance charge aussi la configuration :
+    # il ne doit pas garder le fichier ouvert, sans quoi Windows en refuse la rotation.
+    handler = RetainedFileHandler(str(tmp_path / "access.log"))
+
+    assert handler.stream is None
+    assert not (tmp_path / "access.log").exists()
+    handler.close()
+
+
+def test_should_keep_logging_when_the_rotation_fails(tmp_path: Path) -> None:
+    handler = RetainedFileHandler(str(tmp_path / "access.log"))
+    handler.emit(_record("before"))
+
+    def locked(source: str, dest: str) -> None:
+        raise PermissionError(source)
+
+    handler.rotator = locked
+    handler.rolloverAt = 0
+    handler.emit(_record("after"))
+    handler.close()
+
+    assert (tmp_path / "access.log").read_text(encoding="utf-8").split() == ["before", "after"]

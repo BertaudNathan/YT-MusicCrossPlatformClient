@@ -103,5 +103,17 @@
   "searchDetailsSeparator": " · ",
   "searchResultCount": "{count, plural, =0{Aucun résultat} =1{1 résultat} other{{count} résultats}}",
   "searchRecentForgetButton": "Retirer « {query} » des recherches récentes",
-  "searchTrackDuration": "{minutes}:{seconds}"
+  "durationMinutesSeconds": "{minutes}:{seconds}",
+  "playerPlayButton": "Lire",
+  "playerPauseButton": "Mettre en pause",
+  "playerPreviousButton": "Titre précédent",
+  "playerNextButton": "Titre suivant",
+  "playerSeekLabel": "Position dans le titre",
+  "playerLoadingLabel": "Chargement du titre",
+  "playerFailureUnavailable": "Ce titre ne peut pas être lu.",
+  "playerFailureOffline": "Vous êtes hors connexion. Ce titre nécessite une connexion.",
+  "playerFailureUnsupported": "La lecture est disponible dans l'app installée.",
+  "playerFailureUnexpected": "Ce titre n'a pas pu être lu.",
+  "playerNowPlaying": "Lecture de {title}",
+  "playerPositionValue": "{position} sur {duration}"
 }

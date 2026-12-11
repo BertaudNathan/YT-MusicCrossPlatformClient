@@ -12,6 +12,7 @@ import 'package:ytmusic_client/features/home/presentation/home_page.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_document.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_links.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_page.dart';
+import 'package:ytmusic_client/features/player/presentation/player_shell.dart';
 import 'package:ytmusic_client/features/search/presentation/search_page.dart';
 
 /// Routeur de l'app. Toutes les routes passent par la garde centrale
@@ -66,25 +67,36 @@ List<RouteBase> _routes(
     path: AppRoutes.starting,
     builder: (context, state) => const StartingPage(),
   ),
-  GoRoute(
-    path: AppRoutes.home,
-    builder: (context, state) => HomePage(
-      accountName: switch (authState.value) {
-        Authenticated(:final account) => account.name.value,
-        _ => '',
-      },
-      onSignOut: actions.signOut,
-      onSwitchAccount: actions.switchAccount,
-      localDataSize: actions.localDataSize,
-      onSearch: () => context.push(AppRoutes.search),
-    ),
-  ),
-  GoRoute(
-    path: AppRoutes.search,
-    builder: (context, state) => const SearchPage(),
-  ),
+  _accountShell(authState, actions),
   for (final document in LegalDocument.values) _legalRoute(document),
 ];
+
+/// Pages du compte connecté : le mini-lecteur reste sous elles.
+ShellRoute _accountShell(
+  ValueListenable<AuthState> authState,
+  _AccountActions actions,
+) => ShellRoute(
+  builder: (context, state, child) => PlayerShell(child: child),
+  routes: [
+    GoRoute(
+      path: AppRoutes.home,
+      builder: (context, state) => HomePage(
+        accountName: switch (authState.value) {
+          Authenticated(:final account) => account.name.value,
+          _ => '',
+        },
+        onSignOut: actions.signOut,
+        onSwitchAccount: actions.switchAccount,
+        localDataSize: actions.localDataSize,
+        onSearch: () => context.push(AppRoutes.search),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.search,
+      builder: (context, state) => const SearchPage(),
+    ),
+  ],
+);
 
 GoRoute _welcomeRoute(ValueListenable<AuthState> authState) => GoRoute(
   path: AppRoutes.welcome,

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
+import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 import 'package:ytmusic_client/features/search/domain/search_failure.dart';
 import 'package:ytmusic_client/features/search/domain/search_filter.dart';
 
@@ -86,6 +87,40 @@ void main() {
 
       expect(page.catalog.searches, hasLength(1));
       expect(find.text('5 results'), findsOneWidget);
+    });
+
+    testWidgets('should play the songs and videos from the one tapped', (
+      tester,
+    ) async {
+      final page = SearchPageHarness();
+      await page.pump(tester);
+      await searchFor(tester, 'daft punk');
+
+      await tester.tap(find.text('Instant Crush'));
+      await tester.pumpAndSettle();
+
+      final queue = page.player.resolver.asked;
+      expect(queue, hasLength(1));
+      final state = page.container(tester).read(playerControllerProvider);
+      expect(state.queue?.tracks.map((t) => t.title), [
+        'Instant Crush',
+        'Digital Love',
+      ]);
+      expect(state.track?.title, 'Instant Crush');
+      expect(state.track?.artists, ['Daft Punk', 'Julian Casablancas']);
+    });
+
+    testWidgets('should not play albums, artists or playlists yet', (
+      tester,
+    ) async {
+      final page = SearchPageHarness();
+      await page.pump(tester);
+      await searchFor(tester, 'daft punk');
+
+      await tester.tap(find.text('Random Access Memories'));
+      await tester.pumpAndSettle();
+
+      expect(page.player.resolver.asked, isEmpty);
     });
 
     testWidgets('should describe each kind of result', (tester) async {

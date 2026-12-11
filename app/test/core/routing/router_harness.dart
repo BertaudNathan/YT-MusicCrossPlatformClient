@@ -8,9 +8,11 @@ import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/sign_in_controller.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
+import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
 
 import '../../features/auth/application/auth_fakes.dart';
 import '../../features/auth/application/space_fakes.dart';
+import '../../features/player/player_fakes.dart';
 
 // Application complète avec doubles, pour les tests du routeur.
 
@@ -45,6 +47,10 @@ Future<ProviderContainer> pumpApp(
       spaceFilesProvider.overrideWithValue(FakeSpaceFiles()),
       spaceDatabaseOpenerProvider.overrideWithValue(const NoSpaceDatabase()),
       signInControllerProvider.overrideWith(LoadingSignInController.new),
+      // Ni YouTube ni moteur audio réels.
+      playbackOpenerProvider.overrideWithValue(
+        (_) => (resolver: FakeResolver(), engine: FakeEngine()),
+      ),
     ],
   );
   addTearDown(container.dispose);

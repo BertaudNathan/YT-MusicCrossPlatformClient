@@ -23,12 +23,14 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   go_router: ^18.1.5
   intl: ^0.20.3
+  just_audio: ^0.10.6
+  just_audio_media_kit: ^2.1.0
   material_ui: ^1.1.0
+  media_kit_libs_audio: ^1.0.7
   meta: ^1.19.0
   path_provider: ^2.1.6
   sqlite3: ^3.9.3
   url_launcher: ^6.3.3
-
 dev_dependencies:
   analyzer: ^14.7.0
   build_runner: ^2.17.1

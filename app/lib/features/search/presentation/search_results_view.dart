@@ -8,9 +8,12 @@ import 'package:ytmusic_client/features/search/presentation/search_result_tile.d
 /// Résultats d'une recherche, précédés de leur nombre (titre de la liste,
 /// annoncé par la page au lecteur d'écran).
 class SearchResultsView extends StatelessWidget {
-  const new({required this.results, super.key});
+  const new({required this.results, required this.onPlay, super.key});
 
   final List<SearchResult> results;
+
+  /// Titre ou clip touché.
+  final ValueChanged<TrackResult> onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -26,9 +29,14 @@ class SearchResultsView extends StatelessWidget {
       itemCount: results.length + 1,
       itemBuilder: (context, index) => index == 0
           ? _ResultCount(count: results.length)
-          : SearchResultTile(result: results[index - 1]),
+          : _tileOf(results[index - 1]),
     );
   }
+
+  SearchResultTile _tileOf(SearchResult result) => SearchResultTile(
+    result: result,
+    onTap: result is TrackResult ? () => onPlay(result) : null,
+  );
 }
 
 class _ResultCount extends StatelessWidget {

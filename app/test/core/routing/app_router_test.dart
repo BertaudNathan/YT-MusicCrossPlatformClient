@@ -6,6 +6,7 @@ import 'package:ytmusic_client/features/auth/domain/account.dart';
 import 'package:ytmusic_client/features/auth/domain/account_id.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
+import 'package:ytmusic_client/features/player/presentation/player_shell.dart';
 
 import 'router_harness.dart';
 
@@ -55,6 +56,19 @@ void main() {
 
       expect(visiblePath(container), AppRoutes.search);
       expect(find.text('Songs, albums, artists, playlists'), findsOneWidget);
+    });
+
+    testWidgets('should keep the player under the signed-in pages', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester, Authenticated(_account));
+      await openDeepLink(tester, container, AppRoutes.home);
+      expect(find.byType(PlayerShell), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Search'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlayerShell), findsOneWidget);
     });
 
     testWidgets('should open the requested route once signed in', (

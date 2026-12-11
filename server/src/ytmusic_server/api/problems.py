@@ -28,8 +28,11 @@ class ProblemCode(StrEnum):
     REFRESH_REJECTED = "refresh_rejected"
     NO_CHANNEL = "no_channel"
     NOT_FOUND = "not_found"
+    TRACK_UNAVAILABLE = "track_unavailable"
+    RANGE_NOT_SATISFIABLE = "range_not_satisfiable"
     METHOD_NOT_ALLOWED = "method_not_allowed"
     OAUTH_UNAVAILABLE = "oauth_unavailable"
+    YOUTUBE_UNAVAILABLE = "youtube_unavailable"
     OAUTH_NOT_CONFIGURED = "oauth_not_configured"
     INTERNAL_ERROR = "internal_error"
 
@@ -42,8 +45,11 @@ _PROBLEMS: Final[Mapping[ProblemCode, tuple[int, str]]] = {
     ProblemCode.REFRESH_REJECTED: (401, "Refresh token rejected"),
     ProblemCode.NO_CHANNEL: (409, "No YouTube channel"),
     ProblemCode.NOT_FOUND: (404, "Not found"),
+    ProblemCode.TRACK_UNAVAILABLE: (404, "Track unavailable"),
+    ProblemCode.RANGE_NOT_SATISFIABLE: (416, "Range not satisfiable"),
     ProblemCode.METHOD_NOT_ALLOWED: (405, "Method not allowed"),
     ProblemCode.OAUTH_UNAVAILABLE: (502, "Google unavailable"),
+    ProblemCode.YOUTUBE_UNAVAILABLE: (502, "YouTube unavailable"),
     ProblemCode.OAUTH_NOT_CONFIGURED: (503, "Sign-in not configured"),
     ProblemCode.INTERNAL_ERROR: (500, "Internal error"),
 }
@@ -59,13 +65,18 @@ _CHALLENGES: Final[Mapping[ProblemCode, str]] = {
 class ApiProblemError(Exception):
     """Erreur métier levée par une route, rendue en `application/problem+json`."""
 
-    def __init__(self, code: ProblemCode) -> None:
+    def __init__(self, code: ProblemCode, headers: Mapping[str, str] | None = None) -> None:
         super().__init__(code.value)
         self.code = code
+        self.headers = dict(headers or {})
 
 
 def problem_response(
-    code: ProblemCode, *, detail: str | None = None, errors: Sequence[object] = ()
+    code: ProblemCode,
+    *,
+    detail: str | None = None,
+    errors: Sequence[object] = (),
+    headers: Mapping[str, str] | None = None,
 ) -> JSONResponse:
     status_code, title = _PROBLEMS[code]
     body: dict[str, object] = {
@@ -79,15 +90,15 @@ def problem_response(
     if errors:
         body["errors"] = list(errors)
     # Posés ici aussi : une erreur 500 ne traverse pas les middlewares de l'app.
-    headers = dict(SECURITY_HEADERS)
+    all_headers = {**SECURITY_HEADERS, **(headers or {})}
     if code in _CHALLENGES:
-        headers["WWW-Authenticate"] = _CHALLENGES[code]
-    return JSONResponse(body, status_code=status_code, headers=headers, media_type=MEDIA_TYPE)
+        all_headers["WWW-Authenticate"] = _CHALLENGES[code]
+    return JSONResponse(body, status_code=status_code, headers=all_headers, media_type=MEDIA_TYPE)
 
 
 async def api_problem_handler(request: Request, error: Exception) -> JSONResponse:
     assert isinstance(error, ApiProblemError)  # noqa: S101 — enregistré pour ce seul type
-    return problem_response(error.code)
+    return problem_response(error.code, headers=error.headers)
 
 
 async def http_error_handler(request: Request, error: Exception) -> JSONResponse:
