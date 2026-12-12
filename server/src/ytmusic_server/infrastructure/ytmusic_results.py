@@ -21,6 +21,12 @@ from ytmusic_server.domain.catalog import (
 
 _PLAYLIST_PREFIX: Final = "VL"
 _CHANNEL_ID: Final = r"^UC[A-Za-z0-9_-]{22}$"
+# Taille demandée à Google : nette pour la pochette du lecteur plein écran sur un
+# téléphone dense ; YouTube Music n'en donne souvent que de 60 à 120 pixels.
+_ARTWORK_SIDE: Final = 1080
+# Les images de googleusercontent.com et ggpht.com portent leur taille en fin
+# d'adresse : « =w60-h60-… » ou « =s88-… ».
+_GOOGLE_SIZE: Final = re.compile(r"=(?:w\d+-h\d+|s\d+)(?=-|$)")
 
 
 def _or_none(pattern: str) -> Callable[[object], object]:
@@ -59,7 +65,15 @@ class _Raw(BaseModel):
 
     def artwork(self) -> Artwork | None:
         best = max(self.thumbnails, key=lambda thumbnail: thumbnail.width, default=None)
-        return None if best is None else Artwork.of(best.url)
+        return None if best is None else Artwork.of(_sharp(best.url))
+
+
+def _sharp(url: str) -> str:
+    """La même image, demandée en grand ; une image vidéo (ytimg.com) reste telle quelle."""
+    side = _ARTWORK_SIDE
+    return _GOOGLE_SIZE.sub(
+        lambda size: f"=w{side}-h{side}" if size[0].startswith("=w") else f"=s{side}", url, count=1
+    )
 
 
 class _Track(_Raw):

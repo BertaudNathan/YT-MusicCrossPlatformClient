@@ -21,8 +21,9 @@ import 'package:ytmusic_client/features/player/presentation/queue_page.dart';
 import 'package:ytmusic_client/features/player/presentation/queue_panel_controller.dart';
 
 /// Lecteur plein écran (US-PLAYER-03), ouvert depuis le mini-lecteur. Il le
-/// remplace : « Réduire » y ramène. La file se déplie depuis la droite et
-/// reste ouverte ou fermée d'une visite à l'autre.
+/// remplace : « Réduire » y ramène. La file se déplie à droite (écran large)
+/// ou en dessous (téléphone) et reste ouverte ou fermée d'une visite à
+/// l'autre.
 class FullPlayerPage extends ConsumerWidget {
   const new({super.key});
 

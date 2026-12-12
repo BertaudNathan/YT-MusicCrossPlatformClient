@@ -1,13 +1,11 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_durations.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 
-/// Contenu et panneau qui se déplie depuis la droite (fin de ligne) : à côté
-/// du contenu sur un écran large, par-dessus sur un téléphone. Fermé, le
-/// panneau est hors d'atteinte du toucher, du clavier et des lecteurs
-/// d'écran.
+/// Contenu et panneau dépliable : à droite du contenu (fin de ligne) sur un
+/// écran large, en dessous sur un téléphone, où la largeur manque pour les
+/// deux côte à côte. Fermé, le panneau est hors d'atteinte du toucher, du
+/// clavier et des lecteurs d'écran.
 class SidePanelLayout extends StatelessWidget {
   const new({
     required this.open,
@@ -26,14 +24,10 @@ class SidePanelLayout extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= AppSizes.expandedWidth;
-        final width = math.min(
-          AppSizes.sidePanelWidth,
-          // Sur un téléphone, un bord du contenu reste visible.
-          constraints.maxWidth - AppSizes.minTapTarget,
-        );
         return wide
-            ? _beside(width, duration)
-            : _over(context, width, duration);
+            ? _beside(AppSizes.sidePanelWidth, duration)
+            // La moitié basse : le lecteur garde la moitié haute.
+            : _below(constraints.maxHeight / 2, duration);
       },
     );
   }
@@ -50,34 +44,37 @@ class SidePanelLayout extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             minWidth: width,
             maxWidth: width,
-            child: _Panel(open: open, elevated: false, child: panel),
+            child: _Panel(open: open, child: panel),
           ),
         ),
       ),
     ],
   );
 
-  Widget _over(BuildContext context, double width, Duration duration) => Stack(
+  Widget _below(double height, Duration duration) => Column(
     children: [
-      Positioned.fill(child: body),
-      AnimatedPositionedDirectional(
+      Expanded(child: body),
+      AnimatedContainer(
         duration: duration,
         curve: Curves.easeOutCubic,
-        top: 0,
-        bottom: 0,
-        width: width,
-        end: open ? 0 : -width,
-        child: _Panel(open: open, elevated: true, child: panel),
+        height: open ? height : 0,
+        child: ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.topCenter,
+            minHeight: height,
+            maxHeight: height,
+            child: _Panel(open: open, child: panel),
+          ),
+        ),
       ),
     ],
   );
 }
 
 class _Panel extends StatelessWidget {
-  const new({required this.open, required this.elevated, required this.child});
+  const new({required this.open, required this.child});
 
   final bool open;
-  final bool elevated;
   final Widget child;
 
   @override
@@ -89,7 +86,6 @@ class _Panel extends StatelessWidget {
         excluding: !open,
         child: Material(
           color: Theme.of(context).colorScheme.surfaceContainerLow,
-          elevation: elevated ? AppSizes.elevationOverlay : 0,
           child: child,
         ),
       ),

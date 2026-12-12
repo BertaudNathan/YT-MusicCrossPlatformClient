@@ -64,19 +64,31 @@ void main() {
     expect(tester.getSize(find.byKey(_body)).width, desktop.width);
   });
 
-  testWidgets('should slide the panel over the body on a phone', (
+  testWidgets('should put the open panel below the body on a phone', (
     tester,
   ) async {
     await _pumpAt(tester, phone, open: true);
     await tester.pumpAndSettle();
 
-    expect(tester.getSize(find.byKey(_body)).width, phone.width);
+    final body = tester.getRect(find.byKey(_body));
     final panel = tester.getRect(find.byKey(_panel));
-    expect(panel.right, phone.width);
-    expect(panel.width, lessThan(phone.width));
+    expect(body.width, phone.width);
+    expect(panel.width, phone.width);
+    expect(panel.top, greaterThanOrEqualTo(body.bottom));
+    expect(panel.bottom, phone.height);
+    expect(body.height, greaterThan(0));
   });
 
-  testWidgets('should unfold from the right', (tester) async {
+  testWidgets('should give the body the whole height when closed on a phone', (
+    tester,
+  ) async {
+    await _pumpAt(tester, phone, open: false);
+    await tester.pumpAndSettle();
+
+    expect(tester.getSize(find.byKey(_body)).height, phone.height);
+  });
+
+  testWidgets('should unfold from the bottom on a phone', (tester) async {
     await _pumpAt(tester, phone, open: false);
     await tester.pumpAndSettle();
     await _pumpAt(tester, phone, open: true);
@@ -85,7 +97,7 @@ void main() {
     final halfway = tester.getRect(find.byKey(_panel));
     await tester.pumpAndSettle();
     final unfolded = tester.getRect(find.byKey(_panel));
-    expect(halfway.left, greaterThan(unfolded.left));
+    expect(halfway.top, greaterThan(unfolded.top));
   });
 
   testWidgets('should hide a closed panel from touch, keyboard and readers', (
