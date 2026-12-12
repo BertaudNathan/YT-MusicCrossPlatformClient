@@ -1,6 +1,12 @@
 import pytest
 
-from ytmusic_server.domain.catalog import Artwork, SearchFilter, SearchQuery
+from ytmusic_server.domain.catalog import (
+    MAX_SUGGESTIONS,
+    Artwork,
+    SearchFilter,
+    SearchQuery,
+    SearchSuggestions,
+)
 
 
 @pytest.mark.parametrize(
@@ -64,3 +70,21 @@ def test_should_list_the_supported_filters() -> None:
         "artists",
         "playlists",
     ]
+
+
+def test_should_keep_suggestions_in_order_without_repeats_or_invalid_text() -> None:
+    raw = ["daft punk", " Daft Punk ", "", "a\x00b", "x" * 201, "daft punk get lucky"]
+
+    suggestions = SearchSuggestions.of(raw)
+
+    assert [query.text for query in suggestions.items] == ["daft punk", "daft punk get lucky"]
+
+
+def test_should_keep_ten_suggestions_at_most() -> None:
+    suggestions = SearchSuggestions.of(f"daft {n}" for n in range(15))
+
+    assert len(suggestions.items) == MAX_SUGGESTIONS
+
+
+def test_should_not_reveal_the_suggestions_in_logs() -> None:
+    assert "lucky" not in repr(SearchSuggestions.of(["get lucky"]))

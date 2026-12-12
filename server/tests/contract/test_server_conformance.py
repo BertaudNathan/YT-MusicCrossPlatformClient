@@ -31,6 +31,7 @@ from ytmusic_server.domain.catalog import (
     Artwork,
     PlaylistResult,
     SearchResults,
+    SearchSuggestions,
     TrackResult,
 )
 from ytmusic_server.domain.oauth import Granted, PollStatus, RefreshRejected
@@ -74,6 +75,16 @@ def _catalog(
     )
 
 
+def _suggestions(
+    outcome: SearchSuggestions | None, *, accepted: bool | None = True
+) -> Callable[[], FastAPI]:
+    return lambda: create_app(
+        catalog=FakeCatalog(suggestions=outcome),
+        token_verifier=FakeVerifier(accepted=accepted),
+        env={},
+    )
+
+
 def _streams(
     outcome: Resolution | None = AUDIO,
     *,
@@ -100,6 +111,8 @@ _FOUND = SearchResults(
     )
 )
 _Q = {"q": "daft punk"}
+_SUGGEST = "suggestSearches"
+_SUGGESTED = SearchSuggestions.of(["daft punk", "daft punk get lucky"])
 _TRACK = {"videoId": "khnokW3Mw24"}
 _STREAM = "streamTrackAudio"
 _PREPARE = "prepareTrackAudio"
@@ -155,6 +168,19 @@ SCENARIOS = [
         "searchCatalog", 422, _catalog(_FOUND), headers=_BEARER, params={"q": "x", "filter": "y"}
     ),
     Scenario("searchCatalog", 502, _catalog(None), headers=_BEARER, params=_Q),
+    Scenario(_SUGGEST, 200, _suggestions(_SUGGESTED), headers=_BEARER, params=_Q),
+    Scenario(_SUGGEST, 200, _suggestions(SearchSuggestions(())), headers=_BEARER, params=_Q),
+    Scenario(_SUGGEST, 401, _suggestions(_SUGGESTED), headers={}, params=_Q),
+    Scenario(_SUGGEST, 401, _suggestions(_SUGGESTED, accepted=False), headers=_BEARER, params=_Q),
+    Scenario(_SUGGEST, 422, _suggestions(_SUGGESTED), headers=_BEARER, params={}),
+    Scenario(_SUGGEST, 502, _suggestions(None), headers=_BEARER, params=_Q),
+    Scenario(
+        _SUGGEST,
+        503,
+        lambda: create_app(catalog=FakeCatalog(suggestions=_SUGGESTED), env={}),
+        headers=_BEARER,
+        params=_Q,
+    ),
     Scenario(_STREAM, 200, _streams(), headers=_BEARER, path_params=_TRACK),
     Scenario(
         _STREAM, 206, _streams(), headers={**_BEARER, "Range": "bytes=10-"}, path_params=_TRACK

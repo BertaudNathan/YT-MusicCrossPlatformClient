@@ -3,7 +3,12 @@
 from collections.abc import Iterator
 
 from ytmusic_server.domain.account import AccountLookup, TokenAccepted, TokenCheck, TokenRejected
-from ytmusic_server.domain.catalog import SearchFilter, SearchQuery, SearchResults
+from ytmusic_server.domain.catalog import (
+    SearchFilter,
+    SearchQuery,
+    SearchResults,
+    SearchSuggestions,
+)
 from ytmusic_server.domain.oauth import (
     DeviceAuthorization,
     OAuthUnavailableError,
@@ -84,11 +89,18 @@ class FakeVersionProvider:
 
 
 class FakeCatalog:
-    """Catalogue factice : renvoie `outcome`, ou lève si `outcome` vaut None."""
+    """Catalogue factice : renvoie `outcome` et `suggestions`, ou lève s'ils valent None."""
 
-    def __init__(self, outcome: SearchResults | None = None) -> None:
+    def __init__(
+        self,
+        outcome: SearchResults | None = None,
+        *,
+        suggestions: SearchSuggestions | None = None,
+    ) -> None:
         self._outcome = outcome
+        self._suggestions = suggestions
         self.searches: list[tuple[str, SearchFilter, str]] = []
+        self.suggested: list[tuple[str, str]] = []
 
     def search(
         self, query: SearchQuery, search_filter: SearchFilter, language: str
@@ -97,6 +109,12 @@ class FakeCatalog:
         if self._outcome is None:
             raise OAuthUnavailableError("YouTube Music unreachable")
         return self._outcome
+
+    def suggest(self, query: SearchQuery, language: str) -> SearchSuggestions:
+        self.suggested.append((query.text, language))
+        if self._suggestions is None:
+            raise OAuthUnavailableError("YouTube Music unreachable")
+        return self._suggestions
 
 
 class FakeVerifier:

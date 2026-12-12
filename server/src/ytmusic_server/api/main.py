@@ -30,6 +30,7 @@ from ytmusic_server.application.get_current_account import GetCurrentAccount
 from ytmusic_server.application.get_service_info import GetServiceInfo
 from ytmusic_server.application.search_catalog import SearchCatalog
 from ytmusic_server.application.stream_track import StreamTrack
+from ytmusic_server.application.suggest_searches import SuggestSearches
 from ytmusic_server.domain.account import AccountDirectory, TokenVerifier
 from ytmusic_server.domain.catalog import Catalog
 from ytmusic_server.domain.oauth import OAuthGateway, OAuthUnavailableError
@@ -83,14 +84,7 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     app.state.get_current_account = GetCurrentAccount(
         account_directory or YouTubeAccountDirectory(http)
     )
-    app.state.search_catalog = (
-        None if verifier is None else SearchCatalog(verifier, catalog or YTMusicCatalog())
-    )
-    app.state.stream_track = (
-        None
-        if verifier is None
-        else StreamTrack(verifier, stream_resolver or _resolver(), time.time, time.sleep)
-    )
+    _add_catalog_use_cases(app, verifier, catalog, stream_resolver)
     app.state.stream_fetcher = stream_fetcher or GoogleVideoFetcher(http)
     app.middleware("http")(add_security_headers)
     # Ajouté en dernier : le plus externe, il journalise aussi les réponses des autres.
@@ -99,6 +93,23 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     for routes in (router, auth_router, me_router, search_router, stream_router):
         app.include_router(routes)
     return app
+
+
+def _add_catalog_use_cases(
+    app: FastAPI,
+    verifier: TokenVerifier | None,
+    catalog: Catalog | None,
+    resolver: StreamResolver | None,
+) -> None:
+    """Recherche, suggestions et lecture vérifient le jeton auprès de Google : sans
+    vérificateur, elles restent absentes (503)."""
+    if verifier is None:
+        app.state.search_catalog = app.state.suggest_searches = app.state.stream_track = None
+        return
+    catalog = catalog or YTMusicCatalog()
+    app.state.search_catalog = SearchCatalog(verifier, catalog)
+    app.state.suggest_searches = SuggestSearches(verifier, catalog)
+    app.state.stream_track = StreamTrack(verifier, resolver or _resolver(), time.time, time.sleep)
 
 
 def _add_problem_handlers(app: FastAPI) -> None:

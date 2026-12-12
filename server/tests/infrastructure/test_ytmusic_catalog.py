@@ -7,7 +7,13 @@ from ytmusicapi.auth.types import AuthType
 from ytmusicapi.exceptions import YTMusicServerError, YTMusicUserError
 
 from tests.infrastructure import ytmusic_samples as raw
-from ytmusic_server.domain.catalog import SearchFilter, SearchQuery, SearchResults, TrackResult
+from ytmusic_server.domain.catalog import (
+    SearchFilter,
+    SearchQuery,
+    SearchResults,
+    SearchSuggestions,
+    TrackResult,
+)
 from ytmusic_server.domain.oauth import OAuthUnavailableError
 from ytmusic_server.infrastructure.ytmusic_catalog import YTMusicCatalog, open_ytmusic
 
@@ -15,9 +21,10 @@ _QUERY = SearchQuery("daft punk")
 
 
 class FakeClient:
-    def __init__(self, outcome: list[dict[str, Any]] | Exception) -> None:
+    def __init__(self, outcome: list[Any] | Exception) -> None:
         self._outcome = outcome
         self.calls: list[tuple[str, str | None, int]] = []
+        self.suggested: list[str] = []
         self.closed = False
 
     def __enter__(self) -> "FakeClient":
@@ -34,6 +41,12 @@ class FakeClient:
         limit: int,
     ) -> list[dict[str, Any]]:
         self.calls.append((query, filter, limit))
+        if isinstance(self._outcome, Exception):
+            raise self._outcome
+        return self._outcome
+
+    def get_search_suggestions(self, query: str) -> list[Any]:
+        self.suggested.append(query)
         if isinstance(self._outcome, Exception):
             raise self._outcome
         return self._outcome
@@ -98,3 +111,34 @@ def test_should_open_an_anonymous_client_with_its_own_session() -> None:
         assert isinstance(client, YTMusic)
         assert client.language == "fr"
         assert client.auth_type == AuthType.UNAUTHORIZED
+
+
+def _suggest(outcome: list[Any] | Exception) -> tuple[SearchSuggestions, FakeFactory]:
+    factory = FakeFactory(FakeClient(outcome))
+    return YTMusicCatalog(factory).suggest(SearchQuery("daft"), "fr"), factory
+
+
+def test_should_suggest_anonymously_in_the_language_of_the_app() -> None:
+    suggestions, factory = _suggest(["daft punk", "daft punk get lucky"])
+
+    assert suggestions == SearchSuggestions.of(["daft punk", "daft punk get lucky"])
+    assert factory.opened == ["fr"]
+    assert factory.client.suggested == ["daft"]
+    assert factory.client.closed
+
+
+def test_should_skip_suggestions_that_are_not_text() -> None:
+    suggestions, _ = _suggest(["daft punk", {"text": "x"}, None, 3])
+
+    assert suggestions == SearchSuggestions.of(["daft punk"])
+
+
+@pytest.mark.parametrize(
+    "error",
+    [YTMusicServerError("Server returned HTTP 503: x"), requests.Timeout("slow")],
+)
+def test_should_report_unavailable_suggestions_without_the_query(error: Exception) -> None:
+    with pytest.raises(OAuthUnavailableError) as raised:
+        _suggest(error)
+
+    assert "daft" not in str(raised.value)

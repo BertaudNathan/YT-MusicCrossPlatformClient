@@ -1,4 +1,5 @@
-"""Recherche dans YouTube Music via ytmusicapi, sans compte (ADR 0010).
+"""Recherche et suggestions de recherche dans YouTube Music via ytmusicapi, sans compte
+(ADR 0010).
 
 YouTube Music refuse les jetons OAuth depuis août 2025 (ytmusicapi#813) : la recherche est
 anonyme, donc non personnalisée. Une session HTTP neuve par requête : ytmusicapi y range des
@@ -19,6 +20,7 @@ from ytmusic_server.domain.catalog import (
     SearchFilter,
     SearchQuery,
     SearchResults,
+    SearchSuggestions,
 )
 from ytmusic_server.domain.oauth import OAuthUnavailableError
 from ytmusic_server.infrastructure.ytmusic_results import parse_results
@@ -48,6 +50,8 @@ class YTMusicClient(Protocol):
         limit: int,
     ) -> list[dict[str, Any]]: ...
 
+    def get_search_suggestions(self, query: str) -> list[Any]: ...
+
 
 type ClientFactory = Callable[[str], AbstractContextManager[YTMusicClient]]
 
@@ -69,15 +73,27 @@ class YTMusicCatalog:
         self, query: SearchQuery, search_filter: SearchFilter, language: str
     ) -> SearchResults:
         api_filter = _API_FILTERS[search_filter]
-        try:
-            with self._open(language) as client:
-                raw = client.search(query.text, filter=api_filter, limit=RESULT_LIMIT)
-        except YTMusicServerError as error:
-            raise OAuthUnavailableError(f"YouTube Music error (HTTP {_status(error)})") from None
-        except (YTMusicError, requests.RequestException) as error:
-            reason = type(error).__name__
-            raise OAuthUnavailableError(f"YouTube Music unreachable ({reason})") from None
+        with _unavailable_on_error(), self._open(language) as client:
+            raw = client.search(query.text, filter=api_filter, limit=RESULT_LIMIT)
         return SearchResults(parse_results(raw))
+
+    def suggest(self, query: SearchQuery, language: str) -> SearchSuggestions:
+        """Seules les suggestions en texte simple sont gardées (entrée externe)."""
+        with _unavailable_on_error(), self._open(language) as client:
+            raw = client.get_search_suggestions(query.text)
+        return SearchSuggestions.of(text for text in raw if isinstance(text, str))
+
+
+@contextmanager
+def _unavailable_on_error() -> Iterator[None]:
+    """Toute panne de YouTube Music devient `OAuthUnavailableError`, sans le texte saisi."""
+    try:
+        yield
+    except YTMusicServerError as error:
+        raise OAuthUnavailableError(f"YouTube Music error (HTTP {_status(error)})") from None
+    except (YTMusicError, requests.RequestException) as error:
+        reason = type(error).__name__
+        raise OAuthUnavailableError(f"YouTube Music unreachable ({reason})") from None
 
 
 def _status(error: YTMusicServerError) -> int | None:

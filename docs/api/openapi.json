@@ -417,6 +417,81 @@
         }
       }
     },
+    "/v1/search/suggestions": {
+      "get": {
+        "operationId": "suggestSearches",
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Suggérer des recherches",
+        "description": "Recherches proposées par YouTube Music pour le début de texte saisi, dans son ordre, 10 au plus (US-SEARCH-02). Comme la recherche : jeton vérifié auprès de Google, suggestions demandées **sans** compte, donc non personnalisées (ADR 0010). Le texte saisi n'est jamais journalisé. Une suggestion vide, trop longue ou avec un caractère de contrôle est écartée.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Début du texte recherché.",
+            "schema": {
+              "$ref": "#/components/schemas/SearchText"
+            },
+            "example": "daft"
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "Langue des libellés de YouTube Music (`fr` ou `en`, `en` par défaut).",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "example": "fr-FR,fr;q=0.9"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recherches suggérées.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchSuggestions"
+                },
+                "examples": {
+                  "SearchSuggestions": {
+                    "$ref": "#/components/examples/SearchSuggestions"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/OAuthNotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
     "/v1/streams/{videoId}": {
       "get": {
         "operationId": "streamTrackAudio",
@@ -1774,6 +1849,27 @@
         },
         "additionalProperties": false
       },
+      "SearchSuggestions": {
+        "type": "object",
+        "description": "Recherches suggérées pour un début de texte.",
+        "required": [
+          "query",
+          "suggestions"
+        ],
+        "properties": {
+          "query": {
+            "$ref": "#/components/schemas/SearchText"
+          },
+          "suggestions": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/SearchText"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "VideoId": {
         "description": "Identifiant d'une vidéo YouTube.",
         "type": "string",
@@ -1999,6 +2095,17 @@
               "author": null,
               "artwork": null
             }
+          ]
+        }
+      },
+      "SearchSuggestions": {
+        "summary": "Suggestions pour « daft »",
+        "value": {
+          "query": "daft",
+          "suggestions": [
+            "daft punk",
+            "daft punk get lucky",
+            "daft punk one more time"
           ]
         }
       },
