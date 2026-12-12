@@ -42,7 +42,7 @@ sont liées à l'adresse IP qui les a demandées : celle du serveur.
   titre la laisse se terminer, et y revenir attend la même requête. Une préparation réussie
   sert 30 min (le serveur garde la résolution 1 h au plus) ; un échec n'est retenté que si le
   titre est demandé. Le jeton est relu à chaque lecture, jamais gardé avec la préparation.
-- **Choix du flux** : le meilleur débit audio ; `container=mp4` (AAC) pour iOS et macOS, qui
+- **Choix du flux** : le meilleur débit audio, ou celui demandé par `quality` (ADR 0016) ; `container=mp4` (AAC) pour iOS et macOS, qui
   ne lisent pas l'Opus/WebM. Le choix de la qualité viendra avec US-PLAYER-05.
 - **Résolution en mémoire**, une heure au plus et avant l'expiration de l'URL, par titre et
   sans lien avec le compte. URL de flux jamais écrites ni journalisées ; le journal d'accès
