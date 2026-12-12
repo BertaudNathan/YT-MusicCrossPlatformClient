@@ -1,4 +1,4 @@
-"""Recherche et suggestions de recherche dans YouTube Music via ytmusicapi, sans compte
+"""Recherche, suggestions et pages album et artiste de YouTube Music via ytmusicapi, sans compte
 (ADR 0010).
 
 YouTube Music refuse les jetons OAuth depuis août 2025 (ytmusicapi#813) : la recherche est
@@ -17,12 +17,16 @@ from ytmusicapi import YTMusic
 from ytmusicapi.exceptions import YTMusicError, YTMusicServerError
 
 from ytmusic_server.domain.catalog import (
+    AlbumPage,
+    ArtistPage,
+    CatalogItemNotFound,
     SearchFilter,
     SearchQuery,
     SearchResults,
     SearchSuggestions,
 )
 from ytmusic_server.domain.oauth import OAuthUnavailableError
+from ytmusic_server.infrastructure.ytmusic_pages import parse_album, parse_artist
 from ytmusic_server.infrastructure.ytmusic_results import parse_results
 
 RESULT_LIMIT: Final = 20
@@ -51,6 +55,10 @@ class YTMusicClient(Protocol):
     ) -> list[dict[str, Any]]: ...
 
     def get_search_suggestions(self, query: str) -> list[Any]: ...
+
+    def get_album(self, browseId: str) -> dict[str, Any]: ...  # noqa: N803 — nom de ytmusicapi
+
+    def get_artist(self, channelId: str) -> dict[str, Any]: ...  # noqa: N803
 
 
 type ClientFactory = Callable[[str], AbstractContextManager[YTMusicClient]]
@@ -82,6 +90,33 @@ class YTMusicCatalog:
         with _unavailable_on_error(), self._open(language) as client:
             raw = client.get_search_suggestions(query.text)
         return SearchSuggestions.of(text for text in raw if isinstance(text, str))
+
+    def album(self, album_id: str, language: str) -> AlbumPage | CatalogItemNotFound:
+        raw = self._page(language, lambda client: client.get_album(album_id))
+        return _readable(raw, lambda page: parse_album(page, album_id))
+
+    def artist(self, artist_id: str, language: str) -> ArtistPage | CatalogItemNotFound:
+        raw = self._page(language, lambda client: client.get_artist(artist_id))
+        return _readable(raw, lambda page: parse_artist(page, artist_id))
+
+    def _page(
+        self, language: str, fetch: Callable[[YTMusicClient], object]
+    ) -> object | CatalogItemNotFound:
+        """ytmusicapi lève `KeyError` quand YouTube Music ne connaît pas la page."""
+        with _unavailable_on_error(), self._open(language) as client:
+            try:
+                return fetch(client)
+            except KeyError:
+                return CatalogItemNotFound()
+
+
+def _readable[P](raw: object, parse: Callable[[object], P | None]) -> P | CatalogItemNotFound:
+    if isinstance(raw, CatalogItemNotFound):
+        return raw
+    page = parse(raw)
+    if page is None:
+        raise OAuthUnavailableError("YouTube Music page not understood")
+    return page
 
 
 @contextmanager

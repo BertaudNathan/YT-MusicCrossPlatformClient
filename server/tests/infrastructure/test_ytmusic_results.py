@@ -24,10 +24,20 @@ def test_should_read_a_song_with_its_largest_artwork() -> None:
             type="song",
             artists=(_DAFT_PUNK, ArtistCredit(name="Julian Casablancas")),
             album_title="Random Access Memories",
+            album_id="MPREb_K8qWMWVqXGi",
             duration_seconds=338,
             artwork=Artwork(raw.LARGE_THUMB),
         ),
     )
+
+
+def test_should_keep_a_song_whose_album_id_is_malformed() -> None:
+    song = {**raw.SONG, "album": {"name": "RAM", "id": "not an id"}}
+
+    (track,) = parse_results([song])
+
+    assert isinstance(track, TrackResult)
+    assert (track.album_title, track.album_id) == ("RAM", None)
 
 
 def test_should_read_a_video_without_duration() -> None:

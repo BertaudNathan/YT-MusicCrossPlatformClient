@@ -4,6 +4,7 @@ import logging
 import os
 import time
 from collections.abc import Mapping
+from typing import Final
 
 import httpx2
 from fastapi import FastAPI
@@ -14,6 +15,7 @@ from ytmusic_server.api.access_log import log_access
 from ytmusic_server.api.auth_routes import OAuthRelay, oauth_unavailable_handler
 from ytmusic_server.api.auth_routes import router as auth_router
 from ytmusic_server.api.me_routes import router as me_router
+from ytmusic_server.api.page_routes import router as page_router
 from ytmusic_server.api.problems import (
     ApiProblemError,
     api_problem_handler,
@@ -28,6 +30,7 @@ from ytmusic_server.api.stream_routes import router as stream_router
 from ytmusic_server.api.stream_routes import youtube_unavailable_handler
 from ytmusic_server.application.get_current_account import GetCurrentAccount
 from ytmusic_server.application.get_service_info import GetServiceInfo
+from ytmusic_server.application.open_catalog_pages import OpenAlbum, OpenArtist
 from ytmusic_server.application.search_catalog import SearchCatalog
 from ytmusic_server.application.stream_track import StreamTrack
 from ytmusic_server.application.suggest_searches import SuggestSearches
@@ -90,9 +93,18 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     # Ajouté en dernier : le plus externe, il journalise aussi les réponses des autres.
     app.middleware("http")(log_access)
     _add_problem_handlers(app)
-    for routes in (router, auth_router, me_router, search_router, stream_router):
+    for routes in (router, auth_router, me_router, search_router, page_router, stream_router):
         app.include_router(routes)
     return app
+
+
+_CATALOG_USE_CASES: Final = (
+    "search_catalog",
+    "suggest_searches",
+    "open_album",
+    "open_artist",
+    "stream_track",
+)
 
 
 def _add_catalog_use_cases(
@@ -101,14 +113,17 @@ def _add_catalog_use_cases(
     catalog: Catalog | None,
     resolver: StreamResolver | None,
 ) -> None:
-    """Recherche, suggestions et lecture vérifient le jeton auprès de Google : sans
+    """Recherche, suggestions, pages et lecture vérifient le jeton auprès de Google : sans
     vérificateur, elles restent absentes (503)."""
     if verifier is None:
-        app.state.search_catalog = app.state.suggest_searches = app.state.stream_track = None
+        for name in _CATALOG_USE_CASES:
+            setattr(app.state, name, None)
         return
     catalog = catalog or YTMusicCatalog()
     app.state.search_catalog = SearchCatalog(verifier, catalog)
     app.state.suggest_searches = SuggestSearches(verifier, catalog)
+    app.state.open_album = OpenAlbum(verifier, catalog)
+    app.state.open_artist = OpenArtist(verifier, catalog)
     app.state.stream_track = StreamTrack(verifier, resolver or _resolver(), time.time, time.sleep)
 
 

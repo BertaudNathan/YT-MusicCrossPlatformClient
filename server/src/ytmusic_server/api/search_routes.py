@@ -1,27 +1,28 @@
 """Routes `GET /v1/search` (US-SEARCH-01) et `GET /v1/search/suggestions` (US-SEARCH-02) :
 recherche dans le catalogue YouTube Music et suggestions pendant la saisie."""
 
-from typing import Annotated, Final, Literal
+from typing import Annotated, Final
 
 from fastapi import APIRouter, Depends, Header, Query, Request
-from pydantic import AfterValidator, BaseModel, ConfigDict
-from pydantic.alias_generators import to_camel
+from pydantic import AfterValidator
 
 from ytmusic_server.api.bearer import access_token
+from ytmusic_server.api.catalog_bodies import (
+    AlbumBody,
+    ArtistBody,
+    CamelModel,
+    PlaylistBody,
+    TrackBody,
+    result_body,
+)
 from ytmusic_server.api.problems import ApiProblemError, ProblemCode
 from ytmusic_server.application.search_catalog import SearchCatalog
 from ytmusic_server.application.suggest_searches import SuggestSearches
 from ytmusic_server.domain.account import TokenRejected
 from ytmusic_server.domain.catalog import (
     MAX_QUERY_LENGTH,
-    AlbumResult,
-    ArtistCredit,
-    ArtistResult,
-    PlaylistResult,
     SearchFilter,
     SearchQuery,
-    SearchResult,
-    TrackResult,
 )
 
 router = APIRouter(prefix="/v1", tags=["catalog"])
@@ -30,59 +31,13 @@ _LANGUAGES: Final = ("fr", "en")
 _DEFAULT_LANGUAGE: Final = "en"
 
 
-class _Model(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
-
-
-class CreditBody(_Model):
-    name: str
-    artist_id: str | None
-
-
-class TrackBody(_Model):
-    kind: Literal["track"] = "track"
-    type: Literal["song", "video"]
-    video_id: str
-    title: str
-    artists: list[CreditBody]
-    album_title: str | None
-    duration_seconds: int | None
-    explicit: bool
-    artwork: str | None
-
-
-class AlbumBody(_Model):
-    kind: Literal["album"] = "album"
-    album_id: str
-    title: str
-    artists: list[CreditBody]
-    year: int | None
-    explicit: bool
-    artwork: str | None
-
-
-class ArtistBody(_Model):
-    kind: Literal["artist"] = "artist"
-    artist_id: str
-    name: str
-    artwork: str | None
-
-
-class PlaylistBody(_Model):
-    kind: Literal["playlist"] = "playlist"
-    playlist_id: str
-    title: str
-    author: str | None
-    artwork: str | None
-
-
-class SearchResponse(_Model):
+class SearchResponse(CamelModel):
     query: str
     filter: SearchFilter
     results: list[TrackBody | AlbumBody | ArtistBody | PlaylistBody]
 
 
-class SuggestionsResponse(_Model):
+class SuggestionsResponse(CamelModel):
     query: str
     suggestions: list[str]
 
@@ -132,7 +87,7 @@ def search(
     outcome = use_case(token, query, search_filter, language_of(accept_language))
     if isinstance(outcome, TokenRejected):
         raise ApiProblemError(ProblemCode.TOKEN_REJECTED)
-    results = [_body(item) for item in outcome.items]
+    results = [result_body(item) for item in outcome.items]
     return SearchResponse(query=query.text, filter=search_filter, results=results)
 
 
@@ -149,45 +104,3 @@ def suggest(
     if isinstance(outcome, TokenRejected):
         raise ApiProblemError(ProblemCode.TOKEN_REJECTED)
     return SuggestionsResponse(query=query.text, suggestions=[item.text for item in outcome.items])
-
-
-def _body(result: SearchResult) -> TrackBody | AlbumBody | ArtistBody | PlaylistBody:
-    artwork = None if result.artwork is None else result.artwork.url
-    match result:
-        case TrackResult():
-            return _track(result, artwork)
-        case AlbumResult():
-            return AlbumBody(
-                album_id=result.album_id,
-                title=result.title,
-                artists=_credits(result.artists),
-                year=result.year,
-                explicit=result.explicit,
-                artwork=artwork,
-            )
-        case ArtistResult():
-            return ArtistBody(artist_id=result.artist_id, name=result.name, artwork=artwork)
-        case PlaylistResult():
-            return PlaylistBody(
-                playlist_id=result.playlist_id,
-                title=result.title,
-                author=result.author,
-                artwork=artwork,
-            )
-
-
-def _track(track: TrackResult, artwork: str | None) -> TrackBody:
-    return TrackBody(
-        type=track.type,
-        video_id=track.video_id,
-        title=track.title,
-        artists=_credits(track.artists),
-        album_title=track.album_title,
-        duration_seconds=track.duration_seconds,
-        explicit=track.explicit,
-        artwork=artwork,
-    )
-
-
-def _credits(artists: tuple[ArtistCredit, ...]) -> list[CreditBody]:
-    return [CreditBody(name=artist.name, artist_id=artist.artist_id) for artist in artists]

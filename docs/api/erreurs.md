@@ -60,7 +60,9 @@ nécessaire sans perte de données (US-AUTH-06).
 
 ## not_found
 
-**404.** Aucune route ne correspond au chemin demandé.
+**404.** Aucune route ne correspond au chemin demandé, ou l'album ou l'artiste demandé
+(`/v1/albums/{albumId}`, `/v1/artists/{artistId}`) est inconnu de YouTube Music. Côté app :
+message « introuvable », sans nouvel essai.
 
 ## track_unavailable
 

@@ -492,6 +492,162 @@
         }
       }
     },
+    "/v1/albums/{albumId}": {
+      "get": {
+        "operationId": "getAlbum",
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Ouvrir un album",
+        "description": "Album ou single avec ses titres dans l'ordre (US-LIBRARY-05). Le jeton est vérifié auprès de Google puis la page est demandée **sans** compte à YouTube Music (ADR 0010). Les éléments mal formés ou indisponibles sont écartés.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "albumId",
+            "in": "path",
+            "required": true,
+            "description": "Album à ouvrir.",
+            "schema": {
+              "$ref": "#/components/schemas/AlbumId"
+            },
+            "example": "MPREb_K8qWMWVqXGi"
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "Langue des libellés de YouTube Music (`fr` ou `en`, `en` par défaut).",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "example": "fr-FR,fr;q=0.9"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ouvrir un album.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlbumPage"
+                },
+                "examples": {
+                  "AlbumPage": {
+                    "$ref": "#/components/examples/AlbumPage"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/OAuthNotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/artists/{artistId}": {
+      "get": {
+        "operationId": "getArtist",
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Ouvrir un artiste",
+        "description": "Artiste avec sa présentation, ses titres les plus écoutés, ses albums et ses singles (US-LIBRARY-05). Le jeton est vérifié auprès de Google puis la page est demandée **sans** compte à YouTube Music (ADR 0010). Les éléments mal formés ou indisponibles sont écartés.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "artistId",
+            "in": "path",
+            "required": true,
+            "description": "Artiste à ouvrir.",
+            "schema": {
+              "$ref": "#/components/schemas/ArtistId"
+            },
+            "example": "UCRr1xG_2WIDs18a6cIiCxeA"
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "Langue des libellés de YouTube Music (`fr` ou `en`, `en` par défaut).",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "example": "fr-FR,fr;q=0.9"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ouvrir un artiste.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtistPage"
+                },
+                "examples": {
+                  "ArtistPage": {
+                    "$ref": "#/components/examples/ArtistPage"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/OAuthNotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
     "/v1/streams/{videoId}": {
       "get": {
         "operationId": "streamTrackAudio",
@@ -1145,6 +1301,44 @@
           }
         }
       },
+      "CatalogItemNotFound": {
+        "description": "Album ou artiste inconnu de YouTube Music.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 404
+                    },
+                    "code": {
+                      "const": "not_found"
+                    },
+                    "type": {
+                      "const": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#not_found"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "CatalogItemNotFound": {
+                "$ref": "#/components/examples/CatalogItemNotFound"
+              }
+            }
+          }
+        }
+      },
       "RangeNotSatisfiable": {
         "description": "La plage demandée commence après la fin du fichier.",
         "headers": {
@@ -1637,6 +1831,7 @@
           "title",
           "artists",
           "albumTitle",
+          "albumId",
           "durationSeconds",
           "explicit",
           "artwork"
@@ -1673,6 +1868,17 @@
                 "type": "null"
               }
             ]
+          },
+          "albumId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AlbumId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Album à ouvrir (US-LIBRARY-05) ; `null` si YouTube Music n'en donne pas d'identifiant valide."
           },
           "durationSeconds": {
             "type": [
@@ -1865,6 +2071,161 @@
             "maxItems": 10,
             "items": {
               "$ref": "#/components/schemas/SearchText"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "AlbumId": {
+        "description": "Identifiant d'un album ou d'un single de YouTube Music.",
+        "type": "string",
+        "pattern": "^MPREb_[A-Za-z0-9_-]{1,64}$"
+      },
+      "ArtistId": {
+        "description": "Identifiant de la chaîne d'un artiste.",
+        "type": "string",
+        "pattern": "^UC[A-Za-z0-9_-]{22}$"
+      },
+      "AlbumTrack": {
+        "type": "object",
+        "description": "Titre d'un album, lisible par son `videoId` ; la pochette est celle de l'album.",
+        "required": [
+          "videoId",
+          "title",
+          "artists",
+          "trackNumber",
+          "durationSeconds",
+          "explicit"
+        ],
+        "properties": {
+          "videoId": {
+            "$ref": "#/components/schemas/VideoId"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "artists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArtistCredit"
+            }
+          },
+          "trackNumber": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "durationSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "explicit": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AlbumPage": {
+        "type": "object",
+        "description": "Album ou single et ses titres disponibles, dans l'ordre de l'album.",
+        "required": [
+          "albumId",
+          "title",
+          "artists",
+          "year",
+          "explicit",
+          "artwork",
+          "tracks"
+        ],
+        "properties": {
+          "albumId": {
+            "$ref": "#/components/schemas/AlbumId"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "artists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArtistCredit"
+            }
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "explicit": {
+            "type": "boolean"
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          },
+          "tracks": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "$ref": "#/components/schemas/AlbumTrack"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ArtistPage": {
+        "type": "object",
+        "description": "Artiste, ses titres les plus écoutés, ses albums et ses singles.",
+        "required": [
+          "artistId",
+          "name",
+          "description",
+          "artwork",
+          "topTracks",
+          "albums",
+          "singles"
+        ],
+        "properties": {
+          "artistId": {
+            "$ref": "#/components/schemas/ArtistId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 5000
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          },
+          "topTracks": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/TrackResult"
+            }
+          },
+          "albums": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/AlbumResult"
+            }
+          },
+          "singles": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/AlbumResult"
             }
           }
         },
@@ -2070,6 +2431,7 @@
                 }
               ],
               "albumTitle": "Random Access Memories",
+              "albumId": "MPREb_K8qWMWVqXGi",
               "durationSeconds": 338,
               "explicit": false,
               "artwork": "https://yt3.googleusercontent.com/N55arCGj=w544-h544-l90-rj"
@@ -2096,6 +2458,82 @@
               "artwork": null
             }
           ]
+        }
+      },
+      "AlbumPage": {
+        "summary": "Album « Random Access Memories ».",
+        "value": {
+          "albumId": "MPREb_K8qWMWVqXGi",
+          "title": "Random Access Memories",
+          "artists": [
+            {
+              "name": "Daft Punk",
+              "artistId": "UCRr1xG_2WIDs18a6cIiCxeA"
+            }
+          ],
+          "year": 2013,
+          "explicit": false,
+          "artwork": "https://yt3.googleusercontent.com/N55arCGj=w1080-h1080-l90-rj",
+          "tracks": [
+            {
+              "videoId": "IluRBvnYMoY",
+              "title": "Give Life Back to Music",
+              "artists": [
+                {
+                  "name": "Daft Punk",
+                  "artistId": "UCRr1xG_2WIDs18a6cIiCxeA"
+                }
+              ],
+              "trackNumber": 1,
+              "durationSeconds": 276,
+              "explicit": false
+            }
+          ]
+        }
+      },
+      "ArtistPage": {
+        "summary": "Artiste « Daft Punk ».",
+        "value": {
+          "artistId": "UCRr1xG_2WIDs18a6cIiCxeA",
+          "name": "Daft Punk",
+          "description": "Duo français de musique électronique.",
+          "artwork": "https://yt3.googleusercontent.com/N55arCGj=w1080-h1080-l90-rj",
+          "topTracks": [
+            {
+              "kind": "track",
+              "type": "song",
+              "videoId": "khnokW3Mw24",
+              "title": "Instant Crush",
+              "artists": [
+                {
+                  "name": "Daft Punk",
+                  "artistId": "UCRr1xG_2WIDs18a6cIiCxeA"
+                }
+              ],
+              "albumTitle": "Random Access Memories",
+              "albumId": "MPREb_K8qWMWVqXGi",
+              "durationSeconds": null,
+              "explicit": false,
+              "artwork": "https://yt3.googleusercontent.com/N55arCGj=w1080-h1080-l90-rj"
+            }
+          ],
+          "albums": [
+            {
+              "kind": "album",
+              "albumId": "MPREb_K8qWMWVqXGi",
+              "title": "Random Access Memories",
+              "artists": [
+                {
+                  "name": "Daft Punk",
+                  "artistId": "UCRr1xG_2WIDs18a6cIiCxeA"
+                }
+              ],
+              "year": 2013,
+              "explicit": false,
+              "artwork": "https://yt3.googleusercontent.com/N55arCGj=w1080-h1080-l90-rj"
+            }
+          ],
+          "singles": []
         }
       },
       "SearchSuggestions": {
@@ -2131,6 +2569,15 @@
           "title": "Track unavailable",
           "status": 404,
           "code": "track_unavailable"
+        }
+      },
+      "CatalogItemNotFound": {
+        "summary": "Album ou artiste inconnu de YouTube Music.",
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#not_found",
+          "title": "Not found",
+          "status": 404,
+          "code": "not_found"
         }
       },
       "RangeNotSatisfiable": {

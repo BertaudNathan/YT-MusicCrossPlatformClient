@@ -1,4 +1,5 @@
-"""Recherche dans le catalogue YouTube Music (US-SEARCH-01 et 02).
+"""Catalogue YouTube Music : recherche (US-SEARCH-01 et 02), pages album et artiste
+(US-LIBRARY-05).
 
 Ce que cherche l'utilisateur est une donnée personnelle : jamais journalisée, absente des
 `repr`.
@@ -82,6 +83,7 @@ class TrackResult:
     type: Literal["song", "video"]
     artists: tuple[ArtistCredit, ...] = ()
     album_title: str | None = None
+    album_id: str | None = None
     duration_seconds: int | None = None
     explicit: bool = False
     artwork: Artwork | None = None
@@ -145,6 +147,53 @@ class SearchSuggestions:
 type SuggestOutcome = SearchSuggestions | TokenRejected
 
 
+@dataclass(frozen=True, slots=True)
+class AlbumTrack:
+    """Titre d'un album ; sa pochette est celle de l'album."""
+
+    video_id: str
+    title: str
+    artists: tuple[ArtistCredit, ...] = ()
+    track_number: int | None = None
+    duration_seconds: int | None = None
+    explicit: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class AlbumPage:
+    """Album ou single et ses titres disponibles, dans l'ordre (US-LIBRARY-05)."""
+
+    album_id: str
+    title: str
+    artists: tuple[ArtistCredit, ...] = ()
+    year: int | None = None
+    explicit: bool = False
+    artwork: Artwork | None = None
+    tracks: tuple[AlbumTrack, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class ArtistPage:
+    """Artiste, ses titres les plus écoutés, ses albums et ses singles (US-LIBRARY-05)."""
+
+    artist_id: str
+    name: str
+    description: str | None = None
+    artwork: Artwork | None = None
+    top_tracks: tuple[TrackResult, ...] = ()
+    albums: tuple[AlbumResult, ...] = ()
+    singles: tuple[AlbumResult, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class CatalogItemNotFound:
+    """Album ou artiste inconnu de YouTube Music."""
+
+
+type AlbumOutcome = AlbumPage | CatalogItemNotFound | TokenRejected
+type ArtistOutcome = ArtistPage | CatalogItemNotFound | TokenRejected
+
+
 class Catalog(Protocol):
     """Catalogue public, interrogé sans compte (ADR 0010 ; implémenté dans l'infrastructure).
 
@@ -155,3 +204,7 @@ class Catalog(Protocol):
     ) -> SearchResults: ...
 
     def suggest(self, query: SearchQuery, language: str) -> SearchSuggestions: ...
+
+    def album(self, album_id: str, language: str) -> AlbumPage | CatalogItemNotFound: ...
+
+    def artist(self, artist_id: str, language: str) -> ArtistPage | CatalogItemNotFound: ...
