@@ -4,6 +4,8 @@ from typing import Any
 
 THUMB = "https://yt3.googleusercontent.com/N55arCGj=w60-h60-l90-rj"
 BIG_THUMB = "https://yt3.googleusercontent.com/N55arCGj=w544-h544-l90-rj"
+# Même image, demandée à la taille servie à l'app.
+LARGE_THUMB = "https://yt3.googleusercontent.com/N55arCGj=w1080-h1080-l90-rj"
 DAFT_PUNK = {"name": "Daft Punk", "id": "UCRr1xG_2WIDs18a6cIiCxeA"}
 
 SONG: dict[str, Any] = {
