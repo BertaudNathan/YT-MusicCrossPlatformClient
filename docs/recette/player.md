@@ -146,8 +146,8 @@ Résultat attendu :
   titre, artistes, barre de position, puis aléatoire, précédent, lecture, suivant et
   répétition, plus grands que dans le mini-lecteur.
 - Étape 2 : chaque commande agit comme dans le mini-lecteur ; l'écran suit la lecture.
-- Étape 3 : la file se déplie depuis la droite, à côté du lecteur sur grand écran, par-dessus
-  sur téléphone, sans quitter le lecteur ; le titre touché se lance. « Réduire le lecteur »
+- Étape 3 : la file se déplie à côté du lecteur, à droite, sur grand écran, et sous le
+  lecteur sur téléphone (moitié basse de l'écran), sans quitter le lecteur ; le titre touché se lance. « Réduire le lecteur »
   ramène à la page d'où on venait, avec le mini-lecteur. Le lecteur se rouvre avec la file
   dépliée, y compris après la relance. Le second appui la replie, et le lecteur se rouvre
   ensuite sans elle. Le bouton est annoncé « sélectionné » quand la file est dépliée.

@@ -32,9 +32,6 @@ abstract final class AppSizes {
   /// Largeur d'un panneau latéral (file d'attente).
   static const double sidePanelWidth = 360;
 
-  /// Élévation d'un panneau posé par-dessus le contenu.
-  static const double elevationOverlay = 8;
-
   /// Largeur maximale du contenu textuel, pour la lisibilité sur grand écran.
   static const double maxContentWidth = 480;
 
