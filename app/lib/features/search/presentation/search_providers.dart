@@ -8,6 +8,7 @@ import 'package:ytmusic_client/features/search/application/forget_recent_search.
 import 'package:ytmusic_client/features/search/application/remember_search.dart';
 import 'package:ytmusic_client/features/search/application/search_catalog.dart';
 import 'package:ytmusic_client/features/search/application/search_result_cache.dart';
+import 'package:ytmusic_client/features/search/application/suggest_searches.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_search.dart';
 import 'package:ytmusic_client/features/search/domain/kept_search_results.dart';
 import 'package:ytmusic_client/features/search/domain/recent_searches.dart';
@@ -63,6 +64,11 @@ final searchCatalogProvider = Provider<SearchCatalog>(
     ref.watch(catalogSearchProvider),
     ref.watch(searchResultCacheProvider),
   ),
+);
+
+/// Suggestions de recherche : récentes d'abord, puis YouTube Music.
+final suggestSearchesProvider = Provider<SuggestSearches>(
+  (ref) => SuggestSearches(ref.watch(catalogSearchProvider)),
 );
 
 /// Ajout d'une recherche validée aux recherches récentes.

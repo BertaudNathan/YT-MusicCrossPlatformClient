@@ -102,6 +102,8 @@
   "searchRetryButton": "Réessayer",
   "searchDetailsSeparator": " · ",
   "searchResultCount": "{count, plural, =0{Aucun résultat} =1{1 résultat} other{{count} résultats}}",
+  "searchSuggestionsLabel": "Suggestions",
+  "searchSuggestionRecent": "{query}, recherche récente",
   "searchRecentForgetButton": "Retirer « {query} » des recherches récentes",
   "durationMinutesSeconds": "{minutes}:{seconds}",
   "playerPlayButton": "Lire",

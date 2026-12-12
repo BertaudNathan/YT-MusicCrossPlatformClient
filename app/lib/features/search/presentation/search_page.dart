@@ -10,10 +10,12 @@ import 'package:ytmusic_client/features/search/presentation/search_body.dart';
 import 'package:ytmusic_client/features/search/presentation/search_controller.dart';
 import 'package:ytmusic_client/features/search/presentation/search_field.dart';
 import 'package:ytmusic_client/features/search/presentation/search_filter_bar.dart';
+import 'package:ytmusic_client/features/search/presentation/search_suggestion_bar.dart';
+import 'package:ytmusic_client/features/search/presentation/search_suggestions_controller.dart';
 
-/// Recherche dans le catalogue (US-SEARCH-01) : résultats au fil de la
-/// frappe, filtres, recherches récentes. Le nombre de résultats est annoncé
-/// au lecteur d'écran.
+/// Recherche dans le catalogue (US-SEARCH-01 et 02) : résultats et
+/// suggestions au fil de la frappe, filtres, recherches récentes. Le nombre
+/// de résultats est annoncé au lecteur d'écran.
 class SearchPage extends ConsumerStatefulWidget {
   const new({super.key});
 
@@ -32,6 +34,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 
   SearchController get _search => ref.read(searchControllerProvider.notifier);
 
+  SearchSuggestionsController get _suggestions =>
+      ref.read(searchSuggestionsProvider.notifier);
+
   String get _language => Localizations.localeOf(context).languageCode;
 
   @override
@@ -47,9 +52,12 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           children: [
             SearchField(
               controller: _text,
-              onChanged: (text) => _search.type(text, languageCode: _language),
-              onSubmitted: (text) =>
-                  unawaited(_search.submit(text, languageCode: _language)),
+              onChanged: _type,
+              onSubmitted: _submit,
+            ),
+            SearchSuggestionBar(
+              suggestions: ref.watch(searchSuggestionsProvider),
+              onPick: _pickRecent,
             ),
             SearchFilterBar(
               selected: ref.watch(
@@ -65,10 +73,21 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     );
   }
 
-  /// Une recherche récente remplit le champ et est relancée.
+  /// Résultats et suggestions suivent la frappe.
+  void _type(String text) {
+    _search.type(text, languageCode: _language);
+    _suggestions.type(text, languageCode: _language);
+  }
+
+  void _submit(String text) {
+    _suggestions.clear();
+    unawaited(_search.submit(text, languageCode: _language));
+  }
+
+  /// Une recherche récente ou suggérée remplit le champ et est lancée.
   void _pickRecent(SearchQuery query) {
     _text.text = query.text;
-    unawaited(_search.submit(query.text, languageCode: _language));
+    _submit(query.text);
   }
 
   void _announceCount(int count) {

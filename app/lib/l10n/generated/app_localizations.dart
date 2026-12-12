@@ -707,6 +707,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{No results} =1{1 result} other{{count} results}}'**
   String searchResultCount(int count);
 
+  /// Screen reader name of the row of searches suggested while typing (recent searches, then YouTube Music suggestions).
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions'**
+  String get searchSuggestionsLabel;
+
+  /// Screen reader label of a suggested search that comes from the recent searches kept on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'{query}, recent search'**
+  String searchSuggestionRecent(String query);
+
   /// Tooltip of the button that removes one recent search.
   ///
   /// In en, this message translates to:
