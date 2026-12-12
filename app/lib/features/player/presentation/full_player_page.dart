@@ -19,6 +19,7 @@ import 'package:ytmusic_client/features/player/presentation/player_shortcuts.dar
 import 'package:ytmusic_client/features/player/presentation/queue_list.dart';
 import 'package:ytmusic_client/features/player/presentation/queue_page.dart';
 import 'package:ytmusic_client/features/player/presentation/queue_panel_controller.dart';
+import 'package:ytmusic_client/features/player/presentation/track_credits.dart';
 
 /// Lecteur plein écran (US-PLAYER-03), ouvert depuis le mini-lecteur. Il le
 /// remplace : « Réduire » y ramène. La file se déplie à droite (écran large)
@@ -81,7 +82,7 @@ class _NowPlaying extends ConsumerWidget {
     final player = ref.read(playerControllerProvider.notifier);
     return FullPlayer(
       title: track.title,
-      subtitle: track.artists.join(', '),
+      credits: creditsOfTrack(context, track),
       artwork: track.artwork,
       playing: state.status == PlaybackStatus.playing,
       loading: state.status == PlaybackStatus.loading,

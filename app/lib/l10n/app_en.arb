@@ -782,5 +782,89 @@
   "settingsAudioQualityHigh": "High",
   "@settingsAudioQualityHigh": {
     "description": "Audio quality option: the best quality available."
+  },
+  "catalogPageLoading": "Loading",
+  "@catalogPageLoading": {
+    "description": "Announced while an album or artist page loads."
+  },
+  "catalogPageNotFound": "This page no longer exists on YouTube Music.",
+  "@catalogPageNotFound": {
+    "description": "Shown when the album or artist is unknown to YouTube Music, or its address is invalid."
+  },
+  "catalogPageOffline": "You're offline. This page needs a connection.",
+  "@catalogPageOffline": {
+    "description": "Shown when an album or artist page can't load without a network."
+  },
+  "catalogPageSignedOut": "Your session has ended. Sign in again to open this page.",
+  "@catalogPageSignedOut": {
+    "description": "Shown when the session was refused while opening an album or artist page."
+  },
+  "catalogPageUnexpected": "This page couldn't be opened. Try again.",
+  "@catalogPageUnexpected": {
+    "description": "Shown when an album or artist page fails for an unexpected reason."
+  },
+  "albumPlayButton": "Play",
+  "@albumPlayButton": {
+    "description": "Button that plays the whole album from its first track."
+  },
+  "albumOpenArtist": "Open {name}'s page",
+  "@albumOpenArtist": {
+    "description": "Screen reader label of an artist link on an album page.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Daft Punk"
+      }
+    }
+  },
+  "artistTopTracksTitle": "Top songs",
+  "@artistTopTracksTitle": {
+    "description": "Title of the section listing an artist's most played songs."
+  },
+  "artistAlbumsTitle": "Albums",
+  "@artistAlbumsTitle": {
+    "description": "Title of the section listing an artist's albums."
+  },
+  "artistSinglesTitle": "Singles and EPs",
+  "@artistSinglesTitle": {
+    "description": "Title of the section listing an artist's singles and EPs."
+  },
+  "trackGoToAlbum": "Go to album",
+  "@trackGoToAlbum": {
+    "description": "Menu action and screen reader action that opens the album of a track."
+  },
+  "trackGoToArtist": "Go to artist",
+  "@trackGoToArtist": {
+    "description": "Menu action and screen reader action that opens the only artist of a track."
+  },
+  "trackGoToArtistNamed": "Go to artist {name}",
+  "@trackGoToArtistNamed": {
+    "description": "Menu action and screen reader action that opens one of the artists of a track.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Daft Punk"
+      }
+    }
+  },
+  "catalogShowMore": "Show all",
+  "@catalogShowMore": {
+    "description": "Button that shows every item of a section of an artist page."
+  },
+  "catalogShowLess": "Show less",
+  "@catalogShowLess": {
+    "description": "Button that folds a section of an artist page back to its first items."
+  },
+  "artistAboutTitle": "About",
+  "@artistAboutTitle": {
+    "description": "Title of the section with the artist's description."
+  },
+  "catalogReadMore": "Read more",
+  "@catalogReadMore": {
+    "description": "Button that unfolds the whole artist description."
+  },
+  "catalogReadLess": "Read less",
+  "@catalogReadLess": {
+    "description": "Button that folds the artist description back to 4 lines."
   }
 }

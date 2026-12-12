@@ -264,6 +264,25 @@ Critères d'acceptation :
 
 - **US-LIBRARY-02** : appliqué immédiatement, même hors-ligne, puis envoyé au compte via
   l'outbox ; visible sur music.youtube.com une fois synchronisé.
+- **US-LIBRARY-05** : un album ou un artiste des résultats de recherche ouvre sa page
+  (`GET /v1/albums/{albumId}`, `GET /v1/artists/{artistId}`, sans compte, ADR 0010), dans la
+  langue de l'app. Album : pochette, titre, artistes (chacun ouvre sa page), année et titres
+  numérotés ; « Lire » lit l'album depuis le début, un titre touché le lit depuis lui ; chaque
+  titre peut être lu ensuite ou ajouté à la file. Artiste : photo ronde à gauche et nom à
+  droite, puis titres populaires (10 au plus), albums, singles et EP (50 au plus chacun) :
+  4 éléments par section, puis « Tout afficher » ; enfin « À propos », la présentation sur
+  4 lignes puis « Lire la suite », ses adresses web ouvertes dans le navigateur. Chaque
+  section est annoncée comme titre. YouTube Music ne donne pas les styles musicaux d'un
+  artiste : ils ne sont pas affichés.
+  Partout où un titre apparaît (résultats, pages, file, mini-lecteur, lecteur plein écran),
+  ses artistes et son album ouvrent leur page d'un clic sur leur nom ; le menu « ⋮ » d'un
+  titre propose « Voir l'album » et « Voir l'artiste », que les lecteurs d'écran ont aussi en
+  actions dans les lecteurs. Les 10 dernières pages ouvertes sont gardées dans l'espace du
+  compte (ADR 0017) : affichées tout de suite, redemandées après une heure et remplacées
+  seulement si elles ont changé, affichées aussi sans réseau. Sans page gardée ni réseau, un
+  message clair et « Réessayer » ; une page inconnue de YouTube Music ou une adresse invalide
+  affiche « Cette page n'existe plus sur YouTube Music. », sans nouvel essai. Les pages sont
+  réservées aux comptes connectés. Recette : [REC-LIBRARY-001 à 004](recette/library.md).
 
 ### PLAYLIST — Playlists
 

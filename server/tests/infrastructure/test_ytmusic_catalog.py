@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, cast
 
 import pytest
 import requests
@@ -8,6 +8,9 @@ from ytmusicapi.exceptions import YTMusicServerError, YTMusicUserError
 
 from tests.infrastructure import ytmusic_samples as raw
 from ytmusic_server.domain.catalog import (
+    AlbumPage,
+    ArtistPage,
+    CatalogItemNotFound,
     SearchFilter,
     SearchQuery,
     SearchResults,
@@ -21,10 +24,11 @@ _QUERY = SearchQuery("daft punk")
 
 
 class FakeClient:
-    def __init__(self, outcome: list[Any] | Exception) -> None:
+    def __init__(self, outcome: object) -> None:
         self._outcome = outcome
         self.calls: list[tuple[str, str | None, int]] = []
         self.suggested: list[str] = []
+        self.pages: list[str] = []
         self.closed = False
 
     def __enter__(self) -> "FakeClient":
@@ -41,12 +45,21 @@ class FakeClient:
         limit: int,
     ) -> list[dict[str, Any]]:
         self.calls.append((query, filter, limit))
-        if isinstance(self._outcome, Exception):
-            raise self._outcome
-        return self._outcome
+        return cast("list[dict[str, Any]]", self._answer())
 
     def get_search_suggestions(self, query: str) -> list[Any]:
         self.suggested.append(query)
+        return cast("list[Any]", self._answer())
+
+    def get_album(self, browseId: str) -> dict[str, Any]:  # noqa: N803 — nom de ytmusicapi
+        self.pages.append(browseId)
+        return cast("dict[str, Any]", self._answer())
+
+    def get_artist(self, channelId: str) -> dict[str, Any]:  # noqa: N803
+        self.pages.append(channelId)
+        return cast("dict[str, Any]", self._answer())
+
+    def _answer(self) -> object:
         if isinstance(self._outcome, Exception):
             raise self._outcome
         return self._outcome
@@ -142,3 +155,54 @@ def test_should_report_unavailable_suggestions_without_the_query(error: Exceptio
         _suggest(error)
 
     assert "daft" not in str(raised.value)
+
+
+def _catalog(outcome: object) -> tuple[YTMusicCatalog, FakeFactory]:
+    factory = FakeFactory(FakeClient(outcome))
+    return YTMusicCatalog(factory), factory
+
+
+def test_should_open_an_album_anonymously_in_the_language_of_the_app() -> None:
+    catalog, factory = _catalog(raw.ALBUM_PAGE)
+
+    album = catalog.album("MPREb_K8qWMWVqXGi", "fr")
+
+    assert isinstance(album, AlbumPage)
+    assert album.title == "Random Access Memories"
+    assert (factory.opened, factory.client.pages) == (["fr"], ["MPREb_K8qWMWVqXGi"])
+    assert factory.client.closed
+
+
+def test_should_open_an_artist() -> None:
+    catalog, factory = _catalog(raw.ARTIST_PAGE)
+
+    artist = catalog.artist("UCRr1xG_2WIDs18a6cIiCxeA", "en")
+
+    assert isinstance(artist, ArtistPage)
+    assert artist.name == "Daft Punk"
+    assert factory.client.pages == ["UCRr1xG_2WIDs18a6cIiCxeA"]
+
+
+def test_should_report_an_album_or_artist_youtube_music_does_not_know() -> None:
+    # ytmusicapi lève KeyError quand la page n'a pas de contenu.
+    catalog, _ = _catalog(KeyError("Unable to find 'contents'"))
+
+    assert catalog.album("MPREb_unknown", "fr") == CatalogItemNotFound()
+    assert catalog.artist("UC" + "a" * 22, "fr") == CatalogItemNotFound()
+
+
+@pytest.mark.parametrize("page", [{"title": ""}, ["not", "a", "page"]])
+def test_should_report_an_unreadable_page_as_unavailable(page: object) -> None:
+    catalog, _ = _catalog(page)
+
+    with pytest.raises(OAuthUnavailableError):
+        catalog.album("MPREb_K8qWMWVqXGi", "fr")
+    with pytest.raises(OAuthUnavailableError):
+        catalog.artist("UCRr1xG_2WIDs18a6cIiCxeA", "fr")
+
+
+def test_should_report_unavailable_pages() -> None:
+    catalog, _ = _catalog(requests.Timeout("slow"))
+
+    with pytest.raises(OAuthUnavailableError):
+        catalog.album("MPREb_K8qWMWVqXGi", "fr")

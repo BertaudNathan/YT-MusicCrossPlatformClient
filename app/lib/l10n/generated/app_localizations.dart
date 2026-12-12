@@ -1060,6 +1060,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'High'**
   String get settingsAudioQualityHigh;
+
+  /// Announced while an album or artist page loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get catalogPageLoading;
+
+  /// Shown when the album or artist is unknown to YouTube Music, or its address is invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This page no longer exists on YouTube Music.'**
+  String get catalogPageNotFound;
+
+  /// Shown when an album or artist page can't load without a network.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. This page needs a connection.'**
+  String get catalogPageOffline;
+
+  /// Shown when the session was refused while opening an album or artist page.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Sign in again to open this page.'**
+  String get catalogPageSignedOut;
+
+  /// Shown when an album or artist page fails for an unexpected reason.
+  ///
+  /// In en, this message translates to:
+  /// **'This page couldn\'t be opened. Try again.'**
+  String get catalogPageUnexpected;
+
+  /// Button that plays the whole album from its first track.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get albumPlayButton;
+
+  /// Screen reader label of an artist link on an album page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {name}\'s page'**
+  String albumOpenArtist(String name);
+
+  /// Title of the section listing an artist's most played songs.
+  ///
+  /// In en, this message translates to:
+  /// **'Top songs'**
+  String get artistTopTracksTitle;
+
+  /// Title of the section listing an artist's albums.
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get artistAlbumsTitle;
+
+  /// Title of the section listing an artist's singles and EPs.
+  ///
+  /// In en, this message translates to:
+  /// **'Singles and EPs'**
+  String get artistSinglesTitle;
+
+  /// Menu action and screen reader action that opens the album of a track.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to album'**
+  String get trackGoToAlbum;
+
+  /// Menu action and screen reader action that opens the only artist of a track.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to artist'**
+  String get trackGoToArtist;
+
+  /// Menu action and screen reader action that opens one of the artists of a track.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to artist {name}'**
+  String trackGoToArtistNamed(String name);
+
+  /// Button that shows every item of a section of an artist page.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get catalogShowMore;
+
+  /// Button that folds a section of an artist page back to its first items.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get catalogShowLess;
+
+  /// Title of the section with the artist's description.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get artistAboutTitle;
+
+  /// Button that unfolds the whole artist description.
+  ///
+  /// In en, this message translates to:
+  /// **'Read more'**
+  String get catalogReadMore;
+
+  /// Button that folds the artist description back to 4 lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Read less'**
+  String get catalogReadLess;
 }
 
 class _AppLocalizationsDelegate

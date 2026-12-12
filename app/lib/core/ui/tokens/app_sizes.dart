@@ -18,6 +18,12 @@ abstract final class AppSizes {
   /// Côté maximal de la pochette du lecteur plein écran.
   static const double artworkLg = 480;
 
+  /// Pochette en tête d'une page d'album.
+  static const double artworkMd = 192;
+
+  /// Photo à côté du nom, en tête d'une page d'artiste.
+  static const double artworkProfile = 128;
+
   /// Icônes des commandes principales du lecteur plein écran.
   static const double iconLg = 40;
 

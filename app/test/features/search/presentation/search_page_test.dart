@@ -107,20 +107,22 @@ void main() {
         'Digital Love',
       ]);
       expect(state.track?.title, 'Instant Crush');
-      expect(state.track?.artists, ['Daft Punk', 'Julian Casablancas']);
+      expect(state.track?.artists.map((a) => a.name), [
+        'Daft Punk',
+        'Julian Casablancas',
+      ]);
     });
 
-    testWidgets('should not play albums, artists or playlists yet', (
-      tester,
-    ) async {
+    testWidgets('should not open or play playlists yet', (tester) async {
       final page = SearchPageHarness();
       await page.pump(tester);
       await searchFor(tester, 'daft punk');
 
-      await tester.tap(find.text('Random Access Memories'));
+      await tester.tap(find.text('Best of Daft Punk'));
       await tester.pumpAndSettle();
 
       expect(page.player.resolver.asked, isEmpty);
+      expect(find.text('Best of Daft Punk'), findsOneWidget);
     });
 
     testWidgets('should describe each kind of result', (tester) async {
@@ -131,7 +133,11 @@ void main() {
 
       expect(find.text('Artist'), findsOneWidget);
       expect(
-        find.text('Song · Daft Punk, Julian Casablancas · 5:38'),
+        find.text(
+          'Song · Daft Punk, Julian Casablancas · '
+          'Random Access Memories · 5:38',
+          findRichText: true,
+        ),
         findsOneWidget,
       );
       expect(find.text('Video'), findsOneWidget);

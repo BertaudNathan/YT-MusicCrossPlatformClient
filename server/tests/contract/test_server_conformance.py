@@ -25,10 +25,14 @@ from tests.fakes import (
 from ytmusic_server.api.main import create_app
 from ytmusic_server.domain.account import AccountProfile, NoChannel, TokenRejected
 from ytmusic_server.domain.catalog import (
+    AlbumPage,
     AlbumResult,
+    AlbumTrack,
     ArtistCredit,
+    ArtistPage,
     ArtistResult,
     Artwork,
+    CatalogItemNotFound,
     PlaylistResult,
     SearchResults,
     SearchSuggestions,
@@ -85,6 +89,16 @@ def _suggestions(
     )
 
 
+def _pages(*, found: bool = True, accepted: bool | None = True) -> Callable[[], FastAPI]:
+    album = _ALBUM_PAGE if found else CatalogItemNotFound()
+    artist = _ARTIST_PAGE if found else CatalogItemNotFound()
+    return lambda: create_app(
+        catalog=FakeCatalog(album=album, artist=artist),
+        token_verifier=FakeVerifier(accepted=accepted),
+        env={},
+    )
+
+
 def _streams(
     outcome: Resolution | None = AUDIO,
     *,
@@ -111,6 +125,27 @@ _FOUND = SearchResults(
     )
 )
 _Q = {"q": "daft punk"}
+_ALBUM_PAGE = AlbumPage(
+    album_id="MPREb_K8qWMWVqXGi",
+    title="Random Access Memories",
+    artists=(_CREDIT,),
+    year=2013,
+    artwork=_ART,
+    tracks=(
+        AlbumTrack(video_id="IluRBvnYMoY", title="Give Life Back", track_number=1),
+        AlbumTrack(video_id="5NV6Rdv1a3I", title="Get Lucky", explicit=True),
+    ),
+)
+_ARTIST_PAGE = ArtistPage(
+    artist_id="UCRr1xG_2WIDs18a6cIiCxeA",
+    name="Daft Punk",
+    description="Duo.",
+    artwork=_ART,
+    top_tracks=(TrackResult(video_id="khnokW3Mw24", title="Instant Crush", type="song"),),
+    albums=(AlbumResult(album_id="MPREb_K8qWMWVqXGi", title="RAM", year=2013, artwork=_ART),),
+)
+_ALBUM = {"albumId": "MPREb_K8qWMWVqXGi"}
+_ARTIST = {"artistId": "UCRr1xG_2WIDs18a6cIiCxeA"}
 _SUGGEST = "suggestSearches"
 _SUGGESTED = SearchSuggestions.of(["daft punk", "daft punk get lucky"])
 _TRACK = {"videoId": "khnokW3Mw24"}
@@ -181,6 +216,20 @@ SCENARIOS = [
         headers=_BEARER,
         params=_Q,
     ),
+    Scenario("getAlbum", 200, _pages(), headers=_BEARER, path_params=_ALBUM),
+    Scenario("getAlbum", 401, _pages(), headers={}, path_params=_ALBUM),
+    Scenario("getAlbum", 401, _pages(accepted=False), headers=_BEARER, path_params=_ALBUM),
+    Scenario("getAlbum", 404, _pages(found=False), headers=_BEARER, path_params=_ALBUM),
+    Scenario("getAlbum", 422, _pages(), headers=_BEARER, path_params={"albumId": "nope"}),
+    Scenario("getAlbum", 502, _pages(accepted=None), headers=_BEARER, path_params=_ALBUM),
+    Scenario("getAlbum", 503, lambda: create_app(env={}), headers=_BEARER, path_params=_ALBUM),
+    Scenario("getArtist", 200, _pages(), headers=_BEARER, path_params=_ARTIST),
+    Scenario("getArtist", 401, _pages(), headers={}, path_params=_ARTIST),
+    Scenario("getArtist", 401, _pages(accepted=False), headers=_BEARER, path_params=_ARTIST),
+    Scenario("getArtist", 404, _pages(found=False), headers=_BEARER, path_params=_ARTIST),
+    Scenario("getArtist", 422, _pages(), headers=_BEARER, path_params={"artistId": "nope"}),
+    Scenario("getArtist", 502, _pages(accepted=None), headers=_BEARER, path_params=_ARTIST),
+    Scenario("getArtist", 503, lambda: create_app(env={}), headers=_BEARER, path_params=_ARTIST),
     Scenario(_STREAM, 200, _streams(), headers=_BEARER, path_params=_TRACK),
     Scenario(
         _STREAM, 206, _streams(), headers={**_BEARER, "Range": "bytes=10-"}, path_params=_TRACK

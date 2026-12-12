@@ -28,7 +28,7 @@ void main() {
 
     expect(await db.select(db.recentSearchEntries).get(), hasLength(1));
     expect(await db.lastOpenedAt(), DateTime.utc(2026, 12));
-    expect(Variable.withInt(db.schemaVersion).value, 3);
+    expect(Variable.withInt(db.schemaVersion).value, 4);
   });
 
   test('should add the kept search results to a version 2 space', () async {
@@ -63,5 +63,33 @@ void main() {
 
     expect(await db.select(db.keptSearchResultEntries).get(), hasLength(1));
     expect(await db.select(db.recentSearchEntries).get(), hasLength(1));
+  });
+
+  test('should add the kept catalog pages to a version 3 space', () async {
+    final executor = NativeDatabase.memory(
+      setup: (raw) => raw
+        ..execute(
+          'CREATE TABLE space_settings (name TEXT NOT NULL PRIMARY KEY, '
+          'value TEXT NOT NULL)',
+        )
+        ..execute('PRAGMA user_version = 3'),
+    );
+    final db = SpaceDatabase(executor);
+    addTearDown(db.close);
+
+    await db
+        .into(db.keptCatalogPageEntries)
+        .insert(
+          KeptCatalogPageEntriesCompanion.insert(
+            kind: 'album',
+            pageId: 'MPREb_x',
+            languageCode: 'fr',
+            body: '{}',
+            fetchedAt: DateTime.utc(2026, 12, 12),
+            openedAt: DateTime.utc(2026, 12, 12),
+          ),
+        );
+
+    expect(await db.select(db.keptCatalogPageEntries).get(), hasLength(1));
   });
 }

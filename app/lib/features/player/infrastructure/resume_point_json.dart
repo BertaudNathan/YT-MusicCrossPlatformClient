@@ -1,4 +1,5 @@
 import 'package:ytmusic_client/core/domain/artwork_url.dart';
+import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/features/player/domain/playback_queue.dart';
 import 'package:ytmusic_client/features/player/domain/queued_track.dart';
 import 'package:ytmusic_client/features/player/domain/resume_point.dart';
@@ -51,7 +52,8 @@ Map<String, Object?> _entryToJson(QueueEntry entry) {
     'key': entry.key,
     'id': track.id.value,
     'title': track.title,
-    'artists': track.artists,
+    'artists': [for (final artist in track.artists) _creditToJson(artist)],
+    'album': ?_creditToJson(track.album),
     'artwork': ?track.artwork?.toString(),
     'durationMs': ?track.duration?.inMilliseconds,
   };
@@ -78,7 +80,7 @@ List<QueueEntry>? _entriesOf(Object? raw) {
 QueueEntry? _entryOf(Map<String, Object?> raw) {
   final key = raw['key'];
   final title = raw['title'];
-  final artists = _textsOf(raw['artists']);
+  final artists = _creditsOf(raw['artists']);
   final duration = raw['durationMs'];
   final id = _trackIdOf(raw['id']);
   if (key is! int || title is! String || artists == null || id == null) {
@@ -89,6 +91,7 @@ QueueEntry? _entryOf(Map<String, Object?> raw) {
     id: id,
     title: title,
     artists: artists,
+    album: _creditOf(raw['album']),
     artwork: ArtworkUrl.parse(_textOf(raw['artwork']))?.uri,
     duration: duration is int ? Duration(milliseconds: duration) : null,
   );
@@ -98,10 +101,30 @@ QueueEntry? _entryOf(Map<String, Object?> raw) {
 TrackId? _trackIdOf(Object? raw) =>
     raw is String ? TrackId.create(raw).fold((id) => id, (_) => null) : null;
 
-List<String>? _textsOf(Object? raw) {
-  if (raw is! List<Object?> || raw.any((item) => item is! String)) return null;
-  return List.unmodifiable(raw.cast<String>());
+Map<String, Object?>? _creditToJson(Credit? credit) =>
+    credit == null ? null : {'name': credit.name, 'pageId': ?credit.pageId};
+
+/// Artistes relus ; les points d'avant les liens vers les pages n'ont que
+/// leurs noms.
+List<Credit>? _creditsOf(Object? raw) {
+  if (raw is! List<Object?>) return null;
+  final credits = [
+    for (final item in raw)
+      if (item is String) Credit(item) else _creditOf(item),
+  ];
+  if (credits.any((credit) => credit == null)) return null;
+  return List.unmodifiable(credits.cast<Credit>());
 }
+
+/// Identifiant de page gardé tel quel : la route qui l'ouvre le revalide.
+Credit? _creditOf(Object? raw) => switch (raw) {
+  {'name': final String name, 'pageId': final String id} => Credit(
+    name,
+    pageId: id,
+  ),
+  {'name': final String name} => Credit(name),
+  _ => null,
+};
 
 String? _textOf(Object? raw) => raw is String ? raw : null;
 

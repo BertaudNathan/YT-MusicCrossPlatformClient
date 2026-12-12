@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
-import 'package:ytmusic_client/core/domain/failure.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_search.dart';
 import 'package:ytmusic_client/features/search/domain/search_failure.dart';
 import 'package:ytmusic_client/features/search/domain/search_filter.dart';
 import 'package:ytmusic_client/features/search/domain/search_query.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
+import 'package:ytmusic_client/features/search/infrastructure/catalog_failure.dart';
 import 'package:ytmusic_client/features/search/infrastructure/search_result_mapper.dart';
 
 /// Recherche par `GET /v1/search` et suggestions par
@@ -34,7 +34,7 @@ final class HttpCatalogSearch implements CatalogSearch {
           ? const Err(SearchFailure.unexpected)
           : Success(results);
     } on DioException catch (error) {
-      return Err(_failureOf(error));
+      return Err(catalogFailureOf(error));
     }
   }
 
@@ -54,7 +54,7 @@ final class HttpCatalogSearch implements CatalogSearch {
           ? const Err(SearchFailure.unexpected)
           : Success(suggestions);
     } on DioException catch (error) {
-      return Err(_failureOf(error));
+      return Err(catalogFailureOf(error));
     }
   }
 }
@@ -69,19 +69,4 @@ List<SearchQuery>? _suggestionsFrom(Object? body) {
     ];
   }
   return null;
-}
-
-SearchFailure _failureOf(DioException error) {
-  if (error.error is Failure) return SearchFailure.signedOut;
-  return switch (error.type) {
-    DioExceptionType.connectionError ||
-    DioExceptionType.connectionTimeout ||
-    DioExceptionType.sendTimeout ||
-    DioExceptionType.receiveTimeout => SearchFailure.offline,
-    _ => switch (error.response?.statusCode) {
-      401 => SearchFailure.signedOut,
-      502 || 503 => SearchFailure.unavailable,
-      _ => SearchFailure.unexpected,
-    },
-  };
 }

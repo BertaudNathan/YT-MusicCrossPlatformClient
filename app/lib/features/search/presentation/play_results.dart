@@ -27,6 +27,7 @@ QueuedTrack? queuedTrackOf(TrackResult result) =>
         id: id,
         title: result.title,
         artists: result.artists,
+        album: result.album,
         artwork: result.artwork?.uri,
         duration: result.duration,
       ),

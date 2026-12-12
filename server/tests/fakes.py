@@ -4,6 +4,9 @@ from collections.abc import Iterator
 
 from ytmusic_server.domain.account import AccountLookup, TokenAccepted, TokenCheck, TokenRejected
 from ytmusic_server.domain.catalog import (
+    AlbumPage,
+    ArtistPage,
+    CatalogItemNotFound,
     SearchFilter,
     SearchQuery,
     SearchResults,
@@ -89,16 +92,21 @@ class FakeVersionProvider:
 
 
 class FakeCatalog:
-    """Catalogue factice : renvoie `outcome` et `suggestions`, ou lève s'ils valent None."""
+    """Catalogue factice : renvoie ce qui lui est donné, ou lève pour ce qui vaut None."""
 
     def __init__(
         self,
         outcome: SearchResults | None = None,
         *,
         suggestions: SearchSuggestions | None = None,
+        album: AlbumPage | CatalogItemNotFound | None = None,
+        artist: ArtistPage | CatalogItemNotFound | None = None,
     ) -> None:
         self._outcome = outcome
         self._suggestions = suggestions
+        self._album = album
+        self._artist = artist
+        self.opened: list[tuple[str, str, str]] = []
         self.searches: list[tuple[str, SearchFilter, str]] = []
         self.suggested: list[tuple[str, str]] = []
 
@@ -115,6 +123,18 @@ class FakeCatalog:
         if self._suggestions is None:
             raise OAuthUnavailableError("YouTube Music unreachable")
         return self._suggestions
+
+    def album(self, album_id: str, language: str) -> AlbumPage | CatalogItemNotFound:
+        self.opened.append(("album", album_id, language))
+        if self._album is None:
+            raise OAuthUnavailableError("YouTube Music unreachable")
+        return self._album
+
+    def artist(self, artist_id: str, language: str) -> ArtistPage | CatalogItemNotFound:
+        self.opened.append(("artist", artist_id, language))
+        if self._artist is None:
+            raise OAuthUnavailableError("YouTube Music unreachable")
+        return self._artist
 
 
 class FakeVerifier:

@@ -845,6 +845,425 @@ class KeptSearchResultEntriesCompanion
   }
 }
 
+class $KeptCatalogPageEntriesTable extends KeptCatalogPageEntries
+    with TableInfo<$KeptCatalogPageEntriesTable, KeptCatalogPageRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $KeptCatalogPageEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pageIdMeta = const VerificationMeta('pageId');
+  @override
+  late final GeneratedColumn<String> pageId = GeneratedColumn<String>(
+    'page_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _languageCodeMeta = const VerificationMeta(
+    'languageCode',
+  );
+  @override
+  late final GeneratedColumn<String> languageCode = GeneratedColumn<String>(
+    'language_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fetchedAtMeta = const VerificationMeta(
+    'fetchedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> fetchedAt = GeneratedColumn<DateTime>(
+    'fetched_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _openedAtMeta = const VerificationMeta(
+    'openedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> openedAt = GeneratedColumn<DateTime>(
+    'opened_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    kind,
+    pageId,
+    languageCode,
+    body,
+    fetchedAt,
+    openedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'kept_catalog_pages';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<KeptCatalogPageRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('page_id')) {
+      context.handle(
+        _pageIdMeta,
+        pageId.isAcceptableOrUnknown(data['page_id']!, _pageIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pageIdMeta);
+    }
+    if (data.containsKey('language_code')) {
+      context.handle(
+        _languageCodeMeta,
+        languageCode.isAcceptableOrUnknown(
+          data['language_code']!,
+          _languageCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_languageCodeMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('fetched_at')) {
+      context.handle(
+        _fetchedAtMeta,
+        fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fetchedAtMeta);
+    }
+    if (data.containsKey('opened_at')) {
+      context.handle(
+        _openedAtMeta,
+        openedAt.isAcceptableOrUnknown(data['opened_at']!, _openedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_openedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {kind, pageId, languageCode};
+  @override
+  KeptCatalogPageRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return KeptCatalogPageRow(
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      pageId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}page_id'],
+      )!,
+      languageCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}language_code'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      fetchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fetched_at'],
+      )!,
+      openedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}opened_at'],
+      )!,
+    );
+  }
+
+  @override
+  $KeptCatalogPageEntriesTable createAlias(String alias) {
+    return $KeptCatalogPageEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class KeptCatalogPageRow extends DataClass
+    implements Insertable<KeptCatalogPageRow> {
+  /// `album`, `artist` ou `playlist`.
+  final String kind;
+  final String pageId;
+  final String languageCode;
+
+  /// Corps de la page, en JSON.
+  final String body;
+  final DateTime fetchedAt;
+  final DateTime openedAt;
+  const KeptCatalogPageRow({
+    required this.kind,
+    required this.pageId,
+    required this.languageCode,
+    required this.body,
+    required this.fetchedAt,
+    required this.openedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['kind'] = Variable<String>(kind);
+    map['page_id'] = Variable<String>(pageId);
+    map['language_code'] = Variable<String>(languageCode);
+    map['body'] = Variable<String>(body);
+    map['fetched_at'] = Variable<DateTime>(fetchedAt);
+    map['opened_at'] = Variable<DateTime>(openedAt);
+    return map;
+  }
+
+  KeptCatalogPageEntriesCompanion toCompanion(bool nullToAbsent) {
+    return KeptCatalogPageEntriesCompanion(
+      kind: Value(kind),
+      pageId: Value(pageId),
+      languageCode: Value(languageCode),
+      body: Value(body),
+      fetchedAt: Value(fetchedAt),
+      openedAt: Value(openedAt),
+    );
+  }
+
+  factory KeptCatalogPageRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return KeptCatalogPageRow(
+      kind: serializer.fromJson<String>(json['kind']),
+      pageId: serializer.fromJson<String>(json['pageId']),
+      languageCode: serializer.fromJson<String>(json['languageCode']),
+      body: serializer.fromJson<String>(json['body']),
+      fetchedAt: serializer.fromJson<DateTime>(json['fetchedAt']),
+      openedAt: serializer.fromJson<DateTime>(json['openedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'kind': serializer.toJson<String>(kind),
+      'pageId': serializer.toJson<String>(pageId),
+      'languageCode': serializer.toJson<String>(languageCode),
+      'body': serializer.toJson<String>(body),
+      'fetchedAt': serializer.toJson<DateTime>(fetchedAt),
+      'openedAt': serializer.toJson<DateTime>(openedAt),
+    };
+  }
+
+  KeptCatalogPageRow copyWith({
+    String? kind,
+    String? pageId,
+    String? languageCode,
+    String? body,
+    DateTime? fetchedAt,
+    DateTime? openedAt,
+  }) => KeptCatalogPageRow(
+    kind: kind ?? this.kind,
+    pageId: pageId ?? this.pageId,
+    languageCode: languageCode ?? this.languageCode,
+    body: body ?? this.body,
+    fetchedAt: fetchedAt ?? this.fetchedAt,
+    openedAt: openedAt ?? this.openedAt,
+  );
+  KeptCatalogPageRow copyWithCompanion(KeptCatalogPageEntriesCompanion data) {
+    return KeptCatalogPageRow(
+      kind: data.kind.present ? data.kind.value : this.kind,
+      pageId: data.pageId.present ? data.pageId.value : this.pageId,
+      languageCode: data.languageCode.present
+          ? data.languageCode.value
+          : this.languageCode,
+      body: data.body.present ? data.body.value : this.body,
+      fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+      openedAt: data.openedAt.present ? data.openedAt.value : this.openedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KeptCatalogPageRow(')
+          ..write('kind: $kind, ')
+          ..write('pageId: $pageId, ')
+          ..write('languageCode: $languageCode, ')
+          ..write('body: $body, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('openedAt: $openedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(kind, pageId, languageCode, body, fetchedAt, openedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is KeptCatalogPageRow &&
+          other.kind == this.kind &&
+          other.pageId == this.pageId &&
+          other.languageCode == this.languageCode &&
+          other.body == this.body &&
+          other.fetchedAt == this.fetchedAt &&
+          other.openedAt == this.openedAt);
+}
+
+class KeptCatalogPageEntriesCompanion
+    extends UpdateCompanion<KeptCatalogPageRow> {
+  final Value<String> kind;
+  final Value<String> pageId;
+  final Value<String> languageCode;
+  final Value<String> body;
+  final Value<DateTime> fetchedAt;
+  final Value<DateTime> openedAt;
+  final Value<int> rowid;
+  const KeptCatalogPageEntriesCompanion({
+    this.kind = const Value.absent(),
+    this.pageId = const Value.absent(),
+    this.languageCode = const Value.absent(),
+    this.body = const Value.absent(),
+    this.fetchedAt = const Value.absent(),
+    this.openedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  KeptCatalogPageEntriesCompanion.insert({
+    required String kind,
+    required String pageId,
+    required String languageCode,
+    required String body,
+    required DateTime fetchedAt,
+    required DateTime openedAt,
+    this.rowid = const Value.absent(),
+  }) : kind = Value(kind),
+       pageId = Value(pageId),
+       languageCode = Value(languageCode),
+       body = Value(body),
+       fetchedAt = Value(fetchedAt),
+       openedAt = Value(openedAt);
+  static Insertable<KeptCatalogPageRow> custom({
+    Expression<String>? kind,
+    Expression<String>? pageId,
+    Expression<String>? languageCode,
+    Expression<String>? body,
+    Expression<DateTime>? fetchedAt,
+    Expression<DateTime>? openedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (kind != null) 'kind': kind,
+      if (pageId != null) 'page_id': pageId,
+      if (languageCode != null) 'language_code': languageCode,
+      if (body != null) 'body': body,
+      if (fetchedAt != null) 'fetched_at': fetchedAt,
+      if (openedAt != null) 'opened_at': openedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  KeptCatalogPageEntriesCompanion copyWith({
+    Value<String>? kind,
+    Value<String>? pageId,
+    Value<String>? languageCode,
+    Value<String>? body,
+    Value<DateTime>? fetchedAt,
+    Value<DateTime>? openedAt,
+    Value<int>? rowid,
+  }) {
+    return KeptCatalogPageEntriesCompanion(
+      kind: kind ?? this.kind,
+      pageId: pageId ?? this.pageId,
+      languageCode: languageCode ?? this.languageCode,
+      body: body ?? this.body,
+      fetchedAt: fetchedAt ?? this.fetchedAt,
+      openedAt: openedAt ?? this.openedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (pageId.present) {
+      map['page_id'] = Variable<String>(pageId.value);
+    }
+    if (languageCode.present) {
+      map['language_code'] = Variable<String>(languageCode.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (fetchedAt.present) {
+      map['fetched_at'] = Variable<DateTime>(fetchedAt.value);
+    }
+    if (openedAt.present) {
+      map['opened_at'] = Variable<DateTime>(openedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KeptCatalogPageEntriesCompanion(')
+          ..write('kind: $kind, ')
+          ..write('pageId: $pageId, ')
+          ..write('languageCode: $languageCode, ')
+          ..write('body: $body, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('openedAt: $openedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SpaceDatabase extends GeneratedDatabase {
   _$SpaceDatabase(QueryExecutor e) : super(e);
   $SpaceDatabaseManager get managers => $SpaceDatabaseManager(this);
@@ -853,6 +1272,8 @@ abstract class _$SpaceDatabase extends GeneratedDatabase {
       $RecentSearchEntriesTable(this);
   late final $KeptSearchResultEntriesTable keptSearchResultEntries =
       $KeptSearchResultEntriesTable(this);
+  late final $KeptCatalogPageEntriesTable keptCatalogPageEntries =
+      $KeptCatalogPageEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -861,6 +1282,7 @@ abstract class _$SpaceDatabase extends GeneratedDatabase {
     spaceSettings,
     recentSearchEntries,
     keptSearchResultEntries,
+    keptCatalogPageEntries,
   ];
 }
 
@@ -1431,6 +1853,257 @@ typedef $$KeptSearchResultEntriesTableProcessedTableManager =
       KeptSearchResultRow,
       PrefetchHooks Function()
     >;
+typedef $$KeptCatalogPageEntriesTableCreateCompanionBuilder =
+    KeptCatalogPageEntriesCompanion Function({
+      required String kind,
+      required String pageId,
+      required String languageCode,
+      required String body,
+      required DateTime fetchedAt,
+      required DateTime openedAt,
+      Value<int> rowid,
+    });
+typedef $$KeptCatalogPageEntriesTableUpdateCompanionBuilder =
+    KeptCatalogPageEntriesCompanion Function({
+      Value<String> kind,
+      Value<String> pageId,
+      Value<String> languageCode,
+      Value<String> body,
+      Value<DateTime> fetchedAt,
+      Value<DateTime> openedAt,
+      Value<int> rowid,
+    });
+
+class $$KeptCatalogPageEntriesTableFilterComposer
+    extends Composer<_$SpaceDatabase, $KeptCatalogPageEntriesTable> {
+  $$KeptCatalogPageEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pageId => $composableBuilder(
+    column: $table.pageId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get openedAt => $composableBuilder(
+    column: $table.openedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$KeptCatalogPageEntriesTableOrderingComposer
+    extends Composer<_$SpaceDatabase, $KeptCatalogPageEntriesTable> {
+  $$KeptCatalogPageEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pageId => $composableBuilder(
+    column: $table.pageId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get openedAt => $composableBuilder(
+    column: $table.openedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$KeptCatalogPageEntriesTableAnnotationComposer
+    extends Composer<_$SpaceDatabase, $KeptCatalogPageEntriesTable> {
+  $$KeptCatalogPageEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get pageId =>
+      $composableBuilder(column: $table.pageId, builder: (column) => column);
+
+  GeneratedColumn<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fetchedAt =>
+      $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get openedAt =>
+      $composableBuilder(column: $table.openedAt, builder: (column) => column);
+}
+
+class $$KeptCatalogPageEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$SpaceDatabase,
+          $KeptCatalogPageEntriesTable,
+          KeptCatalogPageRow,
+          $$KeptCatalogPageEntriesTableFilterComposer,
+          $$KeptCatalogPageEntriesTableOrderingComposer,
+          $$KeptCatalogPageEntriesTableAnnotationComposer,
+          $$KeptCatalogPageEntriesTableCreateCompanionBuilder,
+          $$KeptCatalogPageEntriesTableUpdateCompanionBuilder,
+          (
+            KeptCatalogPageRow,
+            BaseReferences<
+              _$SpaceDatabase,
+              $KeptCatalogPageEntriesTable,
+              KeptCatalogPageRow
+            >,
+          ),
+          KeptCatalogPageRow,
+          PrefetchHooks Function()
+        > {
+  $$KeptCatalogPageEntriesTableTableManager(
+    _$SpaceDatabase db,
+    $KeptCatalogPageEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$KeptCatalogPageEntriesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$KeptCatalogPageEntriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$KeptCatalogPageEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> kind = const Value.absent(),
+                Value<String> pageId = const Value.absent(),
+                Value<String> languageCode = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<DateTime> fetchedAt = const Value.absent(),
+                Value<DateTime> openedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => KeptCatalogPageEntriesCompanion(
+                kind: kind,
+                pageId: pageId,
+                languageCode: languageCode,
+                body: body,
+                fetchedAt: fetchedAt,
+                openedAt: openedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String kind,
+                required String pageId,
+                required String languageCode,
+                required String body,
+                required DateTime fetchedAt,
+                required DateTime openedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => KeptCatalogPageEntriesCompanion.insert(
+                kind: kind,
+                pageId: pageId,
+                languageCode: languageCode,
+                body: body,
+                fetchedAt: fetchedAt,
+                openedAt: openedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$KeptCatalogPageEntriesTable, KeptCatalogPageRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$SpaceDatabase,
+                    $KeptCatalogPageEntriesTable,
+                    KeptCatalogPageRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$KeptCatalogPageEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SpaceDatabase,
+      $KeptCatalogPageEntriesTable,
+      KeptCatalogPageRow,
+      $$KeptCatalogPageEntriesTableFilterComposer,
+      $$KeptCatalogPageEntriesTableOrderingComposer,
+      $$KeptCatalogPageEntriesTableAnnotationComposer,
+      $$KeptCatalogPageEntriesTableCreateCompanionBuilder,
+      $$KeptCatalogPageEntriesTableUpdateCompanionBuilder,
+      (
+        KeptCatalogPageRow,
+        BaseReferences<
+          _$SpaceDatabase,
+          $KeptCatalogPageEntriesTable,
+          KeptCatalogPageRow
+        >,
+      ),
+      KeptCatalogPageRow,
+      PrefetchHooks Function()
+    >;
 
 class $SpaceDatabaseManager {
   final _$SpaceDatabase _db;
@@ -1443,5 +2116,10 @@ class $SpaceDatabaseManager {
       $$KeptSearchResultEntriesTableTableManager(
         _db,
         _db.keptSearchResultEntries,
+      );
+  $$KeptCatalogPageEntriesTableTableManager get keptCatalogPageEntries =>
+      $$KeptCatalogPageEntriesTableTableManager(
+        _db,
+        _db.keptCatalogPageEntries,
       );
 }

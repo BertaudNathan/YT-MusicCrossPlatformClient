@@ -1,0 +1,113 @@
+# Cahier de recette — Bibliothèque et pages du catalogue
+
+Scénarios de US-LIBRARY-05 ([cahier des charges](../cahier-des-charges.md)). Format :
+[tests.md](../conventions/tests.md).
+
+## REC-LIBRARY-001 — Explorer un album puis son artiste
+
+Priorité : haute | Plateformes : toutes | Test auto : app/test/features/search/presentation/album_page_test.dart, app/test/features/search/presentation/artist_page_test.dart, app/test/core/routing/catalog_page_route_test.dart, server/tests/api/test_page_routes.py
+
+Préconditions : utilisateur connecté, réseau disponible, lecteur d'écran actif pour l'étape 5.
+
+Étapes :
+
+1. Rechercher « random access memories » et toucher l'album « Random Access Memories ».
+2. Toucher « Lire ».
+3. Toucher « Get Lucky ».
+4. Toucher « Daft Punk » sous le titre de l'album.
+5. Avec le lecteur d'écran, parcourir la page de l'artiste.
+6. Toucher un album de la section « Albums ».
+
+Résultat attendu :
+
+- Étape 1 : la page de l'album s'ouvre : pochette nette, titre, « Daft Punk », année, puis
+  les titres numérotés dans l'ordre de l'album.
+- Étape 2 : le premier titre se lance ; la file contient tous les titres de l'album.
+- Étape 3 : « Get Lucky » se lance ; les titres suivants de l'album suivent dans la file.
+- Étape 4 : la page de l'artiste s'ouvre : photo ronde à gauche, nom à droite, puis « Titres
+  populaires », « Albums » et « Singles et EP » (4 éléments chacun, puis « Tout afficher »),
+  et enfin « À propos » : la présentation sur 4 lignes, puis « Lire la suite ».
+- Étape 5 : le nom de l'artiste et chaque section sont annoncés comme titres ; le lien vers
+  l'artiste de l'album était annoncé « Ouvrir la page de Daft Punk ».
+- Étape 6 : la page de cet album s'ouvre ; le retour ramène à l'artiste, puis à l'album, puis
+  à la recherche.
+
+Critères d'accessibilité : cibles ≥ 48 dp, contraste ≥ 4,5:1 en clair et en sombre ; chaque
+titre, album et lien s'atteint au clavier (Tab) et s'ouvre avec Entrée ou Espace ; le menu
+d'un titre propose « Lire ensuite » et « Ajouter à la file ».
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-002 — Page d'album sans réseau ou introuvable
+
+Priorité : moyenne | Plateformes : toutes | Test auto : app/test/features/search/presentation/album_page_test.dart, app/test/features/search/infrastructure/http_catalog_pages_test.dart, server/tests/infrastructure/test_ytmusic_catalog.py
+
+Préconditions : utilisateur connecté, une recherche « daft punk » affichée.
+
+Étapes :
+
+1. Passer en mode avion et toucher un album des résultats jamais ouvert.
+2. Réactiver le réseau et toucher « Réessayer ».
+3. Ouvrir une adresse d'album invalide (web : `/albums/inconnu`).
+
+Résultat attendu :
+
+- Étape 1 : pas de plantage ni d'attente sans fin : « Vous êtes hors connexion. Cette page
+  nécessite une connexion. » et un bouton « Réessayer ».
+- Étape 2 : la page de l'album s'affiche.
+- Étape 3 : « Cette page n'existe plus sur YouTube Music. », sans « Réessayer ».
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-003 — Ouvrir l'album et l'artiste d'un titre
+
+Priorité : haute | Plateformes : toutes | Test auto : app/test/core/ui/components/credits_text_test.dart, app/test/core/routing/catalog_page_route_test.dart, app/test/features/search/presentation/album_page_test.dart, app/test/core/ui/components/mini_player_test.dart
+
+Préconditions : utilisateur connecté, réseau disponible, lecteur d'écran actif pour l'étape 5.
+
+Étapes :
+
+1. Rechercher « get lucky » ; dans la ligne du titre, cliquer sur « Random Access Memories ».
+2. Revenir, ouvrir le menu « ⋮ » du titre et choisir « Voir l'artiste ».
+3. Lancer le titre ; dans le mini-lecteur, cliquer sur « Daft Punk ».
+4. Ouvrir le lecteur plein écran et cliquer sur le nom de l'album.
+5. Avec le lecteur d'écran, sur le mini-lecteur, ouvrir la liste des actions.
+6. Dans la file d'attente, ouvrir le menu « ⋮ » d'un titre.
+
+Résultat attendu :
+
+- Étape 1 : la page de l'album s'ouvre ; le titre ne s'est pas lancé.
+- Étape 2 : la page de l'artiste s'ouvre.
+- Étape 3 : le mini-lecteur affiche « Daft Punk · Random Access Memories » ; la page de
+  l'artiste s'ouvre.
+- Étape 4 : la page de l'album s'ouvre.
+- Étape 5 : « Voir l'artiste » et « Voir l'album » sont proposées et ouvrent leur page.
+- Étape 6 : le menu propose « Voir l'album » et « Voir l'artiste » après les actions de la
+  file.
+
+Critères d'accessibilité : à la souris, le nom survolé est souligné et le pointeur devient une
+main ; chaque lien a son équivalent dans le menu ou dans les actions du lecteur d'écran.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-004 — Pages déjà vues : instantanées, même sans réseau
+
+Priorité : moyenne | Plateformes : toutes | Test auto : app/test/features/search/infrastructure/http_catalog_pages_test.dart, app/test/features/search/infrastructure/kept_catalog_pages_test.dart
+
+Préconditions : utilisateur connecté, réseau disponible.
+
+Étapes :
+
+1. Ouvrir la page d'un album, revenir, puis la rouvrir.
+2. Fermer l'app, passer en mode avion, relancer l'app et rouvrir le même album depuis les
+   recherches récentes.
+3. Ouvrir 11 pages album ou artiste différentes, puis, en mode avion, rouvrir la première.
+
+Résultat attendu :
+
+- Étape 1 : la page s'affiche aussitôt, sans indicateur de chargement.
+- Étape 2 : la page s'affiche, sans message d'erreur.
+- Étape 3 : « Vous êtes hors connexion. Cette page nécessite une connexion. » : seules les
+  10 dernières pages sont gardées.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur

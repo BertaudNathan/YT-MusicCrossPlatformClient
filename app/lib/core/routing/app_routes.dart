@@ -24,6 +24,18 @@ abstract final class AppRoutes {
   /// Réglages d'affichage (US-SETTINGS-01 à 03).
   static const settings = '/settings';
 
+  /// Page d'un album (US-LIBRARY-05) ; l'identifiant est validé par la page.
+  static const album = '/albums/:albumId';
+
+  /// Page d'un artiste (US-LIBRARY-05) ; l'identifiant est validé par la page.
+  static const artist = '/artists/:artistId';
+
+  /// Chemin de la page de l'album [id].
+  static String albumOf(String id) => '/albums/${Uri.encodeComponent(id)}';
+
+  /// Chemin de la page de l'artiste [id].
+  static String artistOf(String id) => '/artists/${Uri.encodeComponent(id)}';
+
   /// Politique de confidentialité (US-PRIVACY-06).
   static const privacyPolicy = '/legal/privacy';
 

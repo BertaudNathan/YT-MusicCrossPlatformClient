@@ -16,6 +16,7 @@ import 'package:ytmusic_client/features/legal/presentation/legal_page.dart';
 import 'package:ytmusic_client/features/player/presentation/full_player_page.dart';
 import 'package:ytmusic_client/features/player/presentation/player_shell.dart';
 import 'package:ytmusic_client/features/player/presentation/queue_page.dart';
+import 'package:ytmusic_client/features/search/presentation/catalog_page_routes.dart';
 import 'package:ytmusic_client/features/search/presentation/search_page.dart';
 import 'package:ytmusic_client/features/settings/presentation/settings_page.dart';
 
@@ -100,6 +101,7 @@ ShellRoute _accountShell(
       path: AppRoutes.settings,
       builder: (context, state) => const SettingsPage(),
     ),
+    ...catalogPageRoutes,
   ],
 );
 

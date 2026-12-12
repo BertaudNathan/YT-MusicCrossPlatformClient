@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 import 'package:ytmusic_client/core/domain/artwork_url.dart';
+import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_id.dart';
 
 /// Un résultat de recherche dans le catalogue (US-SEARCH-01). Les libellés
@@ -25,7 +26,7 @@ final class TrackResult extends SearchResult {
     required super.title,
     required this.isVideo,
     this.artists = const [],
-    this.albumTitle,
+    this.album,
     this.duration,
     this.explicit = false,
     super.artwork,
@@ -33,9 +34,11 @@ final class TrackResult extends SearchResult {
 
   final bool isVideo;
 
-  /// Noms des artistes crédités, dans l'ordre.
-  final List<String> artists;
-  final String? albumTitle;
+  /// Artistes crédités, dans l'ordre.
+  final List<Credit> artists;
+
+  /// Album du titre, s'il est connu.
+  final Credit? album;
   final Duration? duration;
   final bool explicit;
 }

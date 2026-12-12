@@ -10,6 +10,7 @@ import 'package:ytmusic_client/features/player/domain/playback_failure.dart';
 import 'package:ytmusic_client/features/player/presentation/playback_mode_buttons.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
+import 'package:ytmusic_client/features/player/presentation/track_credits.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
 /// Mini-lecteur du compte connecté, sous les pages (US-PLAYER-01). Annonce
@@ -36,7 +37,7 @@ class PlayerBar extends ConsumerWidget {
       top: false,
       child: MiniPlayer(
         title: track.title,
-        subtitle: track.artists.join(', '),
+        credits: creditsOfTrack(context, track),
         artwork: track.artwork,
         playing: state.status == PlaybackStatus.playing,
         loading: state.status == PlaybackStatus.loading,

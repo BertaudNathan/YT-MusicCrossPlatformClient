@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
+import 'package:ytmusic_client/core/ui/components/credits_text.dart';
 import 'package:ytmusic_client/core/ui/components/full_player.dart';
 import 'package:ytmusic_client/core/ui/components/playback_controls.dart';
 import 'package:ytmusic_client/core/ui/components/seek_bar.dart';
@@ -9,9 +10,28 @@ import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
 
 import 'component_harness.dart';
 
+/// Artistes et album, l'album et le premier artiste avec leur page.
+List<List<CreditLink>> _credits(void Function(String)? on) => [
+  [
+    CreditLink(
+      'Daft Punk',
+      onOpen: () => on?.call('artist'),
+      openLabel: 'Go to artist Daft Punk',
+    ),
+    const CreditLink('Julian Casablancas'),
+  ],
+  [
+    CreditLink(
+      'Random Access Memories',
+      onOpen: () => on?.call('album'),
+      openLabel: 'Go to album',
+    ),
+  ],
+];
+
 FullPlayer _player({void Function(String)? on}) => FullPlayer(
   title: 'Instant Crush',
-  subtitle: 'Daft Punk, Julian Casablancas',
+  credits: _credits(on),
   artwork: null,
   playing: true,
   loading: false,
@@ -64,7 +84,22 @@ void main() {
     await _pumpAt(tester, phone);
 
     expect(find.text('Instant Crush'), findsOneWidget);
-    expect(find.text('Daft Punk, Julian Casablancas'), findsOneWidget);
+    expect(
+      find.text(
+        'Daft Punk, Julian Casablancas · Random Access Memories',
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('should open the album from its name', (tester) async {
+    final calls = <String>[];
+    await pumpComponent(tester, _player(on: calls.add));
+
+    await tester.tapOnText(find.textRange.ofSubstring('Random Access'));
+
+    expect(calls, ['album']);
     expect(find.byType(PlaybackControls), findsOneWidget);
     expect(find.byType(SeekBar), findsOneWidget);
   });
