@@ -1,0 +1,51 @@
+{
+  "artistId": "UCRr1xG_2WIDs18a6cIiCxeA",
+  "name": "Daft Punk",
+  "description": "Duo français de musique électronique.",
+  "artwork": "https://yt3.googleusercontent.com/N55arCGj=w1080-h1080-l90-rj",
+  "topTracks": [
+    {
+      "kind": "track",
+      "type": "song",
+      "videoId": "khnokW3Mw24",
+      "title": "Instant Crush",
+      "artists": [
+        {
+          "name": "Daft Punk",
+          "artistId": "UCRr1xG_2WIDs18a6cIiCxeA"
+        }
+      ],
+      "albumTitle": "Random Access Memories",
+      "durationSeconds": null,
+      "explicit": false,
+      "artwork": "https://yt3.googleusercontent.com/N55arCGj=w1080-h1080-l90-rj"
+    }
+  ],
+  "albums": [
+    {
+      "kind": "album",
+      "albumId": "MPREb_K8qWMWVqXGi",
+      "title": "Random Access Memories",
+      "artists": [
+        {
+          "name": "Daft Punk",
+          "artistId": "UCRr1xG_2WIDs18a6cIiCxeA"
+        }
+      ],
+      "year": 2013,
+      "explicit": false,
+      "artwork": "https://yt3.googleusercontent.com/N55arCGj=w1080-h1080-l90-rj"
+    }
+  ],
+  "singles": [
+    {
+      "kind": "album",
+      "albumId": "MPREb_X1DQ1j0PPrX",
+      "title": "GLBTM",
+      "artists": [],
+      "year": 2023,
+      "explicit": false,
+      "artwork": null
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
+import 'package:ytmusic_client/core/ui/components/credits_text.dart';
 import 'package:ytmusic_client/core/ui/components/playback_controls.dart';
 import 'package:ytmusic_client/core/ui/components/seek_bar.dart';
 import 'package:ytmusic_client/core/ui/components/track_text.dart';
@@ -13,7 +14,7 @@ import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 class FullPlayer extends StatelessWidget {
   const new({
     required this.title,
-    required this.subtitle,
+    required this.credits,
     required this.artwork,
     required this.playing,
     required this.loading,
@@ -29,7 +30,9 @@ class FullPlayer extends StatelessWidget {
   });
 
   final String title;
-  final String subtitle;
+
+  /// Artistes et album, liés à leur page.
+  final List<List<CreditLink>> credits;
   final Uri? artwork;
   final bool playing;
   final bool loading;
@@ -63,7 +66,10 @@ class FullPlayer extends StatelessWidget {
                 placeholder: Icons.music_note,
                 size: _artworkSide(constraints),
               ),
-              TrackText(title: title, subtitle: subtitle, large: true),
+              Semantics(
+                customSemanticsActions: creditSemanticsActions(credits),
+                child: TrackText(title: title, credits: credits, large: true),
+              ),
               SeekBar(position: position, duration: duration, onSeek: onSeek),
               _controls(),
             ],

@@ -1,0 +1,44 @@
+{
+  "albumId": "MPREb_K8qWMWVqXGi",
+  "title": "Random Access Memories",
+  "artists": [
+    {
+      "name": "Daft Punk",
+      "artistId": "UCRr1xG_2WIDs18a6cIiCxeA"
+    }
+  ],
+  "year": 2013,
+  "explicit": false,
+  "artwork": "https://yt3.googleusercontent.com/N55arCGj=w1080-h1080-l90-rj",
+  "tracks": [
+    {
+      "videoId": "IluRBvnYMoY",
+      "title": "Give Life Back to Music",
+      "artists": [
+        {
+          "name": "Daft Punk",
+          "artistId": "UCRr1xG_2WIDs18a6cIiCxeA"
+        }
+      ],
+      "trackNumber": 1,
+      "durationSeconds": 276,
+      "explicit": false
+    },
+    {
+      "videoId": "bad id",
+      "title": "Broken",
+      "artists": [],
+      "trackNumber": 2,
+      "durationSeconds": 1,
+      "explicit": false
+    },
+    {
+      "videoId": "5NV6Rdv1a3I",
+      "title": "Get Lucky",
+      "artists": [],
+      "trackNumber": null,
+      "durationSeconds": 369,
+      "explicit": true
+    }
+  ]
+}

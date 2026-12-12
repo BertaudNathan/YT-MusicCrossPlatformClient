@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_id.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_search.dart';
@@ -26,8 +27,11 @@ final sampleResults = <SearchResult>[
     id: idOf(CatalogKind.track, 'khnokW3Mw24'),
     title: 'Instant Crush',
     isVideo: false,
-    artists: const ['Daft Punk', 'Julian Casablancas'],
-    albumTitle: 'Random Access Memories',
+    artists: const [
+      Credit('Daft Punk', pageId: 'UCRr1xG_2WIDs18a6cIiCxeA'),
+      Credit('Julian Casablancas'),
+    ],
+    album: const Credit('Random Access Memories', pageId: 'MPREb_K8qWMWVqXGi'),
     duration: const Duration(minutes: 5, seconds: 38),
   ),
   TrackResult(

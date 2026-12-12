@@ -1,17 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
+import 'package:ytmusic_client/features/search/presentation/catalog_page_routes.dart';
 import 'package:ytmusic_client/features/search/presentation/search_result_tile.dart';
-
-/// Ce qu'on peut faire d'un titre ou d'un clip des résultats.
-typedef TrackResultActions = ({
-  ValueChanged<TrackResult> play,
-  ValueChanged<TrackResult> playNext,
-  ValueChanged<TrackResult> addToQueue,
-});
+import 'package:ytmusic_client/features/search/presentation/track_actions.dart';
 
 /// Résultats d'une recherche, précédés de leur nombre (titre de la liste,
 /// annoncé par la page au lecteur d'écran).
@@ -43,26 +37,9 @@ class SearchResultsView extends StatelessWidget {
 
   SearchResultTile _tileOf(BuildContext context, SearchResult result) =>
       switch (result) {
-        TrackResult() => SearchResultTile(
-          result: result,
-          onTap: () => actions.play(result),
-          actions: _menuOf(context, result),
-        ),
-        _ => SearchResultTile(result: result),
+        TrackResult() => trackTileOf(context, actions, result),
+        _ => SearchResultTile(result: result, onTap: openerOf(context, result)),
       };
-
-  List<MenuAction> _menuOf(BuildContext context, TrackResult result) => [
-    MenuAction(
-      label: context.l10n.trackPlayNext,
-      icon: Icons.playlist_play,
-      onSelected: () => actions.playNext(result),
-    ),
-    MenuAction(
-      label: context.l10n.trackAddToQueue,
-      icon: Icons.queue_music,
-      onSelected: () => actions.addToQueue(result),
-    ),
-  ];
 }
 
 class _ResultCount extends StatelessWidget {

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
+import 'package:ytmusic_client/core/ui/components/credits_text.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
 import 'package:ytmusic_client/features/search/presentation/search_result_details.dart';
@@ -13,6 +14,8 @@ class SearchResultTile extends StatelessWidget {
     required this.result,
     this.onTap,
     this.actions = const [],
+    this.leading,
+    this.showAlbum = true,
     super.key,
   });
 
@@ -23,6 +26,12 @@ class SearchResultTile extends StatelessWidget {
 
   /// Vide : pas de menu.
   final List<MenuAction> actions;
+
+  /// Remplace la pochette (numéro d'un titre dans son album).
+  final Widget? leading;
+
+  /// Faux sur la page de l'album : il y serait répété.
+  final bool showAlbum;
 
   @override
   Widget build(BuildContext context) {
@@ -43,17 +52,25 @@ class SearchResultTile extends StatelessWidget {
     return MergeSemantics(
       child: ListTile(
         onTap: onTap,
-        leading: ArtworkImage(
-          uri: result.artwork?.uri,
-          placeholder: _placeholderOf(result),
-          round: result is ArtistResult,
-        ),
+        leading:
+            leading ??
+            ArtworkImage(
+              uri: result.artwork?.uri,
+              placeholder: _placeholderOf(result),
+              round: result is ArtistResult,
+            ),
         title: Text(result.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-        subtitle: Text(
-          resultDetails(result, l10n),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
+        subtitle: switch (result) {
+          final TrackResult track => CreditsText(
+            trackDetails(context, track, showAlbum: showAlbum),
+            maxLines: 2,
+          ),
+          _ => Text(
+            resultDetails(result, l10n),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        },
         trailing: _isExplicit(result)
             ? Icon(Icons.explicit, semanticLabel: l10n.searchExplicitLabel)
             : null,

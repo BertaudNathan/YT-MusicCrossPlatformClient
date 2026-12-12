@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/player/domain/audio_engine.dart';
 import 'package:ytmusic_client/features/player/domain/playback_failure.dart';
@@ -13,7 +14,7 @@ QueuedTrack trackOf(String name, {Duration? duration}) => QueuedTrack(
   id: TrackId.create(name.padRight(11, '_').substring(0, 11))
       .fold((id) => id, (f) => throw StateError(f.code)),
   title: name,
-  artists: const ['Daft Punk'],
+  artists: const [Credit('Daft Punk')],
   duration: duration,
 );
 

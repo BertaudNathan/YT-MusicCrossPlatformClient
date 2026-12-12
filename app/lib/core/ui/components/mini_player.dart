@@ -1,6 +1,8 @@
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
+import 'package:ytmusic_client/core/ui/components/credits_text.dart';
 import 'package:ytmusic_client/core/ui/components/playback_controls.dart';
 import 'package:ytmusic_client/core/ui/components/seek_bar.dart';
 import 'package:ytmusic_client/core/ui/components/track_text.dart';
@@ -12,7 +14,7 @@ import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 class MiniPlayer extends StatelessWidget {
   const new({
     required this.title,
-    required this.subtitle,
+    required this.credits,
     required this.artwork,
     required this.playing,
     required this.loading,
@@ -30,7 +32,9 @@ class MiniPlayer extends StatelessWidget {
   });
 
   final String title;
-  final String subtitle;
+
+  /// Artistes et album, liés à leur page.
+  final List<List<CreditLink>> credits;
   final Uri? artwork;
   final bool playing;
   final bool loading;
@@ -84,13 +88,17 @@ class MiniPlayer extends StatelessWidget {
 
   Widget _track(BuildContext context) => _OpenPlayer(
     onOpen: onOpenPlayer,
-    label: context.l10n.playerOpenFullScreen(title, subtitle),
+    label: context.l10n.playerOpenFullScreen(
+      title,
+      creditsPlainText(credits, context.l10n.searchDetailsSeparator),
+    ),
+    actions: creditSemanticsActions(credits),
     child: Row(
       spacing: AppSizes.spaceMd,
       children: [
         ArtworkImage(uri: artwork, placeholder: Icons.music_note),
         Expanded(
-          child: TrackText(title: title, subtitle: subtitle),
+          child: TrackText(title: title, credits: credits),
         ),
       ],
     ),
@@ -141,10 +149,18 @@ class _Panel extends StatelessWidget {
 /// seul nœud d'accessibilité, au libellé complet : fusionner ses enfants fait
 /// perdre le fil de l'arbre au pont d'accessibilité de Windows.
 class _OpenPlayer extends StatelessWidget {
-  const new({required this.onOpen, required this.label, required this.child});
+  const new({
+    required this.onOpen,
+    required this.label,
+    required this.actions,
+    required this.child,
+  });
 
   final VoidCallback? onOpen;
   final String label;
+
+  /// Liens des crédits : le nœud exclut ceux de son contenu.
+  final Map<CustomSemanticsAction, VoidCallback> actions;
   final Widget child;
 
   @override
@@ -155,6 +171,7 @@ class _OpenPlayer extends StatelessWidget {
       button: true,
       label: label,
       onTap: open,
+      customSemanticsActions: actions,
       excludeSemantics: true,
       child: InkWell(
         onTap: open,

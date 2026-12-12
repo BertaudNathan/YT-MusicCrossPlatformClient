@@ -1,6 +1,8 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
+import 'package:ytmusic_client/core/ui/components/credits_text.dart';
 import 'package:ytmusic_client/core/ui/components/mini_player.dart';
 import 'package:ytmusic_client/core/ui/components/playback_controls.dart';
 import 'package:ytmusic_client/core/ui/components/seek_bar.dart';
@@ -8,10 +10,29 @@ import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
 
 import 'component_harness.dart';
 
+/// Artistes et album, l'album et le premier artiste avec leur page.
+List<List<CreditLink>> _credits(void Function(String)? on) => [
+  [
+    CreditLink(
+      'Daft Punk',
+      onOpen: () => on?.call('artist'),
+      openLabel: 'Go to artist Daft Punk',
+    ),
+    const CreditLink('Julian Casablancas'),
+  ],
+  [
+    CreditLink(
+      'Random Access Memories',
+      onOpen: () => on?.call('album'),
+      openLabel: 'Go to album',
+    ),
+  ],
+];
+
 MiniPlayer _player({void Function(String)? on, bool queue = true}) =>
     MiniPlayer(
       title: 'Instant Crush',
-      subtitle: 'Daft Punk, Julian Casablancas',
+      credits: _credits(on),
       artwork: null,
       playing: true,
       loading: false,
@@ -59,7 +80,13 @@ void main() {
     await pumpComponent(tester, _player());
 
     expect(find.text('Instant Crush'), findsOneWidget);
-    expect(find.text('Daft Punk, Julian Casablancas'), findsOneWidget);
+    expect(
+      find.text(
+        'Daft Punk, Julian Casablancas · Random Access Memories',
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(PlaybackControls), findsOneWidget);
     expect(find.byType(SeekBar), findsOneWidget);
   });
@@ -106,9 +133,20 @@ void main() {
     expect(
       node,
       isSemantics(
-        label: 'Open the player, Instant Crush, Daft Punk, Julian Casablancas',
+        label:
+            'Open the player, Instant Crush, '
+            'Daft Punk, Julian Casablancas · Random Access Memories',
         isButton: true,
         hasTapAction: true,
+      ),
+    );
+    expect(
+      node,
+      isSemantics(
+        customActions: const [
+          CustomSemanticsAction(label: 'Go to artist Daft Punk'),
+          CustomSemanticsAction(label: 'Go to album'),
+        ],
       ),
     );
     expect(node.mergeAllDescendantsIntoThisNode, isFalse);

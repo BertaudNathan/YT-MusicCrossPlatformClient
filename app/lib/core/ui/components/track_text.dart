@@ -1,16 +1,20 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/credits_text.dart';
 
-/// Titre et artistes du titre en cours (mini-lecteur, lecteur plein écran).
+/// Titre, artistes et album du titre en cours (mini-lecteur, lecteur plein
+/// écran).
 class TrackText extends StatelessWidget {
   const new({
     required this.title,
-    required this.subtitle,
+    required this.credits,
     this.large = false,
     super.key,
   });
 
   final String title;
-  final String subtitle;
+
+  /// Artistes et album, liés à leur page.
+  final List<List<CreditLink>> credits;
 
   /// Plus grand et centré : lecteur plein écran.
   final bool large;
@@ -32,10 +36,9 @@ class TrackText extends StatelessWidget {
           textAlign: align,
           style: large ? text.headlineSmall : text.titleSmall,
         ),
-        Text(
-          subtitle,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        CreditsText(
+          credits,
+          maxLines: large ? 2 : 1,
           textAlign: align,
           style: large ? text.titleMedium : text.bodySmall,
         ),

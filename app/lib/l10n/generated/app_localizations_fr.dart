@@ -583,4 +583,66 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsAudioQualityHigh => 'Haute';
+
+  @override
+  String get catalogPageLoading => 'Chargement';
+
+  @override
+  String get catalogPageNotFound =>
+      'Cette page n\'existe plus sur YouTube Music.';
+
+  @override
+  String get catalogPageOffline =>
+      'Vous êtes hors connexion. Cette page nécessite une connexion.';
+
+  @override
+  String get catalogPageSignedOut =>
+      'Votre session a pris fin. Reconnectez-vous pour ouvrir cette page.';
+
+  @override
+  String get catalogPageUnexpected =>
+      'Cette page n\'a pas pu s\'ouvrir. Réessayez.';
+
+  @override
+  String get albumPlayButton => 'Lire';
+
+  @override
+  String albumOpenArtist(String name) {
+    return 'Ouvrir la page de $name';
+  }
+
+  @override
+  String get artistTopTracksTitle => 'Titres populaires';
+
+  @override
+  String get artistAlbumsTitle => 'Albums';
+
+  @override
+  String get artistSinglesTitle => 'Singles et EP';
+
+  @override
+  String get trackGoToAlbum => 'Voir l\'album';
+
+  @override
+  String get trackGoToArtist => 'Voir l\'artiste';
+
+  @override
+  String trackGoToArtistNamed(String name) {
+    return 'Voir l\'artiste $name';
+  }
+
+  @override
+  String get catalogShowMore => 'Tout afficher';
+
+  @override
+  String get catalogShowLess => 'Afficher moins';
+
+  @override
+  String get artistAboutTitle => 'À propos';
+
+  @override
+  String get catalogReadMore => 'Lire la suite';
+
+  @override
+  String get catalogReadLess => 'Réduire';
 }

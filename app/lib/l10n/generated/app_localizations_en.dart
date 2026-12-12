@@ -581,4 +581,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAudioQualityHigh => 'High';
+
+  @override
+  String get catalogPageLoading => 'Loading';
+
+  @override
+  String get catalogPageNotFound =>
+      'This page no longer exists on YouTube Music.';
+
+  @override
+  String get catalogPageOffline =>
+      'You\'re offline. This page needs a connection.';
+
+  @override
+  String get catalogPageSignedOut =>
+      'Your session has ended. Sign in again to open this page.';
+
+  @override
+  String get catalogPageUnexpected =>
+      'This page couldn\'t be opened. Try again.';
+
+  @override
+  String get albumPlayButton => 'Play';
+
+  @override
+  String albumOpenArtist(String name) {
+    return 'Open $name\'s page';
+  }
+
+  @override
+  String get artistTopTracksTitle => 'Top songs';
+
+  @override
+  String get artistAlbumsTitle => 'Albums';
+
+  @override
+  String get artistSinglesTitle => 'Singles and EPs';
+
+  @override
+  String get trackGoToAlbum => 'Go to album';
+
+  @override
+  String get trackGoToArtist => 'Go to artist';
+
+  @override
+  String trackGoToArtistNamed(String name) {
+    return 'Go to artist $name';
+  }
+
+  @override
+  String get catalogShowMore => 'Show all';
+
+  @override
+  String get catalogShowLess => 'Show less';
+
+  @override
+  String get artistAboutTitle => 'About';
+
+  @override
+  String get catalogReadMore => 'Read more';
+
+  @override
+  String get catalogReadLess => 'Read less';
 }

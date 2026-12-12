@@ -2,6 +2,7 @@ import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
+import 'package:ytmusic_client/core/ui/components/credits_text.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 
 /// Un titre de la file d'attente : le toucher le lit ; son menu et les
@@ -10,17 +11,20 @@ import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 class QueueTrackTile extends StatelessWidget {
   const new({
     required this.title,
-    required this.subtitle,
+    required this.credits,
     required this.artwork,
     this.onTap,
     this.onMoveUp,
     this.onMoveDown,
     this.onRemove,
+    this.pageActions = const [],
     super.key,
   });
 
   final String title;
-  final String subtitle;
+
+  /// Artistes et album, liés à leur page.
+  final List<List<CreditLink>> credits;
   final Uri? artwork;
   final VoidCallback? onTap;
 
@@ -33,9 +37,12 @@ class QueueTrackTile extends StatelessWidget {
   /// `null` pour le titre en cours.
   final VoidCallback? onRemove;
 
+  /// « Voir l'album », « Voir l'artiste », à la suite des autres actions.
+  final List<MenuAction> pageActions;
+
   @override
   Widget build(BuildContext context) {
-    final actions = _actions(context);
+    final actions = [..._actions(context), ...pageActions];
     return Semantics(
       customSemanticsActions: {
         for (final action in actions)
@@ -45,7 +52,7 @@ class QueueTrackTile extends StatelessWidget {
         onTap: onTap,
         leading: ArtworkImage(uri: artwork, placeholder: Icons.music_note),
         title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
-        subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: CreditsText(credits),
         trailing: actions.isEmpty
             ? null
             : ActionsMenuButton(

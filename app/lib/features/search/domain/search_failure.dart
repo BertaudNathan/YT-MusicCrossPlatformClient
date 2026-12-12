@@ -18,6 +18,9 @@ final class SearchFailure extends Failure {
   /// Session refusée : l'app redemande la connexion (US-AUTH-06).
   static const signedOut = SearchFailure._('search_signed_out');
 
+  /// Album ou artiste inconnu de YouTube Music.
+  static const notFound = SearchFailure._('search_not_found');
+
   /// Réponse inattendue du serveur ; résultat ou identifiant invalide.
   static const unexpected = SearchFailure._('search_unexpected');
 }

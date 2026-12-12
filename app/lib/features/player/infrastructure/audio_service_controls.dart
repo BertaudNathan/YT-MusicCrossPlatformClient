@@ -44,7 +44,8 @@ final class AudioServiceControls extends BaseAudioHandler
       MediaItem(
         id: track.id.value,
         title: track.title,
-        artist: track.artists.join(', '),
+        artist: [for (final a in track.artists) a.name].join(', '),
+        album: track.album?.name,
         artUri: track.artwork,
         duration: nowPlaying.duration ?? track.duration,
       ),

@@ -19,7 +19,11 @@ void main() {
     final track = queue.tracks.first;
 
     expect(track.id.value, 'khnokW3Mw24');
-    expect(track.artists, ['Daft Punk', 'Julian Casablancas']);
+    expect(track.artists.map((a) => a.name), [
+      'Daft Punk',
+      'Julian Casablancas',
+    ]);
+    expect(track.album?.pageId, 'MPREb_K8qWMWVqXGi');
     expect(track.duration, const Duration(minutes: 5, seconds: 38));
     expect(queue.index, 0);
   });

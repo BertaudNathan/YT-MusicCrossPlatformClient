@@ -1,5 +1,8 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
+import 'package:ytmusic_client/core/ui/components/credits_text.dart';
 import 'package:ytmusic_client/core/ui/components/queue_track_tile.dart';
 
 import 'component_harness.dart';
@@ -14,7 +17,16 @@ Future<List<String>> _pump(
     tester,
     QueueTrackTile(
       title: 'Get Lucky',
-      subtitle: 'Daft Punk',
+      credits: const [
+        [CreditLink('Daft Punk')],
+      ],
+      pageActions: [
+        MenuAction(
+          label: 'Go to album',
+          icon: Icons.album,
+          onSelected: () => calls.add('album'),
+        ),
+      ],
       artwork: null,
       onTap: () => calls.add('tap'),
       onMoveUp: first ? null : () => calls.add('up'),
@@ -33,11 +45,19 @@ Future<void> _choose(WidgetTester tester, String action) async {
 }
 
 void main() {
+  testWidgets('should open the album from the menu', (tester) async {
+    final calls = await _pump(tester);
+
+    await _choose(tester, 'Go to album');
+
+    expect(calls, ['album']);
+  });
+
   testWidgets('should show the track', (tester) async {
     await _pump(tester);
 
     expect(find.text('Get Lucky'), findsOneWidget);
-    expect(find.text('Daft Punk'), findsOneWidget);
+    expect(find.text('Daft Punk', findRichText: true), findsOneWidget);
   });
 
   testWidgets('should play the track when touched', (tester) async {

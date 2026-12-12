@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/core/infrastructure/database/space_database.dart';
 import 'package:ytmusic_client/features/player/domain/playback_queue.dart';
 import 'package:ytmusic_client/features/player/domain/queued_track.dart';
@@ -17,7 +18,11 @@ import '../player_fakes.dart';
 final QueuedTrack _full = QueuedTrack(
   id: trackOf('full').id,
   title: 'Get Lucky',
-  artists: const ['Daft Punk', 'Pharrell Williams'],
+  artists: const [
+    Credit('Daft Punk', pageId: 'UCRr1xG_2WIDs18a6cIiCxeA'),
+    Credit('Pharrell Williams'),
+  ],
+  album: const Credit('Random Access Memories', pageId: 'MPREb_K8qWMWVqXGi'),
   artwork: Uri.parse('https://i.ytimg.com/vi/x/hq.jpg'),
   duration: const Duration(minutes: 4, seconds: 8),
 );
@@ -54,7 +59,8 @@ void _contract(Future<ResumeStore> Function() open) {
     final track = loaded.queue.current;
     expect(track.id, _full.id);
     expect(track.title, 'Get Lucky');
-    expect(track.artists, ['Daft Punk', 'Pharrell Williams']);
+    expect(track.artists, _full.artists);
+    expect(track.album, _full.album);
     expect(track.artwork, _full.artwork);
     expect(track.duration, _full.duration);
   });
@@ -134,6 +140,27 @@ void main() {
       final json = _savedJson();
 
       expect(await _loadRaw({...json, 'positionMs': -1}), isNull);
+    });
+
+    test('should read a point saved with artist names only', () async {
+      final json = _savedJson();
+      final entries = [
+        for (final e in json['entries']! as List<Object?>)
+          {
+            ...e! as Map<String, Object?>,
+            'artists': ['Daft Punk', 'Pharrell Williams'],
+          }..remove('album'),
+      ];
+
+      final track = (await _loadRaw({...json, 'entries': entries}))!
+          .queue
+          .current;
+
+      expect(track.artists, const [
+        Credit('Daft Punk'),
+        Credit('Pharrell Williams'),
+      ]);
+      expect(track.album, isNull);
     });
 
     test('should drop an artwork not served by Google', () async {

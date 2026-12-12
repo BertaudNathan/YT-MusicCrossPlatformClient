@@ -34,10 +34,11 @@ void main() {
       'title': 'Instant Crush',
       'type': 'song',
       'artists': [
-        {'name': 'Daft Punk'},
+        {'name': 'Daft Punk', 'artistId': 'UCRr1xG_2WIDs18a6cIiCxeA'},
         {'name': 'Julian Casablancas'},
       ],
       'albumTitle': 'Random Access Memories',
+      'albumId': 'MPREb_K8qWMWVqXGi',
       'durationSeconds': 338,
       'explicit': false,
     });

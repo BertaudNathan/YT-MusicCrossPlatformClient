@@ -3,6 +3,7 @@ import 'package:ytmusic_client/core/ui/components/queue_track_tile.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/player/domain/playback_queue.dart';
+import 'package:ytmusic_client/features/player/presentation/track_credits.dart';
 
 /// Actions de la liste sur la file, par position dans la file.
 typedef QueueListActions = ({
@@ -30,17 +31,18 @@ class QueueList extends StatelessWidget {
       footer: _upcoming == 0 ? const _NothingNext() : null,
       itemCount: _upcoming,
       onReorderItem: (from, to) => actions.onMove(_first + from, _first + to),
-      itemBuilder: (context, i) => _tile(i),
+      itemBuilder: _tile,
     );
   }
 
-  Widget _tile(int i) {
+  Widget _tile(BuildContext context, int i) {
     final position = _first + i;
     final entry = queue.entries[position];
     return QueueTrackTile(
       key: ValueKey(entry.key),
       title: entry.track.title,
-      subtitle: entry.track.artists.join(', '),
+      credits: creditsOfTrack(context, entry.track),
+      pageActions: pageActionsOfTrack(context, entry.track),
       artwork: entry.track.artwork,
       onTap: () => actions.onPlay(position),
       onMoveUp: i > 0 ? () => actions.onMove(position, position - 1) : null,
@@ -66,7 +68,8 @@ class _NowPlaying extends StatelessWidget {
         _Heading(text: l10n.queueNowPlaying),
         QueueTrackTile(
           title: entry.track.title,
-          subtitle: entry.track.artists.join(', '),
+          credits: creditsOfTrack(context, entry.track),
+          pageActions: pageActionsOfTrack(context, entry.track),
           artwork: entry.track.artwork,
         ),
         _Heading(text: l10n.queueUpNext),
