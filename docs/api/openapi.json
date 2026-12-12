@@ -452,6 +452,16 @@
             "example": "mp4"
           },
           {
+            "name": "quality",
+            "in": "query",
+            "required": false,
+            "description": "Débit voulu (US-PLAYER-05).",
+            "schema": {
+              "$ref": "#/components/schemas/AudioQuality"
+            },
+            "example": "normal"
+          },
+          {
             "name": "Range",
             "in": "header",
             "required": false,
@@ -573,6 +583,16 @@
               "$ref": "#/components/schemas/AudioContainer"
             },
             "example": "mp4"
+          },
+          {
+            "name": "quality",
+            "in": "query",
+            "required": false,
+            "description": "Débit voulu (US-PLAYER-05).",
+            "schema": {
+              "$ref": "#/components/schemas/AudioQuality"
+            },
+            "example": "normal"
           }
         ],
         "responses": {
@@ -1766,6 +1786,15 @@
           "mp4"
         ],
         "default": "webm"
+      },
+      "AudioQuality": {
+        "description": "Débit voulu : `low` (~50 kbit/s), `normal` (~70 kbit/s en Opus), `high` (le meilleur servi). En AAC, `normal` et `high` donnent souvent les mêmes 128 kbit/s.",
+        "enum": [
+          "low",
+          "normal",
+          "high"
+        ],
+        "default": "high"
       },
       "ByteRangeRequest": {
         "description": "Plage d'octets demandée (RFC 9110), une seule.",

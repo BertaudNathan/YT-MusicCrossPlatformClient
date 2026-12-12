@@ -15,6 +15,8 @@ from yt_dlp.utils import DownloadError, ExtractorError
 
 from ytmusic_server.domain.streams import (
     AudioContainer,
+    AudioFormat,
+    AudioQuality,
     AudioStream,
     Resolution,
     TrackUnavailable,
@@ -30,9 +32,18 @@ type Extractor = Callable[[str, str], Mapping[str, Any]]
 _WATCH_URL: Final = "https://www.youtube.com/watch?v="
 _STREAM_HOST: Final = ".googlevideo.com"
 _DEFAULT_LIFETIME: Final = 3600.0
+_WEBM: Final = AudioContainer.WEBM
+_MP4: Final = AudioContainer.MP4
+# Opus : 249 (~50 kbit/s), 250 (~70), 251 (~160) ; AAC : 139 (48, rare), 140 (128).
 _FORMATS: Final = {
-    AudioContainer.WEBM: "bestaudio[ext=webm]/bestaudio",
-    AudioContainer.MP4: "bestaudio[ext=m4a]",
+    AudioFormat(_WEBM, AudioQuality.HIGH): "bestaudio[ext=webm]/bestaudio",
+    AudioFormat(_WEBM, AudioQuality.NORMAL): (
+        "bestaudio[ext=webm][abr<=100]/bestaudio[ext=webm]/bestaudio"
+    ),
+    AudioFormat(_WEBM, AudioQuality.LOW): "worstaudio[ext=webm]/worstaudio",
+    AudioFormat(_MP4, AudioQuality.HIGH): "bestaudio[ext=m4a]",
+    AudioFormat(_MP4, AudioQuality.NORMAL): "bestaudio[ext=m4a]",
+    AudioFormat(_MP4, AudioQuality.LOW): "worstaudio[ext=m4a]/bestaudio[ext=m4a]",
 }
 _MIME_TYPES: Final = {"webm": "audio/webm", "m4a": "audio/mp4", "mp4": "audio/mp4"}
 # YouTube bloque le serveur, pas le titre : panne, pas titre indisponible.
@@ -89,9 +100,9 @@ class YtDlpStreamResolver:
         self._extract = extract
         self._clock = clock
 
-    def resolve(self, video_id: VideoId, container: AudioContainer) -> Resolution:
+    def resolve(self, video_id: VideoId, audio_format: AudioFormat) -> Resolution:
         try:
-            info = self._extract(_WATCH_URL + video_id.value, _FORMATS[container])
+            info = self._extract(_WATCH_URL + video_id.value, _FORMATS[audio_format])
         except DownloadError as error:
             if _track_unavailable(error):
                 return TrackUnavailable()
