@@ -27,6 +27,7 @@ ajouté ici dans la PR qui l'introduit ([CLAUDE.md](../CLAUDE.md) §4).
 | **RecentSearches** | Les 10 dernières recherches d'un compte, gardées dans son `AccountSpace` (texte seul), effaçables une à une ou toutes. |
 | **SearchQuery** | Texte recherché, validé : 1 à 200 caractères visibles, sans caractère de contrôle. Jamais journalisé. |
 | **SearchResult** | Résultat d'une recherche dans le `Catalog` : titre ou clip, album, artiste ou playlist, dans l'ordre de pertinence de YouTube Music. |
+| **SearchSuggestion** | Recherche proposée pendant la saisie : une recherche récente du compte qui commence pareil, ou une suggestion de YouTube Music. 10 au plus, sans doublon (US-SEARCH-02). |
 | **ResumePoint** | Point de reprise de la lecture d'un compte : la file, le titre en cours et la position dans ce titre. Gardé dans son `AccountSpace`, un seul, remplacé à chaque enregistrement ; restauré en pause au lancement (US-PLAYER-06). |
 | **Retrospective** | « Mon année en musique » : minutes écoutées, top 5 artistes, top 5 titres, calculés sur l'appareil. |
 | **StatsKey** | Clé aléatoire de 256 bits qui chiffre le coffre de statistiques ; ne transite jamais par le serveur. |
