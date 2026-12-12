@@ -1,13 +1,5 @@
-import 'dart:async';
-
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ytmusic_client/core/domain/result.dart';
-import 'package:ytmusic_client/core/infrastructure/database/space_database.dart';
-import 'package:ytmusic_client/features/auth/domain/space_failure.dart';
-import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
-import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/player/application/playback_session.dart';
 import 'package:ytmusic_client/features/player/domain/playback_queue.dart';
 import 'package:ytmusic_client/features/player/domain/resume_point.dart';
@@ -16,6 +8,7 @@ import 'package:ytmusic_client/features/player/infrastructure/memory_resume_stor
 import 'package:ytmusic_client/features/player/presentation/playback_resume.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
 
+import '../../auth/presentation/space_switch_harness.dart';
 import '../player_fakes.dart';
 import 'player_harness.dart';
 
@@ -78,30 +71,31 @@ void main() {
 void _storeTests() {
   group('resumeStoreProvider', () {
     test('should not use the last space while the next one opens', () async {
-      final db = SpaceDatabase(NativeDatabase.memory());
-      addTearDown(db.close);
-      final spaces = [
-        Future.syncValue(Success<SpaceDatabase, SpaceFailure>(db)),
-        Completer<Result<SpaceDatabase, SpaceFailure>?>().future,
-      ];
-      final container = ProviderContainer(
-        overrides: [
-          ...PlayerDoubles().overrides,
-          openSpaceProvider.overrideWith((ref) {
-            ref.watch(authStateProvider);
-            return spaces.removeAt(0);
-          }),
-        ],
-      );
+      final switching = SpaceSwitch();
+      final container = ProviderContainer(overrides: switching.overrides);
       addTearDown(container.dispose);
       container.listen(resumeStoreProvider, (_, _) {});
       await pumpEventQueue();
       expect(container.read(resumeStoreProvider), isA<DriftResumeStore>());
 
-      container.read(authStateProvider.notifier).signedIn(otherAccount);
+      switching.switchAccount(container);
       await pumpEventQueue();
 
       expect(container.read(resumeStoreProvider), isA<MemoryResumeStore>());
+    });
+
+    test('should never keep the point of the last account', () async {
+      final switching = SpaceSwitch(withSpaces: false);
+      final container = ProviderContainer(overrides: switching.overrides);
+      addTearDown(container.dispose);
+      container.listen(resumeStoreProvider, (_, _) {});
+      await pumpEventQueue();
+      final before = container.read(resumeStoreProvider);
+
+      switching.switchAccount(container);
+      await pumpEventQueue();
+
+      expect(container.read(resumeStoreProvider), isNot(same(before)));
     });
   });
 }

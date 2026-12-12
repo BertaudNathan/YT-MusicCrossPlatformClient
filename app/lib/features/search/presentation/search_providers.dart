@@ -28,7 +28,7 @@ final catalogSearchProvider = Provider<CatalogSearch>(
 /// Recherches récentes du compte connecté : dans la base chiffrée de son
 /// espace, ou en mémoire le temps de la session sans espace (web).
 final recentSearchesProvider = Provider<RecentSearches>((ref) {
-  final db = ref.watch(readySpaceProvider);
+  final (:db, account: _) = ref.watch(readySpaceProvider);
   return db == null ? MemoryRecentSearches() : DriftRecentSearches(db);
 });
 
@@ -42,7 +42,7 @@ final StreamProvider<List<SearchQuery>> recentSearchListProvider =
 /// l'espace du compte (retrouvés après une relance de l'app), ou en mémoire
 /// sans espace (web).
 final keptSearchResultsProvider = Provider<KeptSearchResults>((ref) {
-  final db = ref.watch(readySpaceProvider);
+  final (:db, account: _) = ref.watch(readySpaceProvider);
   return db == null ? MemoryKeptSearchResults() : DriftKeptSearchResults(db);
 });
 

@@ -1,9 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ytmusic_client/core/domain/result.dart';
-import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
-import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/player/application/playback_session.dart';
 import 'package:ytmusic_client/features/player/application/resume_recorder.dart';
@@ -16,16 +13,8 @@ import 'package:ytmusic_client/features/player/presentation/player_providers.dar
 /// mémoire sans espace (web). Propre à chaque compte : un autre compte ne
 /// reprend jamais l'écoute du précédent (US-AUTH-07).
 final resumeStoreProvider = Provider<ResumeStore>((ref) {
-  ref.watch(
-    authStateProvider.select(
-      (state) => state is Authenticated ? state.account.id : null,
-    ),
-  );
-  final space = ref.watch(openSpaceProvider);
-  // Pendant l'ouverture d'un autre espace, l'ancienne base est fermée.
-  if (space.isLoading) return MemoryResumeStore();
-  if (space.value case Success(value: final db)) return DriftResumeStore(db);
-  return MemoryResumeStore();
+  final (:db, account: _) = ref.watch(readySpaceProvider);
+  return db == null ? MemoryResumeStore() : DriftResumeStore(db);
 });
 
 /// Reprise de la lecture (US-PLAYER-06) : remet la file et la position

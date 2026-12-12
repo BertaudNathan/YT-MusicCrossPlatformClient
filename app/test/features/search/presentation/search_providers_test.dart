@@ -12,9 +12,10 @@ import '../../auth/presentation/space_switch_harness.dart';
 /// Type du stockage donné par [provider], avant puis pendant un changement
 /// de compte.
 Future<(Object, Object)> _beforeAndWhileSwitching(
-  ProviderListenable<Object> provider,
-) async {
-  final switching = SpaceSwitch();
+  ProviderListenable<Object> provider, {
+  bool withSpaces = true,
+}) async {
+  final switching = SpaceSwitch(withSpaces: withSpaces);
   final container = ProviderContainer(overrides: switching.overrides);
   addTearDown(container.dispose);
   container.listen(provider, (_, _) {});
@@ -34,6 +35,15 @@ void main() {
 
       expect(before, isA<DriftRecentSearches>());
       expect(during, isA<MemoryRecentSearches>());
+    });
+
+    test('should never keep the searches of the last account', () async {
+      final (before, after) = await _beforeAndWhileSwitching(
+        recentSearchesProvider,
+        withSpaces: false,
+      );
+
+      expect(after, isNot(same(before)));
     });
   });
 
