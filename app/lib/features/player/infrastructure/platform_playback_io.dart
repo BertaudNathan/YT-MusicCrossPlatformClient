@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:ytmusic_client/core/domain/access_token_source.dart';
+import 'package:ytmusic_client/core/domain/audio_quality.dart';
 import 'package:ytmusic_client/core/infrastructure/api_client.dart';
 import 'package:ytmusic_client/features/player/domain/playback_opener.dart';
 import 'package:ytmusic_client/features/player/domain/system_media_controls.dart';
@@ -43,12 +44,16 @@ Future<SystemMediaControls> openSystemControls(SystemControlTexts texts) async {
 }
 
 /// Audio relayé par le serveur, lu par `just_audio` (ADR 0011).
-PlatformPlayback openPlatformPlayback(AccessTokenSource tokens) => (
+PlatformPlayback openPlatformPlayback(
+  AccessTokenSource tokens,
+  AudioQuality Function() quality,
+) => (
   resolver: RelayStreamResolver(
     tokens,
     Dio(apiBaseOptions()),
     // AVPlayer ne lit pas l'Opus/WebM.
     mp4Only: Platform.isIOS || Platform.isMacOS,
+    quality: quality,
   ),
   engine: JustAudioEngine(AudioPlayer()),
 );

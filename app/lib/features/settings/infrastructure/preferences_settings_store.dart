@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ytmusic_client/core/domain/audio_quality.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/settings/domain/app_locale.dart';
 import 'package:ytmusic_client/features/settings/domain/display_settings.dart';
@@ -7,8 +8,11 @@ import 'package:ytmusic_client/features/settings/domain/settings_store.dart';
 const _language = 'display.language';
 const _theme = 'display.theme';
 const _reduceMotion = 'display.reduceMotion';
+const _unmeteredQuality = 'playback.quality.unmetered';
+const _mobileQuality = 'playback.quality.mobile';
 
-/// Réglages d'affichage dans les préférences de la plateforme (ADR 0014) :
+/// Réglages de l'appareil dans les préférences de la plateforme (ADR 0014,
+/// 0016) :
 /// ni secret ni donnée de compte, seulement des choix d'affichage. Chaque
 /// valeur relue est validée ; une valeur illisible redevient celle par défaut.
 final class PreferencesSettingsStore implements SettingsStore {
@@ -41,6 +45,31 @@ final class PreferencesSettingsStore implements SettingsStore {
       return const Err(SettingsNotSavedFailure());
     }
   }
+
+  @override
+  Future<AudioQualityChoices> loadAudioQuality() async {
+    const defaults = AudioQualityChoices();
+    return AudioQualityChoices(
+      unmetered: await _quality(_unmeteredQuality) ?? defaults.unmetered,
+      mobile: await _quality(_mobileQuality) ?? defaults.mobile,
+    );
+  }
+
+  @override
+  Future<Result<void, SettingsNotSavedFailure>> saveAudioQuality(
+    AudioQualityChoices choices,
+  ) async {
+    try {
+      await _preferences.setString(_unmeteredQuality, choices.unmetered.name);
+      await _preferences.setString(_mobileQuality, choices.mobile.name);
+      return const Success(null);
+    } on Exception {
+      return const Err(SettingsNotSavedFailure());
+    }
+  }
+
+  Future<AudioQuality?> _quality(String key) async =>
+      AudioQuality.parse(await _read(_preferences.getString, key) ?? '');
 
   /// Valeur de [key], ou `null` si elle manque ou n'a pas le bon type.
   static Future<T?> _read<T>(
