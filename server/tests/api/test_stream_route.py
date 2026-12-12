@@ -5,7 +5,14 @@ from fastapi.testclient import TestClient
 
 from tests.fakes import FakeStreamFetcher, FakeStreamResolver, FakeVerifier
 from ytmusic_server.api.main import create_app
-from ytmusic_server.domain.streams import AudioContainer, ByteRange, Resolution, TrackUnavailable
+from ytmusic_server.domain.streams import (
+    AudioContainer,
+    AudioFormat,
+    AudioQuality,
+    ByteRange,
+    Resolution,
+    TrackUnavailable,
+)
 
 _BEARER = {"Authorization": "Bearer ya29.access"}
 _PATH = "/v1/streams/khnokW3Mw24"
@@ -37,7 +44,7 @@ def test_should_relay_the_whole_track() -> None:
     assert response.headers["accept-ranges"] == "bytes"
     assert response.headers["cache-control"] == "no-store"
     assert "content-range" not in response.headers
-    assert resolver.asked == [("khnokW3Mw24", AudioContainer.WEBM)]
+    assert resolver.asked == [("khnokW3Mw24", AudioFormat(AudioContainer.WEBM))]
     assert fetcher.opened == [ByteRange(0, 999)]
 
 
@@ -54,7 +61,7 @@ def test_should_resolve_the_requested_container() -> None:
 
     _client(resolver).get(_PATH, params={"container": "mp4"}, headers=_BEARER)
 
-    assert resolver.asked == [("khnokW3Mw24", AudioContainer.MP4)]
+    assert resolver.asked == [("khnokW3Mw24", AudioFormat(AudioContainer.MP4))]
 
 
 @pytest.mark.parametrize(
@@ -94,6 +101,7 @@ def test_should_refuse_a_range_outside_the_file() -> None:
         ("/v1/streams/khnokW3Mw2", {}, {}),
         ("/v1/streams/khnokW3Mw2!", {}, {}),
         (_PATH, {"container": "flac"}, {}),
+        (_PATH, {"quality": "lossless"}, {}),
         (_PATH, {}, {"Range": "bytes=0-1,5-9"}),
     ],
 )
@@ -153,7 +161,7 @@ def test_should_prepare_the_track_without_relaying_it() -> None:
     assert response.headers["content-type"] == "audio/webm"
     assert response.headers["content-length"] == "1000"
     assert response.headers["accept-ranges"] == "bytes"
-    assert resolver.asked == [("khnokW3Mw24", AudioContainer.WEBM)]
+    assert resolver.asked == [("khnokW3Mw24", AudioFormat(AudioContainer.WEBM))]
     assert fetcher.opened == []
 
 
@@ -162,7 +170,7 @@ def test_should_prepare_the_requested_container() -> None:
 
     _client(resolver).head(_PATH, params={"container": "mp4"}, headers=_BEARER)
 
-    assert resolver.asked == [("khnokW3Mw24", AudioContainer.MP4)]
+    assert resolver.asked == [("khnokW3Mw24", AudioFormat(AudioContainer.MP4))]
 
 
 def test_should_require_a_valid_token_to_prepare() -> None:
@@ -183,3 +191,21 @@ def test_should_report_why_the_track_cannot_be_prepared(
     response = _client(FakeStreamResolver(outcome)).head(_PATH, headers=_BEARER)
 
     assert response.status_code == status
+
+
+def test_should_resolve_the_requested_quality() -> None:
+    resolver = FakeStreamResolver()
+
+    _client(resolver).get(_PATH, params={"container": "mp4", "quality": "low"}, headers=_BEARER)
+
+    assert resolver.asked == [("khnokW3Mw24", AudioFormat(AudioContainer.MP4, AudioQuality.LOW))]
+
+
+def test_should_prepare_the_requested_quality() -> None:
+    resolver = FakeStreamResolver()
+
+    _client(resolver).head(_PATH, params={"quality": "normal"}, headers=_BEARER)
+
+    assert resolver.asked == [
+        ("khnokW3Mw24", AudioFormat(AudioContainer.WEBM, AudioQuality.NORMAL))
+    ]

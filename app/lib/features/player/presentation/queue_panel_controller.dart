@@ -9,7 +9,7 @@ import 'package:ytmusic_client/features/player/infrastructure/memory_queue_panel
 /// Où est gardé l'état du panneau : réglages de l'espace du compte, ou
 /// mémoire sans espace (web).
 final queuePanelStoreProvider = Provider<QueuePanelStore>((ref) {
-  final db = ref.watch(readySpaceProvider);
+  final (:db, account: _) = ref.watch(readySpaceProvider);
   return db == null ? MemoryQueuePanelStore() : DriftQueuePanelStore(db);
 });
 

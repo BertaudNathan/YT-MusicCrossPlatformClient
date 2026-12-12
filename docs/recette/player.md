@@ -229,3 +229,36 @@ Critères d'accessibilité : le lecteur d'écran annonce le titre et l'état « 
 mini-lecteur restauré ; le bouton « Lecture » a le focus clavier attendu.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-PLAYER-008 — Qualité audio en Wi-Fi et en données mobiles
+
+Priorité : moyenne | Plateformes : Android, iOS (données mobiles) ; Windows, macOS, Linux (Wi-Fi ou Ethernet) | Test auto : app/test/features/settings/presentation/audio_quality_section_test.dart, app/test/features/settings/presentation/audio_quality_controller_test.dart, app/test/core/infrastructure/network_kind_test.dart, app/test/features/player/infrastructure/relay_stream_resolver_test.dart, server/tests/api/test_stream_route.py, server/tests/infrastructure/test_ytdlp_stream_resolver.py
+
+Préconditions : utilisateur connecté, téléphone avec Wi-Fi et données mobiles, journal
+d'accès du serveur visible, lecteur d'écran actif.
+
+Étapes :
+
+1. Ouvrir Réglages, section « Qualité audio ».
+2. Choisir « Haute » en Wi-Fi et « Basse (économise les données) » en données mobiles.
+3. En Wi-Fi, lancer un titre.
+4. Couper le Wi-Fi (données mobiles seules), passer au titre suivant.
+5. Fermer et relancer l'app, rouvrir les réglages.
+6. Avec le lecteur d'écran, parcourir la section.
+
+Résultat attendu :
+
+- Étape 1 : « Haute » est cochée en Wi-Fi, « Normale » en données mobiles (valeurs par
+  défaut) ; la note « S'applique à partir du titre suivant » est visible.
+- Étape 3 : le journal du serveur montre `GET /v1/streams/{videoId}` sans paramètre
+  `quality` (meilleur débit).
+- Étape 4 : le titre en cours n'a pas été coupé ; le suivant est demandé avec
+  `quality=low`, et le son est audiblement plus compressé.
+- Étape 5 : les choix de l'étape 2 sont toujours cochés.
+- Étape 6 : « Qualité audio », « En Wi-Fi » et « En données mobiles » sont annoncés comme des
+  titres ; chaque option annonce son nom et son état coché.
+
+Critères d'accessibilité : cibles ≥ 48 dp, contraste ≥ 4,5:1 en clair, en sombre et en
+contraste élevé ; tout se règle au clavier (Tab, flèches, Espace).
+
+Statut : ☐ OK ☐ KO — Version / date / testeur

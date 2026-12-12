@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ytmusic_client/core/domain/access_token_source.dart';
+import 'package:ytmusic_client/core/domain/audio_quality.dart';
 import 'package:ytmusic_client/core/domain/failure.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/player/domain/playback_failure.dart';
@@ -9,7 +10,7 @@ import 'package:ytmusic_client/features/player/infrastructure/platform_playback_
 
 void main() {
   test('should refuse every track on the web', () async {
-    final playback = openPlatformPlayback(_NoTokens());
+    final playback = openPlatformPlayback(_NoTokens(), () => AudioQuality.high);
     final track = TrackId.create('khnokW3Mw24')
         .fold((id) => id, (f) => throw StateError(f.code));
 

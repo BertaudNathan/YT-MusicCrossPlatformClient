@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ytmusic_client/core/domain/access_token_source.dart';
+import 'package:ytmusic_client/core/domain/audio_quality.dart';
 import 'package:ytmusic_client/core/domain/failure.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/player/domain/playback_failure.dart';
@@ -65,6 +66,7 @@ Future<Result<StreamSource, PlaybackFailure>> _resolve({
   Result<String, Failure> token = const Success('ya29.access'),
   bool mp4Only = false,
   String baseUrl = 'https://api.test',
+  AudioQuality quality = AudioQuality.high,
 }) {
   final dio = Dio(BaseOptions(baseUrl: baseUrl))
     ..httpClientAdapter = server ?? _Server();
@@ -72,6 +74,7 @@ Future<Result<StreamSource, PlaybackFailure>> _resolve({
     _Tokens(token),
     dio,
     mp4Only: mp4Only,
+    quality: () => quality,
   ).resolve(_track);
 }
 
@@ -126,6 +129,26 @@ void main() {
     expect(
       source.uri.toString(),
       'https://api.test/v1/streams/khnokW3Mw24?container=mp4',
+    );
+  });
+
+  test('should ask for the quality chosen for the network', () async {
+    final source = _sourceOf(await _resolve(quality: AudioQuality.low));
+
+    expect(
+      source.uri.toString(),
+      'https://api.test/v1/streams/khnokW3Mw24?quality=low',
+    );
+  });
+
+  test('should ask for AAC at the chosen quality', () async {
+    final source = _sourceOf(
+      await _resolve(mp4Only: true, quality: AudioQuality.normal),
+    );
+
+    expect(
+      source.uri.toString(),
+      'https://api.test/v1/streams/khnokW3Mw24?container=mp4&quality=normal',
     );
   });
 

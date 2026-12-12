@@ -184,7 +184,7 @@ void _readySpaceTests() {
 
       await pumpEventQueue();
 
-      expect(container.read(readySpaceProvider), same(switching.db));
+      expect(container.read(readySpaceProvider).db, same(switching.db));
     });
 
     test('should not give the last space while the next one opens', () async {
@@ -197,7 +197,7 @@ void _readySpaceTests() {
       switching.switchAccount(container);
       await pumpEventQueue();
 
-      expect(container.read(readySpaceProvider), isNull);
+      expect(container.read(readySpaceProvider).db, isNull);
     });
 
     test('should give no space when it did not open', () async {
@@ -207,7 +207,7 @@ void _readySpaceTests() {
       );
       await harness.space();
 
-      expect(harness.container.read(readySpaceProvider), isNull);
+      expect(harness.container.read(readySpaceProvider).db, isNull);
     });
   });
 }

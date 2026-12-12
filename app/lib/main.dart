@@ -7,14 +7,17 @@ import 'package:ytmusic_client/features/player/presentation/player_providers.dar
 import 'package:ytmusic_client/features/player/presentation/system_control_texts.dart';
 import 'package:ytmusic_client/features/settings/domain/display_settings.dart';
 import 'package:ytmusic_client/features/settings/infrastructure/preferences_settings_store.dart';
+import 'package:ytmusic_client/features/settings/presentation/audio_quality_controller.dart';
 import 'package:ytmusic_client/features/settings/presentation/display_settings_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   preparePlayback();
-  // Lus avant la première image : elle a déjà la bonne langue et le bon thème.
+  // Lus avant la première image : elle a déjà la bonne langue et le bon thème,
+  // et le premier titre la bonne qualité.
   final settingsStore = PreferencesSettingsStore(SharedPreferencesAsync());
   final settings = await settingsStore.load();
+  final audioQuality = await settingsStore.loadAudioQuality();
   final controls = await openSystemControls(
     systemControlTextsFor(_preferredLocales(settings)),
   );
@@ -24,6 +27,7 @@ Future<void> main() async {
         systemMediaControlsProvider.overrideWithValue(controls),
         settingsStoreProvider.overrideWithValue(settingsStore),
         initialDisplaySettingsProvider.overrideWithValue(settings),
+        initialAudioQualityProvider.overrideWithValue(audioQuality),
       ],
       child: const YtMusicApp(),
     ),

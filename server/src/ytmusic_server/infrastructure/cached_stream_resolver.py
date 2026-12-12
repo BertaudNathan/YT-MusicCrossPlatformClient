@@ -1,6 +1,6 @@
 """Résolutions gardées en mémoire : se déplacer dans un titre ne relance pas yt-dlp.
 
-Une entrée par titre et format, sans lien avec le compte qui l'a demandée ; oubliée au bout
+Une entrée par titre, format et débit, sans lien avec le compte qui l'a demandée ; oubliée au bout
 d'une heure, avant l'expiration de son URL, ou quand la mémoire est pleine (ADR 0011)."""
 
 from collections import OrderedDict
@@ -8,14 +8,14 @@ from collections.abc import Callable
 from threading import Lock
 
 from ytmusic_server.domain.streams import (
-    AudioContainer,
+    AudioFormat,
     AudioStream,
     Resolution,
     StreamResolver,
     VideoId,
 )
 
-type _Key = tuple[VideoId, AudioContainer]
+type _Key = tuple[VideoId, AudioFormat]
 
 
 class CachedStreamResolver:
@@ -38,12 +38,12 @@ class CachedStreamResolver:
         self._entries: OrderedDict[_Key, tuple[AudioStream, float]] = OrderedDict()
         self._lock = Lock()
 
-    def resolve(self, video_id: VideoId, container: AudioContainer) -> Resolution:
-        key = (video_id, container)
+    def resolve(self, video_id: VideoId, audio_format: AudioFormat) -> Resolution:
+        key = (video_id, audio_format)
         cached = self._fresh(key)
         if cached is not None:
             return cached
-        outcome = self._inner.resolve(video_id, container)
+        outcome = self._inner.resolve(video_id, audio_format)
         if isinstance(outcome, AudioStream):
             self._keep(key, outcome)
         return outcome

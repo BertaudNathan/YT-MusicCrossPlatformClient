@@ -8,7 +8,7 @@ from collections.abc import Callable
 
 from ytmusic_server.domain.account import TokenRejected, TokenVerifier
 from ytmusic_server.domain.streams import (
-    AudioContainer,
+    AudioFormat,
     ByteRange,
     RangeUnsatisfiable,
     StreamOutcome,
@@ -36,12 +36,12 @@ class StreamTrack:
         self,
         access_token: str,
         video_id: VideoId,
-        container: AudioContainer,
+        audio_format: AudioFormat,
         range_header: str | None,
     ) -> StreamOutcome:
         if isinstance(self._verifier.verify(access_token), TokenRejected):
             return TokenRejected()
-        stream = self._resolver.resolve(video_id, container)
+        stream = self._resolver.resolve(video_id, audio_format)
         if isinstance(stream, TrackUnavailable):
             return stream
         byte_range = ByteRange.of(range_header, size=stream.size)

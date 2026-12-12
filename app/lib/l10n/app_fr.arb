@@ -151,5 +151,12 @@
   "settingsThemeDark": "Sombre",
   "settingsThemeHighContrast": "Contraste élevé",
   "settingsReduceMotion": "Réduire les animations",
-  "settingsReduceMotionDetail": "Les panneaux et les pages apparaissent sans mouvement, quel que soit le réglage de l'appareil."
+  "settingsReduceMotionDetail": "Les panneaux et les pages apparaissent sans mouvement, quel que soit le réglage de l'appareil.",
+  "settingsAudioQualityTitle": "Qualité audio",
+  "settingsAudioQualityDetail": "S'applique à partir du titre suivant.",
+  "settingsAudioQualityUnmetered": "En Wi-Fi",
+  "settingsAudioQualityMobile": "En données mobiles",
+  "settingsAudioQualityLow": "Basse (économise les données)",
+  "settingsAudioQualityNormal": "Normale",
+  "settingsAudioQualityHigh": "Haute"
 }

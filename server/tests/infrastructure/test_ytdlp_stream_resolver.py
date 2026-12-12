@@ -7,6 +7,8 @@ from yt_dlp.utils import DownloadError, ExtractorError
 
 from ytmusic_server.domain.streams import (
     AudioContainer,
+    AudioFormat,
+    AudioQuality,
     AudioStream,
     TrackUnavailable,
     VideoId,
@@ -16,6 +18,7 @@ from ytmusic_server.infrastructure.ytdlp_stream_resolver import YtDlpStreamResol
 
 _VIDEO = VideoId("khnokW3Mw24")
 _NOW = 1_796_900_000.0
+_WEBM = AudioFormat(AudioContainer.WEBM)
 _URL = (
     "https://rr2---sn-u12.googlevideo.com/videoplayback?expire=1796934586"
     "&itag=251&clen=6126038&c=TVHTML5&sig=abc"
@@ -44,10 +47,12 @@ class _Extractor:
 
 
 def _resolve(
-    outcome: Mapping[str, Any] | Exception, container: AudioContainer = AudioContainer.WEBM
+    outcome: Mapping[str, Any] | Exception,
+    audio_format: AudioFormat = _WEBM,
 ) -> tuple[object, _Extractor]:
     extract = _Extractor(outcome)
-    return YtDlpStreamResolver(extract, clock=lambda: _NOW).resolve(_VIDEO, container), extract
+    resolver = YtDlpStreamResolver(extract, clock=lambda: _NOW)
+    return resolver.resolve(_VIDEO, audio_format), extract
 
 
 def _download_error(cause: Exception) -> DownloadError:
@@ -85,11 +90,36 @@ def test_should_resolve_the_best_audio_of_the_track() -> None:
 def test_should_ask_for_aac_for_apple_devices() -> None:
     m4a = {**_INFO, "ext": "m4a", "acodec": "mp4a.40.2"}
 
-    stream, extract = _resolve(m4a, AudioContainer.MP4)
+    stream, extract = _resolve(m4a, AudioFormat(AudioContainer.MP4))
 
     assert isinstance(stream, AudioStream)
     assert stream.mime_type == "audio/mp4"
     assert extract.calls[0][1] == "bestaudio[ext=m4a]"
+
+
+@pytest.mark.parametrize(
+    ("audio_format", "selector"),
+    [
+        (AudioFormat(AudioContainer.WEBM), "bestaudio[ext=webm]/bestaudio"),
+        (
+            AudioFormat(AudioContainer.WEBM, AudioQuality.NORMAL),
+            "bestaudio[ext=webm][abr<=100]/bestaudio[ext=webm]/bestaudio",
+        ),
+        (
+            AudioFormat(AudioContainer.WEBM, AudioQuality.LOW),
+            "worstaudio[ext=webm]/worstaudio",
+        ),
+        (AudioFormat(AudioContainer.MP4, AudioQuality.NORMAL), "bestaudio[ext=m4a]"),
+        (
+            AudioFormat(AudioContainer.MP4, AudioQuality.LOW),
+            "worstaudio[ext=m4a]/bestaudio[ext=m4a]",
+        ),
+    ],
+)
+def test_should_ask_for_the_chosen_quality(audio_format: AudioFormat, selector: str) -> None:
+    _, extract = _resolve(_INFO, audio_format)
+
+    assert extract.calls[0][1] == selector
 
 
 def test_should_read_the_size_from_the_url_when_missing() -> None:

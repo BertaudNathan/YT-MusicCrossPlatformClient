@@ -23,6 +23,24 @@ class AudioContainer(StrEnum):
     MP4 = "mp4"
 
 
+class AudioQuality(StrEnum):
+    """Débit voulu (US-PLAYER-05) : `low` ~50 kbit/s, `normal` ~70 kbit/s en Opus, `high` le
+    meilleur servi. En AAC, YouTube ne sert souvent que 128 kbit/s : `normal` et `high` y
+    reviennent au même, `low` prend plus bas quand il existe."""
+
+    LOW = "low"
+    NORMAL = "normal"
+    HIGH = "high"
+
+
+@dataclass(frozen=True, slots=True)
+class AudioFormat:
+    """Format et débit demandés pour un titre."""
+
+    container: AudioContainer
+    quality: AudioQuality = AudioQuality.HIGH
+
+
 @dataclass(frozen=True, slots=True)
 class VideoId:
     """Identifiant d'une vidéo YouTube : 11 caractères `[A-Za-z0-9_-]`."""
@@ -109,7 +127,7 @@ type Resolution = AudioStream | TrackUnavailable
 class StreamResolver(Protocol):
     """Trouve le flux audio d'un titre. Lève `YouTubeUnavailableError` en cas de panne."""
 
-    def resolve(self, video_id: VideoId, container: AudioContainer) -> Resolution: ...
+    def resolve(self, video_id: VideoId, audio_format: AudioFormat) -> Resolution: ...
 
 
 class StreamFetcher(Protocol):

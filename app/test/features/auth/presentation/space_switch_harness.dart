@@ -20,16 +20,27 @@ import '../../../core/routing/router_harness.dart';
 /// d'ouverture.
 final class SpaceSwitch {
   /// Base de l'espace du premier compte, fermée à la fin du test.
-  new() {
+  /// `withSpaces` faux : aucun espace ne s'ouvre (web, échec d'ouverture).
+  new({this.withSpaces = true}) {
     addTearDown(db.close);
   }
 
+  final bool withSpaces;
+
   final db = SpaceDatabase(NativeDatabase.memory());
 
-  late final List<Future<Result<SpaceDatabase, SpaceFailure>?>> _spaces = [
-    Future.syncValue(Success<SpaceDatabase, SpaceFailure>(db)),
-    Completer<Result<SpaceDatabase, SpaceFailure>?>().future,
-  ];
+  late final List<Future<Result<SpaceDatabase, SpaceFailure>?>> _spaces =
+      withSpaces
+      ? [
+          Future.syncValue(Success<SpaceDatabase, SpaceFailure>(db)),
+          Completer<Result<SpaceDatabase, SpaceFailure>?>().future,
+        ]
+      : [_noSpace, _noSpace];
+
+  static final _noSpace =
+      Future<Result<SpaceDatabase, SpaceFailure>?>.syncValue(
+        const Err(SpaceFailure.storage),
+      );
 
   /// Premier compte connecté, espace ouvert à chaque changement de compte.
   List<Override> get overrides => [

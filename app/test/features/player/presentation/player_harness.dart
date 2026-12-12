@@ -20,7 +20,7 @@ final class PlayerDoubles {
       () => InitialAuthController(Authenticated(_account)),
     ),
     playbackOpenerProvider.overrideWithValue(
-      (_) => (resolver: resolver, engine: engine),
+      (_, _) => (resolver: resolver, engine: engine),
     ),
     systemMediaControlsProvider.overrideWithValue(controls),
   ];

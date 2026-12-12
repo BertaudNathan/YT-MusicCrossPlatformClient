@@ -740,5 +740,33 @@
   "settingsReduceMotionDetail": "Panels and pages appear without moving, whatever the device setting.",
   "@settingsReduceMotionDetail": {
     "description": "Explanation under the Reduce animations switch."
+  },
+  "settingsAudioQualityTitle": "Audio quality",
+  "@settingsAudioQualityTitle": {
+    "description": "Settings section title: streaming quality, chosen separately on Wi-Fi and on mobile data."
+  },
+  "settingsAudioQualityDetail": "Applies from the next track.",
+  "@settingsAudioQualityDetail": {
+    "description": "Note under the audio quality title: the track playing keeps its quality."
+  },
+  "settingsAudioQualityUnmetered": "On Wi-Fi",
+  "@settingsAudioQualityUnmetered": {
+    "description": "Heading of the quality used on Wi-Fi or Ethernet."
+  },
+  "settingsAudioQualityMobile": "On mobile data",
+  "@settingsAudioQualityMobile": {
+    "description": "Heading of the quality used on mobile data, counted against the data plan."
+  },
+  "settingsAudioQualityLow": "Low (saves data)",
+  "@settingsAudioQualityLow": {
+    "description": "Audio quality option: about 50 kbit/s."
+  },
+  "settingsAudioQualityNormal": "Normal",
+  "@settingsAudioQualityNormal": {
+    "description": "Audio quality option: about 70 kbit/s."
+  },
+  "settingsAudioQualityHigh": "High",
+  "@settingsAudioQualityHigh": {
+    "description": "Audio quality option: the best quality available."
   }
 }

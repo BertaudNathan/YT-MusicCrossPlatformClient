@@ -553,4 +553,26 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsReduceMotionDetail =>
       'Les panneaux et les pages apparaissent sans mouvement, quel que soit le réglage de l\'appareil.';
+
+  @override
+  String get settingsAudioQualityTitle => 'Qualité audio';
+
+  @override
+  String get settingsAudioQualityDetail =>
+      'S\'applique à partir du titre suivant.';
+
+  @override
+  String get settingsAudioQualityUnmetered => 'En Wi-Fi';
+
+  @override
+  String get settingsAudioQualityMobile => 'En données mobiles';
+
+  @override
+  String get settingsAudioQualityLow => 'Basse (économise les données)';
+
+  @override
+  String get settingsAudioQualityNormal => 'Normale';
+
+  @override
+  String get settingsAudioQualityHigh => 'Haute';
 }

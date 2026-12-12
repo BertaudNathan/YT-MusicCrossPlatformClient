@@ -12,6 +12,7 @@ ajouté ici dans la PR qui l'introduit ([CLAUDE.md](../CLAUDE.md) §4).
 | **AuthState** | État de connexion : `Unknown`, `Unauthenticated`, `Authenticated`, `SessionExpired`. |
 | **Catalog** | Catalogue public de YouTube Music (titres, clips, albums, artistes, playlists), consulté sans compte (ADR 0010). |
 | **ConnectivityStatus** | Accès réel au serveur, confirmé par une sonde, et pas seulement présence d'un réseau. |
+| **AudioQuality** | Débit audio demandé au relais : basse (~50 kbit/s), normale (~70 kbit/s en Opus), haute (le meilleur servi). `AudioQualityChoices` en garde une pour le Wi-Fi et une pour les données mobiles, communes à tous les comptes de l'appareil (ADR 0016). |
 | **DisplaySettings** | Réglages d'affichage de l'appareil, communs à tous les comptes : langue choisie (ou celle du système), thème (`ThemeChoice` : système, clair, sombre, contraste élevé), animations réduites. Lus avant le premier écran (ADR 0014). |
 | **Download** | Titre téléchargé et chiffré, lisible uniquement par l'app, rattaché à un `AccountSpace`. |
 | **Library** | Bibliothèque du compte : playlists, albums, artistes et titres aimés. |

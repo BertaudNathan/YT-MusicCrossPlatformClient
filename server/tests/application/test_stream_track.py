@@ -5,6 +5,7 @@ from ytmusic_server.application.stream_track import StreamTrack
 from ytmusic_server.domain.account import TokenRejected
 from ytmusic_server.domain.streams import (
     AudioContainer,
+    AudioFormat,
     ByteRange,
     RangeUnsatisfiable,
     Resolution,
@@ -36,16 +37,16 @@ def _use_case(
 def test_should_plan_the_whole_file_without_range() -> None:
     use_case, resolver, _ = _use_case()
 
-    plan = use_case("ya29.access", _VIDEO, AudioContainer.MP4, None)
+    plan = use_case("ya29.access", _VIDEO, AudioFormat(AudioContainer.MP4), None)
 
     assert plan == StreamPlan(AUDIO, ByteRange(0, 999), partial=False)
-    assert resolver.asked == [("khnokW3Mw24", AudioContainer.MP4)]
+    assert resolver.asked == [("khnokW3Mw24", AudioFormat(AudioContainer.MP4))]
 
 
 def test_should_plan_the_requested_range() -> None:
     use_case, _, _ = _use_case()
 
-    plan = use_case("ya29.access", _VIDEO, AudioContainer.WEBM, "bytes=100-")
+    plan = use_case("ya29.access", _VIDEO, AudioFormat(AudioContainer.WEBM), "bytes=100-")
 
     assert plan == StreamPlan(AUDIO, ByteRange(100, 999), partial=True)
 
@@ -53,7 +54,7 @@ def test_should_plan_the_requested_range() -> None:
 def test_should_check_the_token_before_resolving() -> None:
     use_case, resolver, _ = _use_case(accepted=False)
 
-    outcome = use_case("ya29.stale", _VIDEO, AudioContainer.WEBM, None)
+    outcome = use_case("ya29.stale", _VIDEO, AudioFormat(AudioContainer.WEBM), None)
 
     assert outcome == TokenRejected()
     assert resolver.asked == []
@@ -62,13 +63,16 @@ def test_should_check_the_token_before_resolving() -> None:
 def test_should_report_an_unavailable_track() -> None:
     use_case, _, _ = _use_case(TrackUnavailable())
 
-    assert use_case("ya29.access", _VIDEO, AudioContainer.WEBM, None) == TrackUnavailable()
+    assert (
+        use_case("ya29.access", _VIDEO, AudioFormat(AudioContainer.WEBM), None)
+        == TrackUnavailable()
+    )
 
 
 def test_should_refuse_a_range_outside_the_file_without_waiting() -> None:
     use_case, _, waits = _use_case(replace(AUDIO, available_at=_NOW + 5))
 
-    outcome = use_case("ya29.access", _VIDEO, AudioContainer.WEBM, "bytes=5000-")
+    outcome = use_case("ya29.access", _VIDEO, AudioFormat(AudioContainer.WEBM), "bytes=5000-")
 
     assert outcome == RangeUnsatisfiable(size=1000)
     assert waits.slept == []
@@ -77,7 +81,7 @@ def test_should_refuse_a_range_outside_the_file_without_waiting() -> None:
 def test_should_wait_until_youtube_serves_the_stream() -> None:
     use_case, _, waits = _use_case(replace(AUDIO, available_at=_NOW + 4.5))
 
-    use_case("ya29.access", _VIDEO, AudioContainer.WEBM, None)
+    use_case("ya29.access", _VIDEO, AudioFormat(AudioContainer.WEBM), None)
 
     assert waits.slept == [4.5]
 
@@ -85,6 +89,6 @@ def test_should_wait_until_youtube_serves_the_stream() -> None:
 def test_should_not_wait_for_a_stream_already_served() -> None:
     use_case, _, waits = _use_case(replace(AUDIO, available_at=_NOW - 1))
 
-    use_case("ya29.access", _VIDEO, AudioContainer.WEBM, None)
+    use_case("ya29.access", _VIDEO, AudioFormat(AudioContainer.WEBM), None)
 
     assert waits.slept == []

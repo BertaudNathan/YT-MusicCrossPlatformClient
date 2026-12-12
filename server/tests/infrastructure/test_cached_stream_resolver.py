@@ -1,12 +1,18 @@
 from dataclasses import replace
 
 from tests.fakes import AUDIO, FakeStreamResolver
-from ytmusic_server.domain.streams import AudioContainer, TrackUnavailable, VideoId
+from ytmusic_server.domain.streams import (
+    AudioContainer,
+    AudioFormat,
+    AudioQuality,
+    TrackUnavailable,
+    VideoId,
+)
 from ytmusic_server.infrastructure.cached_stream_resolver import CachedStreamResolver
 
 _FIRST = VideoId("khnokW3Mw24")
 _SECOND = VideoId("4whD6uAryMs")
-_WEBM = AudioContainer.WEBM
+_WEBM = AudioFormat(AudioContainer.WEBM)
 
 
 class _Clock:
@@ -60,9 +66,9 @@ def test_should_keep_each_container_apart() -> None:
     cached = _cached(inner, clock)
 
     cached.resolve(_FIRST, _WEBM)
-    cached.resolve(_FIRST, AudioContainer.MP4)
+    cached.resolve(_FIRST, AudioFormat(AudioContainer.MP4))
 
-    assert inner.asked == [("khnokW3Mw24", _WEBM), ("khnokW3Mw24", AudioContainer.MP4)]
+    assert inner.asked == [("khnokW3Mw24", _WEBM), ("khnokW3Mw24", AudioFormat(AudioContainer.MP4))]
 
 
 def test_should_not_remember_an_unavailable_track() -> None:
@@ -85,3 +91,14 @@ def test_should_forget_the_oldest_track_beyond_capacity() -> None:
     cached.resolve(_FIRST, _WEBM)
 
     assert [video for video, _ in inner.asked] == ["khnokW3Mw24", "4whD6uAryMs", "khnokW3Mw24"]
+
+
+def test_should_keep_each_quality_apart() -> None:
+    inner, clock = FakeStreamResolver(), _Clock()
+    cached = _cached(inner, clock)
+    low = AudioFormat(AudioContainer.WEBM, AudioQuality.LOW)
+
+    cached.resolve(_FIRST, _WEBM)
+    cached.resolve(_FIRST, low)
+
+    assert inner.asked == [("khnokW3Mw24", _WEBM), ("khnokW3Mw24", low)]

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:ytmusic_client/core/domain/audio_quality.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/settings/domain/app_locale.dart';
 import 'package:ytmusic_client/features/settings/domain/display_settings.dart';
@@ -70,5 +71,36 @@ void main() {
     final store = _storeWith({'display.theme': 3});
 
     expect(await store.load(), const DisplaySettings());
+  });
+
+  group('audio quality', () {
+    test('should give the defaults when nothing is saved', () async {
+      expect(
+        await _storeWith().loadAudioQuality(),
+        const AudioQualityChoices(),
+      );
+    });
+
+    test('should read back the saved choices', () async {
+      final store = _storeWith();
+      const choices = AudioQualityChoices(
+        unmetered: AudioQuality.normal,
+        mobile: AudioQuality.low,
+      );
+
+      final saved = await store.saveAudioQuality(choices);
+
+      expect(saved, isA<Success<void, SettingsNotSavedFailure>>());
+      expect(await store.loadAudioQuality(), choices);
+    });
+
+    test('should give the default for an unreadable choice', () async {
+      final store = _storeWith({
+        'playback.quality.unmetered': 'lossless',
+        'playback.quality.mobile': 2,
+      });
+
+      expect(await store.loadAudioQuality(), const AudioQualityChoices());
+    });
   });
 }

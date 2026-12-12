@@ -12,6 +12,8 @@ from ytmusic_server.application.stream_track import StreamTrack
 from ytmusic_server.domain.account import TokenRejected
 from ytmusic_server.domain.streams import (
     AudioContainer,
+    AudioFormat,
+    AudioQuality,
     RangeUnsatisfiable,
     StreamFetcher,
     StreamOutcome,
@@ -48,6 +50,7 @@ def stream_audio(  # noqa: PLR0913 — un paramètre par élément de la requêt
     use_case: Annotated[StreamTrack, Depends(get_stream_track)],
     fetcher: Annotated[StreamFetcher, Depends(get_stream_fetcher)],
     container: Annotated[AudioContainer, Query()] = AudioContainer.WEBM,
+    quality: Annotated[AudioQuality, Query()] = AudioQuality.HIGH,
     range_header: Annotated[
         str | None, Header(alias="Range", max_length=64, pattern=_RANGE_PATTERN)
     ] = None,
@@ -55,7 +58,7 @@ def stream_audio(  # noqa: PLR0913 — un paramètre par élément de la requêt
     """Bloquant (yt-dlp, attente de YouTube) : FastAPI l'exécute hors de la boucle."""
     video = VideoId.of(video_id)
     assert video is not None  # noqa: S101 — garanti par le motif du chemin
-    plan = _plan_of(use_case(token, video, container, range_header))
+    plan = _plan_of(use_case(token, video, AudioFormat(container, quality), range_header))
     stream, byte_range = plan.stream, plan.byte_range
     headers = {"Accept-Ranges": "bytes", "Content-Length": str(byte_range.length)}
     if plan.partial:
@@ -75,12 +78,13 @@ def prepare_audio(
     video_id: Annotated[str, Path(alias="videoId", pattern=_VIDEO_ID_PATTERN)],
     use_case: Annotated[StreamTrack, Depends(get_stream_track)],
     container: Annotated[AudioContainer, Query()] = AudioContainer.WEBM,
+    quality: Annotated[AudioQuality, Query()] = AudioQuality.HIGH,
 ) -> Response:
     """Résout le titre et attend que YouTube le serve, sans rien relayer : le `GET` qui suit
     trouve la résolution en cache et répond aussitôt, avant que le lecteur n'abandonne."""
     video = VideoId.of(video_id)
     assert video is not None  # noqa: S101 — garanti par le motif du chemin
-    stream = _plan_of(use_case(token, video, container, None)).stream
+    stream = _plan_of(use_case(token, video, AudioFormat(container, quality), None)).stream
     return Response(
         media_type=stream.mime_type,
         headers={"Accept-Ranges": "bytes", "Content-Length": str(stream.size)},

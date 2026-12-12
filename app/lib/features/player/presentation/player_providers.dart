@@ -10,6 +10,7 @@ import 'package:ytmusic_client/features/player/domain/playback_opener.dart';
 import 'package:ytmusic_client/features/player/domain/system_media_controls.dart';
 import 'package:ytmusic_client/features/player/infrastructure/no_system_media_controls.dart';
 import 'package:ytmusic_client/features/player/infrastructure/platform_playback.dart';
+import 'package:ytmusic_client/features/settings/presentation/audio_quality_controller.dart';
 
 /// Résolution et lecture de la plateforme, remplacées dans les tests.
 final playbackOpenerProvider = Provider<PlaybackOpener>(
@@ -25,7 +26,11 @@ final playbackSessionProvider = Provider<PlaybackSession>((ref) {
     ),
   );
   final tokens = ref.watch(sessionKeeperProvider);
-  final playback = ref.watch(playbackOpenerProvider)(tokens);
+  final playback = ref.watch(playbackOpenerProvider)(
+    tokens,
+    // Relue à chaque flux : suit le réseau sans recréer la session.
+    () => ref.read(currentAudioQualityProvider),
+  );
   final session = PlaybackSession(playback.resolver, playback.engine);
   ref.onDispose(session.close);
   return session;

@@ -1,4 +1,5 @@
 import 'package:ytmusic_client/core/domain/access_token_source.dart';
+import 'package:ytmusic_client/core/domain/audio_quality.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/player/domain/audio_engine.dart';
 import 'package:ytmusic_client/features/player/domain/playback_failure.dart';
@@ -19,7 +20,10 @@ Future<SystemMediaControls> openSystemControls(
 
 /// Pas de lecture sur le web (ADR 0011) : l'élément audio du navigateur ne
 /// peut pas envoyer le jeton ; chaque titre est refusé.
-PlatformPlayback openPlatformPlayback(AccessTokenSource tokens) =>
+PlatformPlayback openPlatformPlayback(
+  AccessTokenSource tokens,
+  AudioQuality Function() quality,
+) =>
     (resolver: const UnsupportedStreamResolver(), engine: const SilentEngine());
 
 /// Moteur qui ne lit rien : aucun flux ne lui parvient sur le web.
