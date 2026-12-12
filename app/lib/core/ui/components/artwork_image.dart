@@ -31,6 +31,12 @@ class ArtworkImage extends StatelessWidget {
             width: size,
             height: size,
             fit: BoxFit.cover,
+            // Décodée à la taille affichée, pas à celle servie (1080 px) : une
+            // longue liste de vignettes ne remplit pas la mémoire. Par la
+            // hauteur : le petit côté des images vidéo (4:3), que `cover`
+            // remplit.
+            cacheHeight: (size * MediaQuery.devicePixelRatioOf(context))
+                .round(),
             excludeFromSemantics: true,
             errorBuilder: (_, _, _) => fallback,
           );

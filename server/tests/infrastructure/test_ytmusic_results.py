@@ -25,7 +25,7 @@ def test_should_read_a_song_with_its_largest_artwork() -> None:
             artists=(_DAFT_PUNK, ArtistCredit(name="Julian Casablancas")),
             album_title="Random Access Memories",
             duration_seconds=338,
-            artwork=Artwork(raw.BIG_THUMB),
+            artwork=Artwork(raw.LARGE_THUMB),
         ),
     )
 
@@ -45,7 +45,7 @@ def test_should_read_an_album_with_its_year() -> None:
             artists=(_DAFT_PUNK,),
             year=2013,
             explicit=True,
-            artwork=Artwork(raw.THUMB),
+            artwork=Artwork(raw.LARGE_THUMB),
         ),
     )
 
@@ -54,7 +54,7 @@ def test_should_read_an_album_with_its_year() -> None:
 def test_should_read_an_artist_as_listed_or_as_top_result(artist: dict[str, Any]) -> None:
     assert parse_results([artist]) == (
         ArtistResult(
-            artist_id="UCRr1xG_2WIDs18a6cIiCxeA", name="Daft Punk", artwork=Artwork(raw.THUMB)
+            artist_id="UCRr1xG_2WIDs18a6cIiCxeA", name="Daft Punk", artwork=Artwork(raw.LARGE_THUMB)
         ),
     )
 
@@ -66,7 +66,7 @@ def test_should_read_a_playlist_id_without_its_browse_prefix() -> None:
         playlist_id="PLGfGJFH5ltY8",
         title="daft punk",
         author="Rośliniarz",
-        artwork=Artwork("https://yt3.googleusercontent.com/RhINfh6=s192"),
+        artwork=Artwork("https://yt3.googleusercontent.com/RhINfh6=s1080"),
     )
 
 
@@ -91,6 +91,30 @@ def test_should_keep_the_order_and_skip_podcasts() -> None:
 )
 def test_should_skip_a_result_with_a_missing_or_malformed_field(broken: object) -> None:
     assert parse_results([broken]) == ()
+
+
+@pytest.mark.parametrize(
+    ("served", "asked"),
+    [
+        ("https://lh3.googleusercontent.com/a1B=w120-h120-l90-rj", "=w1080-h1080-l90-rj"),
+        ("https://lh3.googleusercontent.com/a1B=w60-h60-s-l90-rj", "=w1080-h1080-s-l90-rj"),
+        ("https://yt3.ggpht.com/a1B=s88-c-k-c0x00ffffff-no-rj", "=s1080-c-k-c0x00ffffff-no-rj"),
+    ],
+)
+def test_should_ask_google_for_a_sharp_artwork(served: str, asked: str) -> None:
+    song = {**raw.SONG, "thumbnails": [{"url": served, "width": 60}]}
+
+    (track,) = parse_results([song])
+
+    assert isinstance(track, TrackResult)
+    assert track.artwork == Artwork(served.split("=", maxsplit=1)[0] + asked)
+
+
+def test_should_keep_a_video_frame_as_served() -> None:
+    (video,) = parse_results([raw.VIDEO])
+
+    assert isinstance(video, TrackResult)
+    assert video.artwork == Artwork("https://i.ytimg.com/vi/4whD6uAryMs/hqdefault.jpg")
 
 
 def test_should_drop_an_artwork_hosted_elsewhere() -> None:

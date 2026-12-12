@@ -44,6 +44,24 @@ void main() {
     expect(find.byType(ClipOval), findsOneWidget);
   });
 
+  testWidgets('should decode the picture at the size it is shown', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await _pump(
+      tester,
+      ArtworkImage(
+        uri: Uri.parse('https://i.ytimg.com/vi/x/hq.jpg'),
+        placeholder: Icons.music_note,
+      ),
+    );
+
+    final image = tester.widget<Image>(find.byType(Image)).image;
+    expect(image, isA<ResizeImage>());
+    expect((image as ResizeImage).height, (AppSizes.artworkSm * 3).round());
+  });
+
   testWidgets('should be hidden from screen readers', (tester) async {
     final handle = tester.ensureSemantics();
     await _pump(

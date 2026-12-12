@@ -1502,7 +1502,7 @@
         "format": "uri",
         "maxLength": 2048,
         "pattern": "^https://([A-Za-z0-9-]+\\.)*(googleusercontent\\.com|ytimg\\.com|ggpht\\.com)/",
-        "description": "Pochette servie par Google en HTTPS (la plus grande disponible), ou `null`."
+        "description": "Pochette servie par Google en HTTPS, ou `null` : demandée à 1080 pixels de côté quand l'adresse en porte la taille, sinon la plus grande disponible."
       },
       "ArtistCredit": {
         "type": "object",
