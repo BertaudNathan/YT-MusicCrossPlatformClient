@@ -1,3 +1,4 @@
+import 'package:ytmusic_client/core/domain/audio_quality.dart';
 import 'package:ytmusic_client/core/domain/failure.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/settings/domain/display_settings.dart';
@@ -8,11 +9,18 @@ final class SettingsNotSavedFailure extends Failure {
   const new() : super('settings_not_saved');
 }
 
-/// Réglages d'affichage gardés sur l'appareil, hors des espaces de compte
-/// (ADR 0014).
+/// Réglages de l'appareil, hors des espaces de compte : affichage (ADR 0014)
+/// et qualité audio (ADR 0016).
 abstract interface class SettingsStore {
   /// Réglages enregistrés ; ceux par défaut pour ce qui est illisible.
   Future<DisplaySettings> load();
 
   Future<Result<void, SettingsNotSavedFailure>> save(DisplaySettings settings);
+
+  /// Qualités enregistrées ; celle par défaut pour un choix illisible.
+  Future<AudioQualityChoices> loadAudioQuality();
+
+  Future<Result<void, SettingsNotSavedFailure>> saveAudioQuality(
+    AudioQualityChoices choices,
+  );
 }

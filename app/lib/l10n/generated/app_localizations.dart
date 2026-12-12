@@ -1006,6 +1006,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Panels and pages appear without moving, whatever the device setting.'**
   String get settingsReduceMotionDetail;
+
+  /// Settings section title: streaming quality, chosen separately on Wi-Fi and on mobile data.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio quality'**
+  String get settingsAudioQualityTitle;
+
+  /// Note under the audio quality title: the track playing keeps its quality.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies from the next track.'**
+  String get settingsAudioQualityDetail;
+
+  /// Heading of the quality used on Wi-Fi or Ethernet.
+  ///
+  /// In en, this message translates to:
+  /// **'On Wi-Fi'**
+  String get settingsAudioQualityUnmetered;
+
+  /// Heading of the quality used on mobile data, counted against the data plan.
+  ///
+  /// In en, this message translates to:
+  /// **'On mobile data'**
+  String get settingsAudioQualityMobile;
+
+  /// Audio quality option: about 50 kbit/s.
+  ///
+  /// In en, this message translates to:
+  /// **'Low (saves data)'**
+  String get settingsAudioQualityLow;
+
+  /// Audio quality option: about 70 kbit/s.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get settingsAudioQualityNormal;
+
+  /// Audio quality option: the best quality available.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get settingsAudioQualityHigh;
 }
 
 class _AppLocalizationsDelegate

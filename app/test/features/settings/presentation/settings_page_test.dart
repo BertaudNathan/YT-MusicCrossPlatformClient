@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
 import 'package:ytmusic_client/features/settings/domain/app_locale.dart';
 import 'package:ytmusic_client/features/settings/domain/display_settings.dart';
+import 'package:ytmusic_client/features/settings/presentation/audio_quality_controller.dart';
+import 'package:ytmusic_client/features/settings/presentation/audio_quality_section.dart';
 import 'package:ytmusic_client/features/settings/presentation/display_settings_controller.dart';
 import 'package:ytmusic_client/features/settings/presentation/settings_page.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
@@ -22,6 +24,7 @@ final class _Page {
       overrides: [
         settingsStoreProvider.overrideWithValue(store),
         initialDisplaySettingsProvider.overrideWithValue(initial),
+        networkKindProvider.overrideWith((ref) => const Stream.empty()),
       ],
     );
     addTearDown(container.dispose);
@@ -52,6 +55,14 @@ void _expectChosen(
 );
 
 void main() {
+  testWidgets('should offer the audio quality of each network', (tester) async {
+    await _Page().pump(tester);
+
+    await tester.scrollUntilVisible(find.byType(AudioQualitySection), 200);
+
+    expect(find.byType(AudioQualitySection), findsOneWidget);
+  });
+
   testWidgets('should list each language in its own language', (tester) async {
     await _Page().pump(tester);
 

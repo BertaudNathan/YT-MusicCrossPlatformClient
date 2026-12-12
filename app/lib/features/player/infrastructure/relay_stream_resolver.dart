@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:ytmusic_client/core/domain/access_token_source.dart';
+import 'package:ytmusic_client/core/domain/audio_quality.dart';
 import 'package:ytmusic_client/core/domain/clock.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/player/domain/playback_failure.dart';
@@ -19,10 +20,13 @@ import 'package:ytmusic_client/features/player/infrastructure/stream_preparation
 /// préparation ancienne ne sert jamais un jeton expiré.
 final class RelayStreamResolver implements StreamResolver {
   /// `mp4Only` : AAC seulement, pour les lecteurs qui ne lisent pas l'Opus.
+  /// La qualité est relue à chaque adresse : elle suit le réseau du moment
+  /// (US-PLAYER-05).
   new(
     this._tokens,
     this._dio, {
     required this._mp4Only,
+    this._quality = _best,
     Clock clock = const SystemClock(),
   }) {
     _preparations = StreamPreparations(_prepare, clock: clock);
@@ -34,6 +38,7 @@ final class RelayStreamResolver implements StreamResolver {
   final AccessTokenSource _tokens;
   final Dio _dio;
   final bool _mp4Only;
+  final AudioQuality Function() _quality;
   late final StreamPreparations _preparations;
 
   @override
@@ -79,12 +84,20 @@ final class RelayStreamResolver implements StreamResolver {
     final path = base.path.endsWith('/')
         ? base.path.substring(0, base.path.length - 1)
         : base.path;
+    final quality = _quality();
+    final query = {
+      if (_mp4Only) 'container': 'mp4',
+      // `high` est la valeur par défaut du serveur : adresse inchangée.
+      if (quality != AudioQuality.high) 'quality': quality.name,
+    };
     return base.replace(
       path: '$path/v1/streams/${track.value}',
-      queryParameters: _mp4Only ? const {'container': 'mp4'} : null,
+      queryParameters: query.isEmpty ? null : query,
     );
   }
 }
+
+AudioQuality _best() => AudioQuality.high;
 
 PlaybackFailure _failureOf(DioException error) => switch (error.type) {
   DioExceptionType.connectionError ||

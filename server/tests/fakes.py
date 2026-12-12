@@ -14,7 +14,7 @@ from ytmusic_server.domain.oauth import (
 )
 from ytmusic_server.domain.semantic_version import SemanticVersion
 from ytmusic_server.domain.streams import (
-    AudioContainer,
+    AudioFormat,
     AudioStream,
     ByteRange,
     Resolution,
@@ -128,10 +128,10 @@ class FakeStreamResolver:
 
     def __init__(self, outcome: Resolution | None = AUDIO) -> None:
         self._outcome = outcome
-        self.asked: list[tuple[str, AudioContainer]] = []
+        self.asked: list[tuple[str, AudioFormat]] = []
 
-    def resolve(self, video_id: VideoId, container: AudioContainer) -> Resolution:
-        self.asked.append((video_id.value, container))
+    def resolve(self, video_id: VideoId, audio_format: AudioFormat) -> Resolution:
+        self.asked.append((video_id.value, audio_format))
         if self._outcome is None:
             raise YouTubeUnavailableError("YouTube unreachable")
         return self._outcome
