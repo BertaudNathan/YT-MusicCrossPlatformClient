@@ -15,8 +15,8 @@ import 'package:ytmusic_client/features/search/presentation/search_providers.dar
 
 import '../application/search_fakes.dart';
 
-/// Catalogue qui ne répond qu'à la demande, pour croiser deux recherches.
-/// Catalogue qui répond quand le test le décide.
+/// Catalogue qui ne répond qu'à la demande, pour croiser deux recherches ;
+/// sans suggestion.
 final class SlowCatalog implements CatalogSearch {
   final pending = <Completer<Result<List<SearchResult>, SearchFailure>>>[];
 
@@ -30,6 +30,12 @@ final class SlowCatalog implements CatalogSearch {
     pending.add(answer);
     return answer.future;
   }
+
+  @override
+  Future<Result<List<SearchQuery>, SearchFailure>> suggest(
+    SearchQuery text, {
+    required String languageCode,
+  }) async => const Success([]);
 }
 
 /// Contrôleur de recherche branché sur des doubles.

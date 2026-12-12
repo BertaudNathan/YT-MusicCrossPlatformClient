@@ -1,10 +1,11 @@
-"""Recherche dans le catalogue YouTube Music (US-SEARCH-01).
+"""Recherche dans le catalogue YouTube Music (US-SEARCH-01 et 02).
 
 Ce que cherche l'utilisateur est une donnée personnelle : jamais journalisée, absente des
 `repr`.
 """
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Final, Literal, Protocol
@@ -13,6 +14,7 @@ from urllib.parse import urlsplit
 from ytmusic_server.domain.account import TokenRejected
 
 MAX_QUERY_LENGTH: Final = 200
+MAX_SUGGESTIONS: Final = 10
 _MAX_URL_LENGTH: Final = 2048
 _CONTROL: Final = re.compile(r"[\x00-\x1f\x7f]")
 # Pochettes servies par Google uniquement : l'app les télécharge (securite.md, A10).
@@ -123,6 +125,26 @@ class SearchResults:
 type SearchOutcome = SearchResults | TokenRejected
 
 
+@dataclass(frozen=True, slots=True)
+class SearchSuggestions:
+    """Recherches suggérées pour un début de texte, dans l'ordre de YouTube Music."""
+
+    items: tuple[SearchQuery, ...]
+
+    @classmethod
+    def of(cls, texts: Iterable[str]) -> "SearchSuggestions":
+        """Les textes invalides et les doublons (casse comprise) sont écartés ; 10 au plus."""
+        kept: dict[str, SearchQuery] = {}
+        for text in texts:
+            query = SearchQuery.of(text)
+            if query is not None and len(kept) < MAX_SUGGESTIONS:
+                kept.setdefault(query.text.casefold(), query)
+        return cls(tuple(kept.values()))
+
+
+type SuggestOutcome = SearchSuggestions | TokenRejected
+
+
 class Catalog(Protocol):
     """Catalogue public, interrogé sans compte (ADR 0010 ; implémenté dans l'infrastructure).
 
@@ -131,3 +153,5 @@ class Catalog(Protocol):
     def search(
         self, query: SearchQuery, search_filter: SearchFilter, language: str
     ) -> SearchResults: ...
+
+    def suggest(self, query: SearchQuery, language: str) -> SearchSuggestions: ...

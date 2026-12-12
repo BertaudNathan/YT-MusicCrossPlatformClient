@@ -187,4 +187,50 @@ void main() {
       });
     }
   });
+
+  group('HttpCatalogSearch suggestions', () {
+    test('should ask the server with the text and language', () async {
+      final server = _Server(200, _suggestions(['daft punk']));
+
+      await _suggest(server);
+
+      final sent = server.requests.single;
+      expect(sent.path, '/v1/search/suggestions');
+      expect(sent.queryParameters, {'q': 'daft punk'});
+      expect(sent.headers['Accept-Language'], 'fr');
+    });
+
+    test('should keep the valid suggestions in order', () async {
+      final body = _suggestions(['daft punk', '', 42, 'daft punk get lucky']);
+
+      final outcome = await _suggest(_Server(200, body));
+
+      expect(outcome.fold((list) => [for (final q in list) q.text], (f) => f), [
+        'daft punk',
+        'daft punk get lucky',
+      ]);
+    });
+
+    for (final (label, server, failure) in [
+      (
+        'the connection fails',
+        _Server.failing(DioExceptionType.connectionError),
+        SearchFailure.offline,
+      ),
+      ('YouTube Music is down', _Server(502), SearchFailure.unavailable),
+      ('the answer has no list', _Server(200), SearchFailure.unexpected),
+    ]) {
+      test('should report ${failure.code} when $label', () async {
+        expect((await _suggest(server)).fold((_) => null, (f) => f), failure);
+      });
+    }
+  });
 }
+
+String _suggestions(List<Object?> suggestions) =>
+    jsonEncode({'query': 'daft', 'suggestions': suggestions});
+
+Future<Result<List<SearchQuery>, SearchFailure>> _suggest(_Server server) =>
+    HttpCatalogSearch(
+      Dio(BaseOptions(baseUrl: 'https://api.test'))..httpClientAdapter = server,
+    ).suggest(_query, languageCode: 'fr');

@@ -104,3 +104,34 @@ Résultat attendu :
 - Étape 2 : les résultats s'affichent.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-SEARCH-005 — Suggestions pendant la saisie
+
+Priorité : moyenne | Plateformes : toutes | Test auto : app/test/features/search/presentation/search_page_suggestions_test.dart, app/test/features/search/presentation/search_suggestion_bar_test.dart, app/test/features/search/application/suggest_searches_test.dart, server/tests/api/test_search_suggestions_route.py
+
+Préconditions : utilisateur connecté, « daft punk alive » dans les recherches récentes, lecteur
+d'écran actif pour l'étape 4.
+
+Étapes :
+
+1. Ouvrir la recherche et taper « daf » sans valider.
+2. Toucher la suggestion « daft punk get lucky » (ou une autre venue de YouTube Music).
+3. Passer en mode avion, effacer le champ et taper « daf ».
+4. Avec le lecteur d'écran, parcourir les suggestions.
+
+Résultat attendu :
+
+- Étape 1 : sous le champ, une rangée de suggestions : « daft punk alive » en premier, avec
+  un pictogramme d'historique, puis celles de YouTube Music ; les résultats s'affichent
+  dessous.
+- Étape 2 : le champ prend le texte de la suggestion, ses résultats s'affichent, les
+  suggestions disparaissent et la recherche rejoint les recherches récentes.
+- Étape 3 : seules les recherches récentes qui commencent par « daf » sont suggérées, sans
+  message d'erreur pour les suggestions.
+- Étape 4 : la rangée est annoncée « Suggestions » ; « daft punk alive, recherche récente »
+  pour une recherche récente ; chaque suggestion est un bouton.
+
+Critères d'accessibilité : cibles ≥ 48 dp, contraste ≥ 4,5:1 en clair et en sombre ; chaque
+suggestion s'atteint au clavier (Tab) et se lance avec Entrée ou Espace.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur

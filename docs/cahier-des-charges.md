@@ -242,6 +242,13 @@ Critères d'acceptation :
   réseau pendant 30 minutes, app relancée comprise. Résultats non personnalisés : YouTube
   Music refuse les jetons OAuth ([ADR 0010](adr/0010-recherche-anonyme-et-jeton-verifie.md)).
   Recette : [REC-SEARCH-001 à 004](recette/search.md).
+- **US-SEARCH-02** : pendant la saisie, après la même pause que la recherche, une rangée de
+  suggestions sous le champ : d'abord les recherches récentes qui commencent pareil (avec un
+  pictogramme d'historique, annoncées « recherche récente »), puis celles de YouTube Music
+  (`GET /v1/search/suggestions`, sans compte, ADR 0010), 10 au plus, sans doublon ni le texte
+  déjà saisi. Une suggestion touchée est cherchée et rejoint les recherches récentes. Sans
+  réseau, les recherches récentes restent suggérées. Recette :
+  [REC-SEARCH-005](recette/search.md).
 
 ### LIBRARY — Bibliothèque et titres aimés
 

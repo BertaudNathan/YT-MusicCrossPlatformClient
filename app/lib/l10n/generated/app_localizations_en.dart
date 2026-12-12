@@ -382,6 +382,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get searchSuggestionsLabel => 'Suggestions';
+
+  @override
+  String searchSuggestionRecent(String query) {
+    return '$query, recent search';
+  }
+
+  @override
   String searchRecentForgetButton(String query) {
     return 'Remove “$query” from recent searches';
   }

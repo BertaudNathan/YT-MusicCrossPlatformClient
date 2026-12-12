@@ -1,4 +1,5 @@
-"""Route `GET /v1/search` : recherche dans le catalogue YouTube Music (US-SEARCH-01)."""
+"""Routes `GET /v1/search` (US-SEARCH-01) et `GET /v1/search/suggestions` (US-SEARCH-02) :
+recherche dans le catalogue YouTube Music et suggestions pendant la saisie."""
 
 from typing import Annotated, Final, Literal
 
@@ -9,6 +10,7 @@ from pydantic.alias_generators import to_camel
 from ytmusic_server.api.bearer import access_token
 from ytmusic_server.api.problems import ApiProblemError, ProblemCode
 from ytmusic_server.application.search_catalog import SearchCatalog
+from ytmusic_server.application.suggest_searches import SuggestSearches
 from ytmusic_server.domain.account import TokenRejected
 from ytmusic_server.domain.catalog import (
     MAX_QUERY_LENGTH,
@@ -80,6 +82,11 @@ class SearchResponse(_Model):
     results: list[TrackBody | AlbumBody | ArtistBody | PlaylistBody]
 
 
+class SuggestionsResponse(_Model):
+    query: str
+    suggestions: list[str]
+
+
 def _visible(raw: str) -> str:
     """Refus au même titre qu'un paramètre absent : 422 qui nomme `q`."""
     if SearchQuery.of(raw) is None:
@@ -90,6 +97,14 @@ def _visible(raw: str) -> str:
 def get_search_catalog(request: Request) -> SearchCatalog:
     """Sans client OAuth configuré, aucun jeton ne peut être vérifié : 503."""
     use_case: SearchCatalog | None = request.app.state.search_catalog
+    if use_case is None:
+        raise ApiProblemError(ProblemCode.OAUTH_NOT_CONFIGURED)
+    return use_case
+
+
+def get_suggest_searches(request: Request) -> SuggestSearches:
+    """Sans client OAuth configuré, aucun jeton ne peut être vérifié : 503."""
+    use_case: SuggestSearches | None = request.app.state.suggest_searches
     if use_case is None:
         raise ApiProblemError(ProblemCode.OAUTH_NOT_CONFIGURED)
     return use_case
@@ -119,6 +134,21 @@ def search(
         raise ApiProblemError(ProblemCode.TOKEN_REJECTED)
     results = [_body(item) for item in outcome.items]
     return SearchResponse(query=query.text, filter=search_filter, results=results)
+
+
+@router.get("/search/suggestions", response_model_by_alias=True)
+def suggest(
+    token: Annotated[str, Depends(access_token)],
+    q: Annotated[str, Query(max_length=MAX_QUERY_LENGTH), AfterValidator(_visible)],
+    use_case: Annotated[SuggestSearches, Depends(get_suggest_searches)],
+    accept_language: Annotated[str, Header(max_length=256)] = "",
+) -> SuggestionsResponse:
+    """Bloquant (ytmusicapi) : FastAPI l'exécute hors de la boucle d'évènements."""
+    query = SearchQuery(q.strip())
+    outcome = use_case(token, query, language_of(accept_language))
+    if isinstance(outcome, TokenRejected):
+        raise ApiProblemError(ProblemCode.TOKEN_REJECTED)
+    return SuggestionsResponse(query=query.text, suggestions=[item.text for item in outcome.items])
 
 
 def _body(result: SearchResult) -> TrackBody | AlbumBody | ArtistBody | PlaylistBody:

@@ -475,6 +475,20 @@
       }
     }
   },
+  "searchSuggestionsLabel": "Suggestions",
+  "@searchSuggestionsLabel": {
+    "description": "Screen reader name of the row of searches suggested while typing (recent searches, then YouTube Music suggestions)."
+  },
+  "searchSuggestionRecent": "{query}, recent search",
+  "@searchSuggestionRecent": {
+    "description": "Screen reader label of a suggested search that comes from the recent searches kept on the device.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "description": "Text of the recent search, as typed by the user."
+      }
+    }
+  },
   "searchRecentForgetButton": "Remove “{query}” from recent searches",
   "@searchRecentForgetButton": {
     "description": "Tooltip of the button that removes one recent search.",

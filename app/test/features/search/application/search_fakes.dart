@@ -69,4 +69,19 @@ final class FakeCatalogSearch implements CatalogSearch {
     await hold?.future;
     return outcome ?? Success(sampleResults);
   }
+
+  /// Réponse aux suggestions ; par défaut « daft punk » et
+  /// « daft punk get lucky ».
+  Result<List<SearchQuery>, SearchFailure>? suggestions;
+  final suggested = <(String, String)>[];
+
+  @override
+  Future<Result<List<SearchQuery>, SearchFailure>> suggest(
+    SearchQuery text, {
+    required String languageCode,
+  }) async {
+    suggested.add((text.text, languageCode));
+    return suggestions ??
+        Success([queryOf('daft punk'), queryOf('daft punk get lucky')]);
+  }
 }
