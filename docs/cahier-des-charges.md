@@ -321,7 +321,8 @@ Critères d'acceptation :
   sans réseau, avec la date de sa dernière synchronisation ; jamais ouverte sur cet appareil
   et sans réseau, un message clair et « Réessayer ». Une playlist supprimée du compte
   affiche « Cette playlist n'existe plus. » et disparaît de la bibliothèque à la synchronisation
-  suivante. Page réservée aux comptes connectés.
+  suivante. Page réservée aux comptes connectés. Recette :
+  [REC-LIBRARY-007 et 008](recette/library.md).
 - **US-PLAYLIST-05** : synchronisation par opérations (ajout, retrait, déplacement) ; en cas
   de conflit l'utilisateur est prévenu, jamais de perte silencieuse (`REC-OFFLINE-002`).
 

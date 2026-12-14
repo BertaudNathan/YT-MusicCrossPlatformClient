@@ -41,6 +41,15 @@ de YouTube Music refuse les jetons OAuth depuis août 2025 ; l'ADR 0010 a laiss�
   cas d'échec, la bibliothèque gardée reste affichée avec sa date. Tables plutôt que corps
   JSON : les likes et modifications hors-ligne (outbox, US-LIBRARY-02, US-PLAYLIST-05) les
   modifieront ligne par ligne.
+- `GET /v1/playlists/{playlistId}` (US-PLAYLIST-06, ajouté le 15/12/2026) ouvre une
+  playlist que le compte peut voir : `playlists.list` (`id`) pour sa description, puis par
+  page de 50 `playlistItems.list` pour ses titres dans l'ordre et `videos.list` (`id`) pour
+  leurs durées. Une vidéo supprimée ou privée, que `videos.list` ne rend pas, est omise ;
+  1 000 titres au plus. Coût : 1 + 2 unités par page de 50, soit 41 au plus. Une playlist
+  invisible du compte, ou inconnue, est introuvable (404 `not_found`). Côté app, chaque
+  playlist ouverte est gardée dans l'espace du compte (schéma 6 : tables `kept_playlists`
+  et `playlist_tracks`, un titre pouvant y figurer deux fois) ; une playlist introuvable,
+  ou absente de la bibliothèque à sa synchronisation suivante, est oubliée.
 
 ## Conséquences
 
@@ -48,7 +57,6 @@ de YouTube Music refuse les jetons OAuth depuis août 2025 ; l'ADR 0010 a laiss�
   `playlistItems.insert` / `delete` / `update`) passeront par la même API, 50 unités chacune.
   L'outbox devra regrouper et espacer les envois pour rester dans le quota, et traiter
   `quotaExceeded` (502 `oauth_unavailable`) comme une erreur temporaire.
-- Le contenu d'une playlist privée sera lu par `playlistItems.list` (1 unité par page).
 - Un titre aimé est présenté comme un titre, même si c'est un clip, et n'ouvre ni album ni
   page d'artiste ; la recherche et les pages du catalogue restent anonymes (ADR 0010).
 - L'envoi des écoutes à l'historique YouTube (US-STATS-01) reste impossible par cette voie :
