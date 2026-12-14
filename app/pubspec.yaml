@@ -29,7 +29,7 @@ dependencies:
   intl: ^0.20.3
   just_audio: ^0.10.6
   just_audio_media_kit: ^2.1.0
-  material_ui: ^1.1.0
+  material_ui: ^1.13.0
   media_kit_libs_audio: ^1.0.7
   meta: ^1.19.0
   path_provider: ^2.1.6
