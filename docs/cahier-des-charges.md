@@ -262,6 +262,18 @@ Critères d'acceptation :
 
 Critères d'acceptation :
 
+- **US-LIBRARY-01** : la page « Bibliothèque », ouverte depuis l'accueil, montre en deux
+  onglets les playlists du compte (pochette, titre, nombre de titres, visibilité) et ses
+  titres aimés de la catégorie Musique, du plus récent au plus ancien, lus par l'API
+  YouTube Data v3 (`GET /v1/library`, ADR 0018). « Lire » lit les titres aimés depuis le
+  plus récent ; un titre touché les lit depuis lui ; chacun peut être lu ensuite ou ajouté
+  à la file. Ouvrir la page synchronise la bibliothèque ; « Synchroniser la bibliothèque »
+  et le geste « tirer pour actualiser » aussi. Sous les onglets, l'état est affiché et
+  annoncé au lecteur d'écran : synchronisation en cours, date de la dernière réussie, ou
+  bibliothèque gardée depuis telle date faute de réseau. Les playlists ne s'ouvrent pas
+  encore (epic PLAYLIST) ; les albums et artistes enregistrés viendront avec US-LIBRARY-03,
+  gardés sur l'appareil seulement (l'API ne les expose pas). Recette :
+  [REC-LIBRARY-005 et 006](recette/library.md).
 - **US-LIBRARY-02** : appliqué immédiatement, même hors-ligne, puis envoyé au compte via
   l'outbox ; visible sur music.youtube.com une fois synchronisé.
 - **US-LIBRARY-05** : un album ou un artiste des résultats de recherche ouvre sa page
@@ -348,6 +360,11 @@ Même format que [§2](#2-user-stories-partie-écoute).
 
 Critères d'acceptation :
 
+- **US-OFFLINE-01** : la bibliothèque est gardée dans la base chiffrée de l'espace du
+  compte et toujours lue sur l'appareil ; une synchronisation la remplace en une fois, un
+  échec ne change rien. Sans réseau, elle reste affichée avec la date de sa dernière
+  synchronisation ; jamais synchronisée sur cet appareil, un message clair et
+  « Réessayer » (`REC-LIBRARY-006`). Contenu des playlists : avec leur page (epic PLAYLIST).
 - **US-OFFLINE-02** : téléchargement uniquement en ligne, avec reprise après coupure ; fichiers
   chiffrés, lisibles uniquement par l'app, exclus des sauvegardes cloud ; aucune URL de flux
   conservée ; non disponible sur le web, ce que l'interface explique (`REC-OFFLINE-001`).

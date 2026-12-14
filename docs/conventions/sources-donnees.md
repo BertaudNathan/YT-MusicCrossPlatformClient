@@ -4,9 +4,10 @@ YouTube Music n'a **pas d'API publique officielle**. Choix retenu (ADR 0001) :
 
 ```text
 app/ (Flutter) ──HTTPS──► server/ (FastAPI)
-   │                    ├─ ytmusicapi : catalogue (recherche anonyme, ADR 0010), paroles,
-   │                    │               recommandations ; bibliothèque, likes, playlists
-   │                    │               et historique : voie à choisir (ADR 0010)
+   │                    ├─ ytmusicapi : catalogue (recherche et pages anonymes, ADR 0010),
+   │                    │               paroles, recommandations
+   │                    ├─ API YouTube Data v3 : compte, bibliothèque, likes, playlists,
+   │                    │               avec le jeton de l'utilisateur (ADR 0018)
    │                    ├─ yt-dlp (+ Deno) : flux audio résolus et relayés par le serveur
    │                    │               (`/v1/streams`, ADR 0011) ; les URL googlevideo
    │                    │               sont liées à l'IP qui les demande
@@ -22,7 +23,11 @@ app/ (Flutter) ──HTTPS──► server/ (FastAPI)
 - YouTube Music refuse les jetons OAuth depuis août 2025 ([ADR 0010](../adr/0010-recherche-anonyme-et-jeton-verifie.md)) :
   le catalogue public est interrogé **sans compte**, après vérification du jeton de
   l'utilisateur auprès de Google (`tokeninfo` : émis pour notre client, portée `youtube`).
-  Les fonctions du compte passeront par une autre voie, à trancher avant le jalon 0.4.
+  Les fonctions du compte (identité, bibliothèque, likes, playlists) passent par l'**API
+  YouTube Data v3** avec le jeton de l'utilisateur ([ADR 0018](../adr/0018-bibliotheque-par-l-api-youtube-data.md)) :
+  quota de 10 000 unités par jour pour le projet, 1 par page lue et 50 par écriture.
+  Les albums et artistes enregistrés n'y existent pas : ils restent dans l'espace local du
+  compte.
 - La résolution des flux casse régulièrement (changements YouTube) : yt-dlp est tenu à jour
   (Dependabot), et la résolution est couverte par des
   tests de contrat exécutés quotidiennement en CI, et toute erreur de lecture renvoie une
