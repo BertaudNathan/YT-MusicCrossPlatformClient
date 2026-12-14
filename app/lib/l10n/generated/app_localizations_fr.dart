@@ -130,28 +130,35 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalPrivacyDataBody =>
-      '• Votre compte YouTube : le nom et l\'identifiant de votre chaîne, pour afficher qui est connecté.\n• Vos jetons de connexion Google, pour que l\'app accède à votre compte YouTube Music à votre place. Votre mot de passe ne passe jamais par l\'app : vous vous connectez sur la page de Google.\n\nLes deux restent sur votre appareil, dans le stockage sécurisé du système (Trousseau, Keystore ou équivalent). Cette politique est mise à jour avant que l\'app traite toute nouvelle donnée.';
+      '• Votre compte YouTube : le nom et l\'identifiant de votre chaîne, pour afficher qui est connecté.\n• Vos jetons de connexion Google, pour que l\'app accède à votre compte YouTube Music à votre place. Votre mot de passe ne passe jamais par l\'app : vous vous connectez sur la page de Google.\n\nLes deux restent sur votre appareil, dans le stockage sécurisé du système (Trousseau, Keystore ou équivalent). La section suivante liste ce que l\'app garde d\'autre. Cette politique est mise à jour avant que l\'app traite toute nouvelle donnée.';
+
+  @override
+  String get legalPrivacyDeviceHeading => 'Ce qui est gardé sur votre appareil';
+
+  @override
+  String get legalPrivacyDeviceBody =>
+      'Pour chaque compte, dans une base chiffrée avec une clé qui lui est propre :\n• vos 10 recherches récentes (le texte seul), et leurs résultats pendant 30 minutes, pour les rouvrir sans réseau ;\n• les 10 dernières pages d\'album et d\'artiste ouvertes ;\n• la file d\'écoute et l\'endroit où la lecture s\'est arrêtée, pour la reprendre après un redémarrage ;\n• votre bibliothèque telle qu\'à sa dernière synchronisation : vos playlists (titre, nombre de titres, visibilité) et vos titres aimés.\n\nCette base est illisible depuis un autre compte du même appareil. Elle est gardée à la déconnexion, pour que vous retrouviez tout, et supprimée si vous cochez « Supprimer aussi mes données de cet appareil ». Sur le web, rien n\'est écrit : ces données restent en mémoire jusqu\'à la fermeture de la page.\n\nPour tous les comptes de l\'appareil : vos réglages d\'affichage (langue, thème, animations réduites) et la qualité audio en Wi-Fi et en données mobiles, qui ne disent rien de vous.';
 
   @override
   String get legalPrivacyServerHeading => 'Le serveur du projet';
 
   @override
   String get legalPrivacyServerBody =>
-      'Pour vous connecter avec Google, puis pour accéder à YouTube Music, l\'app passe par un serveur du projet. Ce serveur ne garde ni compte, ni jeton, ni écoute : il relaie seulement chaque requête. Ses journaux techniques sont conservés 30 jours au plus, avec une adresse IP raccourcie et sans jeton ni identifiant de compte. Il sera hébergé dans l\'Union européenne.';
+      'Pour vous connecter avec Google et accéder à YouTube, l\'app passe par un serveur du projet. Ce que vous cherchez, les titres que vous écoutez et votre bibliothèque y transitent, mais il ne garde ni compte, ni jeton, ni recherche, ni bibliothèque : il relaie seulement chaque requête. Pour lire un titre, il demande l\'audio à YouTube sans votre compte, et retient où le chercher pendant une heure au plus, sans savoir qui l\'a demandé. Ses journaux techniques sont conservés 30 jours au plus, avec une adresse IP raccourcie et sans jeton, recherche, titre ni identifiant de compte. Il sera hébergé dans l\'Union européenne.';
 
   @override
   String get legalPrivacyRecipientsHeading => 'Qui reçoit vos données';
 
   @override
   String get legalPrivacyRecipientsBody =>
-      'Seulement Google, pour faire fonctionner votre compte YouTube Music, selon ses propres règles : https://policies.google.com/privacy. Rien n\'est vendu ni transmis à qui que ce soit d\'autre.';
+      'Seulement Google, selon ses propres règles : https://policies.google.com/privacy.\n• Avec votre compte : la connexion, votre chaîne et votre bibliothèque, par l\'API YouTube Data.\n• Sans votre compte : vos recherches, les pages d\'album et d\'artiste et l\'audio des titres, demandés par le serveur du projet ; les pochettes, téléchargées par votre appareil.\n\nRien n\'est vendu ni transmis à qui que ce soit d\'autre.';
 
   @override
   String get legalPrivacyRetentionHeading => 'Pourquoi, et combien de temps';
 
   @override
   String get legalPrivacyRetentionBody =>
-      'Ces données sont nécessaires au service que vous demandez : c\'est leur base légale. Vos jetons sont conservés jusqu\'à votre déconnexion ; les journaux du serveur, 30 jours au plus.';
+      'Ces données sont nécessaires au service que vous demandez : c\'est leur base légale. Vos jetons sont conservés jusqu\'à votre déconnexion. Vos recherches récentes jusqu\'à ce que vous les effaciez, et leurs résultats 30 minutes. Les autres données de votre compte restent sur l\'appareil, remplacées au fil de l\'usage, jusqu\'à ce que vous les supprimiez. Les journaux du serveur, 30 jours au plus.';
 
   @override
   String get legalPrivacyRightsHeading => 'Vos droits';

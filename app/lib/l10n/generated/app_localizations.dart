@@ -290,8 +290,20 @@ abstract class AppLocalizations {
   /// Privacy policy: list of the personal data the app handles, and where it is kept.
   ///
   /// In en, this message translates to:
-  /// **'• Your YouTube account: the name and identifier of your channel, to show who is signed in.\n• Your Google sign-in tokens, so that the app can reach your YouTube Music account on your behalf. Your password never goes through the app: you sign in on Google\'s own page.\n\nBoth stay on your device, in the system\'s secure storage (Keychain, Keystore or equivalent). This policy is updated before the app handles any new data.'**
+  /// **'• Your YouTube account: the name and identifier of your channel, to show who is signed in.\n• Your Google sign-in tokens, so that the app can reach your YouTube Music account on your behalf. Your password never goes through the app: you sign in on Google\'s own page.\n\nBoth stay on your device, in the system\'s secure storage (Keychain, Keystore or equivalent). The next section lists what else the app keeps. This policy is updated before the app handles any new data.'**
   String get legalPrivacyDataBody;
+
+  /// Privacy policy: heading of the list of data the app keeps on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'What stays on your device'**
+  String get legalPrivacyDeviceHeading;
+
+  /// Privacy policy: list of the data kept on the device, per account (encrypted space) and for the whole device. Keep the quoted label identical to the sign-out checkbox.
+  ///
+  /// In en, this message translates to:
+  /// **'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility) and your liked songs.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.'**
+  String get legalPrivacyDeviceBody;
 
   /// Privacy policy: heading of the section about the project's relay server.
   ///
@@ -302,7 +314,7 @@ abstract class AppLocalizations {
   /// Privacy policy: what the project server does and keeps.
   ///
   /// In en, this message translates to:
-  /// **'To sign you in with Google, and later to reach YouTube Music, the app goes through a server run by the project. This server keeps no account, no token and no listening data: it only relays each request. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token or account identifier. It will be hosted in the European Union.'**
+  /// **'To sign you in with Google, and to reach YouTube, the app goes through a server run by the project. What you search for, the songs you play and your library go through it, but it keeps no account, no token, no search and no library: it only relays each request. To play a song, it asks YouTube for the audio without your account, and remembers where to fetch it for one hour at most, without knowing who asked. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token, search, song or account identifier. It will be hosted in the European Union.'**
   String get legalPrivacyServerBody;
 
   /// Privacy policy: heading of the recipients section.
@@ -314,7 +326,7 @@ abstract class AppLocalizations {
   /// Privacy policy: recipients of the data. Keep the URL unchanged.
   ///
   /// In en, this message translates to:
-  /// **'Only Google, to run your YouTube Music account, under its own privacy policy: https://policies.google.com/privacy. Nothing is sold or shared with anyone else.'**
+  /// **'Only Google, under its own privacy policy: https://policies.google.com/privacy.\n• With your account: sign-in, your channel and your library, through the YouTube Data API.\n• Without your account: your searches, the album and artist pages and the audio of the songs, asked by the project server; the artwork, downloaded by your device.\n\nNothing is sold or shared with anyone else.'**
   String get legalPrivacyRecipientsBody;
 
   /// Privacy policy: heading of the legal basis and retention section.
@@ -326,7 +338,7 @@ abstract class AppLocalizations {
   /// Privacy policy: legal basis (performance of the service) and retention periods.
   ///
   /// In en, this message translates to:
-  /// **'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out; the server logs, 30 days at most.'**
+  /// **'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. The other data of your account stay on the device, replaced as you use the app, until you delete them. The server logs, 30 days at most.'**
   String get legalPrivacyRetentionBody;
 
   /// Privacy policy: heading of the data subject rights section.
