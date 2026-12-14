@@ -1,15 +1,12 @@
 """Bibliothèque du compte par l'API YouTube Data v3 (ADR 0018) : `playlists.list` et
 `videos.list` (`myRating=like`), une unité de quota par page de 50."""
 
-from collections.abc import Iterator
 from typing import Final, Literal
 
 import httpx2
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
-from pydantic.alias_generators import to_camel
+from pydantic import Field
 
 from ytmusic_server.domain.account import TokenRejected
-from ytmusic_server.domain.catalog import Artwork
 from ytmusic_server.domain.library import (
     MAX_LIKED_TRACKS,
     MAX_PLAYLISTS,
@@ -20,60 +17,30 @@ from ytmusic_server.domain.library import (
     artist_of_channel,
     seconds_of,
 )
-from ytmusic_server.infrastructure.youtube_data_api import (
-    HTTP_OK,
-    HTTP_UNAUTHORIZED,
-    get_json,
-    unexpected,
+from ytmusic_server.infrastructure.youtube_data_pages import (
+    PAGE_SIZE,
+    DataModel,
+    PageReader,
+    RejectedError,
+    Snippet,
 )
 
-_PAGE_SIZE: Final = 50
-# Les titres aimés hors musique sont écartés : leurs pages comptent aussi.
-_MAX_PAGES: Final = {
-    "playlists": MAX_PLAYLISTS // _PAGE_SIZE,
-    "videos": MAX_LIKED_TRACKS // _PAGE_SIZE,
-}
 _MUSIC_CATEGORY: Final = "10"
 
 
-class _Model(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
-
-
-class _Thumbnail(_Model):
-    url: str
-
-
-class _Thumbnails(_Model):
-    default: _Thumbnail | None = None
-    medium: _Thumbnail | None = None
-    high: _Thumbnail | None = None
-    standard: _Thumbnail | None = None
-    maxres: _Thumbnail | None = None
-
-    def artwork(self) -> Artwork | None:
-        """La plus grande image servie par Google."""
-        sizes = (self.maxres, self.standard, self.high, self.medium, self.default)
-        found = (Artwork.of(size.url) for size in sizes if size is not None)
-        return next((artwork for artwork in found if artwork is not None), None)
-
-
-class _Snippet(_Model):
-    title: str = Field(min_length=1, max_length=500)
-    thumbnails: _Thumbnails = _Thumbnails()
-
-
-class _PlaylistDetails(_Model):
+class _PlaylistDetails(DataModel):
     item_count: int = Field(ge=0)
 
 
-class _PlaylistStatus(_Model):
+class _PlaylistStatus(DataModel):
     privacy_status: Literal["public", "unlisted", "private"]
 
 
-class _Playlist(_Model):
+class PlaylistResource(DataModel):
+    """Playlist telle que `playlists.list` la décrit."""
+
     id: str = Field(pattern=r"^[A-Za-z0-9_-]{2,64}$")
-    snippet: _Snippet
+    snippet: Snippet
     content_details: _PlaylistDetails
     status: _PlaylistStatus
 
@@ -87,16 +54,19 @@ class _Playlist(_Model):
         )
 
 
-class _VideoSnippet(_Snippet):
+PLAYLIST_PART: Final = "snippet,contentDetails,status"
+
+
+class _VideoSnippet(Snippet):
     channel_title: str = Field(default="", max_length=500)
     category_id: str = ""
 
 
-class _VideoDetails(_Model):
+class _VideoDetails(DataModel):
     duration: str = Field(max_length=64)
 
 
-class _Video(_Model):
+class _Video(DataModel):
     id: str = Field(pattern=r"^[A-Za-z0-9_-]{11}$")
     snippet: _VideoSnippet
     content_details: _VideoDetails
@@ -111,71 +81,29 @@ class _Video(_Model):
         )
 
 
-class _Page(_Model):
-    items: list[object] = []
-    next_page_token: str | None = None
-
-
-class _Rejected(Exception):  # noqa: N818 — signal interne, pas une erreur à journaliser
-    """Google refuse le jeton : interrompt la lecture des pages."""
-
-
 class YouTubeLibrary:
     """Implémente `AccountLibrary` ; un élément mal formé est écarté, pas le reste."""
 
     def __init__(self, http: httpx2.Client) -> None:
-        self._http = http
+        self._reader = PageReader(http)
 
     def library(self, access_token: str) -> LibraryOutcome:
         try:
-            playlists = self._read("playlists", _PLAYLISTS, access_token, _Playlist)
-            videos = self._read("videos", _LIKED, access_token, _Video)
-        except _Rejected:
+            playlists = self._reader.valid_items(
+                "playlists", _PLAYLISTS, access_token, PlaylistResource, MAX_PLAYLISTS // PAGE_SIZE
+            )
+            # Les titres aimés hors musique sont écartés : leurs pages comptent aussi.
+            videos = self._reader.valid_items(
+                "videos", _LIKED, access_token, _Video, MAX_LIKED_TRACKS // PAGE_SIZE
+            )
+        except RejectedError:
             return TokenRejected()
         liked = (video.track() for video in videos if _is_music(video))
         return Library.of((playlist.playlist() for playlist in playlists), liked)
 
-    def _read[M: _Model](
-        self, resource: str, params: dict[str, str], token: str, model: type[M]
-    ) -> list[M]:
-        valid = (_valid(model, raw) for raw in self._items(resource, params, token))
-        return [item for item in valid if item is not None]
 
-    def _items(self, resource: str, params: dict[str, str], token: str) -> Iterator[object]:
-        page_token: str | None = None
-        for _ in range(_MAX_PAGES[resource]):
-            page = self._page(resource, _with_page(params, page_token), token)
-            yield from page.items
-            page_token = page.next_page_token
-            if page_token is None:
-                return
-
-    def _page(self, resource: str, params: dict[str, str], token: str) -> _Page:
-        status, payload = get_json(self._http, resource, params, token)
-        if status == HTTP_UNAUTHORIZED:
-            raise _Rejected
-        if status != HTTP_OK:
-            raise unexpected(resource, status, payload)
-        try:
-            return _Page.model_validate(payload)
-        except ValidationError:
-            raise unexpected(resource, status, None) from None
-
-
-_PLAYLISTS: Final = {"part": "snippet,contentDetails,status", "mine": "true"}
+_PLAYLISTS: Final = {"part": PLAYLIST_PART, "mine": "true"}
 _LIKED: Final = {"part": "snippet,contentDetails", "myRating": "like"}
-
-
-def _with_page(params: dict[str, str], page_token: str | None) -> dict[str, str]:
-    paged = {**params, "maxResults": str(_PAGE_SIZE)}
-    return paged if page_token is None else {**paged, "pageToken": page_token}
-
-
-def _valid[M: _Model](model: type[M], raw: object) -> M | None:
-    try:
-        return model.model_validate(raw)
-    except ValidationError:
-        return None
 
 
 def _is_music(video: _Video) -> bool:
