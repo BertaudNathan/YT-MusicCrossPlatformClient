@@ -131,7 +131,7 @@ lecteur d'écran actif pour l'étape 5.
 Résultat attendu :
 
 - Étape 1 : « Synchronisation de votre bibliothèque… » est affiché et annoncé, puis
-  « Synchronisée le <date> à <heure> ».
+  « Synchronisée le *date* à *heure* ».
 - Étape 2 : chaque playlist du compte avec sa pochette, son nombre de titres et sa
   visibilité (« 42 titres · Privée »).
 - Étape 3 : les titres aimés de musique, du plus récent au plus ancien, sans la vidéo hors
@@ -162,7 +162,7 @@ Préconditions : utilisateur connecté, bibliothèque synchronisée une fois (RE
 Résultat attendu :
 
 - Étape 1 : la bibliothèque s'affiche aussitôt, telle qu'à la dernière synchronisation ;
-  « Hors connexion. Bibliothèque du <date> à <heure>. » est affiché et annoncé.
+  « Hors connexion. Bibliothèque du *date* à *heure*. » est affiché et annoncé.
 - Étape 2 : même message, rien n'est effacé.
 - Étape 3 : « Hors connexion. Votre bibliothèque apparaîtra au retour du réseau. » avec
   « Réessayer » ; la bibliothèque du premier compte n'est jamais visible.
