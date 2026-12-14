@@ -13,9 +13,9 @@ environment:
 # licence, absence de vulnérabilité connue (osv-scanner).
 dependencies:
   audio_service: ^0.18.19
-  audio_service_mpris: ^0.2.1
+  audio_service_mpris: ^1.0.0-beta.4
   audio_service_win: ^0.1.0
-  connectivity_plus: ^7.3.1
+  connectivity_plus: ^7.3.2
   cryptography: ^2.9.0
   dio: ^5.11.1
   drift: ^2.36.0
