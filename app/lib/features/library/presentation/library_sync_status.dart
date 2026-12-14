@@ -5,11 +5,21 @@ import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/library/domain/library_failure.dart';
 import 'package:ytmusic_client/features/library/presentation/library_sync_controller.dart';
 
-/// État de la bibliothèque affichée : en cours de synchronisation, à jour,
-/// ou gardée depuis [syncedAt] faute de réseau. Annoncé à chaque changement
-/// (accessibilite.md).
+/// Ce qu'une page synchronise.
+enum SyncSubject { library, playlist }
+
+/// État de la bibliothèque ou de la playlist affichée : en cours de
+/// synchronisation, à jour, ou gardée depuis [syncedAt] faute de réseau.
+/// Annoncé à chaque changement (accessibilite.md).
 class LibrarySyncStatus extends StatelessWidget {
-  const new({required this.syncedAt, required this.sync, super.key});
+  const new({
+    required this.syncedAt,
+    required this.sync,
+    this.subject = SyncSubject.library,
+    super.key,
+  });
+
+  final SyncSubject subject;
 
   /// Fin de la dernière synchronisation réussie, en UTC.
   final DateTime syncedAt;
@@ -21,11 +31,16 @@ class LibrarySyncStatus extends StatelessWidget {
     final date = DateFormat.yMMMMd(Localizations.localeOf(context).toString())
         .add_Hm()
         .format(syncedAt.toLocal());
+    final library = subject == SyncSubject.library;
     final message = switch (sync) {
-      (syncing: true, failure: _) => l10n.librarySyncing,
+      (syncing: true, failure: _) =>
+        library ? l10n.librarySyncing : l10n.playlistSyncing,
       (syncing: false, failure: LibraryFailure.offline) =>
-        l10n.libraryOfflineSince(date),
-      (syncing: false, failure: _?) => l10n.libraryStaleSince(date),
+        library
+            ? l10n.libraryOfflineSince(date)
+            : l10n.playlistOfflineSince(date),
+      (syncing: false, failure: _?) =>
+        library ? l10n.libraryStaleSince(date) : l10n.playlistStaleSince(date),
       (syncing: false, failure: null) => l10n.librarySyncedAt(date),
     };
     return Semantics(

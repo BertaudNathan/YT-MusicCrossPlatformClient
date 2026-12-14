@@ -302,7 +302,7 @@ abstract class AppLocalizations {
   /// Privacy policy: list of the data kept on the device, per account (encrypted space) and for the whole device. Keep the quoted label identical to the sign-out checkbox.
   ///
   /// In en, this message translates to:
-  /// **'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility) and your liked songs.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.'**
+  /// **'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs and the tracks of the playlists you opened.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.'**
   String get legalPrivacyDeviceBody;
 
   /// Privacy policy: heading of the section about the project's relay server.
@@ -1288,6 +1288,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Private'**
   String get libraryVisibilityPrivate;
+
+  /// Tooltip and label of the button that syncs the open playlist with the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync playlist'**
+  String get playlistSyncButton;
+
+  /// Shown and announced while the open playlist syncs; also the label of the spinner before its first sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing the playlist…'**
+  String get playlistSyncing;
+
+  /// Shown and announced when the playlist can't be synced without a network; the playlist kept on the device is shown. {date} is the date and time of its last sync.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Playlist as of {date}.'**
+  String playlistOfflineSince(String date);
+
+  /// Shown and announced when the playlist sync failed for another reason; the playlist kept on the device is shown. {date} is the date and time of its last sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync. Playlist as of {date}.'**
+  String playlistStaleSince(String date);
+
+  /// Shown when a playlist never opened on this device can't be loaded without a network.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. This playlist will appear once you\'re back online.'**
+  String get playlistFirstSyncOffline;
+
+  /// Shown when a playlist never opened on this device couldn't be loaded for another reason.
+  ///
+  /// In en, this message translates to:
+  /// **'This playlist couldn\'t be loaded. Try again.'**
+  String get playlistFirstSyncFailed;
+
+  /// Shown when the playlist was deleted from the account or can no longer be seen; no retry is offered.
+  ///
+  /// In en, this message translates to:
+  /// **'This playlist no longer exists.'**
+  String get playlistNotFound;
+
+  /// Shown on the page of a playlist without any playable track.
+  ///
+  /// In en, this message translates to:
+  /// **'This playlist has no tracks.'**
+  String get playlistNoTracks;
+
+  /// Button that plays the open playlist from its first track.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get playlistPlayButton;
+
+  /// Button that plays the whole open playlist in a random order.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get playlistShuffleButton;
 }
 
 class _AppLocalizationsDelegate

@@ -3,10 +3,13 @@ import pytest
 from ytmusic_server.domain.catalog import ArtistCredit
 from ytmusic_server.domain.library import (
     MAX_LIKED_TRACKS,
+    MAX_PLAYLIST_TRACKS,
     MAX_PLAYLISTS,
     Library,
     LibraryPlaylist,
     LikedTrack,
+    PlaylistPage,
+    PlaylistTrack,
     artist_of_channel,
     seconds_of,
 )
@@ -72,3 +75,25 @@ def test_should_hide_the_library_content_when_printed() -> None:
     assert "Pour courir" not in printed
     assert "Get Lucky" not in printed
     assert "5NV6Rdv1a3I" not in printed
+
+
+def test_should_keep_at_most_a_thousand_tracks_of_a_playlist() -> None:
+    playlist = LibraryPlaylist(
+        playlist_id="PLGfGJFH5ltY8", title="Tout", track_count=1500, visibility="public"
+    )
+    tracks = [PlaylistTrack(video_id="5NV6Rdv1a3I", title=f"T{index}") for index in range(1500)]
+
+    page = PlaylistPage.of(playlist, tracks)
+
+    assert len(page.tracks) == MAX_PLAYLIST_TRACKS == 1000
+    assert page.playlist.track_count == 1500
+
+
+def test_should_hide_the_titles_of_a_playlist_from_its_repr() -> None:
+    playlist = LibraryPlaylist(
+        playlist_id="PLGfGJFH5ltY8", title="Pour courir", track_count=1, visibility="private"
+    )
+    page = PlaylistPage.of(playlist, [PlaylistTrack(video_id="5NV6Rdv1a3I", title="Get Lucky")])
+
+    assert "Pour courir" not in repr(page)
+    assert "Get Lucky" not in repr(page)

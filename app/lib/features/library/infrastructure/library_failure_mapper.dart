@@ -13,6 +13,7 @@ LibraryFailure libraryFailureOf(DioException error) {
     DioExceptionType.receiveTimeout => LibraryFailure.offline,
     _ => switch (error.response?.statusCode) {
       401 => LibraryFailure.signedOut,
+      404 => LibraryFailure.notFound,
       502 || 503 => LibraryFailure.unavailable,
       _ => LibraryFailure.unexpected,
     },

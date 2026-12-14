@@ -1,0 +1,37 @@
+{
+  "playlistId": "PLGfGJFH5ltY8",
+  "title": "Pour courir",
+  "trackCount": 42,
+  "visibility": "private",
+  "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg",
+  "tracks": [
+    {
+      "videoId": "5NV6Rdv1a3I",
+      "title": "Get Lucky",
+      "artists": [{ "name": "Daft Punk", "artistId": null }],
+      "durationSeconds": 248,
+      "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg"
+    },
+    {
+      "videoId": "short",
+      "title": "Identifiant invalide",
+      "artists": [],
+      "durationSeconds": null,
+      "artwork": null
+    },
+    {
+      "videoId": "IluRBvnYMoY",
+      "title": "Give Life Back to Music",
+      "artists": [],
+      "durationSeconds": null,
+      "artwork": null
+    },
+    {
+      "videoId": "5NV6Rdv1a3I",
+      "title": "Get Lucky",
+      "artists": [{ "name": "Daft Punk", "artistId": null }],
+      "durationSeconds": 248,
+      "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg"
+    }
+  ]
+}

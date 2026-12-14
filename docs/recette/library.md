@@ -1,6 +1,6 @@
 # Cahier de recette — Bibliothèque et pages du catalogue
 
-Scénarios de US-LIBRARY-01, US-LIBRARY-05 et US-OFFLINE-01 ([cahier des charges](../cahier-des-charges.md)). Format :
+Scénarios de US-LIBRARY-01, US-LIBRARY-05, US-OFFLINE-01 et US-PLAYLIST-06 ([cahier des charges](../cahier-des-charges.md)). Format :
 [tests.md](../conventions/tests.md).
 
 ## REC-LIBRARY-001 — Explorer un album puis son artiste
@@ -167,5 +167,66 @@ Résultat attendu :
 - Étape 3 : « Hors connexion. Votre bibliothèque apparaîtra au retour du réseau. » avec
   « Réessayer » ; la bibliothèque du premier compte n'est jamais visible.
 - Étape 4 : la bibliothèque du compte s'affiche.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-007 — Ouvrir et écouter une playlist
+
+Priorité : critique | Plateformes : toutes | Test auto : app/test/features/library/presentation/playlist_page_test.dart, app/test/core/routing/playlist_route_test.dart, server/tests/api/test_playlist_route.py, server/tests/infrastructure/test_youtube_playlists.py
+
+Préconditions : utilisateur connecté dont le compte a une playlist d'au moins 3 titres, dont
+une vidéo supprimée ; réseau disponible ; lecteur d'écran actif pour l'étape 5.
+
+Étapes :
+
+1. Ouvrir la bibliothèque et toucher la playlist.
+2. Toucher « Lire ».
+3. Revenir à la playlist et toucher « Aléatoire ».
+4. Toucher le deuxième titre.
+5. Avec le lecteur d'écran, parcourir la page.
+
+Résultat attendu :
+
+- Étape 1 : la page s'ouvre : pochette, titre, « *n* titres · *visibilité* », « Lire »,
+  « Aléatoire », puis les titres dans l'ordre de la playlist ; la vidéo supprimée n'y est
+  pas. « Synchronisée le *date* à *heure* » est affiché et annoncé.
+- Étape 2 : le premier titre se lance ; la file contient tous les titres de la playlist.
+- Étape 3 : un titre au hasard se lance ; l'aléatoire du lecteur est activé.
+- Étape 4 : le deuxième titre se lance ; la file reprend la playlist dans son ordre.
+- Étape 5 : le titre de la playlist est annoncé comme titre de page ; chaque bouton est
+  nommé ; le menu « ⋮ » d'un titre propose « Lire ensuite » et « Ajouter à la file ».
+
+Critères d'accessibilité : boutons et titres atteignables au clavier dans l'ordre, cibles
+de 48 dp, texte lisible à 200 % sans débordement.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-008 — Playlist sans réseau, puis supprimée
+
+Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux (web : en mémoire le temps de la session) | Test auto : app/test/features/library/presentation/playlist_page_test.dart, app/test/features/library/infrastructure/drift_kept_playlists_test.dart, app/test/features/library/infrastructure/http_playlist_repository_test.dart, app/test/features/library/infrastructure/drift_kept_library_test.dart
+
+Préconditions : playlist ouverte une fois (REC-LIBRARY-007) et une autre jamais ouverte sur
+cet appareil.
+
+Étapes :
+
+1. Fermer l'app, passer en mode avion, relancer l'app et ouvrir la playlist déjà ouverte.
+2. Toucher « Lire ».
+3. Toujours en mode avion, ouvrir la playlist jamais ouverte.
+4. Quitter le mode avion, supprimer la première playlist sur music.youtube.com, puis
+   rouvrir la page de cette playlist depuis l'historique de navigation de l'app.
+5. Revenir à la bibliothèque et la synchroniser.
+
+Résultat attendu :
+
+- Étape 1 : la playlist s'affiche aussitôt ; « Hors connexion. Playlist du *date* à
+  *heure*. » est affiché et annoncé.
+- Étape 2 : la lecture se lance si les titres sont disponibles hors-ligne ; sinon le
+  lecteur l'annonce clairement, sans planter.
+- Étape 3 : « Hors connexion. Cette playlist apparaîtra au retour du réseau. » avec
+  « Réessayer ».
+- Étape 4 : « Cette playlist n'existe plus. », sans « Réessayer ».
+- Étape 5 : la playlist n'est plus dans la bibliothèque ; ses titres ne sont plus gardés
+  sur l'appareil.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur

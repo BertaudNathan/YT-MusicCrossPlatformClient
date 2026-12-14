@@ -162,7 +162,7 @@
   "@legalPrivacyDeviceHeading": {
     "description": "Privacy policy: heading of the list of data the app keeps on the device."
   },
-  "legalPrivacyDeviceBody": "For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility) and your liked songs.\n\nThis database can't be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.",
+  "legalPrivacyDeviceBody": "For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs and the tracks of the playlists you opened.\n\nThis database can't be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.",
   "@legalPrivacyDeviceBody": {
     "description": "Privacy policy: list of the data kept on the device, per account (encrypted space) and for the whole device. Keep the quoted label identical to the sign-out checkbox."
   },
@@ -969,5 +969,57 @@
   "libraryVisibilityPrivate": "Private",
   "@libraryVisibilityPrivate": {
     "description": "Visibility of a playlist that only its owner can see."
+  },
+  "playlistSyncButton": "Sync playlist",
+  "@playlistSyncButton": {
+    "description": "Tooltip and label of the button that syncs the open playlist with the account."
+  },
+  "playlistSyncing": "Syncing the playlist…",
+  "@playlistSyncing": {
+    "description": "Shown and announced while the open playlist syncs; also the label of the spinner before its first sync."
+  },
+  "playlistOfflineSince": "You're offline. Playlist as of {date}.",
+  "@playlistOfflineSince": {
+    "description": "Shown and announced when the playlist can't be synced without a network; the playlist kept on the device is shown. {date} is the date and time of its last sync.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 14, 2026 9:30"
+      }
+    }
+  },
+  "playlistStaleSince": "Couldn't sync. Playlist as of {date}.",
+  "@playlistStaleSince": {
+    "description": "Shown and announced when the playlist sync failed for another reason; the playlist kept on the device is shown. {date} is the date and time of its last sync.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 14, 2026 9:30"
+      }
+    }
+  },
+  "playlistFirstSyncOffline": "You're offline. This playlist will appear once you're back online.",
+  "@playlistFirstSyncOffline": {
+    "description": "Shown when a playlist never opened on this device can't be loaded without a network."
+  },
+  "playlistFirstSyncFailed": "This playlist couldn't be loaded. Try again.",
+  "@playlistFirstSyncFailed": {
+    "description": "Shown when a playlist never opened on this device couldn't be loaded for another reason."
+  },
+  "playlistNotFound": "This playlist no longer exists.",
+  "@playlistNotFound": {
+    "description": "Shown when the playlist was deleted from the account or can no longer be seen; no retry is offered."
+  },
+  "playlistNoTracks": "This playlist has no tracks.",
+  "@playlistNoTracks": {
+    "description": "Shown on the page of a playlist without any playable track."
+  },
+  "playlistPlayButton": "Play",
+  "@playlistPlayButton": {
+    "description": "Button that plays the open playlist from its first track."
+  },
+  "playlistShuffleButton": "Shuffle",
+  "@playlistShuffleButton": {
+    "description": "Button that plays the whole open playlist in a random order."
   }
 }

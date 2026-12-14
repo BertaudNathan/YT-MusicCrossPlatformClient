@@ -1,17 +1,21 @@
-"""Route `GET /v1/library` : playlists et titres aimés du compte (US-LIBRARY-01, ADR 0018)."""
+"""Routes `GET /v1/library` (playlists et titres aimés du compte, US-LIBRARY-01) et
+`GET /v1/playlists/{playlistId}` (titres d'une playlist, US-PLAYLIST-06), ADR 0018."""
 
-from typing import Annotated
+from typing import Annotated, Final, Protocol
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Path, Request
 
 from ytmusic_server.api.bearer import access_token
 from ytmusic_server.api.catalog_bodies import CamelModel, CreditBody, url_of
 from ytmusic_server.api.problems import ApiProblemError, ProblemCode
 from ytmusic_server.application.get_library import GetLibrary
+from ytmusic_server.application.open_playlist import OpenPlaylist
 from ytmusic_server.domain.account import TokenRejected
-from ytmusic_server.domain.library import LibraryPlaylist, LikedTrack, Visibility
+from ytmusic_server.domain.catalog import ArtistCredit, Artwork, CatalogItemNotFound
+from ytmusic_server.domain.library import LibraryPlaylist, Visibility
 
 router = APIRouter(prefix="/v1", tags=["library"])
+_PLAYLIST_ID: Final = r"^[A-Za-z0-9_-]{2,64}$"
 
 
 class LibraryPlaylistBody(CamelModel):
@@ -35,8 +39,17 @@ class LibraryBody(CamelModel):
     liked_tracks: list[LikedTrackBody]
 
 
+class PlaylistPageBody(LibraryPlaylistBody):
+    tracks: list[LikedTrackBody]
+
+
 def get_library_use_case(request: Request) -> GetLibrary:
     use_case: GetLibrary = request.app.state.get_library
+    return use_case
+
+
+def get_open_playlist(request: Request) -> OpenPlaylist:
+    use_case: OpenPlaylist = request.app.state.open_playlist
     return use_case
 
 
@@ -55,6 +68,24 @@ def get_library(
     )
 
 
+@router.get("/playlists/{playlistId}", response_model_by_alias=True)
+def get_playlist(
+    token: Annotated[str, Depends(access_token)],
+    playlist_id: Annotated[str, Path(alias="playlistId", pattern=_PLAYLIST_ID)],
+    use_case: Annotated[OpenPlaylist, Depends(get_open_playlist)],
+) -> PlaylistPageBody:
+    """Bloquant (httpx2) : FastAPI l'exécute hors de la boucle d'évènements."""
+    page = use_case(token, playlist_id)
+    if isinstance(page, TokenRejected):
+        raise ApiProblemError(ProblemCode.TOKEN_REJECTED)
+    if isinstance(page, CatalogItemNotFound):
+        raise ApiProblemError(ProblemCode.NOT_FOUND)
+    return PlaylistPageBody(
+        **_playlist(page.playlist).model_dump(),
+        tracks=[_liked(track) for track in page.tracks],
+    )
+
+
 def _playlist(playlist: LibraryPlaylist) -> LibraryPlaylistBody:
     return LibraryPlaylistBody(
         playlist_id=playlist.playlist_id,
@@ -65,7 +96,22 @@ def _playlist(playlist: LibraryPlaylist) -> LibraryPlaylistBody:
     )
 
 
-def _liked(track: LikedTrack) -> LikedTrackBody:
+class _AccountTrack(Protocol):
+    """Titre aimé ou titre d'une playlist : mêmes champs."""
+
+    @property
+    def video_id(self) -> str: ...
+    @property
+    def title(self) -> str: ...
+    @property
+    def artist(self) -> ArtistCredit | None: ...
+    @property
+    def duration_seconds(self) -> int | None: ...
+    @property
+    def artwork(self) -> Artwork | None: ...
+
+
+def _liked(track: _AccountTrack) -> LikedTrackBody:
     artists = [] if track.artist is None else [CreditBody(name=track.artist.name, artist_id=None)]
     return LikedTrackBody(
         video_id=track.video_id,

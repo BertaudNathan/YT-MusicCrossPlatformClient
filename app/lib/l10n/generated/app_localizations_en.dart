@@ -137,7 +137,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyDeviceBody =>
-      'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility) and your liked songs.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.';
+      'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs and the tracks of the playlists you opened.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.';
 
   @override
   String get legalPrivacyServerHeading => 'The project server';
@@ -721,4 +721,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryVisibilityPrivate => 'Private';
+
+  @override
+  String get playlistSyncButton => 'Sync playlist';
+
+  @override
+  String get playlistSyncing => 'Syncing the playlist…';
+
+  @override
+  String playlistOfflineSince(String date) {
+    return 'You\'re offline. Playlist as of $date.';
+  }
+
+  @override
+  String playlistStaleSince(String date) {
+    return 'Couldn\'t sync. Playlist as of $date.';
+  }
+
+  @override
+  String get playlistFirstSyncOffline =>
+      'You\'re offline. This playlist will appear once you\'re back online.';
+
+  @override
+  String get playlistFirstSyncFailed =>
+      'This playlist couldn\'t be loaded. Try again.';
+
+  @override
+  String get playlistNotFound => 'This playlist no longer exists.';
+
+  @override
+  String get playlistNoTracks => 'This playlist has no tracks.';
+
+  @override
+  String get playlistPlayButton => 'Play';
+
+  @override
+  String get playlistShuffleButton => 'Shuffle';
 }

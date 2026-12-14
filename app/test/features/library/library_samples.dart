@@ -2,6 +2,7 @@ import 'package:ytmusic_client/core/domain/artwork_url.dart';
 import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 
 /// Données de test fictives partagées par les tests de la feature library.
 final DateTime syncedAt = DateTime.utc(2026, 12, 14, 9, 30);
@@ -59,5 +60,41 @@ String describe(Library? library) => library == null
         for (final p in library.playlists)
           (p.id, p.title, p.trackCount, p.visibility, p.artwork?.uri),
         for (final t in library.likedTracks)
+          (t.id, t.title, t.artists, t.duration, t.artwork?.uri),
+      ].join('\n');
+
+final PlaylistTrack luckyInPlaylist = PlaylistTrack(
+  id: libraryIdOf(LibraryItemKind.track, '5NV6Rdv1a3I'),
+  title: 'Get Lucky',
+  artists: const [Credit('Daft Punk')],
+  duration: const Duration(minutes: 4, seconds: 8),
+  artwork: art,
+);
+
+final PlaylistTrack giveInPlaylist = PlaylistTrack(
+  id: libraryIdOf(LibraryItemKind.track, 'IluRBvnYMoY'),
+  title: 'Give Life Back to Music',
+);
+
+/// Playlist ouverte type : « Pour courir » et deux titres.
+final PlaylistDetails samplePlaylist = PlaylistDetails(
+  playlist: running,
+  syncedAt: syncedAt,
+  tracks: [luckyInPlaylist, giveInPlaylist],
+);
+
+/// Contenu d'une playlist en texte, pour comparer ses titres un à un.
+String describePlaylist(PlaylistDetails? details) => details == null
+    ? 'none'
+    : [
+        details.syncedAt,
+        (
+          details.playlist.id,
+          details.playlist.title,
+          details.playlist.trackCount,
+          details.playlist.visibility,
+          details.playlist.artwork?.uri,
+        ),
+        for (final t in details.tracks)
           (t.id, t.title, t.artists, t.duration, t.artwork?.uri),
       ].join('\n');

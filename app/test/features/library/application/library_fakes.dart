@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_failure.dart';
+import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/domain/library_repository.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_repository.dart';
 
 /// Dépôt factice : `kept` est la bibliothèque gardée ; la synchronisation
 /// renvoie `next` (un succès la garde), une fois `gate` complété.
@@ -33,6 +36,47 @@ final class FakeLibraryRepository implements LibraryRepository {
       kept = value;
       _changes.add(value);
     }
+    return result;
+  }
+}
+
+/// Dépôt de playlists factice : `kept` sont les playlists gardées ; la
+/// synchronisation renvoie `next` (un succès la garde, `notFound` l'oublie),
+/// une fois `gate` complété.
+final class FakePlaylistRepository implements PlaylistRepository {
+  new({Iterable<PlaylistDetails> kept = const [], this.next})
+    : kept = {for (final details in kept) details.playlist.id: details};
+
+  final Map<LibraryId, PlaylistDetails> kept;
+  Result<PlaylistDetails, LibraryFailure>? next;
+
+  /// Retient la synchronisation tant qu'il n'est pas complété.
+  Completer<void>? gate;
+  final synced = <LibraryId>[];
+  final _changes = StreamController<LibraryId>.broadcast();
+
+  @override
+  Stream<PlaylistDetails?> watch(LibraryId id) async* {
+    yield kept[id];
+    yield* _changes.stream
+        .where((changed) => changed == id)
+        .map((_) => kept[id]);
+  }
+
+  @override
+  Future<Result<PlaylistDetails, LibraryFailure>> sync(LibraryId id) async {
+    synced.add(id);
+    await gate?.future;
+    final result = next ?? const Err(LibraryFailure.unexpected);
+    switch (result) {
+      case Success(:final value):
+        kept[id] = value;
+      case Err(failure: LibraryFailure.notFound):
+        kept.remove(id);
+      case Err():
+        return result;
+    }
+    _changes.add(id);
     return result;
   }
 }

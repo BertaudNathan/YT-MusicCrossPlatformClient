@@ -382,6 +382,70 @@
         }
       }
     },
+    "/v1/playlists/{playlistId}": {
+      "get": {
+        "operationId": "getPlaylist",
+        "tags": [
+          "library"
+        ],
+        "summary": "Ouvrir une playlist du compte",
+        "description": "Titres d'une playlist, dans son ordre (US-PLAYLIST-06), lus avec l'API YouTube Data v3 et le jeton présenté (ADR 0018) : `playlists.list` pour la playlist, puis par page de 50 `playlistItems.list` et `videos.list` pour les durées, une unité de quota chacune. Les vidéos supprimées ou privées, que `videos.list` ne rend pas, sont omises ; 1 000 titres au plus. Une playlist que le compte ne peut pas voir est introuvable. Rien n'est conservé par le serveur.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "description": "Playlist à ouvrir.",
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistId"
+            },
+            "example": "PLGfGJFH5ltY8"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Playlist et ses titres.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaylistPage"
+                },
+                "examples": {
+                  "PlaylistPage": {
+                    "$ref": "#/components/examples/PlaylistPage"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
     "/v1/search": {
       "get": {
         "operationId": "searchCatalog",
@@ -1352,7 +1416,7 @@
         }
       },
       "CatalogItemNotFound": {
-        "description": "Album ou artiste inconnu de YouTube Music.",
+        "description": "Album, artiste ou playlist introuvable.",
         "headers": {
           "Cache-Control": {
             "$ref": "#/components/headers/CacheControl"
@@ -2416,6 +2480,87 @@
           }
         },
         "additionalProperties": false
+      },
+      "PlaylistTrack": {
+        "type": "object",
+        "description": "Titre d'une playlist, lisible par son `videoId`. Comme pour un titre aimé, l'API YouTube Data ne donne ni album ni identifiant d'artiste : l'artiste est le nom de la chaîne, sans le suffixe « - Topic ».",
+        "required": [
+          "videoId",
+          "title",
+          "artists",
+          "durationSeconds",
+          "artwork"
+        ],
+        "properties": {
+          "videoId": {
+            "$ref": "#/components/schemas/VideoId"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "artists": {
+            "type": "array",
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/ArtistCredit"
+            }
+          },
+          "durationSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PlaylistPage": {
+        "type": "object",
+        "description": "Playlist du compte et ses titres, dans son ordre : 1 000 au plus.",
+        "required": [
+          "playlistId",
+          "title",
+          "trackCount",
+          "visibility",
+          "artwork",
+          "tracks"
+        ],
+        "properties": {
+          "playlistId": {
+            "$ref": "#/components/schemas/PlaylistId"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "trackCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Nombre de titres annoncé par YouTube, vidéos indisponibles comprises."
+          },
+          "visibility": {
+            "enum": [
+              "public",
+              "unlisted",
+              "private"
+            ],
+            "description": "Publique, non répertoriée ou privée."
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          },
+          "tracks": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/components/schemas/PlaylistTrack"
+            }
+          }
+        },
+        "additionalProperties": false
       }
     },
     "examples": {
@@ -2761,6 +2906,29 @@
             }
           ],
           "likedTracks": [
+            {
+              "videoId": "5NV6Rdv1a3I",
+              "title": "Get Lucky",
+              "artists": [
+                {
+                  "name": "Daft Punk",
+                  "artistId": null
+                }
+              ],
+              "durationSeconds": 248,
+              "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg"
+            }
+          ]
+        }
+      },
+      "PlaylistPage": {
+        "value": {
+          "playlistId": "PLGfGJFH5ltY8",
+          "title": "Pour courir",
+          "trackCount": 42,
+          "visibility": "private",
+          "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg",
+          "tracks": [
             {
               "videoId": "5NV6Rdv1a3I",
               "title": "Get Lucky",

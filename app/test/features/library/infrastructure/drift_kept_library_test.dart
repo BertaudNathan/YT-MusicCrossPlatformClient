@@ -2,7 +2,9 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/core/infrastructure/database/space_database.dart';
+import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/infrastructure/drift_kept_library.dart';
+import 'package:ytmusic_client/features/library/infrastructure/drift_kept_playlists.dart';
 
 import '../library_samples.dart';
 import 'kept_library_contract.dart';
@@ -67,6 +69,20 @@ void main() {
       expect(library.likedTracks, hasLength(3));
       expect(last.artists, isEmpty);
       expect((last.duration, last.artwork), (null, null));
+    });
+
+    test('should forget the opened playlists gone from the library', () async {
+      final db = _open();
+      final playlists = DriftKeptPlaylists(db);
+      await playlists.keep(samplePlaylist);
+      await DriftKeptLibrary(db).keep(sampleLibrary);
+      expect(await playlists.watch(running.id).first, isNotNull);
+
+      await DriftKeptLibrary(db)
+          .keep(Library(syncedAt: syncedAt, playlists: [party]));
+
+      expect(await playlists.watch(running.id).first, isNull);
+      expect(await db.select(db.playlistTrackEntries).get(), isEmpty);
     });
 
     test('should know no library when the sync date is unreadable', () async {
