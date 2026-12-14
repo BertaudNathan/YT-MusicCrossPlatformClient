@@ -866,5 +866,100 @@
   "catalogReadLess": "Read less",
   "@catalogReadLess": {
     "description": "Button that folds the artist description back to 4 lines."
+  },
+  "libraryOpenButton": "Library",
+  "@libraryOpenButton": {
+    "description": "Tooltip and screen reader label of the home page button that opens the library."
+  },
+  "libraryTitle": "Library",
+  "@libraryTitle": {
+    "description": "Title of the library page."
+  },
+  "librarySyncButton": "Sync library",
+  "@librarySyncButton": {
+    "description": "Tooltip and screen reader label of the library page button that syncs the library with the account now."
+  },
+  "libraryPlaylistsTab": "Playlists",
+  "@libraryPlaylistsTab": {
+    "description": "Library tab listing the account playlists."
+  },
+  "libraryLikedTab": "Liked songs",
+  "@libraryLikedTab": {
+    "description": "Library tab listing the liked songs of the account."
+  },
+  "librarySyncing": "Syncing your library…",
+  "@librarySyncing": {
+    "description": "Shown and announced while the library is being synced with the account."
+  },
+  "librarySyncedAt": "Synced on {date}",
+  "@librarySyncedAt": {
+    "description": "Shown under the library bar after a successful sync. {date} is the date and time of the sync.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 14, 2026 9:30"
+      }
+    }
+  },
+  "libraryOfflineSince": "You're offline. Library as of {date}.",
+  "@libraryOfflineSince": {
+    "description": "Shown and announced when the library can't be synced without a network; the library kept on the device is shown. {date} is the date and time of its last sync.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 14, 2026 9:30"
+      }
+    }
+  },
+  "libraryStaleSince": "Couldn't sync. Library as of {date}.",
+  "@libraryStaleSince": {
+    "description": "Shown and announced when the library sync failed for another reason; the library kept on the device is shown. {date} is the date and time of its last sync.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 14, 2026 9:30"
+      }
+    }
+  },
+  "libraryFirstSyncOffline": "You're offline. Your library will appear once you're back online.",
+  "@libraryFirstSyncOffline": {
+    "description": "Shown when the library was never synced on this device and there is no network."
+  },
+  "libraryFirstSyncFailed": "Your library couldn't be loaded. Try again.",
+  "@libraryFirstSyncFailed": {
+    "description": "Shown when the library was never synced on this device and the sync failed."
+  },
+  "libraryNoPlaylists": "No playlists yet.",
+  "@libraryNoPlaylists": {
+    "description": "Shown in the playlists tab when the account has no playlist."
+  },
+  "libraryNoLikedTracks": "No liked songs yet.",
+  "@libraryNoLikedTracks": {
+    "description": "Shown in the liked songs tab when the account has liked no music."
+  },
+  "libraryPlayLikedButton": "Play",
+  "@libraryPlayLikedButton": {
+    "description": "Button that plays the liked songs from the most recent one."
+  },
+  "libraryTrackCount": "{count, plural, =0{No tracks} =1{1 track} other{{count} tracks}}",
+  "@libraryTrackCount": {
+    "description": "Number of tracks of a playlist, in the library.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryVisibilityPublic": "Public",
+  "@libraryVisibilityPublic": {
+    "description": "Visibility of a playlist that anyone can find."
+  },
+  "libraryVisibilityUnlisted": "Unlisted",
+  "@libraryVisibilityUnlisted": {
+    "description": "Visibility of a playlist that only people with its link can see."
+  },
+  "libraryVisibilityPrivate": "Private",
+  "@libraryVisibilityPrivate": {
+    "description": "Visibility of a playlist that only its owner can see."
   }
 }

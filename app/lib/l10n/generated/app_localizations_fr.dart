@@ -645,4 +645,75 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get catalogReadLess => 'Réduire';
+
+  @override
+  String get libraryOpenButton => 'Bibliothèque';
+
+  @override
+  String get libraryTitle => 'Bibliothèque';
+
+  @override
+  String get librarySyncButton => 'Synchroniser la bibliothèque';
+
+  @override
+  String get libraryPlaylistsTab => 'Playlists';
+
+  @override
+  String get libraryLikedTab => 'Titres aimés';
+
+  @override
+  String get librarySyncing => 'Synchronisation de votre bibliothèque…';
+
+  @override
+  String librarySyncedAt(String date) {
+    return 'Synchronisée le $date';
+  }
+
+  @override
+  String libraryOfflineSince(String date) {
+    return 'Hors connexion. Bibliothèque du $date.';
+  }
+
+  @override
+  String libraryStaleSince(String date) {
+    return 'Synchronisation impossible. Bibliothèque du $date.';
+  }
+
+  @override
+  String get libraryFirstSyncOffline =>
+      'Hors connexion. Votre bibliothèque apparaîtra au retour du réseau.';
+
+  @override
+  String get libraryFirstSyncFailed =>
+      'Votre bibliothèque n\'a pas pu être chargée. Réessayez.';
+
+  @override
+  String get libraryNoPlaylists => 'Aucune playlist pour l\'instant.';
+
+  @override
+  String get libraryNoLikedTracks => 'Aucun titre aimé pour l\'instant.';
+
+  @override
+  String get libraryPlayLikedButton => 'Lire';
+
+  @override
+  String libraryTrackCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres',
+      one: '1 titre',
+      zero: 'Aucun titre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryVisibilityPublic => 'Publique';
+
+  @override
+  String get libraryVisibilityUnlisted => 'Non répertoriée';
+
+  @override
+  String get libraryVisibilityPrivate => 'Privée';
 }

@@ -1,0 +1,37 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ytmusic_client/features/library/infrastructure/drift_kept_library.dart';
+import 'package:ytmusic_client/features/library/infrastructure/http_library_repository.dart';
+import 'package:ytmusic_client/features/library/infrastructure/memory_kept_library.dart';
+import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
+
+import '../../auth/presentation/space_switch_harness.dart';
+
+void main() {
+  group('keptLibraryProvider', () {
+    test('should not use the last space while the next one opens', () async {
+      final switching = SpaceSwitch();
+      final container = ProviderContainer(overrides: switching.overrides);
+      addTearDown(container.dispose);
+      container.listen(keptLibraryProvider, (_, _) {});
+      await pumpEventQueue();
+      final before = container.read(keptLibraryProvider);
+
+      switching.switchAccount(container);
+      await pumpEventQueue();
+
+      expect(before, isA<DriftKeptLibrary>());
+      expect(container.read(keptLibraryProvider), isA<MemoryKeptLibrary>());
+    });
+
+    test('should sync the library of the signed-in account', () {
+      final container = ProviderContainer(overrides: SpaceSwitch().overrides);
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(libraryRepositoryProvider),
+        isA<HttpLibraryRepository>(),
+      );
+    });
+  });
+}

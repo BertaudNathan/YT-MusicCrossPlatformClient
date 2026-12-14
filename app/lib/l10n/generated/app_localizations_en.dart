@@ -643,4 +643,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catalogReadLess => 'Read less';
+
+  @override
+  String get libraryOpenButton => 'Library';
+
+  @override
+  String get libraryTitle => 'Library';
+
+  @override
+  String get librarySyncButton => 'Sync library';
+
+  @override
+  String get libraryPlaylistsTab => 'Playlists';
+
+  @override
+  String get libraryLikedTab => 'Liked songs';
+
+  @override
+  String get librarySyncing => 'Syncing your library…';
+
+  @override
+  String librarySyncedAt(String date) {
+    return 'Synced on $date';
+  }
+
+  @override
+  String libraryOfflineSince(String date) {
+    return 'You\'re offline. Library as of $date.';
+  }
+
+  @override
+  String libraryStaleSince(String date) {
+    return 'Couldn\'t sync. Library as of $date.';
+  }
+
+  @override
+  String get libraryFirstSyncOffline =>
+      'You\'re offline. Your library will appear once you\'re back online.';
+
+  @override
+  String get libraryFirstSyncFailed =>
+      'Your library couldn\'t be loaded. Try again.';
+
+  @override
+  String get libraryNoPlaylists => 'No playlists yet.';
+
+  @override
+  String get libraryNoLikedTracks => 'No liked songs yet.';
+
+  @override
+  String get libraryPlayLikedButton => 'Play';
+
+  @override
+  String libraryTrackCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks',
+      one: '1 track',
+      zero: 'No tracks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryVisibilityPublic => 'Public';
+
+  @override
+  String get libraryVisibilityUnlisted => 'Unlisted';
+
+  @override
+  String get libraryVisibilityPrivate => 'Private';
 }

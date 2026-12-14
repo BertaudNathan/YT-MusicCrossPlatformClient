@@ -1,10 +1,12 @@
 import 'package:drift/drift.dart';
 import 'package:ytmusic_client/core/infrastructure/database/kept_catalog_pages_table.dart';
 import 'package:ytmusic_client/core/infrastructure/database/kept_search_results_table.dart';
+import 'package:ytmusic_client/core/infrastructure/database/library_tables.dart';
 import 'package:ytmusic_client/core/infrastructure/database/recent_searches_table.dart';
 
 export 'package:ytmusic_client/core/infrastructure/database/kept_catalog_pages_table.dart';
 export 'package:ytmusic_client/core/infrastructure/database/kept_search_results_table.dart';
+export 'package:ytmusic_client/core/infrastructure/database/library_tables.dart';
 export 'package:ytmusic_client/core/infrastructure/database/recent_searches_table.dart';
 
 part 'space_database.g.dart';
@@ -29,6 +31,8 @@ class SpaceSettings extends Table {
     RecentSearchEntries,
     KeptSearchResultEntries,
     KeptCatalogPageEntries,
+    LibraryPlaylistEntries,
+    LikedTrackEntries,
   ],
 )
 class SpaceDatabase extends _$SpaceDatabase {
@@ -36,7 +40,7 @@ class SpaceDatabase extends _$SpaceDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -47,6 +51,11 @@ class SpaceDatabase extends _$SpaceDatabase {
       if (from < 3) await m.createTable(keptSearchResultEntries);
       // Version 4 : 10 dernières pages album, artiste et playlist.
       if (from < 4) await m.createTable(keptCatalogPageEntries);
+      // Version 5 : bibliothèque du compte (US-LIBRARY-01).
+      if (from < 5) {
+        await m.createTable(libraryPlaylistEntries);
+        await m.createTable(likedTrackEntries);
+      }
     },
   );
 

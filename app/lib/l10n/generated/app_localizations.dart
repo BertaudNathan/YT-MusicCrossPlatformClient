@@ -1168,6 +1168,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read less'**
   String get catalogReadLess;
+
+  /// Tooltip and screen reader label of the home page button that opens the library.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get libraryOpenButton;
+
+  /// Title of the library page.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get libraryTitle;
+
+  /// Tooltip and screen reader label of the library page button that syncs the library with the account now.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync library'**
+  String get librarySyncButton;
+
+  /// Library tab listing the account playlists.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlists'**
+  String get libraryPlaylistsTab;
+
+  /// Library tab listing the liked songs of the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Liked songs'**
+  String get libraryLikedTab;
+
+  /// Shown and announced while the library is being synced with the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing your library…'**
+  String get librarySyncing;
+
+  /// Shown under the library bar after a successful sync. {date} is the date and time of the sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced on {date}'**
+  String librarySyncedAt(String date);
+
+  /// Shown and announced when the library can't be synced without a network; the library kept on the device is shown. {date} is the date and time of its last sync.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Library as of {date}.'**
+  String libraryOfflineSince(String date);
+
+  /// Shown and announced when the library sync failed for another reason; the library kept on the device is shown. {date} is the date and time of its last sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync. Library as of {date}.'**
+  String libraryStaleSince(String date);
+
+  /// Shown when the library was never synced on this device and there is no network.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Your library will appear once you\'re back online.'**
+  String get libraryFirstSyncOffline;
+
+  /// Shown when the library was never synced on this device and the sync failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your library couldn\'t be loaded. Try again.'**
+  String get libraryFirstSyncFailed;
+
+  /// Shown in the playlists tab when the account has no playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'No playlists yet.'**
+  String get libraryNoPlaylists;
+
+  /// Shown in the liked songs tab when the account has liked no music.
+  ///
+  /// In en, this message translates to:
+  /// **'No liked songs yet.'**
+  String get libraryNoLikedTracks;
+
+  /// Button that plays the liked songs from the most recent one.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get libraryPlayLikedButton;
+
+  /// Number of tracks of a playlist, in the library.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No tracks} =1{1 track} other{{count} tracks}}'**
+  String libraryTrackCount(int count);
+
+  /// Visibility of a playlist that anyone can find.
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get libraryVisibilityPublic;
+
+  /// Visibility of a playlist that only people with its link can see.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlisted'**
+  String get libraryVisibilityUnlisted;
+
+  /// Visibility of a playlist that only its owner can see.
+  ///
+  /// In en, this message translates to:
+  /// **'Private'**
+  String get libraryVisibilityPrivate;
 }
 
 class _AppLocalizationsDelegate
