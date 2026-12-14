@@ -1,5 +1,5 @@
-"""Bibliothèque du compte : playlists et titres aimés (US-LIBRARY-01), lus avec le jeton de
-l'utilisateur par l'API YouTube Data v3 (ADR 0018).
+"""Bibliothèque du compte : playlists et titres aimés (US-LIBRARY-01), et titres d'une playlist
+(US-PLAYLIST-06), lus avec le jeton de l'utilisateur par l'API YouTube Data v3 (ADR 0018).
 
 Ce que l'utilisateur écoute et range est une donnée personnelle : jamais journalisée, absente
 des `repr`.
@@ -11,10 +11,11 @@ from dataclasses import dataclass, field
 from typing import Final, Literal, Protocol
 
 from ytmusic_server.domain.account import TokenRejected
-from ytmusic_server.domain.catalog import ArtistCredit, Artwork
+from ytmusic_server.domain.catalog import ArtistCredit, Artwork, CatalogItemNotFound
 
 MAX_PLAYLISTS: Final = 500
 MAX_LIKED_TRACKS: Final = 1000
+MAX_PLAYLIST_TRACKS: Final = 1000
 _DURATION: Final = re.compile(r"^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$")
 _TOPIC_SUFFIX: Final = " - Topic"
 
@@ -64,6 +65,40 @@ class AccountLibrary(Protocol):
     Lève `OAuthUnavailableError` si YouTube est injoignable ou répond de façon inattendue."""
 
     def library(self, access_token: str) -> LibraryOutcome: ...
+
+
+@dataclass(frozen=True, slots=True)
+class PlaylistTrack:
+    """Titre d'une playlist ; comme un titre aimé, sans album ni identifiant d'artiste."""
+
+    video_id: str = field(repr=False)
+    title: str = field(repr=False)
+    artist: ArtistCredit | None = field(default=None, repr=False)
+    duration_seconds: int | None = None
+    artwork: Artwork | None = field(default=None, repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class PlaylistPage:
+    """Playlist et ses titres lisibles, dans son ordre, en nombre borné."""
+
+    playlist: LibraryPlaylist
+    tracks: tuple[PlaylistTrack, ...] = field(repr=False)
+
+    @classmethod
+    def of(cls, playlist: LibraryPlaylist, tracks: Iterable[PlaylistTrack]) -> "PlaylistPage":
+        return cls(playlist, tuple(tracks)[:MAX_PLAYLIST_TRACKS])
+
+
+type PlaylistOutcome = PlaylistPage | CatalogItemNotFound | TokenRejected
+
+
+class AccountPlaylists(Protocol):
+    """Playlists que le propriétaire d'un jeton peut voir (implémentées dans l'infrastructure).
+
+    Lève `OAuthUnavailableError` si YouTube est injoignable ou répond de façon inattendue."""
+
+    def playlist(self, access_token: str, playlist_id: str) -> PlaylistOutcome: ...
 
 
 def seconds_of(raw: str) -> int | None:

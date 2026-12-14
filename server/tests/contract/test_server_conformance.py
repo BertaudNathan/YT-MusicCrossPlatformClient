@@ -18,6 +18,7 @@ from tests.fakes import (
     FakeDirectory,
     FakeGateway,
     FakeLibrary,
+    FakePlaylists,
     FakeStreamFetcher,
     FakeStreamResolver,
     FakeVerifier,
@@ -39,7 +40,13 @@ from ytmusic_server.domain.catalog import (
     SearchSuggestions,
     TrackResult,
 )
-from ytmusic_server.domain.library import Library, LibraryPlaylist, LikedTrack
+from ytmusic_server.domain.library import (
+    Library,
+    LibraryPlaylist,
+    LikedTrack,
+    PlaylistPage,
+    PlaylistTrack,
+)
 from ytmusic_server.domain.oauth import Granted, PollStatus, RefreshRejected
 from ytmusic_server.domain.streams import Resolution, TrackUnavailable
 
@@ -75,6 +82,10 @@ def _directory(outcome: object) -> Callable[[], FastAPI]:
 
 def _library(outcome: object) -> Callable[[], FastAPI]:
     return lambda: create_app(account_library=FakeLibrary(outcome), env={})  # type: ignore[arg-type]
+
+
+def _playlists(outcome: object) -> Callable[[], FastAPI]:
+    return lambda: create_app(account_playlists=FakePlaylists(outcome), env={})  # type: ignore[arg-type]
 
 
 def _catalog(
@@ -150,6 +161,20 @@ _LIBRARY = Library.of(
         )
     ],
 )
+_PL = {"playlistId": "PLGfGJFH5ltY8"}
+_PLAYLIST = PlaylistPage.of(
+    _LIBRARY.playlists[0],
+    [
+        PlaylistTrack(
+            video_id="5NV6Rdv1a3I",
+            title="Get Lucky",
+            artist=ArtistCredit(name="Daft Punk"),
+            duration_seconds=248,
+            artwork=Artwork("https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg"),
+        ),
+        PlaylistTrack(video_id="IluRBvnYMoY", title="Give Life Back"),
+    ],
+)
 _ALBUM_PAGE = AlbumPage(
     album_id="MPREb_K8qWMWVqXGi",
     title="Random Access Memories",
@@ -216,6 +241,20 @@ SCENARIOS = [
     Scenario("getLibrary", 401, _library(_LIBRARY), headers={}),
     Scenario("getLibrary", 401, _library(TokenRejected()), headers=_BEARER),
     Scenario("getLibrary", 502, _library(None), headers=_BEARER),
+    Scenario("getPlaylist", 200, _playlists(_PLAYLIST), headers=_BEARER, path_params=_PL),
+    Scenario("getPlaylist", 401, _playlists(_PLAYLIST), headers={}, path_params=_PL),
+    Scenario("getPlaylist", 401, _playlists(TokenRejected()), headers=_BEARER, path_params=_PL),
+    Scenario(
+        "getPlaylist", 404, _playlists(CatalogItemNotFound()), headers=_BEARER, path_params=_PL
+    ),
+    Scenario(
+        "getPlaylist",
+        422,
+        _playlists(_PLAYLIST),
+        headers=_BEARER,
+        path_params={"playlistId": "a"},
+    ),
+    Scenario("getPlaylist", 502, _playlists(None), headers=_BEARER, path_params=_PL),
     Scenario("searchCatalog", 200, _catalog(_FOUND), headers=_BEARER, params=_Q),
     Scenario("searchCatalog", 200, _catalog(SearchResults(())), headers=_BEARER, params=_Q),
     Scenario("searchCatalog", 401, _catalog(_FOUND), headers={}, params=_Q),
