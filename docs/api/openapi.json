@@ -27,6 +27,10 @@
       "description": "Compte YouTube propriétaire du jeton présenté."
     },
     {
+      "name": "library",
+      "description": "Bibliothèque du compte, lue avec l'API YouTube Data v3 et le jeton de l'utilisateur (ADR 0018)."
+    },
+    {
       "name": "catalog",
       "description": "Catalogue YouTube Music, interrogé sans compte après vérification du jeton de l'utilisateur (ADR 0010)."
     },
@@ -322,6 +326,52 @@
           },
           "409": {
             "$ref": "#/components/responses/NoChannel"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/library": {
+      "get": {
+        "operationId": "getLibrary",
+        "tags": [
+          "library"
+        ],
+        "summary": "Lire la bibliothèque du compte",
+        "description": "Playlists du compte et titres aimés (US-LIBRARY-01), lus avec l'API YouTube Data v3 et le jeton présenté (ADR 0018) : `playlists.list` et `videos.list` (`myRating=like`), une unité de quota par page de 50. Seuls les titres aimés de la catégorie Musique sont gardés, du plus récent au plus ancien. Les éléments mal formés sont écartés. Rien n'est conservé par le serveur.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bibliothèque du compte.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Library"
+                },
+                "examples": {
+                  "Library": {
+                    "$ref": "#/components/examples/Library"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "502": {
             "$ref": "#/components/responses/OAuthUnavailable"
@@ -2263,6 +2313,109 @@
         "description": "Octets du fichier audio.",
         "type": "string",
         "contentEncoding": "binary"
+      },
+      "PlaylistId": {
+        "description": "Identifiant d'une playlist YouTube.",
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{2,64}$"
+      },
+      "LibraryPlaylist": {
+        "type": "object",
+        "description": "Playlist du compte (créée ou enregistrée par l'utilisateur).",
+        "required": [
+          "playlistId",
+          "title",
+          "trackCount",
+          "visibility",
+          "artwork"
+        ],
+        "properties": {
+          "playlistId": {
+            "$ref": "#/components/schemas/PlaylistId"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "trackCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Nombre de titres annoncé par YouTube."
+          },
+          "visibility": {
+            "enum": [
+              "public",
+              "unlisted",
+              "private"
+            ],
+            "description": "Publique, non répertoriée ou privée."
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LikedTrack": {
+        "type": "object",
+        "description": "Titre aimé, lisible par son `videoId`. L'API YouTube Data ne donne ni album ni identifiant d'artiste : l'artiste est le nom de la chaîne, sans le suffixe « - Topic ».",
+        "required": [
+          "videoId",
+          "title",
+          "artists",
+          "durationSeconds",
+          "artwork"
+        ],
+        "properties": {
+          "videoId": {
+            "$ref": "#/components/schemas/VideoId"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "artists": {
+            "type": "array",
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/ArtistCredit"
+            }
+          },
+          "durationSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Library": {
+        "type": "object",
+        "description": "Bibliothèque du compte : 500 playlists et 1 000 titres aimés au plus.",
+        "required": [
+          "playlists",
+          "likedTracks"
+        ],
+        "properties": {
+          "playlists": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "$ref": "#/components/schemas/LibraryPlaylist"
+            }
+          },
+          "likedTracks": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/components/schemas/LikedTrack"
+            }
+          }
+        },
+        "additionalProperties": false
       }
     },
     "examples": {
@@ -2594,6 +2747,33 @@
           "title": "YouTube unavailable",
           "status": 502,
           "code": "youtube_unavailable"
+        }
+      },
+      "Library": {
+        "value": {
+          "playlists": [
+            {
+              "playlistId": "PLGfGJFH5ltY8",
+              "title": "Pour courir",
+              "trackCount": 42,
+              "visibility": "private",
+              "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg"
+            }
+          ],
+          "likedTracks": [
+            {
+              "videoId": "5NV6Rdv1a3I",
+              "title": "Get Lucky",
+              "artists": [
+                {
+                  "name": "Daft Punk",
+                  "artistId": null
+                }
+              ],
+              "durationSeconds": 248,
+              "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg"
+            }
+          ]
         }
       }
     }

@@ -14,6 +14,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from ytmusic_server.api.access_log import log_access
 from ytmusic_server.api.auth_routes import OAuthRelay, oauth_unavailable_handler
 from ytmusic_server.api.auth_routes import router as auth_router
+from ytmusic_server.api.library_routes import router as library_router
 from ytmusic_server.api.me_routes import router as me_router
 from ytmusic_server.api.page_routes import router as page_router
 from ytmusic_server.api.problems import (
@@ -29,6 +30,7 @@ from ytmusic_server.api.security_headers import add_security_headers
 from ytmusic_server.api.stream_routes import router as stream_router
 from ytmusic_server.api.stream_routes import youtube_unavailable_handler
 from ytmusic_server.application.get_current_account import GetCurrentAccount
+from ytmusic_server.application.get_library import GetLibrary
 from ytmusic_server.application.get_service_info import GetServiceInfo
 from ytmusic_server.application.open_catalog_pages import OpenAlbum, OpenArtist
 from ytmusic_server.application.search_catalog import SearchCatalog
@@ -36,6 +38,7 @@ from ytmusic_server.application.stream_track import StreamTrack
 from ytmusic_server.application.suggest_searches import SuggestSearches
 from ytmusic_server.domain.account import AccountDirectory, TokenVerifier
 from ytmusic_server.domain.catalog import Catalog
+from ytmusic_server.domain.library import AccountLibrary
 from ytmusic_server.domain.oauth import OAuthGateway, OAuthUnavailableError
 from ytmusic_server.domain.service_info import VersionProvider
 from ytmusic_server.domain.streams import StreamFetcher, StreamResolver, YouTubeUnavailableError
@@ -48,6 +51,7 @@ from ytmusic_server.infrastructure.google_token_verifier import GoogleTokenVerif
 from ytmusic_server.infrastructure.googlevideo_fetcher import GoogleVideoFetcher
 from ytmusic_server.infrastructure.package_version_provider import PackageVersionProvider
 from ytmusic_server.infrastructure.youtube_account_directory import YouTubeAccountDirectory
+from ytmusic_server.infrastructure.youtube_library import YouTubeLibrary
 from ytmusic_server.infrastructure.ytdlp_stream_resolver import YtDlpStreamResolver
 from ytmusic_server.infrastructure.ytmusic_catalog import YTMusicCatalog
 
@@ -59,6 +63,7 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     *,
     oauth_gateway: OAuthGateway | None = None,
     account_directory: AccountDirectory | None = None,
+    account_library: AccountLibrary | None = None,
     catalog: Catalog | None = None,
     token_verifier: TokenVerifier | None = None,
     stream_resolver: StreamResolver | None = None,
@@ -87,13 +92,22 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     app.state.get_current_account = GetCurrentAccount(
         account_directory or YouTubeAccountDirectory(http)
     )
+    app.state.get_library = GetLibrary(account_library or YouTubeLibrary(http))
     _add_catalog_use_cases(app, verifier, catalog, stream_resolver)
     app.state.stream_fetcher = stream_fetcher or GoogleVideoFetcher(http)
     app.middleware("http")(add_security_headers)
     # Ajouté en dernier : le plus externe, il journalise aussi les réponses des autres.
     app.middleware("http")(log_access)
     _add_problem_handlers(app)
-    for routes in (router, auth_router, me_router, search_router, page_router, stream_router):
+    for routes in (
+        router,
+        auth_router,
+        me_router,
+        library_router,
+        search_router,
+        page_router,
+        stream_router,
+    ):
         app.include_router(routes)
     return app
 

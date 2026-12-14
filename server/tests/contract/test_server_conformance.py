@@ -17,6 +17,7 @@ from tests.fakes import (
     FakeCatalog,
     FakeDirectory,
     FakeGateway,
+    FakeLibrary,
     FakeStreamFetcher,
     FakeStreamResolver,
     FakeVerifier,
@@ -38,6 +39,7 @@ from ytmusic_server.domain.catalog import (
     SearchSuggestions,
     TrackResult,
 )
+from ytmusic_server.domain.library import Library, LibraryPlaylist, LikedTrack
 from ytmusic_server.domain.oauth import Granted, PollStatus, RefreshRejected
 from ytmusic_server.domain.streams import Resolution, TrackUnavailable
 
@@ -69,6 +71,10 @@ def _gateway(**kwargs: Any) -> Callable[[], FastAPI]:  # noqa: ANN401
 
 def _directory(outcome: object) -> Callable[[], FastAPI]:
     return lambda: create_app(account_directory=FakeDirectory(outcome), env={})  # type: ignore[arg-type]
+
+
+def _library(outcome: object) -> Callable[[], FastAPI]:
+    return lambda: create_app(account_library=FakeLibrary(outcome), env={})  # type: ignore[arg-type]
 
 
 def _catalog(
@@ -125,6 +131,25 @@ _FOUND = SearchResults(
     )
 )
 _Q = {"q": "daft punk"}
+_LIBRARY = Library.of(
+    [
+        LibraryPlaylist(
+            playlist_id="PLGfGJFH5ltY8",
+            title="Pour courir",
+            track_count=42,
+            visibility="private",
+            artwork=Artwork("https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg"),
+        )
+    ],
+    [
+        LikedTrack(
+            video_id="5NV6Rdv1a3I",
+            title="Get Lucky",
+            artist=ArtistCredit(name="Daft Punk"),
+            duration_seconds=248,
+        )
+    ],
+)
 _ALBUM_PAGE = AlbumPage(
     album_id="MPREb_K8qWMWVqXGi",
     title="Random Access Memories",
@@ -186,6 +211,11 @@ SCENARIOS = [
     Scenario("getCurrentAccount", 401, _directory(TokenRejected()), headers=_BEARER),
     Scenario("getCurrentAccount", 409, _directory(NoChannel()), headers=_BEARER),
     Scenario("getCurrentAccount", 502, _directory(None), headers=_BEARER),
+    Scenario("getLibrary", 200, _library(_LIBRARY), headers=_BEARER),
+    Scenario("getLibrary", 200, _library(Library.of([], [])), headers=_BEARER),
+    Scenario("getLibrary", 401, _library(_LIBRARY), headers={}),
+    Scenario("getLibrary", 401, _library(TokenRejected()), headers=_BEARER),
+    Scenario("getLibrary", 502, _library(None), headers=_BEARER),
     Scenario("searchCatalog", 200, _catalog(_FOUND), headers=_BEARER, params=_Q),
     Scenario("searchCatalog", 200, _catalog(SearchResults(())), headers=_BEARER, params=_Q),
     Scenario("searchCatalog", 401, _catalog(_FOUND), headers={}, params=_Q),
