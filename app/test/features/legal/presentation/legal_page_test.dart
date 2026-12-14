@@ -113,7 +113,33 @@ void main() {
       );
 
       expect(find.text('Politique de confidentialité'), findsOneWidget);
-      expect(find.textContaining('9 décembre 2026'), findsOneWidget);
+      expect(find.textContaining('14 décembre 2026'), findsOneWidget);
+    });
+
+    testWidgets('should list every kind of data kept on the device', (
+      tester,
+    ) async {
+      await _pump(tester, LegalDocument.privacyPolicy);
+
+      expect(find.text('What stays on your device'), findsOneWidget);
+      for (final kept in [
+        'recent searches',
+        'album and artist pages',
+        'where playback stopped',
+        'liked songs',
+        'audio quality',
+      ]) {
+        expect(find.textContaining(kept), findsWidgets, reason: kept);
+      }
+    });
+
+    testWidgets('should name what goes to Google without the account', (
+      tester,
+    ) async {
+      await _pump(tester, LegalDocument.privacyPolicy);
+
+      expect(find.textContaining('YouTube Data API'), findsWidgets);
+      expect(find.textContaining('without your account'), findsWidgets);
     });
 
     testWidgets('should close the page from the back button', (tester) async {

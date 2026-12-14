@@ -15,7 +15,9 @@ ajouté ici dans la PR qui l'introduit ([CLAUDE.md](../CLAUDE.md) §4).
 | **AudioQuality** | Débit audio demandé au relais : basse (~50 kbit/s), normale (~70 kbit/s en Opus), haute (le meilleur servi). `AudioQualityChoices` en garde une pour le Wi-Fi et une pour les données mobiles, communes à tous les comptes de l'appareil (ADR 0016). |
 | **DisplaySettings** | Réglages d'affichage de l'appareil, communs à tous les comptes : langue choisie (ou celle du système), thème (`ThemeChoice` : système, clair, sombre, contraste élevé), animations réduites. Lus avant le premier écran (ADR 0014). |
 | **Download** | Titre téléchargé et chiffré, lisible uniquement par l'app, rattaché à un `AccountSpace`. |
-| **Library** | Bibliothèque du compte : playlists, albums, artistes et titres aimés. |
+| **KeptLibrary** | `Library` gardée dans l'`AccountSpace`, telle qu'à sa dernière synchronisation ; l'interface la lit toujours là, même sans réseau (US-OFFLINE-01). |
+| **Library** | Bibliothèque du compte : playlists, albums, artistes et titres aimés. Playlists et titres aimés viennent de l'API YouTube Data (ADR 0018) ; albums et artistes enregistrés restent sur l'appareil. |
+| **LikedTrack** | Titre aimé du compte, de la catégorie Musique, lisible ; l'API YouTube Data ne donne ni son album ni la page de son artiste. |
 | **SpaceId** | Identifiant d'un `AccountSpace` : HMAC-SHA256 de l'identifiant de chaîne avec un sel propre à l'appareil ; nom du dossier de l'espace, ne révèle pas le compte. |
 | **SpaceKey** | Clé de 256 bits qui chiffre la base d'un `AccountSpace`, gardée dans le stockage sécurisé du système. |
 | **ListeningEvent** | Une écoute enregistrée localement : titre, artistes, début, durée réellement écoutée. Aucune donnée d'appareil, de lieu ou de compte. |

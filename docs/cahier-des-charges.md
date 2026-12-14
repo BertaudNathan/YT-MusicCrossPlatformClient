@@ -100,7 +100,7 @@ audio sont résolus sur l'appareil ([sources-donnees.md](conventions/sources-don
 | BF-03 | Écouter un titre, un album, une playlist ou une radio, en arrière-plan, avec les contrôles du système | PLAYER |
 | BF-04 | Gérer la file d'attente : ajouter, lire ensuite, réordonner, retirer, aléatoire, répétition | QUEUE |
 | BF-05 | Consulter et modifier sa bibliothèque et ses titres aimés, synchronisés avec le compte | LIBRARY |
-| BF-06 | Créer, modifier, réordonner et supprimer ses playlists | PLAYLIST |
+| BF-06 | Ouvrir et écouter ses playlists ; les créer, modifier, réordonner et supprimer | PLAYLIST |
 | BF-07 | Découvrir de la musique : accueil personnalisé, radios, titres similaires | HOME |
 | BF-08 | Afficher les paroles, synchronisées quand elles existent | LYRICS |
 | BF-09 | Regarder le clip d'un titre et basculer entre audio et vidéo | VIDEO |
@@ -262,6 +262,18 @@ Critères d'acceptation :
 
 Critères d'acceptation :
 
+- **US-LIBRARY-01** : la page « Bibliothèque », ouverte depuis l'accueil, montre en deux
+  onglets les playlists du compte (pochette, titre, nombre de titres, visibilité) et ses
+  titres aimés de la catégorie Musique, du plus récent au plus ancien, lus par l'API
+  YouTube Data v3 (`GET /v1/library`, ADR 0018). « Lire » lit les titres aimés depuis le
+  plus récent ; un titre touché les lit depuis lui ; chacun peut être lu ensuite ou ajouté
+  à la file. Ouvrir la page synchronise la bibliothèque ; « Synchroniser la bibliothèque »
+  et le geste « tirer pour actualiser » aussi. Sous les onglets, l'état est affiché et
+  annoncé au lecteur d'écran : synchronisation en cours, date de la dernière réussie, ou
+  bibliothèque gardée depuis telle date faute de réseau. Une playlist touchée ouvre sa
+  page avec US-PLAYLIST-06 ; les albums et artistes enregistrés viendront avec US-LIBRARY-03,
+  gardés sur l'appareil seulement (l'API ne les expose pas). Recette :
+  [REC-LIBRARY-005 et 006](recette/library.md).
 - **US-LIBRARY-02** : appliqué immédiatement, même hors-ligne, puis envoyé au compte via
   l'outbox ; visible sur music.youtube.com une fois synchronisé.
 - **US-LIBRARY-05** : un album ou un artiste des résultats de recherche ouvre sa page
@@ -293,9 +305,23 @@ Critères d'acceptation :
 | US-PLAYLIST-03 | En tant qu'utilisateur, je veux retirer et réordonner les titres d'une playlist, afin de la soigner | M | M | 0.4 |
 | US-PLAYLIST-04 | En tant qu'utilisateur, je veux renommer ou supprimer une playlist, avec confirmation, afin de la gérer | M | S | 0.4 |
 | US-PLAYLIST-05 | En tant qu'utilisateur hors-ligne, je veux modifier mes playlists et les voir synchronisées au retour du réseau, sans perte, afin de ne pas dépendre du réseau | M | M | 0.4 |
+| US-PLAYLIST-06 | En tant qu'utilisateur, je veux ouvrir une playlist de ma bibliothèque, voir ses titres et la lire, afin d'écouter ma musique organisée | M | M | 0.4 |
 
 Critères d'acceptation :
 
+- **US-PLAYLIST-06** : prérequis des US-PLAYLIST-02 à 05, donc la première de l'epic à
+  réaliser. Une playlist touchée dans la bibliothèque ouvre sa page : pochette, titre,
+  visibilité, nombre de titres et titres dans l'ordre de la playlist, lus par l'API YouTube
+  Data v3 (`playlistItems.list`, avec le compte, ADR 0018) ; les vidéos supprimées ou
+  privées sont omises. « Lire » lit la playlist depuis le début, « Aléatoire » dans un ordre
+  mélangé ; un titre touché la lit depuis lui ; chaque titre peut être lu ensuite ou ajouté
+  à la file, et ses artistes ouvrent leur page quand ils sont connus. Ouvrir la page la
+  synchronise ; le geste « tirer pour actualiser » aussi. Chaque playlist ouverte est
+  gardée dans la base chiffrée de l'espace du compte : affichée tout de suite, y compris
+  sans réseau, avec la date de sa dernière synchronisation ; jamais ouverte sur cet appareil
+  et sans réseau, un message clair et « Réessayer ». Une playlist supprimée du compte
+  affiche « Cette playlist n'existe plus. » et disparaît de la bibliothèque à la synchronisation
+  suivante. Page réservée aux comptes connectés.
 - **US-PLAYLIST-05** : synchronisation par opérations (ajout, retrait, déplacement) ; en cas
   de conflit l'utilisateur est prévenu, jamais de perte silencieuse (`REC-OFFLINE-002`).
 
@@ -348,6 +374,12 @@ Même format que [§2](#2-user-stories-partie-écoute).
 
 Critères d'acceptation :
 
+- **US-OFFLINE-01** : la bibliothèque est gardée dans la base chiffrée de l'espace du
+  compte et toujours lue sur l'appareil ; une synchronisation la remplace en une fois, un
+  échec ne change rien. Sans réseau, elle reste affichée avec la date de sa dernière
+  synchronisation ; jamais synchronisée sur cet appareil, un message clair et
+  « Réessayer » (`REC-LIBRARY-006`). Contenu des playlists : gardé à l'ouverture de leur
+  page (US-PLAYLIST-06).
 - **US-OFFLINE-02** : téléchargement uniquement en ligne, avec reprise après coupure ; fichiers
   chiffrés, lisibles uniquement par l'app, exclus des sauvegardes cloud ; aucune URL de flux
   conservée ; non disponible sur le web, ce que l'interface explique (`REC-OFFLINE-001`).
@@ -501,7 +533,7 @@ Chaque version suit le flux Gitflow `release/X.Y.Z` ([git.md](conventions/git.md
 
 | Priorité | Stories |
 |---|---|
-| **M** | AUTH 01-03, 05-07 · PLAYER 01-04 · QUEUE 01-04 · SEARCH 01, 03 · LIBRARY 01-03, 05 · PLAYLIST 01-05 · OFFLINE 01-03, 05 · STATS 01-04 · PRIVACY 01-06 · SETTINGS 01-02 · A11Y 01-04 |
+| **M** | AUTH 01-03, 05-07 · PLAYER 01-04 · QUEUE 01-04 · SEARCH 01, 03 · LIBRARY 01-03, 05 · PLAYLIST 01-06 · OFFLINE 01-03, 05 · STATS 01-04 · PRIVACY 01-06 · SETTINGS 01-02 · A11Y 01-04 |
 | **S** | AUTH 04 · PLAYER 05-06 · QUEUE 05 · SEARCH 02 · LIBRARY 04 · HOME 01-02 · LYRICS 01-03 · OFFLINE 04, 06 · STATS 05-06 · PRIVACY 07 · SETTINGS 03 |
 | **C** | PLAYER 07-08 · HOME 03 · VIDEO 01-02 · SYNC 01-03 |
 | **W** | mode invité ; export de fichiers audio ; podcasts ; mise en ligne de musique ; fonctions sociales ; Android Auto, CarPlay, montres ; Chromecast, AirPlay ; égaliseur |

@@ -15,6 +15,7 @@ class HomePage extends StatelessWidget {
     required this.onSwitchAccount,
     required this.localDataSize,
     required this.onSearch,
+    required this.onOpenLibrary,
     required this.onOpenSettings,
     super.key,
   });
@@ -35,6 +36,9 @@ class HomePage extends StatelessWidget {
   /// Ouvre la recherche (US-SEARCH-01).
   final VoidCallback onSearch;
 
+  /// Ouvre la bibliothèque (US-LIBRARY-01).
+  final VoidCallback onOpenLibrary;
+
   /// Ouvre les réglages d'affichage (US-SETTINGS-01 à 03).
   final VoidCallback onOpenSettings;
 
@@ -48,6 +52,11 @@ class HomePage extends StatelessWidget {
             icon: Icons.search,
             label: context.l10n.searchOpenButton,
             onPressed: onSearch,
+          ),
+          AppIconButton(
+            icon: Icons.library_music_outlined,
+            label: context.l10n.libraryOpenButton,
+            onPressed: onOpenLibrary,
           ),
           AppIconButton(
             icon: Icons.settings_outlined,

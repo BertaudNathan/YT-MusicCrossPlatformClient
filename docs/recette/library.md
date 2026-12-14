@@ -1,6 +1,6 @@
 # Cahier de recette — Bibliothèque et pages du catalogue
 
-Scénarios de US-LIBRARY-05 ([cahier des charges](../cahier-des-charges.md)). Format :
+Scénarios de US-LIBRARY-01, US-LIBRARY-05 et US-OFFLINE-01 ([cahier des charges](../cahier-des-charges.md)). Format :
 [tests.md](../conventions/tests.md).
 
 ## REC-LIBRARY-001 — Explorer un album puis son artiste
@@ -109,5 +109,63 @@ Résultat attendu :
 - Étape 2 : la page s'affiche, sans message d'erreur.
 - Étape 3 : « Vous êtes hors connexion. Cette page nécessite une connexion. » : seules les
   10 dernières pages sont gardées.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-005 — Retrouver sa bibliothèque
+
+Priorité : critique | Plateformes : toutes | Test auto : app/test/features/library/presentation/library_page_test.dart, app/test/core/routing/library_route_test.dart, server/tests/api/test_library_route.py, server/tests/infrastructure/test_youtube_library.py
+
+Préconditions : utilisateur connecté à un compte qui a au moins une playlist privée et des
+titres aimés sur music.youtube.com (dont une vidéo hors musique), réseau disponible,
+lecteur d'écran actif pour l'étape 5.
+
+Étapes :
+
+1. Depuis l'accueil, toucher « Bibliothèque ».
+2. Regarder l'onglet « Playlists ».
+3. Ouvrir l'onglet « Titres aimés », toucher le deuxième titre.
+4. Dans le menu « ⋮ » d'un titre aimé, choisir « Ajouter à la file ».
+5. Toucher « Synchroniser la bibliothèque ».
+
+Résultat attendu :
+
+- Étape 1 : « Synchronisation de votre bibliothèque… » est affiché et annoncé, puis
+  « Synchronisée le *date* à *heure* ».
+- Étape 2 : chaque playlist du compte avec sa pochette, son nombre de titres et sa
+  visibilité (« 42 titres · Privée »).
+- Étape 3 : les titres aimés de musique, du plus récent au plus ancien, sans la vidéo hors
+  musique ; la lecture commence au titre touché, les suivants sont dans la file.
+- Étape 4 : le titre est ajouté à la fin de la file, confirmé par un message.
+- Étape 5 : le bouton est désactivé pendant la synchronisation, puis la date se met à jour ;
+  chaque changement d'état est annoncé.
+
+Critères d'accessibilité : onglets et titres atteignables au clavier dans l'ordre, chaque
+playlist lue d'un seul tenant (titre, nombre, visibilité), bouton de synchronisation nommé.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-006 — Bibliothèque sans réseau
+
+Priorité : critique | Plateformes : Android, iOS, Windows, macOS, Linux (web : en mémoire le temps de la session) | Test auto : app/test/features/library/presentation/library_page_test.dart, app/test/features/library/infrastructure/drift_kept_library_test.dart, app/test/features/library/infrastructure/http_library_repository_test.dart
+
+Préconditions : utilisateur connecté, bibliothèque synchronisée une fois (REC-LIBRARY-005).
+
+Étapes :
+
+1. Fermer l'app, passer en mode avion, relancer l'app et ouvrir la bibliothèque.
+2. Toucher « Synchroniser la bibliothèque ».
+3. Se connecter à un autre compte sans réseau jamais synchronisé sur cet appareil (ou
+   effacer les données de l'espace), en mode avion, et ouvrir la bibliothèque.
+4. Quitter le mode avion et toucher « Réessayer ».
+
+Résultat attendu :
+
+- Étape 1 : la bibliothèque s'affiche aussitôt, telle qu'à la dernière synchronisation ;
+  « Hors connexion. Bibliothèque du *date* à *heure*. » est affiché et annoncé.
+- Étape 2 : même message, rien n'est effacé.
+- Étape 3 : « Hors connexion. Votre bibliothèque apparaîtra au retour du réseau. » avec
+  « Réessayer » ; la bibliothèque du premier compte n'est jamais visible.
+- Étape 4 : la bibliothèque du compte s'affiche.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur

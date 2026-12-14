@@ -154,15 +154,23 @@
   "@legalPrivacyDataHeading": {
     "description": "Privacy policy: heading of the list of personal data."
   },
-  "legalPrivacyDataBody": "• Your YouTube account: the name and identifier of your channel, to show who is signed in.\n• Your Google sign-in tokens, so that the app can reach your YouTube Music account on your behalf. Your password never goes through the app: you sign in on Google's own page.\n\nBoth stay on your device, in the system's secure storage (Keychain, Keystore or equivalent). This policy is updated before the app handles any new data.",
+  "legalPrivacyDataBody": "• Your YouTube account: the name and identifier of your channel, to show who is signed in.\n• Your Google sign-in tokens, so that the app can reach your YouTube Music account on your behalf. Your password never goes through the app: you sign in on Google's own page.\n\nBoth stay on your device, in the system's secure storage (Keychain, Keystore or equivalent). The next section lists what else the app keeps. This policy is updated before the app handles any new data.",
   "@legalPrivacyDataBody": {
     "description": "Privacy policy: list of the personal data the app handles, and where it is kept."
+  },
+  "legalPrivacyDeviceHeading": "What stays on your device",
+  "@legalPrivacyDeviceHeading": {
+    "description": "Privacy policy: heading of the list of data the app keeps on the device."
+  },
+  "legalPrivacyDeviceBody": "For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility) and your liked songs.\n\nThis database can't be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.",
+  "@legalPrivacyDeviceBody": {
+    "description": "Privacy policy: list of the data kept on the device, per account (encrypted space) and for the whole device. Keep the quoted label identical to the sign-out checkbox."
   },
   "legalPrivacyServerHeading": "The project server",
   "@legalPrivacyServerHeading": {
     "description": "Privacy policy: heading of the section about the project's relay server."
   },
-  "legalPrivacyServerBody": "To sign you in with Google, and later to reach YouTube Music, the app goes through a server run by the project. This server keeps no account, no token and no listening data: it only relays each request. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token or account identifier. It will be hosted in the European Union.",
+  "legalPrivacyServerBody": "To sign you in with Google, and to reach YouTube, the app goes through a server run by the project. What you search for, the songs you play and your library go through it, but it keeps no account, no token, no search and no library: it only relays each request. To play a song, it asks YouTube for the audio without your account, and remembers where to fetch it for one hour at most, without knowing who asked. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token, search, song or account identifier. It will be hosted in the European Union.",
   "@legalPrivacyServerBody": {
     "description": "Privacy policy: what the project server does and keeps."
   },
@@ -170,7 +178,7 @@
   "@legalPrivacyRecipientsHeading": {
     "description": "Privacy policy: heading of the recipients section."
   },
-  "legalPrivacyRecipientsBody": "Only Google, to run your YouTube Music account, under its own privacy policy: https://policies.google.com/privacy. Nothing is sold or shared with anyone else.",
+  "legalPrivacyRecipientsBody": "Only Google, under its own privacy policy: https://policies.google.com/privacy.\n• With your account: sign-in, your channel and your library, through the YouTube Data API.\n• Without your account: your searches, the album and artist pages and the audio of the songs, asked by the project server; the artwork, downloaded by your device.\n\nNothing is sold or shared with anyone else.",
   "@legalPrivacyRecipientsBody": {
     "description": "Privacy policy: recipients of the data. Keep the URL unchanged."
   },
@@ -178,7 +186,7 @@
   "@legalPrivacyRetentionHeading": {
     "description": "Privacy policy: heading of the legal basis and retention section."
   },
-  "legalPrivacyRetentionBody": "These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out; the server logs, 30 days at most.",
+  "legalPrivacyRetentionBody": "These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. The other data of your account stay on the device, replaced as you use the app, until you delete them. The server logs, 30 days at most.",
   "@legalPrivacyRetentionBody": {
     "description": "Privacy policy: legal basis (performance of the service) and retention periods."
   },
@@ -866,5 +874,100 @@
   "catalogReadLess": "Read less",
   "@catalogReadLess": {
     "description": "Button that folds the artist description back to 4 lines."
+  },
+  "libraryOpenButton": "Library",
+  "@libraryOpenButton": {
+    "description": "Tooltip and screen reader label of the home page button that opens the library."
+  },
+  "libraryTitle": "Library",
+  "@libraryTitle": {
+    "description": "Title of the library page."
+  },
+  "librarySyncButton": "Sync library",
+  "@librarySyncButton": {
+    "description": "Tooltip and screen reader label of the library page button that syncs the library with the account now."
+  },
+  "libraryPlaylistsTab": "Playlists",
+  "@libraryPlaylistsTab": {
+    "description": "Library tab listing the account playlists."
+  },
+  "libraryLikedTab": "Liked songs",
+  "@libraryLikedTab": {
+    "description": "Library tab listing the liked songs of the account."
+  },
+  "librarySyncing": "Syncing your library…",
+  "@librarySyncing": {
+    "description": "Shown and announced while the library is being synced with the account."
+  },
+  "librarySyncedAt": "Synced on {date}",
+  "@librarySyncedAt": {
+    "description": "Shown under the library bar after a successful sync. {date} is the date and time of the sync.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 14, 2026 9:30"
+      }
+    }
+  },
+  "libraryOfflineSince": "You're offline. Library as of {date}.",
+  "@libraryOfflineSince": {
+    "description": "Shown and announced when the library can't be synced without a network; the library kept on the device is shown. {date} is the date and time of its last sync.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 14, 2026 9:30"
+      }
+    }
+  },
+  "libraryStaleSince": "Couldn't sync. Library as of {date}.",
+  "@libraryStaleSince": {
+    "description": "Shown and announced when the library sync failed for another reason; the library kept on the device is shown. {date} is the date and time of its last sync.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 14, 2026 9:30"
+      }
+    }
+  },
+  "libraryFirstSyncOffline": "You're offline. Your library will appear once you're back online.",
+  "@libraryFirstSyncOffline": {
+    "description": "Shown when the library was never synced on this device and there is no network."
+  },
+  "libraryFirstSyncFailed": "Your library couldn't be loaded. Try again.",
+  "@libraryFirstSyncFailed": {
+    "description": "Shown when the library was never synced on this device and the sync failed."
+  },
+  "libraryNoPlaylists": "No playlists yet.",
+  "@libraryNoPlaylists": {
+    "description": "Shown in the playlists tab when the account has no playlist."
+  },
+  "libraryNoLikedTracks": "No liked songs yet.",
+  "@libraryNoLikedTracks": {
+    "description": "Shown in the liked songs tab when the account has liked no music."
+  },
+  "libraryPlayLikedButton": "Play",
+  "@libraryPlayLikedButton": {
+    "description": "Button that plays the liked songs from the most recent one."
+  },
+  "libraryTrackCount": "{count, plural, =0{No tracks} =1{1 track} other{{count} tracks}}",
+  "@libraryTrackCount": {
+    "description": "Number of tracks of a playlist, in the library.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryVisibilityPublic": "Public",
+  "@libraryVisibilityPublic": {
+    "description": "Visibility of a playlist that anyone can find."
+  },
+  "libraryVisibilityUnlisted": "Unlisted",
+  "@libraryVisibilityUnlisted": {
+    "description": "Visibility of a playlist that only people with its link can see."
+  },
+  "libraryVisibilityPrivate": "Private",
+  "@libraryVisibilityPrivate": {
+    "description": "Visibility of a playlist that only its owner can see."
   }
 }

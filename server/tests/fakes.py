@@ -12,6 +12,7 @@ from ytmusic_server.domain.catalog import (
     SearchResults,
     SearchSuggestions,
 )
+from ytmusic_server.domain.library import LibraryOutcome
 from ytmusic_server.domain.oauth import (
     DeviceAuthorization,
     OAuthUnavailableError,
@@ -187,3 +188,17 @@ class FakeStreamFetcher:
         if not self._available:
             raise YouTubeUnavailableError("googlevideo refused the stream")
         return iter([b"x" * byte_range.length])
+
+
+class FakeLibrary:
+    """Bibliothèque factice : renvoie `outcome`, ou lève si `outcome` vaut None."""
+
+    def __init__(self, outcome: LibraryOutcome | None) -> None:
+        self._outcome = outcome
+        self.tokens: list[str] = []
+
+    def library(self, access_token: str) -> LibraryOutcome:
+        self.tokens.append(access_token)
+        if self._outcome is None:
+            raise OAuthUnavailableError("YouTube unreachable")
+        return self._outcome

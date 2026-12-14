@@ -130,28 +130,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyDataBody =>
-      '• Your YouTube account: the name and identifier of your channel, to show who is signed in.\n• Your Google sign-in tokens, so that the app can reach your YouTube Music account on your behalf. Your password never goes through the app: you sign in on Google\'s own page.\n\nBoth stay on your device, in the system\'s secure storage (Keychain, Keystore or equivalent). This policy is updated before the app handles any new data.';
+      '• Your YouTube account: the name and identifier of your channel, to show who is signed in.\n• Your Google sign-in tokens, so that the app can reach your YouTube Music account on your behalf. Your password never goes through the app: you sign in on Google\'s own page.\n\nBoth stay on your device, in the system\'s secure storage (Keychain, Keystore or equivalent). The next section lists what else the app keeps. This policy is updated before the app handles any new data.';
+
+  @override
+  String get legalPrivacyDeviceHeading => 'What stays on your device';
+
+  @override
+  String get legalPrivacyDeviceBody =>
+      'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility) and your liked songs.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.';
 
   @override
   String get legalPrivacyServerHeading => 'The project server';
 
   @override
   String get legalPrivacyServerBody =>
-      'To sign you in with Google, and later to reach YouTube Music, the app goes through a server run by the project. This server keeps no account, no token and no listening data: it only relays each request. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token or account identifier. It will be hosted in the European Union.';
+      'To sign you in with Google, and to reach YouTube, the app goes through a server run by the project. What you search for, the songs you play and your library go through it, but it keeps no account, no token, no search and no library: it only relays each request. To play a song, it asks YouTube for the audio without your account, and remembers where to fetch it for one hour at most, without knowing who asked. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token, search, song or account identifier. It will be hosted in the European Union.';
 
   @override
   String get legalPrivacyRecipientsHeading => 'Who receives your data';
 
   @override
   String get legalPrivacyRecipientsBody =>
-      'Only Google, to run your YouTube Music account, under its own privacy policy: https://policies.google.com/privacy. Nothing is sold or shared with anyone else.';
+      'Only Google, under its own privacy policy: https://policies.google.com/privacy.\n• With your account: sign-in, your channel and your library, through the YouTube Data API.\n• Without your account: your searches, the album and artist pages and the audio of the songs, asked by the project server; the artwork, downloaded by your device.\n\nNothing is sold or shared with anyone else.';
 
   @override
   String get legalPrivacyRetentionHeading => 'Why, and for how long';
 
   @override
   String get legalPrivacyRetentionBody =>
-      'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out; the server logs, 30 days at most.';
+      'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. The other data of your account stay on the device, replaced as you use the app, until you delete them. The server logs, 30 days at most.';
 
   @override
   String get legalPrivacyRightsHeading => 'Your rights';
@@ -643,4 +650,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catalogReadLess => 'Read less';
+
+  @override
+  String get libraryOpenButton => 'Library';
+
+  @override
+  String get libraryTitle => 'Library';
+
+  @override
+  String get librarySyncButton => 'Sync library';
+
+  @override
+  String get libraryPlaylistsTab => 'Playlists';
+
+  @override
+  String get libraryLikedTab => 'Liked songs';
+
+  @override
+  String get librarySyncing => 'Syncing your library…';
+
+  @override
+  String librarySyncedAt(String date) {
+    return 'Synced on $date';
+  }
+
+  @override
+  String libraryOfflineSince(String date) {
+    return 'You\'re offline. Library as of $date.';
+  }
+
+  @override
+  String libraryStaleSince(String date) {
+    return 'Couldn\'t sync. Library as of $date.';
+  }
+
+  @override
+  String get libraryFirstSyncOffline =>
+      'You\'re offline. Your library will appear once you\'re back online.';
+
+  @override
+  String get libraryFirstSyncFailed =>
+      'Your library couldn\'t be loaded. Try again.';
+
+  @override
+  String get libraryNoPlaylists => 'No playlists yet.';
+
+  @override
+  String get libraryNoLikedTracks => 'No liked songs yet.';
+
+  @override
+  String get libraryPlayLikedButton => 'Play';
+
+  @override
+  String libraryTrackCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks',
+      one: '1 track',
+      zero: 'No tracks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryVisibilityPublic => 'Public';
+
+  @override
+  String get libraryVisibilityUnlisted => 'Unlisted';
+
+  @override
+  String get libraryVisibilityPrivate => 'Private';
 }

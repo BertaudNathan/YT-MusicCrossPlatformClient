@@ -290,8 +290,20 @@ abstract class AppLocalizations {
   /// Privacy policy: list of the personal data the app handles, and where it is kept.
   ///
   /// In en, this message translates to:
-  /// **'• Your YouTube account: the name and identifier of your channel, to show who is signed in.\n• Your Google sign-in tokens, so that the app can reach your YouTube Music account on your behalf. Your password never goes through the app: you sign in on Google\'s own page.\n\nBoth stay on your device, in the system\'s secure storage (Keychain, Keystore or equivalent). This policy is updated before the app handles any new data.'**
+  /// **'• Your YouTube account: the name and identifier of your channel, to show who is signed in.\n• Your Google sign-in tokens, so that the app can reach your YouTube Music account on your behalf. Your password never goes through the app: you sign in on Google\'s own page.\n\nBoth stay on your device, in the system\'s secure storage (Keychain, Keystore or equivalent). The next section lists what else the app keeps. This policy is updated before the app handles any new data.'**
   String get legalPrivacyDataBody;
+
+  /// Privacy policy: heading of the list of data the app keeps on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'What stays on your device'**
+  String get legalPrivacyDeviceHeading;
+
+  /// Privacy policy: list of the data kept on the device, per account (encrypted space) and for the whole device. Keep the quoted label identical to the sign-out checkbox.
+  ///
+  /// In en, this message translates to:
+  /// **'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility) and your liked songs.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.'**
+  String get legalPrivacyDeviceBody;
 
   /// Privacy policy: heading of the section about the project's relay server.
   ///
@@ -302,7 +314,7 @@ abstract class AppLocalizations {
   /// Privacy policy: what the project server does and keeps.
   ///
   /// In en, this message translates to:
-  /// **'To sign you in with Google, and later to reach YouTube Music, the app goes through a server run by the project. This server keeps no account, no token and no listening data: it only relays each request. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token or account identifier. It will be hosted in the European Union.'**
+  /// **'To sign you in with Google, and to reach YouTube, the app goes through a server run by the project. What you search for, the songs you play and your library go through it, but it keeps no account, no token, no search and no library: it only relays each request. To play a song, it asks YouTube for the audio without your account, and remembers where to fetch it for one hour at most, without knowing who asked. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token, search, song or account identifier. It will be hosted in the European Union.'**
   String get legalPrivacyServerBody;
 
   /// Privacy policy: heading of the recipients section.
@@ -314,7 +326,7 @@ abstract class AppLocalizations {
   /// Privacy policy: recipients of the data. Keep the URL unchanged.
   ///
   /// In en, this message translates to:
-  /// **'Only Google, to run your YouTube Music account, under its own privacy policy: https://policies.google.com/privacy. Nothing is sold or shared with anyone else.'**
+  /// **'Only Google, under its own privacy policy: https://policies.google.com/privacy.\n• With your account: sign-in, your channel and your library, through the YouTube Data API.\n• Without your account: your searches, the album and artist pages and the audio of the songs, asked by the project server; the artwork, downloaded by your device.\n\nNothing is sold or shared with anyone else.'**
   String get legalPrivacyRecipientsBody;
 
   /// Privacy policy: heading of the legal basis and retention section.
@@ -326,7 +338,7 @@ abstract class AppLocalizations {
   /// Privacy policy: legal basis (performance of the service) and retention periods.
   ///
   /// In en, this message translates to:
-  /// **'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out; the server logs, 30 days at most.'**
+  /// **'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. The other data of your account stay on the device, replaced as you use the app, until you delete them. The server logs, 30 days at most.'**
   String get legalPrivacyRetentionBody;
 
   /// Privacy policy: heading of the data subject rights section.
@@ -1168,6 +1180,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read less'**
   String get catalogReadLess;
+
+  /// Tooltip and screen reader label of the home page button that opens the library.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get libraryOpenButton;
+
+  /// Title of the library page.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get libraryTitle;
+
+  /// Tooltip and screen reader label of the library page button that syncs the library with the account now.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync library'**
+  String get librarySyncButton;
+
+  /// Library tab listing the account playlists.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlists'**
+  String get libraryPlaylistsTab;
+
+  /// Library tab listing the liked songs of the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Liked songs'**
+  String get libraryLikedTab;
+
+  /// Shown and announced while the library is being synced with the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing your library…'**
+  String get librarySyncing;
+
+  /// Shown under the library bar after a successful sync. {date} is the date and time of the sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced on {date}'**
+  String librarySyncedAt(String date);
+
+  /// Shown and announced when the library can't be synced without a network; the library kept on the device is shown. {date} is the date and time of its last sync.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Library as of {date}.'**
+  String libraryOfflineSince(String date);
+
+  /// Shown and announced when the library sync failed for another reason; the library kept on the device is shown. {date} is the date and time of its last sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync. Library as of {date}.'**
+  String libraryStaleSince(String date);
+
+  /// Shown when the library was never synced on this device and there is no network.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Your library will appear once you\'re back online.'**
+  String get libraryFirstSyncOffline;
+
+  /// Shown when the library was never synced on this device and the sync failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your library couldn\'t be loaded. Try again.'**
+  String get libraryFirstSyncFailed;
+
+  /// Shown in the playlists tab when the account has no playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'No playlists yet.'**
+  String get libraryNoPlaylists;
+
+  /// Shown in the liked songs tab when the account has liked no music.
+  ///
+  /// In en, this message translates to:
+  /// **'No liked songs yet.'**
+  String get libraryNoLikedTracks;
+
+  /// Button that plays the liked songs from the most recent one.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get libraryPlayLikedButton;
+
+  /// Number of tracks of a playlist, in the library.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No tracks} =1{1 track} other{{count} tracks}}'**
+  String libraryTrackCount(int count);
+
+  /// Visibility of a playlist that anyone can find.
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get libraryVisibilityPublic;
+
+  /// Visibility of a playlist that only people with its link can see.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlisted'**
+  String get libraryVisibilityUnlisted;
+
+  /// Visibility of a playlist that only its owner can see.
+  ///
+  /// In en, this message translates to:
+  /// **'Private'**
+  String get libraryVisibilityPrivate;
 }
 
 class _AppLocalizationsDelegate

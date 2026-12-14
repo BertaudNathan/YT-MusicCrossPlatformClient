@@ -15,6 +15,9 @@ abstract final class AppRoutes {
   /// Recherche dans le catalogue (US-SEARCH-01), pour les comptes connectés.
   static const search = '/search';
 
+  /// Bibliothèque du compte (US-LIBRARY-01).
+  static const library = '/library';
+
   /// File d'attente du lecteur.
   static const queue = '/queue';
 

@@ -13,6 +13,7 @@ import 'package:ytmusic_client/features/home/presentation/home_page.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_document.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_links.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_page.dart';
+import 'package:ytmusic_client/features/library/presentation/library_page.dart';
 import 'package:ytmusic_client/features/player/presentation/full_player_page.dart';
 import 'package:ytmusic_client/features/player/presentation/player_shell.dart';
 import 'package:ytmusic_client/features/player/presentation/queue_page.dart';
@@ -94,6 +95,10 @@ ShellRoute _accountShell(
       builder: (context, state) => const SearchPage(),
     ),
     GoRoute(
+      path: AppRoutes.library,
+      builder: (context, state) => const LibraryPage(),
+    ),
+    GoRoute(
       path: AppRoutes.queue,
       builder: (context, state) => const QueuePage(),
     ),
@@ -119,6 +124,7 @@ GoRoute _homeRoute(
     onSwitchAccount: actions.switchAccount,
     localDataSize: actions.localDataSize,
     onSearch: () => context.push(AppRoutes.search),
+    onOpenLibrary: () => context.push(AppRoutes.library),
     onOpenSettings: () => context.push(AppRoutes.settings),
   ),
 );
