@@ -48,3 +48,55 @@ class LikedTrackEntries extends Table {
   @override
   Set<Column<Object>> get primaryKey => {videoId};
 }
+
+/// Playlists ouvertes, telles qu'à leur dernière synchronisation
+/// (US-PLAYLIST-06).
+@DataClassName('KeptPlaylistRow')
+class KeptPlaylistEntries extends Table {
+  @override
+  String get tableName => 'kept_playlists';
+
+  TextColumn get playlistId => text()();
+
+  TextColumn get title => text()();
+
+  IntColumn get trackCount => integer()();
+
+  /// `public`, `unlisted` ou `private`.
+  TextColumn get visibility => text()();
+
+  TextColumn get artwork => text().nullable()();
+
+  /// Fin de la dernière synchronisation réussie, ISO 8601 en UTC.
+  TextColumn get syncedAt => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {playlistId};
+}
+
+/// Titres des playlists ouvertes, dans leur ordre ; un titre peut y figurer
+/// deux fois (US-PLAYLIST-06).
+@DataClassName('PlaylistTrackRow')
+class PlaylistTrackEntries extends Table {
+  @override
+  String get tableName => 'playlist_tracks';
+
+  TextColumn get playlistId => text()();
+
+  /// Rang dans la playlist, à partir de 0.
+  IntColumn get position => integer()();
+
+  TextColumn get videoId => text()();
+
+  TextColumn get title => text()();
+
+  /// Artistes crédités, en JSON : `[{"name": …, "pageId": …}]`.
+  TextColumn get artists => text()();
+
+  IntColumn get durationSeconds => integer().nullable()();
+
+  TextColumn get artwork => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {playlistId, position};
+}

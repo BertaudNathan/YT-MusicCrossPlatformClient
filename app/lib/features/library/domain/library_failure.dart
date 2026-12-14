@@ -1,7 +1,8 @@
 import 'package:ytmusic_client/core/domain/failure.dart';
 
-/// Raisons pour lesquelles la bibliothèque n'a pas pu être synchronisée,
-/// traduites dans la présentation. La bibliothèque gardée reste lisible.
+/// Raisons pour lesquelles la bibliothèque ou une playlist n'a pas pu être
+/// synchronisée, traduites dans la présentation. Ce qui est gardé reste
+/// lisible.
 final class LibraryFailure extends Failure {
   const new _(super.code);
 
@@ -14,6 +15,9 @@ final class LibraryFailure extends Failure {
 
   /// Session refusée : l'app redemande la connexion (US-AUTH-06).
   static const signedOut = LibraryFailure._('library_signed_out');
+
+  /// La playlist demandée n'existe plus, ou le compte ne peut plus la voir.
+  static const notFound = LibraryFailure._('library_not_found');
 
   /// Réponse inattendue du serveur, ou élément invalide.
   static const unexpected = LibraryFailure._('library_unexpected');

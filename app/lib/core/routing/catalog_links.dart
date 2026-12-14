@@ -19,6 +19,10 @@ void openArtistPage(BuildContext context, String id) =>
 void openAlbumPage(BuildContext context, String id) =>
     unawaited(context.push(AppRoutes.albumOf(id)));
 
+/// Ouvre la page de la playlist [id] ; la route le revalide.
+void openPlaylistPage(BuildContext context, String id) =>
+    unawaited(context.push(AppRoutes.playlistOf(id)));
+
 /// Crédits d'un titre : ses artistes, puis son album s'il est connu.
 List<List<CreditLink>> trackCredits(
   BuildContext context, {

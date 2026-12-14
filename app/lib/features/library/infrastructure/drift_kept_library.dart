@@ -1,16 +1,14 @@
-import 'dart:convert';
-
 import 'package:drift/drift.dart';
-import 'package:ytmusic_client/core/domain/artwork_url.dart';
-import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/core/infrastructure/database/space_database.dart';
 import 'package:ytmusic_client/features/library/domain/kept_library.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
+import 'package:ytmusic_client/features/library/infrastructure/account_track_rows.dart';
 
 /// Bibliothèque dans la base chiffrée de l'espace du compte (ADR 0006) :
 /// retrouvée après une relance, même sans réseau, effacée avec l'espace,
-/// invisible des autres comptes.
+/// invisible des autres comptes. Les playlists ouvertes qui n'y sont plus
+/// sont oubliées avec elle.
 final class DriftKeptLibrary implements KeptLibrary {
   const new(this._db);
 
@@ -55,7 +53,25 @@ final class DriftKeptLibrary implements KeptLibrary {
       syncedAtSetting,
       library.syncedAt.toUtc().toIso8601String(),
     );
+    await _forgetGonePlaylists();
   });
+
+  /// Une playlist retirée du compte ne reste pas sur l'appareil (rgpd.md).
+  Future<void> _forgetGonePlaylists() async {
+    const gone =
+        'WHERE playlist_id NOT IN (SELECT playlist_id FROM library_playlists)';
+    // Les lecteurs de ces playlists sont prévenus de leur disparition.
+    await _db.customUpdate(
+      'DELETE FROM playlist_tracks $gone',
+      updates: {_db.playlistTrackEntries},
+      updateKind: UpdateKind.delete,
+    );
+    await _db.customUpdate(
+      'DELETE FROM kept_playlists $gone',
+      updates: {_db.keptPlaylistEntries},
+      updateKind: UpdateKind.delete,
+    );
+  }
 
   Future<Library?> _read(DateTime? syncedAt) async {
     if (syncedAt == null) return null;
@@ -90,63 +106,29 @@ final class DriftKeptLibrary implements KeptLibrary {
         videoId: track.id.value,
         position: position,
         title: track.title,
-        artists: jsonEncode([
-          for (final artist in track.artists)
-            {'name': artist.name, 'pageId': artist.pageId},
-        ]),
+        artists: creditsJson(track.artists),
         durationSeconds: Value(track.duration?.inSeconds),
         artwork: Value(track.artwork?.uri.toString()),
       );
 
-  static LibraryPlaylist? _playlistOf(LibraryPlaylistRow row) {
-    final id = _idOf(LibraryItemKind.playlist, row.playlistId);
-    final visibility = PlaylistVisibility.values.asNameMap()[row.visibility];
-    if (id == null || visibility == null || row.trackCount < 0) return null;
-    return LibraryPlaylist(
-      id: id,
-      title: row.title,
-      trackCount: row.trackCount,
-      visibility: visibility,
-      artwork: ArtworkUrl.parse(row.artwork),
-    );
-  }
+  static LibraryPlaylist? _playlistOf(LibraryPlaylistRow row) =>
+      libraryPlaylistOf(
+        rawId: row.playlistId,
+        title: row.title,
+        trackCount: row.trackCount,
+        visibility: row.visibility,
+        artwork: row.artwork,
+      );
 
   static LikedTrack? _likedOf(LikedTrackRow row) {
-    final id = _idOf(LibraryItemKind.track, row.videoId);
+    final id = libraryIdOf(LibraryItemKind.track, row.videoId);
     if (id == null) return null;
-    final seconds = row.durationSeconds;
     return LikedTrack(
       id: id,
       title: row.title,
-      artists: _creditsOf(row.artists),
-      duration: seconds == null || seconds < 0
-          ? null
-          : Duration(seconds: seconds),
-      artwork: ArtworkUrl.parse(row.artwork),
+      artists: creditsOf(row.artists),
+      duration: durationOf(row.durationSeconds),
+      artwork: artworkOf(row.artwork),
     );
-  }
-
-  static LibraryId? _idOf(LibraryItemKind kind, String raw) =>
-      LibraryId.create(kind, raw).fold((id) => id, (_) => null);
-
-  static List<Credit> _creditsOf(String raw) {
-    final Object? decoded;
-    try {
-      decoded = jsonDecode(raw);
-    } on FormatException {
-      return const [];
-    }
-    return [
-      if (decoded is List<Object?>)
-        for (final credit in decoded)
-          if (credit case {'name': final String name} when name.isNotEmpty)
-            Credit(
-              name,
-              pageId: switch (credit['pageId']) {
-                final String id => id,
-                _ => null,
-              },
-            ),
-    ];
   }
 }

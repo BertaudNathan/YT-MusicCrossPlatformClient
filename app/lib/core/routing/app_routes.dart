@@ -33,6 +33,14 @@ abstract final class AppRoutes {
   /// Page d'un artiste (US-LIBRARY-05) ; l'identifiant est validé par la page.
   static const artist = '/artists/:artistId';
 
+  /// Page d'une playlist du compte (US-PLAYLIST-06) ; l'identifiant est
+  /// validé par la route.
+  static const playlist = '/playlists/:playlistId';
+
+  /// Chemin de la page de la playlist [id].
+  static String playlistOf(String id) =>
+      '/playlists/${Uri.encodeComponent(id)}';
+
   /// Chemin de la page de l'album [id].
   static String albumOf(String id) => '/albums/${Uri.encodeComponent(id)}';
 

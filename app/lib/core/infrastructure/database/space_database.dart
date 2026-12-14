@@ -33,6 +33,8 @@ class SpaceSettings extends Table {
     KeptCatalogPageEntries,
     LibraryPlaylistEntries,
     LikedTrackEntries,
+    KeptPlaylistEntries,
+    PlaylistTrackEntries,
   ],
 )
 class SpaceDatabase extends _$SpaceDatabase {
@@ -40,7 +42,7 @@ class SpaceDatabase extends _$SpaceDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -55,6 +57,11 @@ class SpaceDatabase extends _$SpaceDatabase {
       if (from < 5) {
         await m.createTable(libraryPlaylistEntries);
         await m.createTable(likedTrackEntries);
+      }
+      // Version 6 : playlists ouvertes (US-PLAYLIST-06).
+      if (from < 6) {
+        await m.createTable(keptPlaylistEntries);
+        await m.createTable(playlistTrackEntries);
       }
     },
   );

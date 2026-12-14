@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/library/domain/library_failure.dart';
+import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
 
 /// Synchronisation en cours, et échec de la dernière s'il y en a eu un.
@@ -15,9 +17,23 @@ librarySyncProvider =
       LibrarySyncController.new,
     );
 
-/// Met la bibliothèque à jour à l'ouverture de sa page et à la demande
-/// (US-LIBRARY-01). Un échec laisse la bibliothèque gardée affichée.
-class LibrarySyncController extends Notifier<LibrarySyncState> {
+/// Synchronisation d'une playlist, liée à sa page : l'ouvrir la lance.
+final NotifierProviderFamily<
+  PlaylistSyncController,
+  LibrarySyncState,
+  LibraryId
+>
+playlistSyncProvider = NotifierProvider.autoDispose
+    .family<PlaylistSyncController, LibrarySyncState, LibraryId>(
+      PlaylistSyncController.new,
+    );
+
+/// Met à jour ce que montre une page à son ouverture et à la demande. Un
+/// échec laisse affiché ce qui est gardé.
+abstract class SyncController extends Notifier<LibrarySyncState> {
+  /// La synchronisation elle-même.
+  Future<Result<Object, LibraryFailure>> run();
+
   @override
   LibrarySyncState build() {
     unawaited(Future.microtask(sync));
@@ -29,7 +45,7 @@ class LibrarySyncController extends Notifier<LibrarySyncState> {
     if (_running) return;
     _running = true;
     state = (syncing: true, failure: null);
-    final result = await ref.read(syncLibraryProvider)();
+    final result = await run();
     _running = false;
     if (!ref.mounted) return;
     state = (
@@ -42,4 +58,22 @@ class LibrarySyncController extends Notifier<LibrarySyncState> {
   }
 
   var _running = false;
+}
+
+/// Synchronise la bibliothèque (US-LIBRARY-01).
+class LibrarySyncController extends SyncController {
+  @override
+  Future<Result<Object, LibraryFailure>> run() =>
+      ref.read(syncLibraryProvider)();
+}
+
+/// Synchronise la playlist [id] (US-PLAYLIST-06).
+class PlaylistSyncController extends SyncController {
+  new(this.id);
+
+  final LibraryId id;
+
+  @override
+  Future<Result<Object, LibraryFailure>> run() =>
+      ref.read(syncPlaylistProvider)(id);
 }

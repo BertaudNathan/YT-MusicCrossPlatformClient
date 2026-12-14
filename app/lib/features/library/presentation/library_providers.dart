@@ -1,14 +1,23 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
+import 'package:ytmusic_client/features/library/application/open_playlist.dart';
 import 'package:ytmusic_client/features/library/application/sync_library.dart';
 import 'package:ytmusic_client/features/library/application/watch_library.dart';
 import 'package:ytmusic_client/features/library/domain/kept_library.dart';
+import 'package:ytmusic_client/features/library/domain/kept_playlists.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
+import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/domain/library_repository.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_repository.dart';
 import 'package:ytmusic_client/features/library/infrastructure/drift_kept_library.dart';
+import 'package:ytmusic_client/features/library/infrastructure/drift_kept_playlists.dart';
 import 'package:ytmusic_client/features/library/infrastructure/http_library_repository.dart';
+import 'package:ytmusic_client/features/library/infrastructure/http_playlist_repository.dart';
 import 'package:ytmusic_client/features/library/infrastructure/memory_kept_library.dart';
+import 'package:ytmusic_client/features/library/infrastructure/memory_kept_playlists.dart';
 
 /// Bibliothèque gardée : dans la base chiffrée de l'espace du compte, ou en
 /// mémoire le temps de la session sans espace (web).
@@ -36,4 +45,32 @@ final syncLibraryProvider = Provider<SyncLibrary>(
 final StreamProvider<Library?> libraryProvider =
     StreamProvider.autoDispose<Library?>(
       (ref) => WatchLibrary(ref.watch(libraryRepositoryProvider))(),
+    );
+
+/// Playlists ouvertes : dans la base chiffrée de l'espace du compte, ou en
+/// mémoire le temps de la session sans espace (web).
+final keptPlaylistsProvider = Provider<KeptPlaylists>((ref) {
+  final (:db, account: _) = ref.watch(readySpaceProvider);
+  return db == null ? MemoryKeptPlaylists() : DriftKeptPlaylists(db);
+});
+
+/// Playlists du compte, synchronisées avec le client HTTP authentifié.
+final playlistRepositoryProvider = Provider<PlaylistRepository>(
+  (ref) => HttpPlaylistRepository(
+    ref.watch(authenticatedApiClientProvider),
+    ref.watch(keptPlaylistsProvider),
+    ref.watch(clockProvider),
+  ),
+);
+
+/// Synchronisation d'une playlist avec le compte.
+final syncPlaylistProvider = Provider<SyncPlaylist>(
+  (ref) => SyncPlaylist(ref.watch(playlistRepositoryProvider)),
+);
+
+/// Playlist gardée sur l'appareil, telle qu'à sa dernière synchronisation ;
+/// `null` tant qu'aucune n'a abouti ou si elle n'existe plus.
+final StreamProviderFamily<PlaylistDetails?, LibraryId> playlistProvider =
+    StreamProvider.autoDispose.family<PlaylistDetails?, LibraryId>(
+      (ref, id) => WatchPlaylist(ref.watch(playlistRepositoryProvider))(id),
     );

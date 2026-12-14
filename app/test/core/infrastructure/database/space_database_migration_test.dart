@@ -28,7 +28,7 @@ void main() {
 
     expect(await db.select(db.recentSearchEntries).get(), hasLength(1));
     expect(await db.lastOpenedAt(), DateTime.utc(2026, 12));
-    expect(Variable.withInt(db.schemaVersion).value, 5);
+    expect(Variable.withInt(db.schemaVersion).value, 6);
   });
 
   test('should add the kept search results to a version 2 space', () async {
@@ -129,5 +129,44 @@ void main() {
 
     expect(await db.select(db.libraryPlaylistEntries).get(), hasLength(1));
     expect(await db.select(db.likedTrackEntries).get(), hasLength(1));
+  });
+
+  test('should add the opened playlists to a version 5 space', () async {
+    final executor = NativeDatabase.memory(
+      setup: (raw) => raw
+        ..execute(
+          'CREATE TABLE space_settings (name TEXT NOT NULL PRIMARY KEY, '
+          'value TEXT NOT NULL)',
+        )
+        ..execute('PRAGMA user_version = 5'),
+    );
+    final db = SpaceDatabase(executor);
+    addTearDown(db.close);
+
+    await db
+        .into(db.keptPlaylistEntries)
+        .insert(
+          KeptPlaylistEntriesCompanion.insert(
+            playlistId: 'PLGfGJFH5ltY8',
+            title: 'Pour courir',
+            trackCount: 42,
+            visibility: 'private',
+            syncedAt: '2026-12-14T09:30:00.000Z',
+          ),
+        );
+    await db
+        .into(db.playlistTrackEntries)
+        .insert(
+          PlaylistTrackEntriesCompanion.insert(
+            playlistId: 'PLGfGJFH5ltY8',
+            position: 0,
+            videoId: '5NV6Rdv1a3I',
+            title: 'Get Lucky',
+            artists: '[]',
+          ),
+        );
+
+    expect(await db.select(db.keptPlaylistEntries).get(), hasLength(1));
+    expect(await db.select(db.playlistTrackEntries).get(), hasLength(1));
   });
 }
