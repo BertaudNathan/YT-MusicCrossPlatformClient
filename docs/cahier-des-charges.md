@@ -275,7 +275,10 @@ Critères d'acceptation :
   gardés sur l'appareil seulement (l'API ne les expose pas). Recette :
   [REC-LIBRARY-005 et 006](recette/library.md).
 - **US-LIBRARY-02** : appliqué immédiatement, même hors-ligne, puis envoyé au compte via
-  l'outbox ; visible sur music.youtube.com une fois synchronisé.
+  l'outbox ; visible sur music.youtube.com une fois synchronisé. « J'aime » dans le lecteur
+  plein écran, annoncé sélectionné quand le titre est aimé ; « Retirer des titres aimés »
+  dans le menu de chaque titre aimé. Une synchronisation de la bibliothèque garde les notes
+  pas encore envoyées. Recette : [REC-LIBRARY-009 et 010](recette/library.md).
 - **US-LIBRARY-05** : un album ou un artiste des résultats de recherche ouvre sa page
   (`GET /v1/albums/{albumId}`, `GET /v1/artists/{artistId}`, sans compte, ADR 0010), dans la
   langue de l'app. Album : pochette, titre, artistes (chacun ouvre sa page), année et titres

@@ -21,7 +21,7 @@ ajouté ici dans la PR qui l'introduit ([CLAUDE.md](../CLAUDE.md) §4).
 | **SpaceId** | Identifiant d'un `AccountSpace` : HMAC-SHA256 de l'identifiant de chaîne avec un sel propre à l'appareil ; nom du dossier de l'espace, ne révèle pas le compte. |
 | **SpaceKey** | Clé de 256 bits qui chiffre la base d'un `AccountSpace`, gardée dans le stockage sécurisé du système. |
 | **ListeningEvent** | Une écoute enregistrée localement : titre, artistes, début, durée réellement écoutée. Aucune donnée d'appareil, de lieu ou de compte. |
-| **PendingChange** | Modification faite localement et en attente d'envoi au serveur (outbox). Idempotente. |
+| **PendingChange** | Modification faite localement et en attente d'envoi au serveur (outbox). Idempotente. Une nouvelle modification du même élément remplace celle pas encore envoyée ; refusée pour de bon, elle reste visible, marquée en échec (ADR 0019). |
 | **PlaybackSession** | Lecture en cours : titre, position, état, file d'attente. Synchronisable entre appareils. |
 | **Playlist** | Liste ordonnée de titres créée par un utilisateur ou par YouTube. |
 | **PlaylistDetails** | `Playlist` ouverte depuis la `Library` : sa description et ses titres lisibles, dans son ordre, gardés dans l'`AccountSpace` tels qu'à sa dernière synchronisation (US-PLAYLIST-06). |
@@ -36,5 +36,6 @@ ajouté ici dans la PR qui l'introduit ([CLAUDE.md](../CLAUDE.md) §4).
 | **StatsKey** | Clé aléatoire de 256 bits qui chiffre le coffre de statistiques ; ne transite jamais par le serveur. |
 | **SyncState** | État de synchronisation des données locales avec le serveur (à jour, en attente, en échec). |
 | **Track** | Titre musical, identifié par un `TrackId`. Peut avoir un clip vidéo. |
+| **TrackRating** | Titre aimé, ou plus aimé, sur l'appareil : appliqué tout de suite à la `Library` gardée, envoyé au compte par un `PendingChange` (US-LIBRARY-02). |
 | **VaultId** | Identifiant aléatoire du coffre de statistiques chiffré, sans lien avec le compte Google. |
 | **YearlyStats** | Statistiques d'une année civile, dans le fuseau local de chaque écoute. |
