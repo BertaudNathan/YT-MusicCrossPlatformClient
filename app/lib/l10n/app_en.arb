@@ -659,6 +659,14 @@
   "@trackAddToQueue": {
     "description": "Track action that adds the track at the end of the queue."
   },
+  "trackLike": "Like",
+  "@trackLike": {
+    "description": "Button that likes the track, or no longer likes it; announced as selected when the track is liked. Kept in sync with the account."
+  },
+  "trackUnlike": "Remove from liked tracks",
+  "@trackUnlike": {
+    "description": "Track action of a liked track that no longer likes it, on the device at once and then on the account."
+  },
   "queueAddedNext": "{title} will play next",
   "@queueAddedNext": {
     "description": "Confirmation after choosing Play next.",

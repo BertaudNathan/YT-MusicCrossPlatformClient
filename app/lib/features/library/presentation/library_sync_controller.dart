@@ -6,6 +6,7 @@ import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/library/domain/library_failure.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
+import 'package:ytmusic_client/features/library/presentation/outbox_providers.dart';
 
 /// Synchronisation en cours, et échec de la dernière s'il y en a eu un.
 typedef LibrarySyncState = ({bool syncing, LibraryFailure? failure});
@@ -60,11 +61,14 @@ abstract class SyncController extends Notifier<LibrarySyncState> {
   var _running = false;
 }
 
-/// Synchronise la bibliothèque (US-LIBRARY-01).
+/// Synchronise la bibliothèque (US-LIBRARY-01), après avoir envoyé les
+/// modifications en attente : le compte les connaît alors déjà.
 class LibrarySyncController extends SyncController {
   @override
-  Future<Result<Object, LibraryFailure>> run() =>
-      ref.read(syncLibraryProvider)();
+  Future<Result<Object, LibraryFailure>> run() async {
+    await ref.read(outboxReplayProvider.notifier).replay();
+    return await ref.read(syncLibraryProvider)();
+  }
 }
 
 /// Synchronise la playlist [id] (US-PLAYLIST-06).

@@ -75,12 +75,13 @@ void _play(WidgetRef ref, List<SearchResult> results, TrackResult chosen) {
 }
 
 /// Menu d'un titre : lire ensuite, ajouter à la file, voir son album et
-/// ses artistes.
+/// ses artistes, puis les actions [more] propres à la liste.
 List<MenuAction> trackMenuOf(
   BuildContext context,
   TrackResultActions actions,
   TrackResult result, {
   bool showAlbum = true,
+  List<MenuAction> more = const [],
 }) => [
   MenuAction(
     label: context.l10n.trackPlayNext,
@@ -97,20 +98,29 @@ List<MenuAction> trackMenuOf(
     artists: result.artists,
     album: showAlbum ? result.album : null,
   ),
+  ...more,
 ];
 
 /// Titre de [actions] : le toucher lit la liste à partir de lui ; son menu
-/// le place dans la file. [leading] remplace la pochette (numéro de piste).
+/// le place dans la file. [leading] remplace la pochette (numéro de piste) ;
+/// [more] complète son menu.
 SearchResultTile trackTileOf(
   BuildContext context,
   TrackResultActions actions,
   TrackResult track, {
   Widget? leading,
   bool showAlbum = true,
+  List<MenuAction> more = const [],
 }) => SearchResultTile(
   result: track,
   leading: leading,
   showAlbum: showAlbum,
   onTap: () => actions.play(track),
-  actions: trackMenuOf(context, actions, track, showAlbum: showAlbum),
+  actions: trackMenuOf(
+    context,
+    actions,
+    track,
+    showAlbum: showAlbum,
+    more: more,
+  ),
 );

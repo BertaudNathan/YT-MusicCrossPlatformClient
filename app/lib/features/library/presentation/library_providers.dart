@@ -18,6 +18,7 @@ import 'package:ytmusic_client/features/library/infrastructure/http_library_repo
 import 'package:ytmusic_client/features/library/infrastructure/http_playlist_repository.dart';
 import 'package:ytmusic_client/features/library/infrastructure/memory_kept_library.dart';
 import 'package:ytmusic_client/features/library/infrastructure/memory_kept_playlists.dart';
+import 'package:ytmusic_client/features/library/presentation/rating_providers.dart';
 
 /// Bibliothèque gardée : dans la base chiffrée de l'espace du compte, ou en
 /// mémoire le temps de la session sans espace (web).
@@ -26,12 +27,14 @@ final keptLibraryProvider = Provider<KeptLibrary>((ref) {
   return db == null ? MemoryKeptLibrary() : DriftKeptLibrary(db);
 });
 
-/// Bibliothèque du compte, synchronisée avec le client HTTP authentifié.
+/// Bibliothèque du compte, synchronisée avec le client HTTP authentifié ;
+/// les titres aimés pas encore envoyés y restent.
 final libraryRepositoryProvider = Provider<LibraryRepository>(
   (ref) => HttpLibraryRepository(
     ref.watch(authenticatedApiClientProvider),
     ref.watch(keptLibraryProvider),
     ref.watch(clockProvider),
+    ref.watch(trackRatingsProvider),
   ),
 );
 

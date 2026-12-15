@@ -7,6 +7,7 @@ import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/domain/library_repository.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_repository.dart';
+import 'package:ytmusic_client/features/library/domain/track_rating.dart';
 
 /// Dépôt factice : `kept` est la bibliothèque gardée ; la synchronisation
 /// renvoie `next` (un succès la garde), une fois `gate` complété.
@@ -78,5 +79,26 @@ final class FakePlaylistRepository implements PlaylistRepository {
     }
     _changes.add(id);
     return result;
+  }
+}
+
+/// Notes factices : retient les notes données, toutes en attente d'envoi.
+final class FakeTrackRatings implements TrackRatings {
+  final rated = <TrackRating>[];
+  final _changes = StreamController<List<TrackRating>>.broadcast();
+
+  @override
+  Future<void> rate(TrackRating rating) async {
+    rated.add(rating);
+    _changes.add(List.of(rated));
+  }
+
+  @override
+  Future<List<TrackRating>> pending() async => List.of(rated);
+
+  @override
+  Stream<List<TrackRating>> watchPending() async* {
+    yield List.of(rated);
+    yield* _changes.stream;
   }
 }

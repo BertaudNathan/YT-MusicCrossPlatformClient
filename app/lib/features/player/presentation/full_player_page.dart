@@ -10,6 +10,7 @@ import 'package:ytmusic_client/core/ui/components/side_panel_layout.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
+import 'package:ytmusic_client/features/library/presentation/like_track_button.dart';
 import 'package:ytmusic_client/features/player/application/playback_session.dart';
 import 'package:ytmusic_client/features/player/presentation/playback_mode_buttons.dart';
 import 'package:ytmusic_client/features/player/presentation/playback_resume.dart';
@@ -19,6 +20,7 @@ import 'package:ytmusic_client/features/player/presentation/player_shortcuts.dar
 import 'package:ytmusic_client/features/player/presentation/queue_list.dart';
 import 'package:ytmusic_client/features/player/presentation/queue_page.dart';
 import 'package:ytmusic_client/features/player/presentation/queue_panel_controller.dart';
+import 'package:ytmusic_client/features/player/presentation/queued_liked_track.dart';
 import 'package:ytmusic_client/features/player/presentation/track_credits.dart';
 
 /// Lecteur plein écran (US-PLAYER-03), ouvert depuis le mini-lecteur. Il le
@@ -43,7 +45,7 @@ class FullPlayerPage extends ConsumerWidget {
             label: l10n.playerMinimize,
             onPressed: () => _minimize(context),
           ),
-          actions: const [_QueueToggle()],
+          actions: const [_LikeCurrent(), _QueueToggle()],
         ),
         body: SafeArea(
           child: SidePanelLayout(
@@ -97,6 +99,20 @@ class _NowPlaying extends ConsumerWidget {
       shuffleControl: shuffleControlOf(state.queue, player),
       repeatControl: repeatControlOf(state.queue, player),
     );
+  }
+}
+
+/// « J'aime » du titre en cours, s'il y en a un.
+class _LikeCurrent extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final track = ref.watch(playerControllerProvider.select((s) => s.track));
+    final liked = track == null ? null : likedTrackOf(track);
+    return liked == null
+        ? const SizedBox.shrink()
+        : LikeTrackButton(track: liked);
   }
 }
 

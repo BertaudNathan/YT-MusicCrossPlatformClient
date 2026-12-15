@@ -917,6 +917,18 @@ abstract class AppLocalizations {
   /// **'Add to queue'**
   String get trackAddToQueue;
 
+  /// Button that likes the track, or no longer likes it; announced as selected when the track is liked. Kept in sync with the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get trackLike;
+
+  /// Track action of a liked track that no longer likes it, on the device at once and then on the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from liked tracks'**
+  String get trackUnlike;
+
   /// Confirmation after choosing Play next.
   ///
   /// In en, this message translates to:

@@ -503,6 +503,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackAddToQueue => 'Add to queue';
 
   @override
+  String get trackLike => 'Like';
+
+  @override
+  String get trackUnlike => 'Remove from liked tracks';
+
+  @override
   String queueAddedNext(String title) {
     return '$title will play next';
   }

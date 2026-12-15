@@ -504,6 +504,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trackAddToQueue => 'Ajouter à la file';
 
   @override
+  String get trackLike => 'J\'aime';
+
+  @override
+  String get trackUnlike => 'Retirer des titres aimés';
+
+  @override
   String queueAddedNext(String title) {
     return '$title sera lu ensuite';
   }

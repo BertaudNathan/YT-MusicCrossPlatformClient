@@ -137,6 +137,8 @@
   "queueRemove": "Retirer de la file",
   "trackPlayNext": "Lire ensuite",
   "trackAddToQueue": "Ajouter à la file",
+  "trackLike": "J'aime",
+  "trackUnlike": "Retirer des titres aimés",
   "queueAddedNext": "{title} sera lu ensuite",
   "queueAdded": "{title} ajouté à la file",
   "queueRemoved": "{title} retiré de la file",
