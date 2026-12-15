@@ -63,8 +63,9 @@ nécessaire sans perte de données (US-AUTH-06).
 **404.** Aucune route ne correspond au chemin demandé, l'album ou l'artiste demandé
 (`/v1/albums/{albumId}`, `/v1/artists/{artistId}`) est inconnu de YouTube Music, ou la
 playlist demandée (`/v1/playlists/{playlistId}`) n'existe pas ou n'est pas visible par le
-compte. Côté app :
-message « introuvable », sans nouvel essai.
+compte, ou le titre à aimer (`/v1/library/liked-tracks/{videoId}`) n'existe plus. Côté app :
+message « introuvable », sans nouvel essai ; une modification en attente d'envoi est marquée
+en échec.
 
 ## track_unavailable
 

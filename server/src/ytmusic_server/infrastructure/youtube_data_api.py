@@ -47,6 +47,27 @@ def get_json(
     return response.status_code, payload
 
 
+def post(
+    http: httpx2.Client, resource: str, params: dict[str, str], access_token: str
+) -> tuple[int, object]:
+    """Statut et corps JSON (`None` s'il est vide) de `POST {API_ROOT}/{resource}` ; lève
+    `OAuthUnavailableError` si YouTube est injoignable."""
+    try:
+        response = http.post(
+            f"{API_ROOT}/{resource}",
+            params=params,
+            headers={"Authorization": f"Bearer {access_token}"},
+            timeout=TIMEOUT_SECONDS,
+        )
+    except httpx2.HTTPError as error:
+        raise OAuthUnavailableError(f"YouTube unreachable ({type(error).__name__})") from None
+    try:
+        payload: object = response.json() if response.content else None
+    except ValueError:
+        payload = None
+    return response.status_code, payload
+
+
 def unexpected(resource: str, status: int, payload: object) -> OAuthUnavailableError:
     """Échec technique nommé par la raison que donne Google, si elle est lisible."""
     return OAuthUnavailableError(

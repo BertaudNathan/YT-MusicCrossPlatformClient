@@ -1,21 +1,24 @@
-"""Routes `GET /v1/library` (playlists et titres aimés du compte, US-LIBRARY-01) et
+"""Routes `GET /v1/library` (playlists et titres aimés du compte, US-LIBRARY-01),
+`PUT` et `DELETE /v1/library/liked-tracks/{videoId}` (aimer un titre, US-LIBRARY-02) et
 `GET /v1/playlists/{playlistId}` (titres d'une playlist, US-PLAYLIST-06), ADR 0018."""
 
 from typing import Annotated, Final, Protocol
 
-from fastapi import APIRouter, Depends, Path, Request
+from fastapi import APIRouter, Depends, Path, Request, Response
 
 from ytmusic_server.api.bearer import access_token
 from ytmusic_server.api.catalog_bodies import CamelModel, CreditBody, url_of
 from ytmusic_server.api.problems import ApiProblemError, ProblemCode
 from ytmusic_server.application.get_library import GetLibrary
 from ytmusic_server.application.open_playlist import OpenPlaylist
+from ytmusic_server.application.rate_track import RateTrack
 from ytmusic_server.domain.account import TokenRejected
 from ytmusic_server.domain.catalog import ArtistCredit, Artwork, CatalogItemNotFound
 from ytmusic_server.domain.library import LibraryPlaylist, Visibility
 
 router = APIRouter(prefix="/v1", tags=["library"])
 _PLAYLIST_ID: Final = r"^[A-Za-z0-9_-]{2,64}$"
+_VIDEO_ID: Final = r"^[A-Za-z0-9_-]{11}$"
 
 
 class LibraryPlaylistBody(CamelModel):
@@ -66,6 +69,42 @@ def get_library(
         playlists=[_playlist(playlist) for playlist in library.playlists],
         liked_tracks=[_liked(track) for track in library.liked_tracks],
     )
+
+
+def get_rate_track(request: Request) -> RateTrack:
+    use_case: RateTrack = request.app.state.rate_track
+    return use_case
+
+
+type _VideoId = Annotated[str, Path(alias="videoId", pattern=_VIDEO_ID)]
+
+
+@router.put("/library/liked-tracks/{videoId}", status_code=204)
+def like_track(
+    token: Annotated[str, Depends(access_token)],
+    video_id: _VideoId,
+    use_case: Annotated[RateTrack, Depends(get_rate_track)],
+) -> Response:
+    """Bloquant (httpx2) : FastAPI l'exécute hors de la boucle d'évènements."""
+    return _rated(use_case(token, video_id, liked=True))
+
+
+@router.delete("/library/liked-tracks/{videoId}", status_code=204)
+def unlike_track(
+    token: Annotated[str, Depends(access_token)],
+    video_id: _VideoId,
+    use_case: Annotated[RateTrack, Depends(get_rate_track)],
+) -> Response:
+    """Bloquant (httpx2) : FastAPI l'exécute hors de la boucle d'évènements."""
+    return _rated(use_case(token, video_id, liked=False))
+
+
+def _rated(outcome: object) -> Response:
+    if isinstance(outcome, TokenRejected):
+        raise ApiProblemError(ProblemCode.TOKEN_REJECTED)
+    if isinstance(outcome, CatalogItemNotFound):
+        raise ApiProblemError(ProblemCode.NOT_FOUND)
+    return Response(status_code=204)
 
 
 @router.get("/playlists/{playlistId}", response_model_by_alias=True)

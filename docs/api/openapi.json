@@ -382,6 +382,108 @@
         }
       }
     },
+    "/v1/library/liked-tracks/{videoId}": {
+      "put": {
+        "operationId": "likeTrack",
+        "tags": [
+          "library"
+        ],
+        "summary": "Aimer un titre",
+        "description": "Ajoute le titre aux titres aimés du compte (US-LIBRARY-02), avec l'API YouTube Data v3 et le jeton présenté (`videos.rate`, 50 unités de quota ; ADR 0018). Idempotent : l'app peut rejouer la requête depuis sa file d'envoi (outbox). Rien n'est conservé par le serveur.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "in": "path",
+            "required": true,
+            "description": "Titre à aimer ou à ne plus aimer.",
+            "schema": {
+              "$ref": "#/components/schemas/VideoId"
+            },
+            "example": "5NV6Rdv1a3I"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Titre aimé.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unlikeTrack",
+        "tags": [
+          "library"
+        ],
+        "summary": "Ne plus aimer un titre",
+        "description": "Retire le titre des titres aimés du compte (US-LIBRARY-02), avec l'API YouTube Data v3 et le jeton présenté (`videos.rate`, 50 unités de quota ; ADR 0018). Idempotent : l'app peut rejouer la requête depuis sa file d'envoi (outbox). Rien n'est conservé par le serveur. Un titre qui n'était pas aimé ne l'est toujours pas : 204.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "in": "path",
+            "required": true,
+            "description": "Titre à aimer ou à ne plus aimer.",
+            "schema": {
+              "$ref": "#/components/schemas/VideoId"
+            },
+            "example": "5NV6Rdv1a3I"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Titre plus aimé.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
     "/v1/playlists/{playlistId}": {
       "get": {
         "operationId": "getPlaylist",
@@ -1416,7 +1518,7 @@
         }
       },
       "CatalogItemNotFound": {
-        "description": "Album, artiste ou playlist introuvable.",
+        "description": "Album, artiste, playlist ou titre introuvable.",
         "headers": {
           "Cache-Control": {
             "$ref": "#/components/headers/CacheControl"

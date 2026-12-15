@@ -34,12 +34,13 @@ from ytmusic_server.application.get_library import GetLibrary
 from ytmusic_server.application.get_service_info import GetServiceInfo
 from ytmusic_server.application.open_catalog_pages import OpenAlbum, OpenArtist
 from ytmusic_server.application.open_playlist import OpenPlaylist
+from ytmusic_server.application.rate_track import RateTrack
 from ytmusic_server.application.search_catalog import SearchCatalog
 from ytmusic_server.application.stream_track import StreamTrack
 from ytmusic_server.application.suggest_searches import SuggestSearches
 from ytmusic_server.domain.account import AccountDirectory, TokenVerifier
 from ytmusic_server.domain.catalog import Catalog
-from ytmusic_server.domain.library import AccountLibrary, AccountPlaylists
+from ytmusic_server.domain.library import AccountLibrary, AccountPlaylists, AccountRatings
 from ytmusic_server.domain.oauth import OAuthGateway, OAuthUnavailableError
 from ytmusic_server.domain.service_info import VersionProvider
 from ytmusic_server.domain.streams import StreamFetcher, StreamResolver, YouTubeUnavailableError
@@ -54,6 +55,7 @@ from ytmusic_server.infrastructure.package_version_provider import PackageVersio
 from ytmusic_server.infrastructure.youtube_account_directory import YouTubeAccountDirectory
 from ytmusic_server.infrastructure.youtube_library import YouTubeLibrary
 from ytmusic_server.infrastructure.youtube_playlists import YouTubePlaylists
+from ytmusic_server.infrastructure.youtube_ratings import YouTubeRatings
 from ytmusic_server.infrastructure.ytdlp_stream_resolver import YtDlpStreamResolver
 from ytmusic_server.infrastructure.ytmusic_catalog import YTMusicCatalog
 
@@ -67,6 +69,7 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     account_directory: AccountDirectory | None = None,
     account_library: AccountLibrary | None = None,
     account_playlists: AccountPlaylists | None = None,
+    account_ratings: AccountRatings | None = None,
     catalog: Catalog | None = None,
     token_verifier: TokenVerifier | None = None,
     stream_resolver: StreamResolver | None = None,
@@ -97,6 +100,7 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     )
     app.state.get_library = GetLibrary(account_library or YouTubeLibrary(http))
     app.state.open_playlist = OpenPlaylist(account_playlists or YouTubePlaylists(http))
+    app.state.rate_track = RateTrack(account_ratings or YouTubeRatings(http))
     _add_catalog_use_cases(app, verifier, catalog, stream_resolver)
     app.state.stream_fetcher = stream_fetcher or GoogleVideoFetcher(http)
     app.middleware("http")(add_security_headers)
