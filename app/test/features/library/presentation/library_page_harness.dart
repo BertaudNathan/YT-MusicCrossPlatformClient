@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
 import 'package:ytmusic_client/features/library/presentation/library_page.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
+import 'package:ytmusic_client/features/library/presentation/rating_providers.dart';
 import 'package:ytmusic_client/features/player/application/playback_state.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
@@ -17,6 +18,7 @@ final class LibraryPageHarness {
 
   final FakeLibraryRepository repository;
   final player = PlayerDoubles();
+  final ratings = FakeTrackRatings();
 
   Future<void> pump(
     WidgetTester tester, {
@@ -28,6 +30,7 @@ final class LibraryPageHarness {
       ProviderScope(
         overrides: [
           libraryRepositoryProvider.overrideWithValue(repository),
+          trackRatingsProvider.overrideWithValue(ratings),
           ...player.overrides,
         ],
         child: MaterialApp(

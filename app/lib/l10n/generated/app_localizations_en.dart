@@ -137,7 +137,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyDeviceBody =>
-      'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs and the tracks of the playlists you opened.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.';
+      'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs and the tracks of the playlists you opened;\n• the songs you liked or unliked that are not sent to your account yet, until they are.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.';
 
   @override
   String get legalPrivacyServerHeading => 'The project server';
@@ -501,6 +501,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trackAddToQueue => 'Add to queue';
+
+  @override
+  String get trackLike => 'Like';
+
+  @override
+  String get trackUnlike => 'Remove from liked tracks';
 
   @override
   String queueAddedNext(String title) {

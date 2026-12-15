@@ -50,6 +50,10 @@ de YouTube Music refuse les jetons OAuth depuis août 2025 ; l'ADR 0010 a laiss�
   playlist ouverte est gardée dans l'espace du compte (schéma 6 : tables `kept_playlists`
   et `playlist_tracks`, un titre pouvant y figurer deux fois) ; une playlist introuvable,
   ou absente de la bibliothèque à sa synchronisation suivante, est oubliée.
+- `PUT` et `DELETE /v1/library/liked-tracks/{videoId}` (US-LIBRARY-02, ajoutés le
+  15/12/2026) aiment un titre ou ne l'aiment plus avec `videos.rate` (`like` ou `none`),
+  50 unités chacun. Idempotents : l'app les rejoue depuis sa file d'envoi (ADR 0019). Une
+  vidéo inconnue de YouTube est introuvable (404 `not_found`).
 
 ## Conséquences
 

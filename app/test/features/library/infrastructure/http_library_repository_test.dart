@@ -4,11 +4,14 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
+import 'package:ytmusic_client/core/infrastructure/outbox/memory_outbox.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_failure.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
+import 'package:ytmusic_client/features/library/domain/track_rating.dart';
 import 'package:ytmusic_client/features/library/infrastructure/http_library_repository.dart';
 import 'package:ytmusic_client/features/library/infrastructure/memory_kept_library.dart';
+import 'package:ytmusic_client/features/library/infrastructure/outbox_track_ratings.dart';
 
 import '../../auth/application/auth_fakes.dart';
 import '../../search/infrastructure/fake_server.dart';
@@ -17,13 +20,24 @@ import '../library_samples.dart';
 String get _fixture =>
     File('test/fixtures/library/library.json').readAsStringSync();
 
-typedef _Setup = ({HttpLibraryRepository repository, MemoryKeptLibrary kept});
+typedef _Setup = ({
+  HttpLibraryRepository repository,
+  MemoryKeptLibrary kept,
+  OutboxTrackRatings ratings,
+});
 
 _Setup _on(FakeServer server) {
   final kept = MemoryKeptLibrary();
+  final ratings = OutboxTrackRatings(kept, MemoryOutbox(), FakeClock());
   return (
-    repository: HttpLibraryRepository(dioOn(server), kept, FakeClock()),
+    repository: HttpLibraryRepository(
+      dioOn(server),
+      kept,
+      FakeClock(),
+      ratings,
+    ),
     kept: kept,
+    ratings: ratings,
   );
 }
 
@@ -68,6 +82,24 @@ void main() {
     final bare = library.likedTracks.last;
     expect(bare.artists, isEmpty);
     expect((bare.duration, bare.artwork), (null, null));
+  });
+
+  test('should keep the likes not sent yet over the synced library', () async {
+    final setup = _on(FakeServer(200, _fixture));
+    final liked = LikedTrack(
+      id: libraryIdOf(LibraryItemKind.track, 'aaaaaaaaaaa'),
+      title: 'Nouveau',
+    );
+    await setup.ratings.rate(TrackRating(track: liked, liked: true));
+    await setup.ratings.rate(TrackRating(track: getLucky, liked: false));
+
+    final library = _value(await setup.repository.sync());
+
+    expect(
+      [for (final t in library.likedTracks) t.title],
+      ['Nouveau', 'Give Life Back to Music'],
+    );
+    expect(describe(await setup.kept.watch().first), describe(library));
   });
 
   test('should keep the library on the device, dated', () async {

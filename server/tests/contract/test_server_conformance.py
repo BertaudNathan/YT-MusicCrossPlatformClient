@@ -19,6 +19,7 @@ from tests.fakes import (
     FakeGateway,
     FakeLibrary,
     FakePlaylists,
+    FakeRatings,
     FakeStreamFetcher,
     FakeStreamResolver,
     FakeVerifier,
@@ -46,6 +47,7 @@ from ytmusic_server.domain.library import (
     LikedTrack,
     PlaylistPage,
     PlaylistTrack,
+    Rated,
 )
 from ytmusic_server.domain.oauth import Granted, PollStatus, RefreshRejected
 from ytmusic_server.domain.streams import Resolution, TrackUnavailable
@@ -86,6 +88,10 @@ def _library(outcome: object) -> Callable[[], FastAPI]:
 
 def _playlists(outcome: object) -> Callable[[], FastAPI]:
     return lambda: create_app(account_playlists=FakePlaylists(outcome), env={})  # type: ignore[arg-type]
+
+
+def _ratings(outcome: object) -> Callable[[], FastAPI]:
+    return lambda: create_app(account_ratings=FakeRatings(outcome), env={})  # type: ignore[arg-type]
 
 
 def _catalog(
@@ -255,6 +261,26 @@ SCENARIOS = [
         path_params={"playlistId": "a"},
     ),
     Scenario("getPlaylist", 502, _playlists(None), headers=_BEARER, path_params=_PL),
+    Scenario("likeTrack", 204, _ratings(Rated()), headers=_BEARER, path_params=_TRACK),
+    Scenario("likeTrack", 401, _ratings(Rated()), headers={}, path_params=_TRACK),
+    Scenario("likeTrack", 401, _ratings(TokenRejected()), headers=_BEARER, path_params=_TRACK),
+    Scenario(
+        "likeTrack", 404, _ratings(CatalogItemNotFound()), headers=_BEARER, path_params=_TRACK
+    ),
+    Scenario(
+        "likeTrack", 422, _ratings(Rated()), headers=_BEARER, path_params={"videoId": "short"}
+    ),
+    Scenario("likeTrack", 502, _ratings(None), headers=_BEARER, path_params=_TRACK),
+    Scenario("unlikeTrack", 204, _ratings(Rated()), headers=_BEARER, path_params=_TRACK),
+    Scenario("unlikeTrack", 401, _ratings(Rated()), headers={}, path_params=_TRACK),
+    Scenario("unlikeTrack", 401, _ratings(TokenRejected()), headers=_BEARER, path_params=_TRACK),
+    Scenario(
+        "unlikeTrack", 404, _ratings(CatalogItemNotFound()), headers=_BEARER, path_params=_TRACK
+    ),
+    Scenario(
+        "unlikeTrack", 422, _ratings(Rated()), headers=_BEARER, path_params={"videoId": "short"}
+    ),
+    Scenario("unlikeTrack", 502, _ratings(None), headers=_BEARER, path_params=_TRACK),
     Scenario("searchCatalog", 200, _catalog(_FOUND), headers=_BEARER, params=_Q),
     Scenario("searchCatalog", 200, _catalog(SearchResults(())), headers=_BEARER, params=_Q),
     Scenario("searchCatalog", 401, _catalog(_FOUND), headers={}, params=_Q),

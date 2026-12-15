@@ -12,7 +12,7 @@ from ytmusic_server.domain.catalog import (
     SearchResults,
     SearchSuggestions,
 )
-from ytmusic_server.domain.library import LibraryOutcome, PlaylistOutcome
+from ytmusic_server.domain.library import LibraryOutcome, PlaylistOutcome, RatingOutcome
 from ytmusic_server.domain.oauth import (
     DeviceAuthorization,
     OAuthUnavailableError,
@@ -213,6 +213,20 @@ class FakePlaylists:
 
     def playlist(self, access_token: str, playlist_id: str) -> PlaylistOutcome:
         self.asked.append((access_token, playlist_id))
+        if self._outcome is None:
+            raise OAuthUnavailableError("YouTube unreachable")
+        return self._outcome
+
+
+class FakeRatings:
+    """Notes factices : renvoie `outcome`, ou lève si `outcome` vaut None."""
+
+    def __init__(self, outcome: RatingOutcome | None) -> None:
+        self._outcome = outcome
+        self.asked: list[tuple[str, str, bool]] = []
+
+    def rate(self, access_token: str, video_id: str, *, liked: bool) -> RatingOutcome:
+        self.asked.append((access_token, video_id, liked))
         if self._outcome is None:
             raise OAuthUnavailableError("YouTube unreachable")
         return self._outcome

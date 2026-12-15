@@ -1,5 +1,6 @@
-"""Bibliothèque du compte : playlists et titres aimés (US-LIBRARY-01), et titres d'une playlist
-(US-PLAYLIST-06), lus avec le jeton de l'utilisateur par l'API YouTube Data v3 (ADR 0018).
+"""Bibliothèque du compte : playlists et titres aimés (US-LIBRARY-01), titres d'une playlist
+(US-PLAYLIST-06) et titres à aimer ou ne plus aimer (US-LIBRARY-02), avec le jeton de
+l'utilisateur par l'API YouTube Data v3 (ADR 0018).
 
 Ce que l'utilisateur écoute et range est une donnée personnelle : jamais journalisée, absente
 des `repr`.
@@ -99,6 +100,23 @@ class AccountPlaylists(Protocol):
     Lève `OAuthUnavailableError` si YouTube est injoignable ou répond de façon inattendue."""
 
     def playlist(self, access_token: str, playlist_id: str) -> PlaylistOutcome: ...
+
+
+@dataclass(frozen=True, slots=True)
+class Rated:
+    """Le titre est aimé, ou ne l'est plus, comme demandé."""
+
+
+type RatingOutcome = Rated | CatalogItemNotFound | TokenRejected
+
+
+class AccountRatings(Protocol):
+    """Titres aimés du propriétaire d'un jeton, en écriture (implémentés dans l'infrastructure).
+
+    Idempotent. Lève `OAuthUnavailableError` si YouTube est injoignable, refuse pour le moment
+    (quota) ou répond de façon inattendue."""
+
+    def rate(self, access_token: str, video_id: str, *, liked: bool) -> RatingOutcome: ...
 
 
 def seconds_of(raw: str) -> int | None:

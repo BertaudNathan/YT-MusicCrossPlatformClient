@@ -230,3 +230,51 @@ Résultat attendu :
   sur l'appareil.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-009 — Aimer un titre, puis ne plus l'aimer
+
+Priorité : critique | Plateformes : toutes | Test auto : app/test/core/routing/player_like_test.dart, app/test/features/library/presentation/library_page_test.dart, server/tests/api/test_rating_routes.py, server/tests/infrastructure/test_youtube_ratings.py
+
+Préconditions : utilisateur connecté ; réseau disponible ; un titre non aimé en cours de
+lecture ; lecteur d'écran actif pour l'étape 2.
+
+Étapes :
+
+1. Ouvrir le lecteur plein écran et toucher « J'aime ».
+2. Passer sur le bouton avec le lecteur d'écran.
+3. Ouvrir la bibliothèque, onglet « Titres aimés ».
+4. Ouvrir music.youtube.com, rubrique des titres aimés.
+5. Dans l'app, ouvrir le menu du titre et choisir « Retirer des titres aimés ».
+
+Résultat attendu :
+
+- Étape 1 : le cœur se remplit aussitôt.
+- Étape 2 : « J'aime », annoncé sélectionné.
+- Étape 3 : le titre est en tête des titres aimés.
+- Étape 4 : le titre y figure.
+- Étape 5 : le titre disparaît aussitôt de la liste ; il n'est plus aimé sur
+  music.youtube.com après actualisation.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-010 — Aimer un titre sans réseau
+
+Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux (web : en mémoire le temps de la session) | Test auto : app/test/core/domain/outbox_replay_test.dart, app/test/core/infrastructure/outbox/drift_outbox_test.dart, app/test/features/library/infrastructure/http_library_repository_test.dart
+
+Préconditions : bibliothèque synchronisée une fois ; un titre non aimé dans la file.
+
+Étapes :
+
+1. Passer en mode avion, ouvrir le lecteur plein écran et toucher « J'aime ».
+2. Fermer l'app, la relancer, toujours en mode avion, et ouvrir les titres aimés.
+3. Quitter le mode avion et ouvrir la bibliothèque.
+4. Ouvrir music.youtube.com, rubrique des titres aimés.
+
+Résultat attendu :
+
+- Étape 1 : le cœur se remplit aussitôt, sans message d'erreur.
+- Étape 2 : le titre est en tête des titres aimés.
+- Étape 3 : la synchronisation aboutit et le titre reste en tête.
+- Étape 4 : le titre y figure.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur

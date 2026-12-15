@@ -141,6 +141,20 @@ void main() {
       expect(page.playerOf(tester).queue?.tracks.single.title, 'Get Lucky');
     });
 
+    testWidgets('should remove a song from the liked songs', (tester) async {
+      final page = LibraryPageHarness(_kept());
+      await page.pump(tester);
+      await _openLikedTab(tester);
+
+      await tester.tap(find.byTooltip('More actions for Get Lucky'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove from liked tracks'));
+      await tester.pumpAndSettle();
+
+      final rating = page.ratings.rated.single;
+      expect((rating.track.id, rating.liked), (getLucky.id, false));
+    });
+
     testWidgets('should say when the library is empty', (tester) async {
       final empty = FakeLibraryRepository(
         kept: Library(syncedAt: syncedAt),
