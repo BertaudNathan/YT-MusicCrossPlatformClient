@@ -3023,6 +3023,530 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
   }
 }
 
+class $PendingChangeEntriesTable extends PendingChangeEntries
+    with TableInfo<$PendingChangeEntriesTable, PendingChangeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PendingChangeEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _operationMeta = const VerificationMeta(
+    'operation',
+  );
+  @override
+  late final GeneratedColumn<String> operation = GeneratedColumn<String>(
+    'operation',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetMeta = const VerificationMeta('target');
+  @override
+  late final GeneratedColumn<String> target = GeneratedColumn<String>(
+    'target',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _attemptsMeta = const VerificationMeta(
+    'attempts',
+  );
+  @override
+  late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
+    'attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nextAttemptAtMeta = const VerificationMeta(
+    'nextAttemptAt',
+  );
+  @override
+  late final GeneratedColumn<String> nextAttemptAt = GeneratedColumn<String>(
+    'next_attempt_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _failedMeta = const VerificationMeta('failed');
+  @override
+  late final GeneratedColumn<bool> failed = GeneratedColumn<bool>(
+    'failed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("failed" IN (0, 1))',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    operation,
+    target,
+    payload,
+    createdAt,
+    attempts,
+    nextAttemptAt,
+    failed,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pending_changes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PendingChangeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('operation')) {
+      context.handle(
+        _operationMeta,
+        operation.isAcceptableOrUnknown(data['operation']!, _operationMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_operationMeta);
+    }
+    if (data.containsKey('target')) {
+      context.handle(
+        _targetMeta,
+        target.isAcceptableOrUnknown(data['target']!, _targetMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('attempts')) {
+      context.handle(
+        _attemptsMeta,
+        attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_attemptsMeta);
+    }
+    if (data.containsKey('next_attempt_at')) {
+      context.handle(
+        _nextAttemptAtMeta,
+        nextAttemptAt.isAcceptableOrUnknown(
+          data['next_attempt_at']!,
+          _nextAttemptAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('failed')) {
+      context.handle(
+        _failedMeta,
+        failed.isAcceptableOrUnknown(data['failed']!, _failedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_failedMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PendingChangeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PendingChangeRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      operation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}operation'],
+      )!,
+      target: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+      attempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempts'],
+      )!,
+      nextAttemptAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}next_attempt_at'],
+      ),
+      failed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}failed'],
+      )!,
+    );
+  }
+
+  @override
+  $PendingChangeEntriesTable createAlias(String alias) {
+    return $PendingChangeEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class PendingChangeRow extends DataClass
+    implements Insertable<PendingChangeRow> {
+  final String id;
+  final String operation;
+  final String target;
+  final String payload;
+
+  /// ISO 8601 en UTC.
+  final String createdAt;
+  final int attempts;
+
+  /// ISO 8601 en UTC.
+  final String? nextAttemptAt;
+  final bool failed;
+  const PendingChangeRow({
+    required this.id,
+    required this.operation,
+    required this.target,
+    required this.payload,
+    required this.createdAt,
+    required this.attempts,
+    this.nextAttemptAt,
+    required this.failed,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['operation'] = Variable<String>(operation);
+    map['target'] = Variable<String>(target);
+    map['payload'] = Variable<String>(payload);
+    map['created_at'] = Variable<String>(createdAt);
+    map['attempts'] = Variable<int>(attempts);
+    if (!nullToAbsent || nextAttemptAt != null) {
+      map['next_attempt_at'] = Variable<String>(nextAttemptAt);
+    }
+    map['failed'] = Variable<bool>(failed);
+    return map;
+  }
+
+  PendingChangeEntriesCompanion toCompanion(bool nullToAbsent) {
+    return PendingChangeEntriesCompanion(
+      id: Value(id),
+      operation: Value(operation),
+      target: Value(target),
+      payload: Value(payload),
+      createdAt: Value(createdAt),
+      attempts: Value(attempts),
+      nextAttemptAt: nextAttemptAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nextAttemptAt),
+      failed: Value(failed),
+    );
+  }
+
+  factory PendingChangeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PendingChangeRow(
+      id: serializer.fromJson<String>(json['id']),
+      operation: serializer.fromJson<String>(json['operation']),
+      target: serializer.fromJson<String>(json['target']),
+      payload: serializer.fromJson<String>(json['payload']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+      attempts: serializer.fromJson<int>(json['attempts']),
+      nextAttemptAt: serializer.fromJson<String?>(json['nextAttemptAt']),
+      failed: serializer.fromJson<bool>(json['failed']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'operation': serializer.toJson<String>(operation),
+      'target': serializer.toJson<String>(target),
+      'payload': serializer.toJson<String>(payload),
+      'createdAt': serializer.toJson<String>(createdAt),
+      'attempts': serializer.toJson<int>(attempts),
+      'nextAttemptAt': serializer.toJson<String?>(nextAttemptAt),
+      'failed': serializer.toJson<bool>(failed),
+    };
+  }
+
+  PendingChangeRow copyWith({
+    String? id,
+    String? operation,
+    String? target,
+    String? payload,
+    String? createdAt,
+    int? attempts,
+    Value<String?> nextAttemptAt = const Value.absent(),
+    bool? failed,
+  }) => PendingChangeRow(
+    id: id ?? this.id,
+    operation: operation ?? this.operation,
+    target: target ?? this.target,
+    payload: payload ?? this.payload,
+    createdAt: createdAt ?? this.createdAt,
+    attempts: attempts ?? this.attempts,
+    nextAttemptAt: nextAttemptAt.present
+        ? nextAttemptAt.value
+        : this.nextAttemptAt,
+    failed: failed ?? this.failed,
+  );
+  PendingChangeRow copyWithCompanion(PendingChangeEntriesCompanion data) {
+    return PendingChangeRow(
+      id: data.id.present ? data.id.value : this.id,
+      operation: data.operation.present ? data.operation.value : this.operation,
+      target: data.target.present ? data.target.value : this.target,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      attempts: data.attempts.present ? data.attempts.value : this.attempts,
+      nextAttemptAt: data.nextAttemptAt.present
+          ? data.nextAttemptAt.value
+          : this.nextAttemptAt,
+      failed: data.failed.present ? data.failed.value : this.failed,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingChangeRow(')
+          ..write('id: $id, ')
+          ..write('operation: $operation, ')
+          ..write('target: $target, ')
+          ..write('payload: $payload, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('attempts: $attempts, ')
+          ..write('nextAttemptAt: $nextAttemptAt, ')
+          ..write('failed: $failed')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    operation,
+    target,
+    payload,
+    createdAt,
+    attempts,
+    nextAttemptAt,
+    failed,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PendingChangeRow &&
+          other.id == this.id &&
+          other.operation == this.operation &&
+          other.target == this.target &&
+          other.payload == this.payload &&
+          other.createdAt == this.createdAt &&
+          other.attempts == this.attempts &&
+          other.nextAttemptAt == this.nextAttemptAt &&
+          other.failed == this.failed);
+}
+
+class PendingChangeEntriesCompanion extends UpdateCompanion<PendingChangeRow> {
+  final Value<String> id;
+  final Value<String> operation;
+  final Value<String> target;
+  final Value<String> payload;
+  final Value<String> createdAt;
+  final Value<int> attempts;
+  final Value<String?> nextAttemptAt;
+  final Value<bool> failed;
+  final Value<int> rowid;
+  const PendingChangeEntriesCompanion({
+    this.id = const Value.absent(),
+    this.operation = const Value.absent(),
+    this.target = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.nextAttemptAt = const Value.absent(),
+    this.failed = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PendingChangeEntriesCompanion.insert({
+    required String id,
+    required String operation,
+    required String target,
+    required String payload,
+    required String createdAt,
+    required int attempts,
+    this.nextAttemptAt = const Value.absent(),
+    required bool failed,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       operation = Value(operation),
+       target = Value(target),
+       payload = Value(payload),
+       createdAt = Value(createdAt),
+       attempts = Value(attempts),
+       failed = Value(failed);
+  static Insertable<PendingChangeRow> custom({
+    Expression<String>? id,
+    Expression<String>? operation,
+    Expression<String>? target,
+    Expression<String>? payload,
+    Expression<String>? createdAt,
+    Expression<int>? attempts,
+    Expression<String>? nextAttemptAt,
+    Expression<bool>? failed,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (operation != null) 'operation': operation,
+      if (target != null) 'target': target,
+      if (payload != null) 'payload': payload,
+      if (createdAt != null) 'created_at': createdAt,
+      if (attempts != null) 'attempts': attempts,
+      if (nextAttemptAt != null) 'next_attempt_at': nextAttemptAt,
+      if (failed != null) 'failed': failed,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PendingChangeEntriesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? operation,
+    Value<String>? target,
+    Value<String>? payload,
+    Value<String>? createdAt,
+    Value<int>? attempts,
+    Value<String?>? nextAttemptAt,
+    Value<bool>? failed,
+    Value<int>? rowid,
+  }) {
+    return PendingChangeEntriesCompanion(
+      id: id ?? this.id,
+      operation: operation ?? this.operation,
+      target: target ?? this.target,
+      payload: payload ?? this.payload,
+      createdAt: createdAt ?? this.createdAt,
+      attempts: attempts ?? this.attempts,
+      nextAttemptAt: nextAttemptAt ?? this.nextAttemptAt,
+      failed: failed ?? this.failed,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (operation.present) {
+      map['operation'] = Variable<String>(operation.value);
+    }
+    if (target.present) {
+      map['target'] = Variable<String>(target.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (attempts.present) {
+      map['attempts'] = Variable<int>(attempts.value);
+    }
+    if (nextAttemptAt.present) {
+      map['next_attempt_at'] = Variable<String>(nextAttemptAt.value);
+    }
+    if (failed.present) {
+      map['failed'] = Variable<bool>(failed.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingChangeEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('operation: $operation, ')
+          ..write('target: $target, ')
+          ..write('payload: $payload, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('attempts: $attempts, ')
+          ..write('nextAttemptAt: $nextAttemptAt, ')
+          ..write('failed: $failed, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SpaceDatabase extends GeneratedDatabase {
   _$SpaceDatabase(QueryExecutor e) : super(e);
   $SpaceDatabaseManager get managers => $SpaceDatabaseManager(this);
@@ -3041,6 +3565,8 @@ abstract class _$SpaceDatabase extends GeneratedDatabase {
       $KeptPlaylistEntriesTable(this);
   late final $PlaylistTrackEntriesTable playlistTrackEntries =
       $PlaylistTrackEntriesTable(this);
+  late final $PendingChangeEntriesTable pendingChangeEntries =
+      $PendingChangeEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3054,6 +3580,7 @@ abstract class _$SpaceDatabase extends GeneratedDatabase {
     likedTrackEntries,
     keptPlaylistEntries,
     playlistTrackEntries,
+    pendingChangeEntries,
   ];
 }
 
@@ -4890,6 +5417,292 @@ typedef $$PlaylistTrackEntriesTableProcessedTableManager =
       PlaylistTrackRow,
       PrefetchHooks Function()
     >;
+typedef $$PendingChangeEntriesTableCreateCompanionBuilder =
+    PendingChangeEntriesCompanion Function({
+      required String id,
+      required String operation,
+      required String target,
+      required String payload,
+      required String createdAt,
+      required int attempts,
+      Value<String?> nextAttemptAt,
+      required bool failed,
+      Value<int> rowid,
+    });
+typedef $$PendingChangeEntriesTableUpdateCompanionBuilder =
+    PendingChangeEntriesCompanion Function({
+      Value<String> id,
+      Value<String> operation,
+      Value<String> target,
+      Value<String> payload,
+      Value<String> createdAt,
+      Value<int> attempts,
+      Value<String?> nextAttemptAt,
+      Value<bool> failed,
+      Value<int> rowid,
+    });
+
+class $$PendingChangeEntriesTableFilterComposer
+    extends Composer<_$SpaceDatabase, $PendingChangeEntriesTable> {
+  $$PendingChangeEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get operation => $composableBuilder(
+    column: $table.operation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get attempts => $composableBuilder(
+    column: $table.attempts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nextAttemptAt => $composableBuilder(
+    column: $table.nextAttemptAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get failed => $composableBuilder(
+    column: $table.failed,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PendingChangeEntriesTableOrderingComposer
+    extends Composer<_$SpaceDatabase, $PendingChangeEntriesTable> {
+  $$PendingChangeEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get operation => $composableBuilder(
+    column: $table.operation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get attempts => $composableBuilder(
+    column: $table.attempts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nextAttemptAt => $composableBuilder(
+    column: $table.nextAttemptAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get failed => $composableBuilder(
+    column: $table.failed,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PendingChangeEntriesTableAnnotationComposer
+    extends Composer<_$SpaceDatabase, $PendingChangeEntriesTable> {
+  $$PendingChangeEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get operation =>
+      $composableBuilder(column: $table.operation, builder: (column) => column);
+
+  GeneratedColumn<String> get target =>
+      $composableBuilder(column: $table.target, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get attempts =>
+      $composableBuilder(column: $table.attempts, builder: (column) => column);
+
+  GeneratedColumn<String> get nextAttemptAt => $composableBuilder(
+    column: $table.nextAttemptAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get failed =>
+      $composableBuilder(column: $table.failed, builder: (column) => column);
+}
+
+class $$PendingChangeEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$SpaceDatabase,
+          $PendingChangeEntriesTable,
+          PendingChangeRow,
+          $$PendingChangeEntriesTableFilterComposer,
+          $$PendingChangeEntriesTableOrderingComposer,
+          $$PendingChangeEntriesTableAnnotationComposer,
+          $$PendingChangeEntriesTableCreateCompanionBuilder,
+          $$PendingChangeEntriesTableUpdateCompanionBuilder,
+          (
+            PendingChangeRow,
+            BaseReferences<
+              _$SpaceDatabase,
+              $PendingChangeEntriesTable,
+              PendingChangeRow
+            >,
+          ),
+          PendingChangeRow,
+          PrefetchHooks Function()
+        > {
+  $$PendingChangeEntriesTableTableManager(
+    _$SpaceDatabase db,
+    $PendingChangeEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PendingChangeEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PendingChangeEntriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PendingChangeEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> operation = const Value.absent(),
+                Value<String> target = const Value.absent(),
+                Value<String> payload = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<String?> nextAttemptAt = const Value.absent(),
+                Value<bool> failed = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PendingChangeEntriesCompanion(
+                id: id,
+                operation: operation,
+                target: target,
+                payload: payload,
+                createdAt: createdAt,
+                attempts: attempts,
+                nextAttemptAt: nextAttemptAt,
+                failed: failed,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String operation,
+                required String target,
+                required String payload,
+                required String createdAt,
+                required int attempts,
+                Value<String?> nextAttemptAt = const Value.absent(),
+                required bool failed,
+                Value<int> rowid = const Value.absent(),
+              }) => PendingChangeEntriesCompanion.insert(
+                id: id,
+                operation: operation,
+                target: target,
+                payload: payload,
+                createdAt: createdAt,
+                attempts: attempts,
+                nextAttemptAt: nextAttemptAt,
+                failed: failed,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PendingChangeEntriesTable, PendingChangeRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$SpaceDatabase,
+                    $PendingChangeEntriesTable,
+                    PendingChangeRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PendingChangeEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SpaceDatabase,
+      $PendingChangeEntriesTable,
+      PendingChangeRow,
+      $$PendingChangeEntriesTableFilterComposer,
+      $$PendingChangeEntriesTableOrderingComposer,
+      $$PendingChangeEntriesTableAnnotationComposer,
+      $$PendingChangeEntriesTableCreateCompanionBuilder,
+      $$PendingChangeEntriesTableUpdateCompanionBuilder,
+      (
+        PendingChangeRow,
+        BaseReferences<
+          _$SpaceDatabase,
+          $PendingChangeEntriesTable,
+          PendingChangeRow
+        >,
+      ),
+      PendingChangeRow,
+      PrefetchHooks Function()
+    >;
 
 class $SpaceDatabaseManager {
   final _$SpaceDatabase _db;
@@ -4919,4 +5732,6 @@ class $SpaceDatabaseManager {
       $$KeptPlaylistEntriesTableTableManager(_db, _db.keptPlaylistEntries);
   $$PlaylistTrackEntriesTableTableManager get playlistTrackEntries =>
       $$PlaylistTrackEntriesTableTableManager(_db, _db.playlistTrackEntries);
+  $$PendingChangeEntriesTableTableManager get pendingChangeEntries =>
+      $$PendingChangeEntriesTableTableManager(_db, _db.pendingChangeEntries);
 }

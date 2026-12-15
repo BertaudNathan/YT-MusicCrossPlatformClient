@@ -28,7 +28,7 @@ void main() {
 
     expect(await db.select(db.recentSearchEntries).get(), hasLength(1));
     expect(await db.lastOpenedAt(), DateTime.utc(2026, 12));
-    expect(Variable.withInt(db.schemaVersion).value, 6);
+    expect(Variable.withInt(db.schemaVersion).value, 7);
   });
 
   test('should add the kept search results to a version 2 space', () async {
@@ -168,5 +168,34 @@ void main() {
 
     expect(await db.select(db.keptPlaylistEntries).get(), hasLength(1));
     expect(await db.select(db.playlistTrackEntries).get(), hasLength(1));
+  });
+
+  test('should add the outbox to a version 6 space', () async {
+    final executor = NativeDatabase.memory(
+      setup: (raw) => raw
+        ..execute(
+          'CREATE TABLE space_settings (name TEXT NOT NULL PRIMARY KEY, '
+          'value TEXT NOT NULL)',
+        )
+        ..execute('PRAGMA user_version = 6'),
+    );
+    final db = SpaceDatabase(executor);
+    addTearDown(db.close);
+
+    await db
+        .into(db.pendingChangeEntries)
+        .insert(
+          PendingChangeEntriesCompanion.insert(
+            id: 'x',
+            operation: 'track.rating',
+            target: '5NV6Rdv1a3I',
+            payload: '{}',
+            createdAt: '2026-12-15T09:00:00.000Z',
+            attempts: 0,
+            failed: false,
+          ),
+        );
+
+    expect(await db.select(db.pendingChangeEntries).get(), hasLength(1));
   });
 }

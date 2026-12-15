@@ -2,11 +2,13 @@ import 'package:drift/drift.dart';
 import 'package:ytmusic_client/core/infrastructure/database/kept_catalog_pages_table.dart';
 import 'package:ytmusic_client/core/infrastructure/database/kept_search_results_table.dart';
 import 'package:ytmusic_client/core/infrastructure/database/library_tables.dart';
+import 'package:ytmusic_client/core/infrastructure/database/pending_changes_table.dart';
 import 'package:ytmusic_client/core/infrastructure/database/recent_searches_table.dart';
 
 export 'package:ytmusic_client/core/infrastructure/database/kept_catalog_pages_table.dart';
 export 'package:ytmusic_client/core/infrastructure/database/kept_search_results_table.dart';
 export 'package:ytmusic_client/core/infrastructure/database/library_tables.dart';
+export 'package:ytmusic_client/core/infrastructure/database/pending_changes_table.dart';
 export 'package:ytmusic_client/core/infrastructure/database/recent_searches_table.dart';
 
 part 'space_database.g.dart';
@@ -35,6 +37,7 @@ class SpaceSettings extends Table {
     LikedTrackEntries,
     KeptPlaylistEntries,
     PlaylistTrackEntries,
+    PendingChangeEntries,
   ],
 )
 class SpaceDatabase extends _$SpaceDatabase {
@@ -42,7 +45,7 @@ class SpaceDatabase extends _$SpaceDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -63,6 +66,8 @@ class SpaceDatabase extends _$SpaceDatabase {
         await m.createTable(keptPlaylistEntries);
         await m.createTable(playlistTrackEntries);
       }
+      // Version 7 : file d'envoi des modifications (outbox, US-LIBRARY-02).
+      if (from < 7) await m.createTable(pendingChangeEntries);
     },
   );
 
