@@ -175,6 +175,8 @@ Critères d'acceptation :
 | US-PLAYER-06 | En tant qu'auditeur, je veux que la lecture reprenne là où je l'avais laissée au relancement, afin de ne pas chercher ma position | S | S | 0.3 |
 | US-PLAYER-07 | En tant qu'auditeur, je veux une minuterie de mise en veille, afin de m'endormir en musique | C | S | 1.1 |
 | US-PLAYER-08 | En tant qu'auditeur, je veux un enchaînement sans blanc et un fondu entre les titres, afin d'écouter les albums comme prévu | C | M | 1.2 |
+| US-PLAYER-09 | En tant qu'auditeur sur écran tactile, je veux balayer la pochette du lecteur plein écran sur les côtés pour changer de titre, et vers le bas pour le réduire, afin de le piloter d'une main comme dans les applications de musique courantes | S | S | 0.3 |
+| US-PLAYER-10 | En tant qu'auditeur sur écran tactile, je veux balayer le mini-lecteur vers le haut pour ouvrir le plein écran, et sur les côtés pour changer de titre, afin de ne pas viser de petits boutons | S | S | 0.3 |
 
 Critères d'acceptation :
 
@@ -209,6 +211,17 @@ Critères d'acceptation :
   changement ; jamais montré à un autre compte ; pas de reprise sur le web
   ([ADR 0015](adr/0015-reprise-de-la-lecture.md)). Recette :
   [REC-PLAYER-007](recette/player.md).
+- **US-PLAYER-09 et 10** (gestes tactiles) : au doigt ou au stylet seulement, jamais à la
+  souris ni au pavé tactile. Un geste compte au-delà de 64 dp ou s'il est rapide (≥ 300 dp/s).
+  Dans le plein écran, seule la pochette reçoit les gestes : la barre de position et le
+  défilement de la page gardent les leurs. Vers la gauche = titre suivant, vers la droite =
+  titre précédent, inversés dans une langue écrite de droite à gauche ; « précédent » agit
+  comme le bouton (retour au début après 3 s) ; rien au dernier titre. La pochette suit le
+  doigt horizontalement et revient en place au lâcher. Vers le bas : replie la file si elle
+  est dépliée, sinon réduit le lecteur. Dans le mini-lecteur, la zone de la pochette et du
+  titre reçoit les gestes ; vers le haut ouvre le plein écran. Chaque geste garde son bouton
+  (WCAG 2.5.1) : les gestes ne sont pas exposés au lecteur d'écran, qui garde les boutons.
+  Recette : [REC-PLAYER-009 et 010](recette/player.md).
 
 ### QUEUE — File d'attente
 
@@ -219,12 +232,16 @@ Critères d'acceptation :
 | US-QUEUE-03 | En tant qu'auditeur, je veux réordonner et retirer des titres de la file, au doigt comme au clavier, afin de l'ajuster | M | M | 0.3 |
 | US-QUEUE-04 | En tant qu'auditeur, je veux les modes aléatoire et répétition (file, titre), afin de varier l'écoute | M | S | 0.3 |
 | US-QUEUE-05 | En tant qu'auditeur, je veux que la lecture enchaîne sur une radio quand la file est finie, afin que la musique ne s'arrête pas | S | S | 1.1 |
+| US-QUEUE-06 | En tant qu'auditeur sur écran tactile, je veux balayer la pochette du lecteur plein écran vers le haut pour déplier la file, afin de voir la suite sans viser le bouton | S | S | 0.3 |
 
 Critères d'acceptation :
 
 - **US-QUEUE-03** : le glisser-déposer a une alternative accessible (boutons « monter » /
   « descendre » ou actions du lecteur d'écran) ; hors-ligne, la file n'affiche que les titres
   disponibles (à venir avec les téléchargements et la sonde de connectivité).
+- **US-QUEUE-06** : mêmes règles de geste que US-PLAYER-09 ; la file dépliée au geste est
+  gardée comme avec le bouton « File d'attente » (dépliée à la réouverture). Recette :
+  [REC-PLAYER-009](recette/player.md).
 - **US-QUEUE-01 à 04** : recette [REC-QUEUE-001 à 004](recette/queue.md).
 
 ### SEARCH — Recherche
@@ -523,7 +540,7 @@ Socle (0.1) ─► Connexion (0.2) ─► Lecture + recherche (0.3)
 |---|---|---|---|
 | 0.1 | Socle | projet Flutter et serveur, design system, détection de langue, CI, hooks | livrée |
 | 0.2 | Connexion | US-AUTH-01 à 07, US-PRIVACY-06 | livrée |
-| 0.3 | Écouter | US-PLAYER-01 à 06, US-QUEUE-01 à 04, US-SEARCH-01 et 02, US-SETTINGS-01 à 03 | à faire |
+| 0.3 | Écouter | US-PLAYER-01 à 06, 09 et 10, US-QUEUE-01 à 04 et 06, US-SEARCH-01 et 02, US-SETTINGS-01 à 03 | à faire |
 | 0.4 | Ma bibliothèque | US-LIBRARY-*, US-PLAYLIST-*, US-OFFLINE-01, 05, 06 | à faire |
 | 0.5 | Hors-ligne complet | US-OFFLINE-02 à 04, US-SEARCH-03 | à faire |
 | 0.6 | Mes statistiques | US-STATS-01 à 04 et 06, US-PRIVACY-01 et 02 | à faire |
@@ -538,12 +555,12 @@ Chaque version suit le flux Gitflow `release/X.Y.Z` ([git.md](conventions/git.md
 | Priorité | Stories |
 |---|---|
 | **M** | AUTH 01-03, 05-07 · PLAYER 01-04 · QUEUE 01-04 · SEARCH 01, 03 · LIBRARY 01-03, 05 · PLAYLIST 01-06 · OFFLINE 01-03, 05 · STATS 01-04 · PRIVACY 01-06 · SETTINGS 01-02 · A11Y 01-04 |
-| **S** | AUTH 04 · PLAYER 05-06 · QUEUE 05 · SEARCH 02 · LIBRARY 04 · HOME 01-02 · LYRICS 01-03 · OFFLINE 04, 06 · STATS 05-06 · PRIVACY 07 · SETTINGS 03 |
+| **S** | AUTH 04 · PLAYER 05-06, 09-10 · QUEUE 05-06 · SEARCH 02 · LIBRARY 04 · HOME 01-02 · LYRICS 01-03 · OFFLINE 04, 06 · STATS 05-06 · PRIVACY 07 · SETTINGS 03 |
 | **C** | PLAYER 07-08 · HOME 03 · VIDEO 01-02 · SYNC 01-03 |
 | **W** | mode invité ; export de fichiers audio ; podcasts ; mise en ligne de musique ; fonctions sociales ; Android Auto, CarPlay, montres ; Chromecast, AirPlay ; égaliseur |
 
-Les stories **S** placées avant 1.0 (AUTH-04, PLAYER-05 et 06, SEARCH-02, LIBRARY-04,
-OFFLINE-04 et 06, STATS-06, PRIVACY-07, SETTINGS-03) le sont parce qu'elles sont de petite
+Les stories **S** placées avant 1.0 (AUTH-04, PLAYER-05, 06, 09 et 10, QUEUE-06, SEARCH-02,
+LIBRARY-04, OFFLINE-04 et 06, STATS-06, PRIVACY-07, SETTINGS-03) le sont parce qu'elles sont de petite
 taille et touchent un écran développé dans la même version ; elles peuvent glisser en 1.1
 sans bloquer la sortie.
 
