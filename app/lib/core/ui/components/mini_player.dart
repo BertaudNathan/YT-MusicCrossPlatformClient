@@ -1,10 +1,11 @@
-import 'package:flutter/semantics.dart';
+﻿import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/components/credits_text.dart';
 import 'package:ytmusic_client/core/ui/components/playback_controls.dart';
 import 'package:ytmusic_client/core/ui/components/seek_bar.dart';
+import 'package:ytmusic_client/core/ui/components/swipe_area.dart';
 import 'package:ytmusic_client/core/ui/components/track_text.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
@@ -86,21 +87,27 @@ class MiniPlayer extends StatelessWidget {
     );
   }
 
-  Widget _track(BuildContext context) => _OpenPlayer(
-    onOpen: onOpenPlayer,
-    label: context.l10n.playerOpenFullScreen(
-      title,
-      creditsPlainText(credits, context.l10n.searchDetailsSeparator),
-    ),
-    actions: creditSemanticsActions(credits),
-    child: Row(
-      spacing: AppSizes.spaceMd,
-      children: [
-        ArtworkImage(uri: artwork, placeholder: Icons.music_note),
-        Expanded(
-          child: TrackText(title: title, credits: credits),
-        ),
-      ],
+  // Balayer la zone change de titre ou ouvre le plein écran (US-PLAYER-10).
+  Widget _track(BuildContext context) => SwipeArea(
+    onSwipeNext: onNext,
+    onSwipePrevious: onPrevious,
+    onSwipeUp: onOpenPlayer,
+    child: _OpenPlayer(
+      onOpen: onOpenPlayer,
+      label: context.l10n.playerOpenFullScreen(
+        title,
+        creditsPlainText(credits, context.l10n.searchDetailsSeparator),
+      ),
+      actions: creditSemanticsActions(credits),
+      child: Row(
+        spacing: AppSizes.spaceMd,
+        children: [
+          ArtworkImage(uri: artwork, placeholder: Icons.music_note),
+          Expanded(
+            child: TrackText(title: title, credits: credits),
+          ),
+        ],
+      ),
     ),
   );
 

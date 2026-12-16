@@ -1,6 +1,6 @@
 # Cahier de recette — File d'attente
 
-Scénarios de US-QUEUE-01 à 04 ([cahier des charges](../cahier-des-charges.md)). Format :
+Scénarios de US-QUEUE-01 à 04 ; les gestes de US-QUEUE-06 sont dans `REC-PLAYER-009` ([cahier des charges](../cahier-des-charges.md)). Format :
 [tests.md](../conventions/tests.md). La file vit en mémoire le temps de la session de lecture :
 elle n'est ni enregistrée ni envoyée, et disparaît à la déconnexion (`REC-PLAYER-003`).
 

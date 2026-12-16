@@ -1,0 +1,85 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/routing/app_routes.dart';
+import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
+import 'package:ytmusic_client/core/ui/components/full_player.dart';
+import 'package:ytmusic_client/features/auth/domain/account.dart';
+import 'package:ytmusic_client/features/auth/domain/account_id.dart';
+import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
+import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
+
+import '../../../core/routing/router_harness.dart';
+import '../player_fakes.dart';
+
+final _account = Account(
+  id: AccountId.create('abc').fold((id) => id, (f) => throw StateError(f.code)),
+  name: AccountName.create('Léa')
+      .fold((n) => n, (f) => throw StateError(f.code)),
+);
+
+/// Téléphone en portrait : le lecteur tient sans défiler.
+Future<ProviderContainer> _playing(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(400, 860);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final container = await pumpApp(tester, Authenticated(_account));
+  await openDeepLink(tester, container, AppRoutes.home);
+  await container.read(playerControllerProvider.notifier).playAll([
+    trackOf('one'),
+    trackOf('two'),
+  ], 0);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('one'));
+  await tester.pumpAndSettle();
+  return container;
+}
+
+final Finder _artwork = find.descendant(
+  of: find.byType(FullPlayer),
+  matching: find.byType(ArtworkImage),
+);
+
+Future<void> _swipe(WidgetTester tester, Offset offset) async {
+  await tester.fling(_artwork, offset, 1000);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('should unfold the queue when the artwork is swiped up', (
+    tester,
+  ) async {
+    final container = await _playing(tester);
+
+    await _swipe(tester, const Offset(0, -200));
+
+    expect(visiblePath(container), AppRoutes.player);
+    expect(find.text('Next up').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('should fold the queue, then minimize, when swiped down', (
+    tester,
+  ) async {
+    final container = await _playing(tester);
+    await _swipe(tester, const Offset(0, -200));
+
+    await _swipe(tester, const Offset(0, 200));
+
+    expect(visiblePath(container), AppRoutes.player);
+    expect(find.text('Next up').hitTestable(), findsNothing);
+
+    await _swipe(tester, const Offset(0, 200));
+
+    expect(visiblePath(container), AppRoutes.home);
+  });
+
+  testWidgets('should play the next track when swiped to the left', (
+    tester,
+  ) async {
+    final container = await _playing(tester);
+
+    await _swipe(tester, const Offset(-200, 0));
+
+    expect(container.read(playerControllerProvider).track?.title, 'two');
+  });
+}

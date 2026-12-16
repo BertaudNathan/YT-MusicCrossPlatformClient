@@ -12,6 +12,17 @@ Future<void> _pump(WidgetTester tester, ArtworkImage artwork) =>
       ),
     );
 
+ArtworkImage _picture(double size) => ArtworkImage(
+  uri: Uri.parse('https://i.ytimg.com/vi/x/hq.jpg'),
+  placeholder: Icons.music_note,
+  size: size,
+);
+
+int? _decodedHeight(WidgetTester tester) {
+  final image = tester.widget<Image>(find.byType(Image)).image;
+  return image is ResizeImage ? image.height : null;
+}
+
 void main() {
   testWidgets('should show the placeholder without a picture', (tester) async {
     await _pump(
@@ -44,22 +55,39 @@ void main() {
     expect(find.byType(ClipOval), findsOneWidget);
   });
 
-  testWidgets('should decode the picture at the size it is shown', (
+  testWidgets('should decode the picture just above the size it is shown', (
     tester,
   ) async {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    await _pump(
-      tester,
-      ArtworkImage(
-        uri: Uri.parse('https://i.ytimg.com/vi/x/hq.jpg'),
-        placeholder: Icons.music_note,
-      ),
-    );
+    await _pump(tester, _picture(AppSizes.artworkSm));
 
-    final image = tester.widget<Image>(find.byType(Image)).image;
-    expect(image, isA<ResizeImage>());
-    expect((image as ResizeImage).height, (AppSizes.artworkSm * 3).round());
+    // 56 dp × 3 = 168 px, arrondi à la puissance de deux supérieure.
+    expect(_decodedHeight(tester), 256);
+  });
+
+  testWidgets('should not decode again while its size changes a little', (
+    tester,
+  ) async {
+    // Téléphone courant : le lecteur plein écran passe de 364 à 215 dp
+    // quand la file se déplie. Un passage de puissance de deux reste
+    // possible ailleurs : l'ancienne image reste alors affichée.
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    await _pump(tester, _picture(364));
+    final before = _decodedHeight(tester);
+
+    await _pump(tester, _picture(215));
+
+    expect(_decodedHeight(tester), before);
+  });
+
+  testWidgets('should keep the last picture while the next one loads', (
+    tester,
+  ) async {
+    await _pump(tester, _picture(AppSizes.artworkSm));
+
+    expect(tester.widget<Image>(find.byType(Image)).gaplessPlayback, isTrue);
   });
 
   testWidgets('should be hidden from screen readers', (tester) async {

@@ -9,6 +9,12 @@ abstract final class AppSizes {
   static const double spaceLg = 24;
   static const double spaceXl = 32;
 
+  /// Distance au-delà de laquelle un balayage compte (`SwipeArea`).
+  static const double swipeDistance = 64;
+
+  /// Vitesse (dp/s) au-delà de laquelle un balayage court compte quand même.
+  static const double swipeVelocity = 300;
+
   static const double radiusSm = 4;
   static const double radiusMd = 12;
 

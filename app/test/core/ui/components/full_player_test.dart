@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
+import 'package:ytmusic_client/core/ui/components/artwork_carousel.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/components/credits_text.dart';
 import 'package:ytmusic_client/core/ui/components/full_player.dart';
@@ -32,7 +33,9 @@ List<List<CreditLink>> _credits(void Function(String)? on) => [
 FullPlayer _player({void Function(String)? on}) => FullPlayer(
   title: 'Instant Crush',
   credits: _credits(on),
-  artwork: null,
+  artworks: const [null, null, null],
+  queuePosition: 1,
+  onJump: (position) => on?.call('jump $position'),
   playing: true,
   loading: false,
   position: const Duration(seconds: 30),
@@ -41,6 +44,8 @@ FullPlayer _player({void Function(String)? on}) => FullPlayer(
   onToggle: () => on?.call('toggle'),
   onNext: () => on?.call('next'),
   onSeek: (_) => on?.call('seek'),
+  onSwipeUp: () => on?.call('up'),
+  onSwipeDown: () => on?.call('down'),
   shuffleControl: AppIconButton(
     icon: Icons.shuffle,
     label: 'Shuffle',
@@ -58,6 +63,7 @@ Future<void> _pumpAt(
   Size size, {
   double scale = 1,
   ThemeData? theme,
+  void Function(String)? on,
 }) {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -66,7 +72,7 @@ Future<void> _pumpAt(
     tester,
     MediaQuery(
       data: MediaQueryData(size: size, textScaler: TextScaler.linear(scale)),
-      child: _player(),
+      child: _player(on: on),
     ),
     theme: theme,
   );
@@ -133,6 +139,64 @@ void main() {
     expect(calls, ['shuffle', 'previous', 'toggle', 'next', 'repeat']);
   });
 
+  testWidgets('should jump to the track whose artwork is swiped in', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    await _pumpAt(tester, phone, on: calls.add);
+
+    await tester.fling(
+      find.byType(ArtworkCarousel),
+      const Offset(-200, 0),
+      1000,
+    );
+    await tester.pumpAndSettle();
+
+    expect(calls, ['jump 2']);
+  });
+
+  testWidgets('should show the next artwork during the swipe', (tester) async {
+    await _pumpAt(tester, phone);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(ArtworkCarousel)),
+    );
+    await gesture.moveBy(const Offset(-60, 0));
+    await gesture.moveBy(const Offset(-60, 0));
+    await tester.pump();
+
+    expect(find.byType(ArtworkImage), findsNWidgets(2));
+    await gesture.up();
+  });
+
+  testWidgets('should pass swipes up and down on the artwork', (tester) async {
+    final calls = <String>[];
+    await _pumpAt(tester, phone, on: calls.add);
+
+    await tester.fling(find.byType(ArtworkImage), const Offset(0, -200), 1000);
+    await tester.fling(find.byType(ArtworkImage), const Offset(0, 200), 1000);
+
+    expect(calls, ['up', 'down']);
+  });
+
+  testWidgets(
+    'should scroll from outside the artwork when the player scrolls',
+    (tester) async {
+      final calls = <String>[];
+      await _pumpAt(tester, const Size(780, 360), on: calls.add);
+
+      await tester.fling(
+        find.text('Instant Crush'),
+        const Offset(0, -150),
+        1000,
+      );
+      await tester.pumpAndSettle();
+
+      expect(calls, isEmpty);
+      expect(find.byTooltip('Repeat: off').hitTestable(), findsOneWidget);
+    },
+  );
+
   testWidgets('should make the play button larger than in the mini player', (
     tester,
   ) async {
@@ -145,7 +209,12 @@ void main() {
     await _pumpAt(tester, const Size(780, 360), scale: 1.5);
 
     expect(tester.takeException(), isNull);
-    await tester.scrollUntilVisible(find.byTooltip('Repeat: off'), 100);
+    // La page, pas le carrousel des pochettes.
+    await tester.scrollUntilVisible(
+      find.byTooltip('Repeat: off'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byTooltip('Repeat: off').hitTestable(), findsOneWidget);
   });
 

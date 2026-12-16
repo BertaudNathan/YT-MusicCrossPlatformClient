@@ -1,6 +1,6 @@
 # Cahier de recette — Lecture
 
-Scénarios de US-PLAYER-01 à 06 ([cahier des charges](../cahier-des-charges.md),
+Scénarios de US-PLAYER-01 à 06, 09 et 10, et US-QUEUE-06 ([cahier des charges](../cahier-des-charges.md),
 [ADR 0011](../adr/0011-lecture-relayee-par-le-serveur.md)). Format : [tests.md](../conventions/tests.md).
 
 ## REC-PLAYER-001 — Lancer la lecture d'un titre depuis la recherche
@@ -260,5 +260,75 @@ Résultat attendu :
 
 Critères d'accessibilité : cibles ≥ 48 dp, contraste ≥ 4,5:1 en clair, en sombre et en
 contraste élevé ; tout se règle au clavier (Tab, flèches, Espace).
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-PLAYER-009 — Gestes du lecteur plein écran
+
+Priorité : moyenne | Plateformes : Android, iOS (écran tactile) ; Windows, macOS, Linux (souris, contrôle) | Test auto : app/test/core/ui/components/swipe_area_test.dart, app/test/core/ui/components/artwork_carousel_test.dart, app/test/core/ui/components/full_player_test.dart, app/test/features/player/presentation/full_player_page_test.dart
+
+Préconditions : utilisateur connecté, un titre en lecture au milieu d'une file d'au moins
+trois titres aux pochettes différentes, lecteur plein écran ouvert, file repliée.
+
+Étapes :
+
+1. Faire glisser lentement la pochette vers la gauche, en la suivant des yeux, puis lâcher.
+2. Après plus de 3 secondes de lecture, balayer la pochette vers la droite.
+3. Faire glisser doucement la pochette de quelques millimètres sur le côté, puis lâcher.
+   Toucher ensuite « Titre suivant ».
+4. Faire glisser le curseur de la barre de position ; faire défiler la page en la faisant
+   glisser sous la pochette (téléphone couché, texte du système à 200 % ou file dépliée).
+5. Balayer la pochette vers le haut. Fermer le lecteur et le rouvrir.
+6. Balayer la pochette vers le bas, deux fois.
+7. Mettre l'appareil en arabe ; balayer la pochette vers la droite.
+8. Sur desktop, faire glisser la pochette à la souris.
+9. Avec TalkBack ou VoiceOver, parcourir le lecteur.
+
+Résultat attendu :
+
+- Étape 1 : la pochette suit le doigt et celle du titre suivant entre par la droite ; au
+  lâcher, elle se place au centre, sans clignoter, et le titre suivant commence et est
+  annoncé.
+- Étape 2 : la pochette précédente entre par la gauche et le titre précédent commence (pas
+  de retour au début du titre, contrairement au bouton).
+- Étape 3 : la pochette revient en place ; le titre ne change pas. Au bouton, le carrousel
+  glisse jusqu'à la pochette du titre suivant.
+- Étape 4 : la position change et la page défile ; le titre ne change pas.
+- Étape 5 : la file se déplie (sous le lecteur sur téléphone) ; elle est toujours dépliée
+  à la réouverture, et le bouton « File d'attente » est annoncé « sélectionné ».
+- Étape 6 : le premier geste replie la file, le second réduit le lecteur et ramène à la page
+  d'où on venait, avec le mini-lecteur.
+- Étape 7 : le titre suivant commence (sens inversé).
+- Étape 8 : rien ne se passe ; les boutons restent les seules commandes.
+- Étape 9 : aucune action de geste n'est proposée ; « Titre suivant », « Titre précédent »,
+  « File d'attente » et « Réduire le lecteur » sont annoncés et font la même chose.
+
+Critères d'accessibilité : chaque geste a son bouton (WCAG 2.5.1) ; cibles ≥ 48 dp.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-PLAYER-010 — Gestes du mini-lecteur
+
+Priorité : moyenne | Plateformes : Android, iOS (écran tactile) | Test auto : app/test/core/ui/components/mini_player_test.dart
+
+Préconditions : utilisateur connecté, un titre en lecture au milieu d'une file d'au moins
+trois titres, mini-lecteur visible sous une page.
+
+Étapes :
+
+1. Balayer la pochette ou le titre du mini-lecteur vers la gauche, puis vers la droite.
+2. Balayer la pochette ou le titre vers le haut.
+3. Revenir ; faire glisser le curseur de la barre de position du mini-lecteur.
+4. Toucher la pochette.
+
+Résultat attendu :
+
+- Étape 1 : le titre suivant commence, puis le précédent.
+- Étape 2 : le lecteur plein écran s'ouvre.
+- Étape 3 : seule la position change.
+- Étape 4 : le lecteur plein écran s'ouvre, comme avant.
+
+Critères d'accessibilité : le lecteur d'écran annonce toujours « Ouvrir le lecteur,
+bouton », sans action de geste ; les boutons du mini-lecteur font la même chose.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur

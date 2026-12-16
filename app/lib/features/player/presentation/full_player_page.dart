@@ -74,18 +74,17 @@ class _NowPlaying extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(playerControllerProvider);
     final track = state.track;
-    if (track == null) {
-      return StateMessage(
-        icon: Icons.music_note,
-        message: context.l10n.queueEmpty,
-        detail: context.l10n.queueEmptyHint,
-      );
-    }
+    if (track == null) return const _NothingPlays();
     final player = ref.read(playerControllerProvider.notifier);
+    final queue = state.queue;
     return FullPlayer(
       title: track.title,
       credits: creditsOfTrack(context, track),
-      artwork: track.artwork,
+      artworks: queue == null
+          ? [track.artwork]
+          : [for (final queued in queue.tracks) queued.artwork],
+      queuePosition: queue?.index ?? 0,
+      onJump: (position) => unawaited(player.jumpTo(position)),
       playing: state.status == PlaybackStatus.playing,
       loading: state.status == PlaybackStatus.loading,
       position: state.position,
@@ -96,10 +95,39 @@ class _NowPlaying extends ConsumerWidget {
           ? () => unawaited(player.next())
           : null,
       onSeek: (position) => unawaited(player.seek(position)),
+      onSwipeUp: () => _unfoldQueue(ref),
+      onSwipeDown: () => _foldQueueOrMinimize(context, ref),
       shuffleControl: shuffleControlOf(state.queue, player),
       repeatControl: repeatControlOf(state.queue, player),
     );
   }
+
+  // Balayages de la pochette (US-QUEUE-06, US-PLAYER-09).
+  static void _unfoldQueue(WidgetRef ref) {
+    if (!ref.read(queuePanelOpenProvider)) {
+      ref.read(queuePanelOpenProvider.notifier).toggle();
+    }
+  }
+
+  static void _foldQueueOrMinimize(BuildContext context, WidgetRef ref) {
+    if (ref.read(queuePanelOpenProvider)) {
+      ref.read(queuePanelOpenProvider.notifier).toggle();
+    } else {
+      FullPlayerPage._minimize(context);
+    }
+  }
+}
+
+/// Rien en lecture : le lecteur explique comment lancer un titre.
+class _NothingPlays extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => StateMessage(
+    icon: Icons.music_note,
+    message: context.l10n.queueEmpty,
+    detail: context.l10n.queueEmptyHint,
+  );
 }
 
 /// « J'aime » du titre en cours, s'il y en a un.

@@ -109,6 +109,30 @@ void main() {
     expect(calls, ['queue']);
   });
 
+  testWidgets('should change track when the track is swiped sideways', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    await pumpComponent(tester, _player(on: calls.add));
+
+    await tester.fling(find.text('Instant Crush'), const Offset(-150, 0), 1000);
+    await tester.pump();
+    await tester.fling(find.text('Instant Crush'), const Offset(150, 0), 1000);
+
+    expect(calls, ['next', 'previous']);
+  });
+
+  testWidgets('should open the full player when the track is swiped up', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    await pumpComponent(tester, _player(on: calls.add));
+
+    await tester.fling(find.text('Instant Crush'), const Offset(0, -150), 1000);
+
+    expect(calls, ['player']);
+  });
+
   testWidgets('should open the full player from the track', (tester) async {
     final calls = <String>[];
     await pumpComponent(tester, _player(on: calls.add));
