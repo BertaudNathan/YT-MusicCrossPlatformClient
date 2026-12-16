@@ -214,12 +214,17 @@ Critères d'acceptation :
 - **US-PLAYER-09 et 10** (gestes tactiles) : au doigt ou au stylet seulement, jamais à la
   souris ni au pavé tactile. Un geste compte au-delà de 64 dp ou s'il est rapide (≥ 300 dp/s).
   Dans le plein écran, seule la pochette reçoit les gestes (au plus la moitié de la hauteur) :
-  la barre de position et le défilement du reste de la page gardent les leurs. Vers la gauche = titre suivant, vers la droite =
-  titre précédent, inversés dans une langue écrite de droite à gauche ; « précédent » agit
-  comme le bouton (retour au début après 3 s) ; rien au dernier titre. La pochette suit le
-  doigt horizontalement et revient en place au lâcher. Vers le bas : replie la file si elle
+  la barre de position et le défilement du reste de la page gardent les leurs. Sur les
+  côtés, les pochettes de la file défilent comme un carrousel : la pochette voisine glisse à
+  l'écran pendant le geste, et le titre dont la pochette s'arrête au centre est joué — vers
+  la droite, toujours le titre précédent, même après 3 s. Rien au-delà du premier ou du
+  dernier titre, même quand la file se répète. Un titre changé autrement (bouton, fin du
+  titre) fait glisser le carrousel jusqu'à lui. Vers le bas : replie la file si elle
   est dépliée, sinon réduit le lecteur. Dans le mini-lecteur, la zone de la pochette et du
-  titre reçoit les gestes ; vers le haut ouvre le plein écran. Chaque geste garde son bouton
+  titre reçoit les gestes et suit le doigt : vers la gauche = titre suivant, vers la droite
+  = titre précédent, comme les boutons (retour au début après 3 s) ; vers le haut ouvre le
+  plein écran. Gauche et droite sont inversées dans une langue écrite de droite à gauche.
+  Chaque geste garde son bouton
   (WCAG 2.5.1) : les gestes ne sont pas exposés au lecteur d'écran, qui garde les boutons.
   Recette : [REC-PLAYER-009 et 010](recette/player.md).
 

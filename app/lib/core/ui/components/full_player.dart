@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
+import 'package:ytmusic_client/core/ui/components/artwork_carousel.dart';
 import 'package:ytmusic_client/core/ui/components/credits_text.dart';
 import 'package:ytmusic_client/core/ui/components/playback_controls.dart';
 import 'package:ytmusic_client/core/ui/components/seek_bar.dart';
@@ -11,13 +11,16 @@ import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 
 /// Lecteur plein écran (US-PLAYER-03) : grande pochette, titre, position et
 /// commandes agrandies. Défile si l'écran est trop bas (téléphone couché,
-/// grand texte). Balayer la pochette change de titre, déplie ou
-/// replie la file (US-PLAYER-09, US-QUEUE-06).
+/// grand texte). Balayer la pochette sur les côtés fait glisser la voisine et
+/// passe à son titre ; vers le haut ou le bas, déplie ou replie la file
+/// (US-PLAYER-09, US-QUEUE-06).
 class FullPlayer extends StatelessWidget {
   const new({
     required this.title,
     required this.credits,
-    required this.artwork,
+    required this.artworks,
+    required this.queuePosition,
+    required this.onJump,
     required this.playing,
     required this.loading,
     required this.position,
@@ -37,7 +40,15 @@ class FullPlayer extends StatelessWidget {
 
   /// Artistes et album, liés à leur page.
   final List<List<CreditLink>> credits;
-  final Uri? artwork;
+
+  /// Pochettes des titres de la file, dans l'ordre de lecture.
+  final List<Uri?> artworks;
+
+  /// Position du titre en cours dans [artworks].
+  final int queuePosition;
+
+  /// Titre de la file dont la pochette a été amenée au doigt.
+  final ValueChanged<int> onJump;
   final bool playing;
   final bool loading;
   final Duration position;
@@ -80,14 +91,14 @@ class FullPlayer extends StatelessWidget {
     spacing: AppSizes.spaceLg,
     children: [
       SwipeArea(
-        onSwipeNext: onNext,
-        onSwipePrevious: onPrevious,
         onSwipeUp: onSwipeUp,
         onSwipeDown: onSwipeDown,
-        child: ArtworkImage(
-          uri: artwork,
+        child: ArtworkCarousel(
+          artworks: artworks,
+          current: queuePosition,
+          side: _artworkSide(constraints),
           placeholder: Icons.music_note,
-          size: _artworkSide(constraints),
+          onSettled: onJump,
         ),
       ),
       Semantics(

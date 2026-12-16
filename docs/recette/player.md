@@ -265,19 +265,19 @@ Statut : ☐ OK ☐ KO — Version / date / testeur
 
 ## REC-PLAYER-009 — Gestes du lecteur plein écran
 
-Priorité : moyenne | Plateformes : Android, iOS (écran tactile) ; Windows, macOS, Linux (souris, contrôle) | Test auto : app/test/core/ui/components/swipe_area_test.dart, app/test/core/ui/components/full_player_test.dart, app/test/features/player/presentation/full_player_page_test.dart
+Priorité : moyenne | Plateformes : Android, iOS (écran tactile) ; Windows, macOS, Linux (souris, contrôle) | Test auto : app/test/core/ui/components/swipe_area_test.dart, app/test/core/ui/components/artwork_carousel_test.dart, app/test/core/ui/components/full_player_test.dart, app/test/features/player/presentation/full_player_page_test.dart
 
 Préconditions : utilisateur connecté, un titre en lecture au milieu d'une file d'au moins
-trois titres, lecteur plein écran ouvert, file repliée.
+trois titres aux pochettes différentes, lecteur plein écran ouvert, file repliée.
 
 Étapes :
 
-1. Balayer la pochette vers la gauche, en la suivant des yeux pendant le geste.
-2. Balayer la pochette vers la droite dans les 3 premières secondes du titre.
+1. Faire glisser lentement la pochette vers la gauche, en la suivant des yeux, puis lâcher.
+2. Après plus de 3 secondes de lecture, balayer la pochette vers la droite.
 3. Faire glisser doucement la pochette de quelques millimètres sur le côté, puis lâcher.
+   Toucher ensuite « Titre suivant ».
 4. Faire glisser le curseur de la barre de position ; faire défiler la page en la faisant
-   glisser sous la pochette (téléphone
-   couché, texte du système à 200 % ou file dépliée).
+   glisser sous la pochette (téléphone couché, texte du système à 200 % ou file dépliée).
 5. Balayer la pochette vers le haut. Fermer le lecteur et le rouvrir.
 6. Balayer la pochette vers le bas, deux fois.
 7. Mettre l'appareil en arabe ; balayer la pochette vers la droite.
@@ -286,9 +286,13 @@ trois titres, lecteur plein écran ouvert, file repliée.
 
 Résultat attendu :
 
-- Étape 1 : la pochette suit le doigt, puis le titre suivant commence et est annoncé.
-- Étape 2 : le titre précédent commence.
-- Étape 3 : la pochette revient en place ; le titre ne change pas.
+- Étape 1 : la pochette suit le doigt et celle du titre suivant entre par la droite ; au
+  lâcher, elle se place au centre, sans clignoter, et le titre suivant commence et est
+  annoncé.
+- Étape 2 : la pochette précédente entre par la gauche et le titre précédent commence (pas
+  de retour au début du titre, contrairement au bouton).
+- Étape 3 : la pochette revient en place ; le titre ne change pas. Au bouton, le carrousel
+  glisse jusqu'à la pochette du titre suivant.
 - Étape 4 : la position change et la page défile ; le titre ne change pas.
 - Étape 5 : la file se déplie (sous le lecteur sur téléphone) ; elle est toujours dépliée
   à la réouverture, et le bouton « File d'attente » est annoncé « sélectionné ».
