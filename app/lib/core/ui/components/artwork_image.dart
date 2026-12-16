@@ -31,12 +31,15 @@ class ArtworkImage extends StatelessWidget {
             width: size,
             height: size,
             fit: BoxFit.cover,
-            // Décodée à la taille affichée, pas à celle servie (1080 px) : une
-            // longue liste de vignettes ne remplit pas la mémoire. Par la
-            // hauteur : le petit côté des images vidéo (4:3), que `cover`
-            // remplit.
-            cacheHeight: (size * MediaQuery.devicePixelRatioOf(context))
-                .round(),
+            // Décodée près de la taille affichée, pas à celle servie
+            // (1080 px) : une longue liste de vignettes ne remplit pas la
+            // mémoire. Par la hauteur : le petit côté des images vidéo (4:3),
+            // que `cover` remplit.
+            cacheHeight: _decodedSide(
+              size * MediaQuery.devicePixelRatioOf(context),
+            ),
+            // Pendant un nouveau décodage, l'ancienne image reste affichée.
+            gaplessPlayback: true,
             excludeFromSemantics: true,
             errorBuilder: (_, _, _) => fallback,
           );
@@ -48,6 +51,18 @@ class ArtworkImage extends StatelessWidget {
               child: image,
             ),
     );
+  }
+
+  /// Puissance de deux au moins égale à [pixels]. Chaque taille décodée est
+  /// une image à part, téléchargée à nouveau : la pochette du lecteur qui
+  /// rétrécit pendant l'animation de la file ne doit pas en changer à
+  /// chaque image, sinon elle clignote.
+  static int _decodedSide(double pixels) {
+    var side = 1;
+    while (side < pixels) {
+      side *= 2;
+    }
+    return side;
   }
 }
 
