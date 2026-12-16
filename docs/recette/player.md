@@ -275,8 +275,9 @@ trois titres, lecteur plein écran ouvert, file repliée.
 1. Balayer la pochette vers la gauche, en la suivant des yeux pendant le geste.
 2. Balayer la pochette vers la droite dans les 3 premières secondes du titre.
 3. Faire glisser doucement la pochette de quelques millimètres sur le côté, puis lâcher.
-4. Faire glisser le curseur de la barre de position ; faire défiler la page (téléphone
-   couché ou texte du système à 200 %).
+4. Faire glisser le curseur de la barre de position ; faire défiler la page en la faisant
+   glisser sous la pochette (téléphone
+   couché, texte du système à 200 % ou file dépliée).
 5. Balayer la pochette vers le haut. Fermer le lecteur et le rouvrir.
 6. Balayer la pochette vers le bas, deux fois.
 7. Mettre l'appareil en arabe ; balayer la pochette vers la droite.

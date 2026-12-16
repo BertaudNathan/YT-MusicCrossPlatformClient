@@ -96,9 +96,26 @@ class _NowPlaying extends ConsumerWidget {
           ? () => unawaited(player.next())
           : null,
       onSeek: (position) => unawaited(player.seek(position)),
+      onSwipeUp: () => _unfoldQueue(ref),
+      onSwipeDown: () => _foldQueueOrMinimize(context, ref),
       shuffleControl: shuffleControlOf(state.queue, player),
       repeatControl: repeatControlOf(state.queue, player),
     );
+  }
+
+  // Balayages de la pochette (US-QUEUE-06, US-PLAYER-09).
+  static void _unfoldQueue(WidgetRef ref) {
+    if (!ref.read(queuePanelOpenProvider)) {
+      ref.read(queuePanelOpenProvider.notifier).toggle();
+    }
+  }
+
+  static void _foldQueueOrMinimize(BuildContext context, WidgetRef ref) {
+    if (ref.read(queuePanelOpenProvider)) {
+      ref.read(queuePanelOpenProvider.notifier).toggle();
+    } else {
+      FullPlayerPage._minimize(context);
+    }
   }
 }
 

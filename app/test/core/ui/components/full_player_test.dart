@@ -41,6 +41,8 @@ FullPlayer _player({void Function(String)? on}) => FullPlayer(
   onToggle: () => on?.call('toggle'),
   onNext: () => on?.call('next'),
   onSeek: (_) => on?.call('seek'),
+  onSwipeUp: () => on?.call('up'),
+  onSwipeDown: () => on?.call('down'),
   shuffleControl: AppIconButton(
     icon: Icons.shuffle,
     label: 'Shuffle',
@@ -58,6 +60,7 @@ Future<void> _pumpAt(
   Size size, {
   double scale = 1,
   ThemeData? theme,
+  void Function(String)? on,
 }) {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -66,7 +69,7 @@ Future<void> _pumpAt(
     tester,
     MediaQuery(
       data: MediaQueryData(size: size, textScaler: TextScaler.linear(scale)),
-      child: _player(),
+      child: _player(on: on),
     ),
     theme: theme,
   );
@@ -132,6 +135,47 @@ void main() {
 
     expect(calls, ['shuffle', 'previous', 'toggle', 'next', 'repeat']);
   });
+
+  testWidgets('should change track when the artwork is swiped sideways', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    await _pumpAt(tester, phone, on: calls.add);
+
+    await tester.fling(find.byType(ArtworkImage), const Offset(-200, 0), 1000);
+    await tester.pump();
+    await tester.fling(find.byType(ArtworkImage), const Offset(200, 0), 1000);
+
+    expect(calls, ['next', 'previous']);
+  });
+
+  testWidgets('should pass swipes up and down on the artwork', (tester) async {
+    final calls = <String>[];
+    await _pumpAt(tester, phone, on: calls.add);
+
+    await tester.fling(find.byType(ArtworkImage), const Offset(0, -200), 1000);
+    await tester.fling(find.byType(ArtworkImage), const Offset(0, 200), 1000);
+
+    expect(calls, ['up', 'down']);
+  });
+
+  testWidgets(
+    'should scroll from outside the artwork when the player scrolls',
+    (tester) async {
+      final calls = <String>[];
+      await _pumpAt(tester, const Size(780, 360), on: calls.add);
+
+      await tester.fling(
+        find.text('Instant Crush'),
+        const Offset(0, -150),
+        1000,
+      );
+      await tester.pumpAndSettle();
+
+      expect(calls, isEmpty);
+      expect(find.byTooltip('Repeat: off').hitTestable(), findsOneWidget);
+    },
+  );
 
   testWidgets('should make the play button larger than in the mini player', (
     tester,

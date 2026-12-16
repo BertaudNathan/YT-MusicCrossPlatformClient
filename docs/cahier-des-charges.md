@@ -213,8 +213,8 @@ Critères d'acceptation :
   [REC-PLAYER-007](recette/player.md).
 - **US-PLAYER-09 et 10** (gestes tactiles) : au doigt ou au stylet seulement, jamais à la
   souris ni au pavé tactile. Un geste compte au-delà de 64 dp ou s'il est rapide (≥ 300 dp/s).
-  Dans le plein écran, seule la pochette reçoit les gestes : la barre de position et le
-  défilement de la page gardent les leurs. Vers la gauche = titre suivant, vers la droite =
+  Dans le plein écran, seule la pochette reçoit les gestes (au plus la moitié de la hauteur) :
+  la barre de position et le défilement du reste de la page gardent les leurs. Vers la gauche = titre suivant, vers la droite =
   titre précédent, inversés dans une langue écrite de droite à gauche ; « précédent » agit
   comme le bouton (retour au début après 3 s) ; rien au dernier titre. La pochette suit le
   doigt horizontalement et revient en place au lâcher. Vers le bas : replie la file si elle
