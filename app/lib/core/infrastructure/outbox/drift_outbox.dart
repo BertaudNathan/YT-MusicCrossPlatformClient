@@ -72,6 +72,18 @@ final class DriftOutbox implements Outbox {
       (_db.update(_db.pendingChangeEntries)..where((row) => row.id.equals(id)))
           .write(const PendingChangeEntriesCompanion(failed: Value(true)));
 
+  @override
+  Future<void> retry(String id) =>
+      (_db.update(
+        _db.pendingChangeEntries,
+      )..where((row) => row.id.equals(id))).write(
+        const PendingChangeEntriesCompanion(
+          attempts: Value(0),
+          nextAttemptAt: Value(null),
+          failed: Value(false),
+        ),
+      );
+
   SimpleSelectStatement<$PendingChangeEntriesTable, PendingChangeRow>
   _ordered() =>
       _db.select(_db.pendingChangeEntries)

@@ -41,6 +41,9 @@ abstract final class AppRoutes {
   static String playlistOf(String id) =>
       '/playlists/${Uri.encodeComponent(id)}';
 
+  /// Modifications pas encore envoyées au compte (US-OFFLINE-06).
+  static const pendingChanges = '/pending-changes';
+
   /// Chemin de la page de l'album [id].
   static String albumOf(String id) => '/albums/${Uri.encodeComponent(id)}';
 
