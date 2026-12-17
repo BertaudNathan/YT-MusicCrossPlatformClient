@@ -772,4 +772,71 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get offlineBackOnline => 'De nouveau en ligne';
+
+  @override
+  String get pendingChangesTitle => 'Modifications à synchroniser';
+
+  @override
+  String pendingChangesWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifications en attente',
+      one: '1 modification en attente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingChangesFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifications non synchronisées',
+      one: '1 modification non synchronisée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pendingChangesEmpty => 'Tout est synchronisé.';
+
+  @override
+  String get pendingChangesOfflineHint =>
+      'Hors connexion. Elles partiront au retour du réseau.';
+
+  @override
+  String pendingChangeLike(String title) {
+    return 'Aimer « $title »';
+  }
+
+  @override
+  String pendingChangeUnlike(String title) {
+    return 'Retirer « $title » des titres aimés';
+  }
+
+  @override
+  String get pendingChangeUnknown => 'Modification illisible';
+
+  @override
+  String get pendingChangeWaitingStatus => 'En attente d\'envoi';
+
+  @override
+  String pendingChangeRetryAt(String time) {
+    return 'Prochain essai à $time';
+  }
+
+  @override
+  String get pendingChangeFailedStatus =>
+      'Refusée par votre compte : non synchronisée';
+
+  @override
+  String get pendingChangeRetry => 'Réessayer';
+
+  @override
+  String get pendingChangeForget => 'Oublier';
+
+  @override
+  String get pendingChangeForgotten =>
+      'Modification oubliée. Votre compte garde sa version.';
 }

@@ -65,6 +65,18 @@ final class MemoryOutbox implements Outbox {
   Future<void> markFailed(String id) async =>
       _edit(id, (c) => _copy(c, attempts: c.attempts, failed: true));
 
+  @override
+  Future<void> retry(String id) async => _edit(
+    id,
+    (c) => PendingChange(
+      id: c.id,
+      operation: c.operation,
+      target: c.target,
+      payload: c.payload,
+      createdAt: c.createdAt,
+    ),
+  );
+
   void _edit(String id, PendingChange? Function(PendingChange) change) {
     final index = _changes.indexWhere((c) => c.id == id);
     if (index < 0) return;

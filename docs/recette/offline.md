@@ -1,6 +1,6 @@
 # Cahier de recette — Hors connexion
 
-Scénarios de US-OFFLINE-05 ([cahier des charges](../cahier-des-charges.md)), exécutés sur
+Scénarios de US-OFFLINE-05 et US-OFFLINE-06 ([cahier des charges](../cahier-des-charges.md)), exécutés sur
 appareil réel ([offline.md](../conventions/offline.md)). Format :
 [tests.md](../conventions/tests.md).
 
@@ -29,5 +29,35 @@ Résultat attendu :
 - Étape 4 : le bandeau apparaît en 5 secondes au plus après le prochain changement de
   réseau, ou au lancement de l'app.
 - Étape 5 : le bandeau disparaît en 30 secondes au plus.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-OFFLINE-006 — Voir, réessayer et oublier les modifications pas encore synchronisées
+
+Priorité : haute | Plateformes : toutes | Test auto : app/test/features/offline/presentation/pending_changes_page_test.dart, app/test/features/offline/presentation/pending_changes_bar_test.dart, app/test/core/routing/pending_changes_route_test.dart, app/test/core/infrastructure/outbox/drift_outbox_test.dart
+
+Préconditions : utilisateur connecté, bibliothèque synchronisée, deux titres non aimés.
+
+Étapes :
+
+1. Passer en mode avion, aimer les deux titres depuis le lecteur plein écran.
+2. Toucher « 2 modifications en attente » au-dessus du mini-lecteur.
+3. Quitter le mode avion et rester sur la page.
+4. Provoquer un refus (aimer un titre puis le supprimer de YouTube avant l'envoi, ou couper
+   le jeton côté serveur) et rouvrir la page.
+5. Toucher « Réessayer », puis, si le refus persiste, « Oublier ».
+
+Résultat attendu :
+
+- Étape 1 : « 2 modifications en attente » s'affiche au-dessus du mini-lecteur, sous le
+  bandeau « Hors connexion ».
+- Étape 2 : « Modifications à synchroniser » liste « Aimer « titre » » pour chacun, « En
+  attente d'envoi », et rappelle qu'elles partiront au retour du réseau.
+- Étape 3 : la liste se vide en quelques secondes ; « Tout est synchronisé. » ; l'indicateur
+  disparaît.
+- Étape 4 : « 1 modification non synchronisée » ; la modification est « Refusée par votre
+  compte : non synchronisée », avec « Réessayer » et « Oublier ».
+- Étape 5 : « Réessayer » la renvoie ; « Oublier » la retire, affiche « Modification
+  oubliée. Votre compte garde sa version. » et la bibliothèque reprend la version du compte.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur

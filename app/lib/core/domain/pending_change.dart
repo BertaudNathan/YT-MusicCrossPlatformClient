@@ -88,4 +88,8 @@ abstract interface class Outbox {
 
   /// Marque une modification refusée pour de bon.
   Future<void> markFailed(String id);
+
+  /// Remet une modification à envoyer, comme neuve : sans essai compté ni
+  /// attente (US-OFFLINE-06).
+  Future<void> retry(String id);
 }

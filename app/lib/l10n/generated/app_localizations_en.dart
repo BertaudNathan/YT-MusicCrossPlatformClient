@@ -770,4 +770,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineBackOnline => 'Back online';
+
+  @override
+  String get pendingChangesTitle => 'Changes to sync';
+
+  @override
+  String pendingChangesWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes waiting to sync',
+      one: '1 change waiting to sync',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingChangesFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes could not be synced',
+      one: '1 change could not be synced',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pendingChangesEmpty => 'Everything is synced.';
+
+  @override
+  String get pendingChangesOfflineHint =>
+      'You\'re offline. They will be sent once you\'re back online.';
+
+  @override
+  String pendingChangeLike(String title) {
+    return 'Like “$title”';
+  }
+
+  @override
+  String pendingChangeUnlike(String title) {
+    return 'Remove “$title” from liked songs';
+  }
+
+  @override
+  String get pendingChangeUnknown => 'Change that can\'t be read';
+
+  @override
+  String get pendingChangeWaitingStatus => 'Waiting to be sent';
+
+  @override
+  String pendingChangeRetryAt(String time) {
+    return 'Next try at $time';
+  }
+
+  @override
+  String get pendingChangeFailedStatus => 'Refused by your account: not synced';
+
+  @override
+  String get pendingChangeRetry => 'Try again';
+
+  @override
+  String get pendingChangeForget => 'Forget';
+
+  @override
+  String get pendingChangeForgotten =>
+      'Change forgotten. Your account keeps its version.';
 }

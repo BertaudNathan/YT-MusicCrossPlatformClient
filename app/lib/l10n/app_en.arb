@@ -1037,5 +1037,91 @@
   "offlineBackOnline": "Back online",
   "@offlineBackOnline": {
     "description": "Screen reader announcement when the server can be reached again and the offline banner goes away."
+  },
+  "pendingChangesTitle": "Changes to sync",
+  "@pendingChangesTitle": {
+    "description": "Title of the page listing the changes made on the device and not sent to the account yet."
+  },
+  "pendingChangesWaiting": "{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}",
+  "@pendingChangesWaiting": {
+    "description": "Bar above the mini player, and page summary: changes made on the device not sent yet. Opens the list.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "pendingChangesFailed": "{count, plural, =1{1 change could not be synced} other{{count} changes could not be synced}}",
+  "@pendingChangesFailed": {
+    "description": "Bar above the mini player, and page summary: changes the account refused. Opens the list.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "pendingChangesEmpty": "Everything is synced.",
+  "@pendingChangesEmpty": {
+    "description": "Shown on the changes page when no change waits."
+  },
+  "pendingChangesOfflineHint": "You're offline. They will be sent once you're back online.",
+  "@pendingChangesOfflineHint": {
+    "description": "Shown on the changes page while offline, above the waiting changes."
+  },
+  "pendingChangeLike": "Like “{title}”",
+  "@pendingChangeLike": {
+    "description": "A waiting change: liking the track {title}.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Get Lucky"
+      }
+    }
+  },
+  "pendingChangeUnlike": "Remove “{title}” from liked songs",
+  "@pendingChangeUnlike": {
+    "description": "A waiting change: no longer liking the track {title}.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Get Lucky"
+      }
+    }
+  },
+  "pendingChangeUnknown": "Change that can't be read",
+  "@pendingChangeUnknown": {
+    "description": "A waiting change the app can no longer describe."
+  },
+  "pendingChangeWaitingStatus": "Waiting to be sent",
+  "@pendingChangeWaitingStatus": {
+    "description": "Status of a change not sent yet."
+  },
+  "pendingChangeRetryAt": "Next try at {time}",
+  "@pendingChangeRetryAt": {
+    "description": "Status of a change whose last send failed for now; {time} is the time of the next try.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "14:32"
+      }
+    }
+  },
+  "pendingChangeFailedStatus": "Refused by your account: not synced",
+  "@pendingChangeFailedStatus": {
+    "description": "Status of a change the account refused for good."
+  },
+  "pendingChangeRetry": "Try again",
+  "@pendingChangeRetry": {
+    "description": "Button that sends a refused change again."
+  },
+  "pendingChangeForget": "Forget",
+  "@pendingChangeForget": {
+    "description": "Button that forgets a refused change; the account keeps its own version."
+  },
+  "pendingChangeForgotten": "Change forgotten. Your account keeps its version.",
+  "@pendingChangeForgotten": {
+    "description": "Message after a refused change is forgotten."
   }
 }

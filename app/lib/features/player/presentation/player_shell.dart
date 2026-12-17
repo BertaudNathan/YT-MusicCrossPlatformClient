@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/features/library/presentation/outbox_providers.dart';
 import 'package:ytmusic_client/features/offline/presentation/offline_banner.dart';
+import 'package:ytmusic_client/features/offline/presentation/pending_changes_bar.dart';
 import 'package:ytmusic_client/features/player/presentation/playback_resume.dart';
 import 'package:ytmusic_client/features/player/presentation/player_bar.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
@@ -11,7 +12,8 @@ import 'package:ytmusic_client/features/player/presentation/queue_panel_controll
 /// Pages du compte connecté, avec le mini-lecteur dessous : il reste visible
 /// d'une page à l'autre. Les contrôles du système (écran verrouillé,
 /// notification, touches média) suivent la lecture tant qu'elle existe. Le
-/// bandeau « Hors connexion » s'affiche au-dessus du mini-lecteur.
+/// bandeau « Hors connexion » et les modifications pas encore synchronisées
+/// s'affichent au-dessus du mini-lecteur.
 class PlayerShell extends ConsumerWidget {
   const new({
     required this.child,
@@ -43,6 +45,7 @@ class PlayerShell extends ConsumerWidget {
         children: [
           Expanded(child: child),
           const OfflineBanner(),
+          const PendingChangesBar(),
           PlayerBar(onOpenQueue: onOpenQueue, onOpenPlayer: onOpenPlayer),
         ],
       ),

@@ -28,6 +28,13 @@ final changeSendersProvider = Provider<Map<String, ChangeSender>>(
   },
 );
 
+/// Toutes les modifications pas encore envoyées, échouées comprises, dans
+/// l'ordre (US-OFFLINE-06).
+final StreamProvider<List<PendingChange>> pendingChangesProvider =
+    StreamProvider.autoDispose<List<PendingChange>>(
+      (ref) => ref.watch(outboxProvider).watch(),
+    );
+
 /// Rejeu de la file d'envoi, gardé le temps de la session du compte : un
 /// nouvel essai est prévu tant qu'une modification attend.
 final NotifierProvider<OutboxReplayController, void> outboxReplayProvider =

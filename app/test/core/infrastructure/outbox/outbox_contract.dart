@@ -96,6 +96,22 @@ void outboxContract(Future<Outbox> Function() open) {
     expect((await outbox.watch().first).single.failed, isTrue);
   });
 
+  test('should send again a failed change, from scratch', () async {
+    final outbox = await open();
+    await outbox.put(operation: 'op', target: 'a', payload: '1', at: _at);
+    final id = (await outbox.pending()).single.id;
+    await outbox.postpone(id, until: _at.add(const Duration(minutes: 5)));
+    await outbox.markFailed(id);
+
+    await outbox.retry(id);
+
+    final change = (await outbox.pending()).single;
+    expect(
+      (change.id, change.failed, change.attempts, change.nextAttemptAt),
+      (id, false, 0, null),
+    );
+  });
+
   test('should tell the watchers about every change', () async {
     final outbox = await open();
     final seen = <int>[];

@@ -15,6 +15,7 @@ import 'package:ytmusic_client/features/legal/presentation/legal_links.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_page.dart';
 import 'package:ytmusic_client/features/library/presentation/library_page.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_page.dart';
+import 'package:ytmusic_client/features/offline/presentation/pending_changes_page.dart';
 import 'package:ytmusic_client/features/player/presentation/full_player_page.dart';
 import 'package:ytmusic_client/features/player/presentation/player_shell.dart';
 import 'package:ytmusic_client/features/player/presentation/queue_page.dart';
@@ -100,6 +101,10 @@ ShellRoute _accountShell(
       builder: (context, state) => const LibraryPage(),
     ),
     playlistRoute,
+    GoRoute(
+      path: AppRoutes.pendingChanges,
+      builder: (context, state) => const PendingChangesPage(),
+    ),
     GoRoute(
       path: AppRoutes.queue,
       builder: (context, state) => const QueuePage(),
