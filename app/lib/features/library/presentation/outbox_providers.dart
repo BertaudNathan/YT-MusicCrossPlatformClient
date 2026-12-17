@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ytmusic_client/core/domain/connectivity.dart';
 import 'package:ytmusic_client/core/domain/outbox_replay.dart';
 import 'package:ytmusic_client/core/domain/pending_change.dart';
 import 'package:ytmusic_client/core/infrastructure/outbox/drift_outbox.dart';
@@ -9,6 +10,7 @@ import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/library/domain/track_rating.dart';
 import 'package:ytmusic_client/features/library/infrastructure/http_rating_sender.dart';
+import 'package:ytmusic_client/features/offline/presentation/connectivity_providers.dart';
 
 /// File d'envoi des modifications : dans la base chiffrée de l'espace du
 /// compte, ou en mémoire le temps de la session sans espace (web).
@@ -31,8 +33,9 @@ final changeSendersProvider = Provider<Map<String, ChangeSender>>(
 final NotifierProvider<OutboxReplayController, void> outboxReplayProvider =
     NotifierProvider<OutboxReplayController, void>(OutboxReplayController.new);
 
-/// Rejoue la file à la demande (modification, synchronisation) et au
-/// prochain essai prévu ; jamais deux rejeux à la fois.
+/// Rejoue la file à la demande (modification, synchronisation), quand le
+/// serveur répond de nouveau ou au lancement, et au prochain essai prévu ;
+/// jamais deux rejeux à la fois.
 class OutboxReplayController extends Notifier<void> {
   Timer? _timer;
   var _running = false;
@@ -42,6 +45,12 @@ class OutboxReplayController extends Notifier<void> {
   void build() {
     ref
       ..watch(outboxProvider)
+      ..listen(connectivityStatusProvider, (previous, next) {
+        final back = next.value == ConnectivityStatus.online;
+        if (back && previous?.value != ConnectivityStatus.online) {
+          unawaited(replay());
+        }
+      })
       ..onDispose(() => _timer?.cancel());
   }
 

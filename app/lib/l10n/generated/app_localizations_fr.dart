@@ -765,4 +765,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get playlistShuffleButton => 'Aléatoire';
+
+  @override
+  String get offlineBanner =>
+      'Hors connexion. Seul le contenu gardé sur cet appareil est disponible.';
+
+  @override
+  String get offlineBackOnline => 'De nouveau en ligne';
 }

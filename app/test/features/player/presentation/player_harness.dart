@@ -3,6 +3,7 @@ import 'package:ytmusic_client/features/auth/domain/account.dart';
 import 'package:ytmusic_client/features/auth/domain/account_id.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
+import 'package:ytmusic_client/features/offline/presentation/connectivity_providers.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
 
 import '../../../core/routing/router_harness.dart';
@@ -23,6 +24,8 @@ final class PlayerDoubles {
       (_, _) => (resolver: resolver, engine: engine),
     ),
     systemMediaControlsProvider.overrideWithValue(controls),
+    // Ni réseau réel : l'accès au serveur reste inconnu, sans bandeau.
+    networkPresenceProvider.overrideWithValue(const Stream.empty()),
   ];
 }
 

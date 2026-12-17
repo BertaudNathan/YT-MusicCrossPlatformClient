@@ -763,4 +763,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playlistShuffleButton => 'Shuffle';
+
+  @override
+  String get offlineBanner =>
+      'You\'re offline. Only what\'s kept on this device is available.';
+
+  @override
+  String get offlineBackOnline => 'Back online';
 }
