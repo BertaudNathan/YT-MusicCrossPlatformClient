@@ -416,6 +416,13 @@ Critères d'acceptation :
   au-dessus du mini-lecteur sur toutes les pages du compte ; « De nouveau en ligne » est
   annoncé au retour, et les modifications en attente partent aussitôt. Recette :
   [REC-OFFLINE-004](recette/offline.md).
+- **US-OFFLINE-06** : au-dessus du mini-lecteur, « N modifications en attente » quand elles
+  attendent faute de serveur ou après un essai manqué, « N modifications non
+  synchronisées » dès qu'une est refusée (jamais pendant un envoi ordinaire) ; le toucher
+  ouvre « Modifications à synchroniser » : chaque modification décrite (« Aimer « titre » »),
+  son état (en attente, prochain essai à telle heure, refusée) ; une modification refusée
+  peut être réessayée ou oubliée, la bibliothèque reprenant alors la version du compte.
+  Page réservée aux comptes connectés. Recette : [REC-OFFLINE-006](recette/offline.md).
 
 ### STATS — Historique, statistiques et rétrospective
 

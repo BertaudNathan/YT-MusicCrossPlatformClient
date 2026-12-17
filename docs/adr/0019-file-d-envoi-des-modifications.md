@@ -39,8 +39,9 @@ fois hors-ligne envoyé dix fois, épuiserait le quota du projet.
 
 - Le retour du serveur, ou un lancement en ligne, rejoue aussi la file (ADR 0020, ajouté le
   17/12/2026) : une modification faite hors-ligne part dès que le serveur répond.
-- Une modification en échec reste dans l'espace du compte jusqu'à sa suppression ; l'écran
-  des modifications en attente (US-OFFLINE-06) les montrera et permettra de les effacer.
+- Une modification en échec reste dans l'espace du compte jusqu'à ce que l'utilisateur la
+  réessaie ou l'oublie depuis « Modifications à synchroniser » (US-OFFLINE-06, ajoutée le
+  17/12/2026) ; l'oublier relance la synchronisation de la bibliothèque.
 - Le détail d'un titre aimé garde ce que la bibliothèque en affiche (titre, artistes,
   durée, pochette) pour le montrer avant l'envoi : donnée personnelle notée au registre
   RGPD (T8).
