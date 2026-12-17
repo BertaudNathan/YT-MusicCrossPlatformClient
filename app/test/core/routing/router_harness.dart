@@ -9,6 +9,7 @@ import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/sign_in_controller.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
+import 'package:ytmusic_client/features/offline/presentation/connectivity_providers.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
 import 'package:ytmusic_client/features/settings/presentation/audio_quality_controller.dart';
 import 'package:ytmusic_client/features/settings/presentation/display_settings_controller.dart';
@@ -60,6 +61,7 @@ Future<ProviderContainer> pumpApp(
       settingsStoreProvider.overrideWithValue(FakeSettingsStore()),
       // Ni réseau réel : le réseau reste inconnu, compté comme le Wi-Fi.
       networkKindProvider.overrideWith((ref) => const Stream.empty()),
+      networkPresenceProvider.overrideWithValue(const Stream.empty()),
       ...overrides,
     ],
   );

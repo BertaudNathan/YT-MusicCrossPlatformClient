@@ -410,7 +410,12 @@ Critères d'acceptation :
   chiffrés, lisibles uniquement par l'app, exclus des sauvegardes cloud ; aucune URL de flux
   conservée ; non disponible sur le web, ce que l'interface explique (`REC-OFFLINE-001`).
 - **US-OFFLINE-05** : bandeau persistant icône + texte, annoncé au lecteur d'écran à chaque
-  changement ; contenu indisponible désactivé **et** expliqué (`REC-OFFLINE-004`).
+  changement ; contenu indisponible désactivé **et** expliqué (`REC-OFFLINE-004`). Hors
+  connexion = pas de réseau, ou serveur qui ne répond pas à sa sonde (ADR 0020). Le bandeau
+  « Hors connexion. Seul le contenu gardé sur cet appareil est disponible. » s'affiche
+  au-dessus du mini-lecteur sur toutes les pages du compte ; « De nouveau en ligne » est
+  annoncé au retour, et les modifications en attente partent aussitôt. Recette :
+  [REC-OFFLINE-004](recette/offline.md).
 
 ### STATS — Historique, statistiques et rétrospective
 

@@ -1360,6 +1360,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shuffle'**
   String get playlistShuffleButton;
+
+  /// Banner shown, and announced, while the server can't be reached: says what still works.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Only what\'s kept on this device is available.'**
+  String get offlineBanner;
+
+  /// Screen reader announcement when the server can be reached again and the offline banner goes away.
+  ///
+  /// In en, this message translates to:
+  /// **'Back online'**
+  String get offlineBackOnline;
 }
 
 class _AppLocalizationsDelegate

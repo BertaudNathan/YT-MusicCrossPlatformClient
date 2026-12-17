@@ -1029,5 +1029,13 @@
   "playlistShuffleButton": "Shuffle",
   "@playlistShuffleButton": {
     "description": "Button that plays the whole open playlist in a random order."
+  },
+  "offlineBanner": "You're offline. Only what's kept on this device is available.",
+  "@offlineBanner": {
+    "description": "Banner shown, and announced, while the server can't be reached: says what still works."
+  },
+  "offlineBackOnline": "Back online",
+  "@offlineBackOnline": {
+    "description": "Screen reader announcement when the server can be reached again and the offline banner goes away."
   }
 }

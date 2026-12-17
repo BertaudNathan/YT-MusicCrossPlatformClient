@@ -210,5 +210,7 @@
   "playlistNotFound": "Cette playlist n'existe plus.",
   "playlistNoTracks": "Cette playlist ne contient aucun titre.",
   "playlistPlayButton": "Lire",
-  "playlistShuffleButton": "Aléatoire"
+  "playlistShuffleButton": "Aléatoire",
+  "offlineBanner": "Hors connexion. Seul le contenu gardé sur cet appareil est disponible.",
+  "offlineBackOnline": "De nouveau en ligne"
 }
