@@ -212,5 +212,19 @@
   "playlistPlayButton": "Lire",
   "playlistShuffleButton": "Aléatoire",
   "offlineBanner": "Hors connexion. Seul le contenu gardé sur cet appareil est disponible.",
-  "offlineBackOnline": "De nouveau en ligne"
+  "offlineBackOnline": "De nouveau en ligne",
+  "pendingChangesTitle": "Modifications à synchroniser",
+  "pendingChangesWaiting": "{count, plural, =1{1 modification en attente} other{{count} modifications en attente}}",
+  "pendingChangesFailed": "{count, plural, =1{1 modification non synchronisée} other{{count} modifications non synchronisées}}",
+  "pendingChangesEmpty": "Tout est synchronisé.",
+  "pendingChangesOfflineHint": "Hors connexion. Elles partiront au retour du réseau.",
+  "pendingChangeLike": "Aimer « {title} »",
+  "pendingChangeUnlike": "Retirer « {title} » des titres aimés",
+  "pendingChangeUnknown": "Modification illisible",
+  "pendingChangeWaitingStatus": "En attente d'envoi",
+  "pendingChangeRetryAt": "Prochain essai à {time}",
+  "pendingChangeFailedStatus": "Refusée par votre compte : non synchronisée",
+  "pendingChangeRetry": "Réessayer",
+  "pendingChangeForget": "Oublier",
+  "pendingChangeForgotten": "Modification oubliée. Votre compte garde sa version."
 }

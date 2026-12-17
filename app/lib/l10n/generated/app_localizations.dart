@@ -1372,6 +1372,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back online'**
   String get offlineBackOnline;
+
+  /// Title of the page listing the changes made on the device and not sent to the account yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes to sync'**
+  String get pendingChangesTitle;
+
+  /// Bar above the mini player, and page summary: changes made on the device not sent yet. Opens the list.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}'**
+  String pendingChangesWaiting(int count);
+
+  /// Bar above the mini player, and page summary: changes the account refused. Opens the list.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change could not be synced} other{{count} changes could not be synced}}'**
+  String pendingChangesFailed(int count);
+
+  /// Shown on the changes page when no change waits.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is synced.'**
+  String get pendingChangesEmpty;
+
+  /// Shown on the changes page while offline, above the waiting changes.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. They will be sent once you\'re back online.'**
+  String get pendingChangesOfflineHint;
+
+  /// A waiting change: liking the track {title}.
+  ///
+  /// In en, this message translates to:
+  /// **'Like “{title}”'**
+  String pendingChangeLike(String title);
+
+  /// A waiting change: no longer liking the track {title}.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{title}” from liked songs'**
+  String pendingChangeUnlike(String title);
+
+  /// A waiting change the app can no longer describe.
+  ///
+  /// In en, this message translates to:
+  /// **'Change that can\'t be read'**
+  String get pendingChangeUnknown;
+
+  /// Status of a change not sent yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to be sent'**
+  String get pendingChangeWaitingStatus;
+
+  /// Status of a change whose last send failed for now; {time} is the time of the next try.
+  ///
+  /// In en, this message translates to:
+  /// **'Next try at {time}'**
+  String pendingChangeRetryAt(String time);
+
+  /// Status of a change the account refused for good.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused by your account: not synced'**
+  String get pendingChangeFailedStatus;
+
+  /// Button that sends a refused change again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get pendingChangeRetry;
+
+  /// Button that forgets a refused change; the account keeps its own version.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get pendingChangeForget;
+
+  /// Message after a refused change is forgotten.
+  ///
+  /// In en, this message translates to:
+  /// **'Change forgotten. Your account keeps its version.'**
+  String get pendingChangeForgotten;
 }
 
 class _AppLocalizationsDelegate

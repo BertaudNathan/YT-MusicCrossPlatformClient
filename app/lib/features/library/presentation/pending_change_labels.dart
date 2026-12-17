@@ -1,0 +1,30 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/domain/pending_change.dart';
+import 'package:ytmusic_client/features/library/domain/track_rating.dart';
+import 'package:ytmusic_client/features/library/infrastructure/outbox_track_ratings.dart';
+import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
+
+/// Ce que dit une modification en attente, pour la montrer (US-OFFLINE-06).
+typedef PendingChangeLabel = ({IconData icon, String text});
+
+/// Description de [change] dans la langue de l'app ; une modification
+/// illisible est dite telle.
+PendingChangeLabel pendingChangeLabelOf(
+  AppLocalizations l10n,
+  PendingChange change,
+) {
+  final rating = change.operation == trackRatingOperation
+      ? trackRatingOf(change)
+      : null;
+  return switch (rating) {
+    TrackRating(liked: true, :final track) => (
+      icon: Icons.favorite,
+      text: l10n.pendingChangeLike(track.title),
+    ),
+    TrackRating(liked: false, :final track) => (
+      icon: Icons.heart_broken_outlined,
+      text: l10n.pendingChangeUnlike(track.title),
+    ),
+    null => (icon: Icons.help_outline, text: l10n.pendingChangeUnknown),
+  };
+}
