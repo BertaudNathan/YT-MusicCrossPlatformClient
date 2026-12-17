@@ -1,6 +1,6 @@
 # Cahier de recette — Bibliothèque et pages du catalogue
 
-Scénarios de US-LIBRARY-01, US-LIBRARY-05, US-OFFLINE-01 et US-PLAYLIST-06 ([cahier des charges](../cahier-des-charges.md)). Format :
+Scénarios de US-LIBRARY-01, US-LIBRARY-02, US-LIBRARY-05, US-OFFLINE-01 et US-PLAYLIST-06 ([cahier des charges](../cahier-des-charges.md)). Format :
 [tests.md](../conventions/tests.md).
 
 ## REC-LIBRARY-001 — Explorer un album puis son artiste

@@ -37,9 +37,8 @@ fois hors-ligne envoyé dix fois, épuiserait le quota du projet.
 
 ## Conséquences
 
-- Le retour du réseau n'est pas encore détecté : une modification faite hors-ligne part au
-  prochain essai prévu (une heure au plus) ou à la prochaine ouverture de la bibliothèque.
-  La sonde de connectivité (`ConnectivityStatus`, US-OFFLINE-05) déclenchera le rejeu.
+- Le retour du serveur, ou un lancement en ligne, rejoue aussi la file (ADR 0020, ajouté le
+  17/12/2026) : une modification faite hors-ligne part dès que le serveur répond.
 - Une modification en échec reste dans l'espace du compte jusqu'à sa suppression ; l'écran
   des modifications en attente (US-OFFLINE-06) les montrera et permettra de les effacer.
 - Le détail d'un titre aimé garde ce que la bibliothèque en affiche (titre, artistes,
