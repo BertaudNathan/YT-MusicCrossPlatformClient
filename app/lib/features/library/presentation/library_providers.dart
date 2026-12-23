@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/library/application/open_playlist.dart';
@@ -18,6 +19,7 @@ import 'package:ytmusic_client/features/library/infrastructure/http_library_repo
 import 'package:ytmusic_client/features/library/infrastructure/http_playlist_repository.dart';
 import 'package:ytmusic_client/features/library/infrastructure/memory_kept_library.dart';
 import 'package:ytmusic_client/features/library/infrastructure/memory_kept_playlists.dart';
+import 'package:ytmusic_client/features/library/infrastructure/playlist_image_picker.dart';
 import 'package:ytmusic_client/features/library/presentation/rating_providers.dart';
 
 /// Bibliothèque gardée : dans la base chiffrée de l'espace du compte, ou en
@@ -77,3 +79,8 @@ final StreamProviderFamily<PlaylistDetails?, LibraryId> playlistProvider =
     StreamProvider.autoDispose.family<PlaylistDetails?, LibraryId>(
       (ref, id) => WatchPlaylist(ref.watch(playlistRepositoryProvider))(id),
     );
+
+/// Choix de l'image d'une playlist, remplacé dans les tests.
+final playlistImagePickerProvider = Provider<PlaylistImagePicker>(
+  (ref) => PlaylistImagePicker(ImagePicker()),
+);

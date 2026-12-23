@@ -6,6 +6,7 @@ import 'package:ytmusic_client/features/library/infrastructure/http_library_repo
 import 'package:ytmusic_client/features/library/infrastructure/http_playlist_repository.dart';
 import 'package:ytmusic_client/features/library/infrastructure/memory_kept_library.dart';
 import 'package:ytmusic_client/features/library/infrastructure/memory_kept_playlists.dart';
+import 'package:ytmusic_client/features/library/infrastructure/playlist_image_picker.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
 
 import '../../auth/presentation/space_switch_harness.dart';
@@ -61,6 +62,18 @@ void main() {
       expect(
         container.read(playlistRepositoryProvider),
         isA<HttpPlaylistRepository>(),
+      );
+    });
+  });
+
+  group('playlistImagePickerProvider', () {
+    test('should choose the image in the gallery', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(playlistImagePickerProvider),
+        isA<PlaylistImagePicker>(),
       );
     });
   });
