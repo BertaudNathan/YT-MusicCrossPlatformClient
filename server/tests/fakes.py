@@ -21,6 +21,12 @@ from ytmusic_server.domain.oauth import (
     RefreshOutcome,
     TokenGrant,
 )
+from ytmusic_server.domain.playlist_edits import (
+    CreationOutcome,
+    ImageOutcome,
+    PlaylistDraft,
+    PlaylistImage,
+)
 from ytmusic_server.domain.semantic_version import SemanticVersion
 from ytmusic_server.domain.streams import (
     AudioFormat,
@@ -230,3 +236,28 @@ class FakeRatings:
         if self._outcome is None:
             raise OAuthUnavailableError("YouTube unreachable")
         return self._outcome
+
+
+class FakePlaylistWriter:
+    """Écritures factices de playlists : renvoient `created` et `image`, ou lèvent s'ils
+    valent None, et notent les demandes."""
+
+    def __init__(
+        self, *, created: CreationOutcome | None = None, image: ImageOutcome | None = None
+    ) -> None:
+        self._created = created
+        self._image = image
+        self.created_for: list[tuple[str, PlaylistDraft]] = []
+        self.images_for: list[tuple[str, str, PlaylistImage]] = []
+
+    def create(self, access_token: str, draft: PlaylistDraft) -> CreationOutcome:
+        self.created_for.append((access_token, draft))
+        if self._created is None:
+            raise OAuthUnavailableError("YouTube unreachable")
+        return self._created
+
+    def set_image(self, access_token: str, playlist_id: str, image: PlaylistImage) -> ImageOutcome:
+        self.images_for.append((access_token, playlist_id, image))
+        if self._image is None:
+            raise OAuthUnavailableError("YouTube unreachable")
+        return self._image
