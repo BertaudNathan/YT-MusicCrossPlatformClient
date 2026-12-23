@@ -22,7 +22,7 @@ Uint8List _jpeg(int width, int height) => Uint8List.fromList([
   0xFF, 0xE0, 0, 16, ...List.filled(14, 0), // APP0
   0xFF, 0xC0, 0, 17, 8, _hi(height), _lo(height), _hi(width), _lo(width),
   3, ...List.filled(9, 0),
-  0xFF, 0xD9,
+  0xFF, 0xDA, 0, 4, 1, 2, 0xFF, 0xD9, // SOS, puis EOI
 ]);
 
 PlaylistFieldFailure? _failure(Uint8List bytes) =>
@@ -44,6 +44,20 @@ void main() {
   test('should accept a nearly square image, within 5 %', () {
     expect(_failure(_png(1000, 960)), isNull);
     expect(_failure(_jpeg(1000, 940)), PlaylistFieldFailure.imageNotSquare);
+  });
+
+  test('should send no EXIF, so no place where the photo was taken', () {
+    final withExif = Uint8List.fromList([
+      0xFF, 0xD8, //
+      0xFF, 0xE1, 0, 8, 0x45, 0x78, 0x69, 0x66, 0, 0, // APP1 « Exif »
+      ...Uint8List.sublistView(_jpeg(700, 700), 2),
+    ]);
+
+    final image = PlaylistImage.create(withExif);
+
+    final bytes = image.fold((i) => i.bytes, (_) => Uint8List(0));
+    expect(bytes, isNot(contains(0xE1)));
+    expect(bytes.length, withExif.length - 10);
   });
 
   test('should refuse anything but PNG and JPEG', () {

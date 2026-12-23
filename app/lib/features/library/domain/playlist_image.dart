@@ -2,19 +2,22 @@ import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
+import 'package:ytmusic_client/features/library/domain/image_metadata.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_draft.dart';
 
 /// Image d'une playlist, vérifiée avant l'envoi comme YouTube la veut
 /// (`playlistImages.insert`) : PNG ou JPEG, carrée à 5 % près. La
 /// documentation annonce 2 Mo ou 50 Mo selon les pages : la limite la plus
-/// basse vaut ici.
+/// basse vaut ici. Ses métadonnées (EXIF : lieu, date, appareil) sont
+/// retirées : elles ne quittent pas l'appareil.
 @immutable
 final class PlaylistImage {
   const new _(this.bytes, this.mimeType);
 
   static const int maxBytes = 2 * 1024 * 1024;
 
-  static Result<PlaylistImage, PlaylistFieldFailure> create(Uint8List bytes) {
+  static Result<PlaylistImage, PlaylistFieldFailure> create(Uint8List picked) {
+    final bytes = withoutMetadata(picked);
     if (bytes.length > maxBytes) {
       return const Err(PlaylistFieldFailure.imageTooLarge);
     }
