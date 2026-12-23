@@ -343,4 +343,3 @@ Résultat attendu :
   prise de vue.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
-
