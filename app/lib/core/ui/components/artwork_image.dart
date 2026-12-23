@@ -1,13 +1,17 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 
 /// Pochette carrée (ou ronde pour un artiste), décorative : le titre voisin
-/// porte l'information, l'image est donc ignorée des lecteurs d'écran. Sans
+/// porte l'information, l'image est donc ignorée des lecteurs d'écran.
+/// L'image gardée sur l'appareil ([bytes]) passe avant celle de [uri]. Sans
 /// image ou si elle ne charge pas, un pictogramme la remplace.
 class ArtworkImage extends StatelessWidget {
   const new({
     required this.uri,
     required this.placeholder,
+    this.bytes,
     this.size = AppSizes.artworkSm,
     this.round = false,
     super.key,
@@ -15,6 +19,9 @@ class ArtworkImage extends StatelessWidget {
 
   /// Image à afficher, déjà validée (adresse sûre), ou `null`.
   final Uri? uri;
+
+  /// Image gardée sur l'appareil (PNG ou JPEG), ou `null`.
+  final Uint8List? bytes;
 
   /// Pictogramme affiché sans image.
   final IconData placeholder;
@@ -24,25 +31,10 @@ class ArtworkImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fallback = _Placeholder(icon: placeholder, size: size);
-    final image = uri == null
-        ? fallback
-        : Image.network(
-            uri.toString(),
-            width: size,
-            height: size,
-            fit: BoxFit.cover,
-            // Décodée près de la taille affichée, pas à celle servie
-            // (1080 px) : une longue liste de vignettes ne remplit pas la
-            // mémoire. Par la hauteur : le petit côté des images vidéo (4:3),
-            // que `cover` remplit.
-            cacheHeight: _decodedSide(
-              size * MediaQuery.devicePixelRatioOf(context),
-            ),
-            // Pendant un nouveau décodage, l'ancienne image reste affichée.
-            gaplessPlayback: true,
-            excludeFromSemantics: true,
-            errorBuilder: (_, _, _) => fallback,
-          );
+    final image = _picture(
+      fallback,
+      _decodedSide(size * MediaQuery.devicePixelRatioOf(context)),
+    );
     return ExcludeSemantics(
       child: round
           ? ClipOval(child: image)
@@ -50,6 +42,39 @@ class ArtworkImage extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppSizes.radiusSm),
               child: image,
             ),
+    );
+  }
+
+  /// L'image gardée, sinon celle de [uri], sinon [fallback]. Décodée près
+  /// de la taille affichée, pas à celle servie (1080 px) : une longue liste
+  /// de vignettes ne remplit pas la mémoire. Par la hauteur : le petit côté
+  /// des images vidéo (4:3), que `cover` remplit. Pendant un nouveau
+  /// décodage, l'ancienne image reste affichée.
+  Widget _picture(Widget fallback, int decoded) {
+    final bytes = this.bytes;
+    final uri = this.uri;
+    if (bytes != null) {
+      return Image.memory(
+        bytes,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        cacheHeight: decoded,
+        gaplessPlayback: true,
+        excludeFromSemantics: true,
+        errorBuilder: (_, _, _) => fallback,
+      );
+    }
+    if (uri == null) return fallback;
+    return Image.network(
+      uri.toString(),
+      width: size,
+      height: size,
+      fit: BoxFit.cover,
+      cacheHeight: decoded,
+      gaplessPlayback: true,
+      excludeFromSemantics: true,
+      errorBuilder: (_, _, _) => fallback,
     );
   }
 

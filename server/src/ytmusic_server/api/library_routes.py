@@ -66,7 +66,7 @@ def get_library(
     if isinstance(library, TokenRejected):
         raise ApiProblemError(ProblemCode.TOKEN_REJECTED)
     return LibraryBody(
-        playlists=[_playlist(playlist) for playlist in library.playlists],
+        playlists=[playlist_body(playlist) for playlist in library.playlists],
         liked_tracks=[_liked(track) for track in library.liked_tracks],
     )
 
@@ -120,12 +120,13 @@ def get_playlist(
     if isinstance(page, CatalogItemNotFound):
         raise ApiProblemError(ProblemCode.NOT_FOUND)
     return PlaylistPageBody(
-        **_playlist(page.playlist).model_dump(),
+        **playlist_body(page.playlist).model_dump(),
         tracks=[_liked(track) for track in page.tracks],
     )
 
 
-def _playlist(playlist: LibraryPlaylist) -> LibraryPlaylistBody:
+def playlist_body(playlist: LibraryPlaylist) -> LibraryPlaylistBody:
+    """Corps d'une playlist du compte, comme le contrat le décrit."""
     return LibraryPlaylistBody(
         playlist_id=playlist.playlist_id,
         title=playlist.title,

@@ -38,6 +38,7 @@ class SpaceSettings extends Table {
     KeptPlaylistEntries,
     PlaylistTrackEntries,
     PendingChangeEntries,
+    PlaylistImageEntries,
   ],
 )
 class SpaceDatabase extends _$SpaceDatabase {
@@ -45,7 +46,7 @@ class SpaceDatabase extends _$SpaceDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -68,6 +69,8 @@ class SpaceDatabase extends _$SpaceDatabase {
       }
       // Version 7 : file d'envoi des modifications (outbox, US-LIBRARY-02).
       if (from < 7) await m.createTable(pendingChangeEntries);
+      // Version 8 : images des playlists choisies sur l'appareil.
+      if (from < 8) await m.createTable(playlistImageEntries);
     },
   );
 

@@ -58,6 +58,19 @@ nécessaire sans perte de données (US-AUTH-06).
 
 **409.** Le compte Google n'a pas de chaîne YouTube : il ne peut pas être identifié.
 
+## playlist_refused
+
+**409.** YouTube refuse de créer la playlist : le compte a déjà le nombre maximal de
+playlists, ou le nom est refusé. Côté app : la création est marquée en échec dans
+« Modifications à synchroniser », sans nouvel essai.
+
+## image_refused
+
+**409.** L'image d'une playlist est refusée : son type n'est ni PNG ni JPEG, ou ne correspond
+pas à ses premiers octets, elle dépasse 2 Mio, elle n'est pas carrée, ou YouTube n'autorise
+pas cette chaîne à personnaliser ses images. La playlist, elle, existe. Côté app : l'image
+n'est pas renvoyée.
+
 ## not_found
 
 **404.** Aucune route ne correspond au chemin demandé, l'album ou l'artiste demandé

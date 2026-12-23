@@ -100,3 +100,19 @@ class PlaylistTrackEntries extends Table {
   @override
   Set<Column<Object>> get primaryKey => {playlistId, position};
 }
+
+/// Image choisie sur l'appareil pour une playlist du compte, gardée même si
+/// YouTube ne la montre pas ou la refuse (US-PLAYLIST-01, ADR 0022).
+@DataClassName('PlaylistImageRow')
+class PlaylistImageEntries extends Table {
+  @override
+  String get tableName => 'playlist_images';
+
+  TextColumn get playlistId => text()();
+
+  /// PNG ou JPEG, sans métadonnées.
+  BlobColumn get image => blob()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {playlistId};
+}

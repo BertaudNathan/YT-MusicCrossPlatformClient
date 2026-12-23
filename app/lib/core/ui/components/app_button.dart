@@ -23,7 +23,9 @@ class AppButton extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback onPressed;
+
+  /// `null` désactive le bouton, annoncé comme tel.
+  final VoidCallback? onPressed;
   final AppButtonVariant variant;
 
   @override

@@ -34,6 +34,8 @@ class ProblemCode(StrEnum):
     OAUTH_UNAVAILABLE = "oauth_unavailable"
     YOUTUBE_UNAVAILABLE = "youtube_unavailable"
     OAUTH_NOT_CONFIGURED = "oauth_not_configured"
+    PLAYLIST_REFUSED = "playlist_refused"
+    IMAGE_REFUSED = "image_refused"
     INTERNAL_ERROR = "internal_error"
 
 
@@ -51,6 +53,8 @@ _PROBLEMS: Final[Mapping[ProblemCode, tuple[int, str]]] = {
     ProblemCode.OAUTH_UNAVAILABLE: (502, "Google unavailable"),
     ProblemCode.YOUTUBE_UNAVAILABLE: (502, "YouTube unavailable"),
     ProblemCode.OAUTH_NOT_CONFIGURED: (503, "Sign-in not configured"),
+    ProblemCode.PLAYLIST_REFUSED: (409, "Playlist refused"),
+    ProblemCode.IMAGE_REFUSED: (409, "Image refused"),
     ProblemCode.INTERNAL_ERROR: (500, "Internal error"),
 }
 

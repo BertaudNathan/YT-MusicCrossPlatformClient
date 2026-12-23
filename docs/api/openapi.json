@@ -1089,6 +1089,155 @@
           }
         }
       }
+    },
+    "/v1/library/playlists": {
+      "post": {
+        "operationId": "createPlaylist",
+        "tags": [
+          "library"
+        ],
+        "summary": "Créer une playlist",
+        "description": "Crée une playlist dans le compte (US-PLAYLIST-01), avec l'API YouTube Data v3 et le jeton présenté (`playlists.insert`, 50 unités de quota ; ADR 0022). L'app la rejoue depuis sa file d'envoi : une requête répétée avec la même clé d'idempotence, dans les 24 heures et tant que le serveur n'a pas redémarré, renvoie la même playlist sans en créer une autre. Le serveur ne garde que la clé et la playlist créée (identifiant, nom, visibilité), en mémoire, sans lien avec le compte.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Identifiant de la création.",
+            "schema": {
+              "$ref": "#/components/schemas/IdempotencyKey"
+            },
+            "example": "3f6c2b9e-8a1d-4c5e-9b7a-2d4e6f8a0b1c"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaylistDraft"
+              },
+              "examples": {
+                "PlaylistDraft": {
+                  "$ref": "#/components/examples/PlaylistDraft"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Playlist créée, vide.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryPlaylist"
+                },
+                "examples": {
+                  "CreatedPlaylist": {
+                    "$ref": "#/components/examples/CreatedPlaylist"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/PlaylistRefused"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/playlists/{playlistId}/image": {
+      "put": {
+        "operationId": "setPlaylistImage",
+        "tags": [
+          "library"
+        ],
+        "summary": "Changer l'image d'une playlist",
+        "description": "Envoie l'image d'une playlist du compte (US-PLAYLIST-01 et 04), avec l'API YouTube Data v3 (`playlistImages.insert`, ou `update` si elle en a déjà une ; ADR 0022). Idempotent. L'image n'est pas conservée par le serveur.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "description": "Playlist du compte.",
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistId"
+            },
+            "example": "PLGfGJFH5ltY8xQ3"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/png": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaylistImage"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaylistImage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Image enregistrée.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ImageRefused"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1633,6 +1782,82 @@
             }
           }
         }
+      },
+      "PlaylistRefused": {
+        "description": "YouTube refuse de créer la playlist (nombre maximal de playlists du compte atteint).",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 409
+                    },
+                    "code": {
+                      "const": "playlist_refused"
+                    },
+                    "type": {
+                      "const": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#playlist_refused"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "PlaylistRefused": {
+                "$ref": "#/components/examples/PlaylistRefused"
+              }
+            }
+          }
+        }
+      },
+      "ImageRefused": {
+        "description": "Image refusée : ni PNG ni JPEG, plus de 2 Mio, pas carrée, ou chaîne non autorisée à personnaliser ses images par YouTube.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 409
+                    },
+                    "code": {
+                      "const": "image_refused"
+                    },
+                    "type": {
+                      "const": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#image_refused"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "ImageRefused": {
+                "$ref": "#/components/examples/ImageRefused"
+              }
+            }
+          }
+        }
       }
     },
     "schemas": {
@@ -1881,7 +2106,9 @@
           "track_unavailable",
           "range_not_satisfiable",
           "youtube_unavailable",
-          "internal_error"
+          "internal_error",
+          "playlist_refused",
+          "image_refused"
         ]
       },
       "Problem": {
@@ -2663,6 +2890,55 @@
           }
         },
         "additionalProperties": false
+      },
+      "PlaylistTitle": {
+        "description": "Nom d'une playlist : de 1 à 150 caractères, sans balise HTML (règles de YouTube).",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 150,
+        "pattern": "^(?![\\s\\S]*</?[A-Za-z][^<>]*>)[\\s\\S]*$"
+      },
+      "PlaylistDescription": {
+        "description": "Description d'une playlist : 5 000 caractères au plus, sans balise HTML ; vide si elle n'en a pas.",
+        "type": "string",
+        "maxLength": 5000,
+        "pattern": "^(?![\\s\\S]*</?[A-Za-z][^<>]*>)[\\s\\S]*$"
+      },
+      "PlaylistDraft": {
+        "type": "object",
+        "description": "Playlist à créer (US-PLAYLIST-01).",
+        "required": [
+          "title",
+          "description",
+          "visibility"
+        ],
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/PlaylistTitle"
+          },
+          "description": {
+            "$ref": "#/components/schemas/PlaylistDescription"
+          },
+          "visibility": {
+            "enum": [
+              "public",
+              "unlisted",
+              "private"
+            ],
+            "description": "Publique, non répertoriée ou privée."
+          }
+        },
+        "additionalProperties": false
+      },
+      "IdempotencyKey": {
+        "description": "Identifiant d'une création, choisi par l'app (UUID v4) : une requête rejouée avec la même clé renvoie la même playlist au lieu d'en créer une autre.",
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "PlaylistImage": {
+        "description": "Image PNG ou JPEG, carrée à 5 % près, de 2 Mio au plus.",
+        "type": "string",
+        "format": "binary"
       }
     },
     "examples": {
@@ -3044,6 +3320,38 @@
               "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg"
             }
           ]
+        }
+      },
+      "PlaylistDraft": {
+        "value": {
+          "title": "Road trip",
+          "description": "Pour la voiture",
+          "visibility": "private"
+        }
+      },
+      "CreatedPlaylist": {
+        "value": {
+          "playlistId": "PLGfGJFH5ltY8xQ3",
+          "title": "Road trip",
+          "trackCount": 0,
+          "visibility": "private",
+          "artwork": null
+        }
+      },
+      "PlaylistRefused": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#playlist_refused",
+          "title": "Playlist refused",
+          "status": 409,
+          "code": "playlist_refused"
+        }
+      },
+      "ImageRefused": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#image_refused",
+          "title": "Image refused",
+          "status": 409,
+          "code": "image_refused"
         }
       }
     }

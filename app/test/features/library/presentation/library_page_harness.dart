@@ -1,10 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/infrastructure/outbox/memory_outbox.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
+import 'package:ytmusic_client/features/library/infrastructure/memory_kept_playlist_images.dart';
 import 'package:ytmusic_client/features/library/presentation/library_page.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
+import 'package:ytmusic_client/features/library/presentation/outbox_providers.dart';
+import 'package:ytmusic_client/features/library/presentation/playlist_creation_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/rating_providers.dart';
+import 'package:ytmusic_client/features/offline/presentation/connectivity_providers.dart';
 import 'package:ytmusic_client/features/player/application/playback_state.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
@@ -18,7 +23,9 @@ final class LibraryPageHarness {
 
   final FakeLibraryRepository repository;
   final player = PlayerDoubles();
+  final images = MemoryKeptPlaylistImages();
   final ratings = FakeTrackRatings();
+  FakePlaylistCreations creations = FakePlaylistCreations();
 
   Future<void> pump(
     WidgetTester tester, {
@@ -31,6 +38,14 @@ final class LibraryPageHarness {
         overrides: [
           libraryRepositoryProvider.overrideWithValue(repository),
           trackRatingsProvider.overrideWithValue(ratings),
+          playlistCreationsProvider.overrideWithValue(creations),
+          // Rejeu de la file après une création : rien à envoyer ici.
+          outboxProvider.overrideWithValue(MemoryOutbox()),
+          changeSendersProvider.overrideWithValue({}),
+          connectivityStatusProvider.overrideWith(
+            (ref) => const Stream.empty(),
+          ),
+          keptPlaylistImagesProvider.overrideWithValue(images),
           ...player.overrides,
         ],
         child: MaterialApp(

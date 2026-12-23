@@ -19,6 +19,7 @@ from tests.fakes import (
     FakeGateway,
     FakeLibrary,
     FakePlaylists,
+    FakePlaylistWriter,
     FakeRatings,
     FakeStreamFetcher,
     FakeStreamResolver,
@@ -50,8 +51,14 @@ from ytmusic_server.domain.library import (
     Rated,
 )
 from ytmusic_server.domain.oauth import Granted, PollStatus, RefreshRejected
+from ytmusic_server.domain.playlist_edits import ImageRefused, ImageSet, PlaylistRefused
 from ytmusic_server.domain.streams import Resolution, TrackUnavailable
 
+_CREATED = LibraryPlaylist("PLGfGJFH5ltY8xQ3", "Road trip", 0, "private")
+_DRAFT = {"title": "Road trip", "description": "", "visibility": "private"}
+_KEY = {"Idempotency-Key": "3f6c2b9e-8a1d-4c5e-9b7a-2d4e6f8a0b1c"}
+_PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
+_PNG_TYPE = {"Content-Type": "image/png"}
 _CHANNEL = AccountProfile(channel_id="UCuAXFkgsw1L7xaCfnd5JJOw", name="Léa")
 _BEARER = {"Authorization": "Bearer ya29.access"}
 
@@ -88,6 +95,11 @@ def _library(outcome: object) -> Callable[[], FastAPI]:
 
 def _playlists(outcome: object) -> Callable[[], FastAPI]:
     return lambda: create_app(account_playlists=FakePlaylists(outcome), env={})  # type: ignore[arg-type]
+
+
+def _writer(*, created: object = _CREATED, image: object = ImageSet()) -> Callable[[], FastAPI]:
+    writer = FakePlaylistWriter(created=created, image=image)  # type: ignore[arg-type]
+    return lambda: create_app(playlist_writer=writer, env={})
 
 
 def _ratings(outcome: object) -> Callable[[], FastAPI]:
@@ -261,6 +273,49 @@ SCENARIOS = [
         path_params={"playlistId": "a"},
     ),
     Scenario("getPlaylist", 502, _playlists(None), headers=_BEARER, path_params=_PL),
+    *[
+        Scenario("createPlaylist", status, app, body=_DRAFT, headers=headers)
+        for status, app, headers in [
+            (201, _writer(), _BEARER | _KEY),
+            (401, _writer(), _KEY),
+            (401, _writer(created=TokenRejected()), _BEARER | _KEY),
+            (409, _writer(created=PlaylistRefused()), _BEARER | _KEY),
+            (422, _writer(), _BEARER),
+            (502, _writer(created=None), _BEARER | _KEY),
+        ]
+    ],
+    *[
+        Scenario(
+            "setPlaylistImage",
+            status,
+            app,
+            body=body,
+            headers=headers,
+            path_params={"playlistId": playlist_id},
+        )
+        for status, app, body, headers, playlist_id in [
+            (204, _writer(), _PNG, _BEARER | _PNG_TYPE, "PLGfGJFH5ltY8xQ3"),
+            (401, _writer(), _PNG, _PNG_TYPE, "PLGfGJFH5ltY8xQ3"),
+            (401, _writer(image=TokenRejected()), _PNG, _BEARER | _PNG_TYPE, "PLGfGJFH5ltY8xQ3"),
+            (
+                404,
+                _writer(image=CatalogItemNotFound()),
+                _PNG,
+                _BEARER | _PNG_TYPE,
+                "PLGfGJFH5ltY8xQ3",
+            ),
+            (
+                409,
+                _writer(),
+                b"GIF89a",
+                _BEARER | {"Content-Type": "image/gif"},
+                "PLGfGJFH5ltY8xQ3",
+            ),
+            (409, _writer(image=ImageRefused()), _PNG, _BEARER | _PNG_TYPE, "PLGfGJFH5ltY8xQ3"),
+            (422, _writer(), _PNG, _BEARER | _PNG_TYPE, "x"),
+            (502, _writer(image=None), _PNG, _BEARER | _PNG_TYPE, "PLGfGJFH5ltY8xQ3"),
+        ]
+    ],
     Scenario("likeTrack", 204, _ratings(Rated()), headers=_BEARER, path_params=_TRACK),
     Scenario("likeTrack", 401, _ratings(Rated()), headers={}, path_params=_TRACK),
     Scenario("likeTrack", 401, _ratings(TokenRejected()), headers=_BEARER, path_params=_TRACK),
@@ -367,7 +422,7 @@ def _call(scenario: Scenario) -> Any:  # noqa: ANN401 — réponse httpx
     method, template, _ = operation(scenario.operation_id)
     path = template.format_map(scenario.path_params or {})
     client = TestClient(scenario.app(), raise_server_exceptions=False)
-    if isinstance(scenario.body, str):
+    if isinstance(scenario.body, str | bytes):
         return client.request(
             method, path, content=scenario.body, headers=scenario.headers, params=scenario.params
         )

@@ -839,4 +839,101 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get pendingChangeForgotten =>
       'Modification oubliée. Votre compte garde sa version.';
+
+  @override
+  String get playlistFormName => 'Nom';
+
+  @override
+  String get playlistFormDescription => 'Description';
+
+  @override
+  String get playlistFormVisibility => 'Visibilité';
+
+  @override
+  String get playlistFormPublicDetail =>
+      'Tout le monde peut la trouver et l\'écouter';
+
+  @override
+  String get playlistFormUnlistedDetail =>
+      'Seules les personnes qui ont son lien peuvent la voir';
+
+  @override
+  String get playlistFormPrivateDetail => 'Visible par vous uniquement';
+
+  @override
+  String get playlistFormImage => 'Image';
+
+  @override
+  String get playlistFormImagePreview => 'Image choisie pour la playlist';
+
+  @override
+  String get playlistFormChooseImage => 'Choisir une image';
+
+  @override
+  String get playlistFormRemoveImage => 'Retirer l\'image choisie';
+
+  @override
+  String get playlistFormCreate => 'Créer la playlist';
+
+  @override
+  String get playlistFormSave => 'Enregistrer';
+
+  @override
+  String get playlistTitleEmpty => 'Donnez un nom à la playlist.';
+
+  @override
+  String get playlistTitleTooLong => '150 caractères au plus.';
+
+  @override
+  String get playlistDescriptionTooLong => '5 000 caractères au plus.';
+
+  @override
+  String get playlistHtmlTag => 'Les balises HTML ne sont pas permises.';
+
+  @override
+  String get playlistImageFormat => 'Choisissez une image PNG ou JPEG.';
+
+  @override
+  String get playlistImageTooLarge => 'Choisissez une image de 2 Mo au plus.';
+
+  @override
+  String get playlistImageNotSquare => 'Choisissez une image carrée.';
+
+  @override
+  String get dialogClose => 'Fermer';
+
+  @override
+  String get libraryCreatePlaylist => 'Créer une playlist';
+
+  @override
+  String get playlistCreateTitle => 'Nouvelle playlist';
+
+  @override
+  String get libraryPlaylistNotSynced => 'Pas encore synchronisée';
+
+  @override
+  String pendingChangeCreatePlaylist(String title) {
+    return 'Créer la playlist « $title »';
+  }
+
+  @override
+  String playlistCreatedAnnouncement(String title) {
+    return 'Playlist « $title » créée. Elle sera synchronisée dès que possible.';
+  }
+
+  @override
+  String get playlistCropTitle => 'Recadrer l\'image';
+
+  @override
+  String get playlistCropArea =>
+      'Image à recadrer. Faites-la glisser pour la déplacer ; pincez ou faites défiler pour zoomer.';
+
+  @override
+  String get playlistCropZoomIn => 'Agrandir';
+
+  @override
+  String get playlistCropZoomOut => 'Réduire';
+
+  @override
+  String get playlistCropConfirm => 'Utiliser cette image';
 }

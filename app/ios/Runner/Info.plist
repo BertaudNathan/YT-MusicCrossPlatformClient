@@ -70,5 +70,7 @@
 	<array>
 		<string>audio</string>
 	</array>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>To choose the image of a playlist. Only the photo you pick is used.</string>
 </dict>
 </plist>

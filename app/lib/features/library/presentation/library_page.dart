@@ -5,11 +5,13 @@ import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_failure.dart';
+import 'package:ytmusic_client/features/library/presentation/create_playlist_button.dart';
 import 'package:ytmusic_client/features/library/presentation/library_liked_list.dart';
 import 'package:ytmusic_client/features/library/presentation/library_playlist_list.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/library_sync_controller.dart';
 import 'package:ytmusic_client/features/library/presentation/library_sync_status.dart';
+import 'package:ytmusic_client/features/library/presentation/playlist_creation_providers.dart';
 
 /// Bibliothèque du compte (US-LIBRARY-01) : playlists et titres aimés,
 /// toujours lus sur l'appareil (US-OFFLINE-01). Ouvrir la page la
@@ -29,6 +31,7 @@ class LibraryPage extends ConsumerWidget {
         appBar: AppBar(
           title: Text(l10n.libraryTitle),
           actions: [
+            const CreatePlaylistButton(),
             AppIconButton(
               icon: Icons.sync,
               label: l10n.librarySyncButton,
@@ -71,19 +74,51 @@ class _LibraryView extends StatelessWidget {
   final Future<void> Function() onSync;
 
   @override
+  Widget build(BuildContext context) => _Tabs(
+    status: LibrarySyncStatus(syncedAt: library.syncedAt, sync: sync),
+    onSync: onSync,
+    children: [
+      _PlaylistsTab(playlists: library.playlists),
+      LibraryLikedList(tracks: library.likedTracks),
+    ],
+  );
+}
+
+/// Playlists du compte, après celles créées sur l'appareil pas encore
+/// envoyées.
+class _PlaylistsTab extends ConsumerWidget {
+  const new({required this.playlists});
+
+  final List<LibraryPlaylist> playlists;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => LibraryPlaylistList(
+    playlists: playlists,
+    pending: ref.watch(pendingPlaylistsProvider).value ?? const [],
+    images: ref.watch(playlistImagesProvider).value ?? const {},
+  );
+}
+
+class _Tabs extends StatelessWidget {
+  const new({
+    required this.status,
+    required this.onSync,
+    required this.children,
+  });
+
+  final Widget status;
+  final Future<void> Function() onSync;
+  final List<Widget> children;
+
+  @override
   Widget build(BuildContext context) => Column(
     children: [
-      LibrarySyncStatus(syncedAt: library.syncedAt, sync: sync),
+      status,
       Expanded(
         // Tirer la liste vers le bas synchronise aussi, au doigt.
         child: RefreshIndicator(
           onRefresh: onSync,
-          child: TabBarView(
-            children: [
-              LibraryPlaylistList(playlists: library.playlists),
-              LibraryLikedList(tracks: library.likedTracks),
-            ],
-          ),
+          child: TabBarView(children: children),
         ),
       ),
     ],

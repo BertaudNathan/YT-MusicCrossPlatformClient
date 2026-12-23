@@ -47,4 +47,16 @@ void main() {
       "Change that can't be read",
     );
   });
+
+  test('should describe a playlist creation with its name', () {
+    const payload =
+        '{"title":"Road trip","description":"","visibility":"private"}';
+
+    final label = pendingChangeLabelOf(fr, _change('playlist.create', payload));
+
+    expect(
+      (label.icon, label.text),
+      (Icons.playlist_add, 'Créer la playlist « Road trip »'),
+    );
+  });
 }

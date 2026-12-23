@@ -348,6 +348,18 @@ Critères d'acceptation :
   affiche « Cette playlist n'existe plus. » et disparaît de la bibliothèque à la synchronisation
   suivante. Page réservée aux comptes connectés. Recette :
   [REC-LIBRARY-007 et 008](recette/library.md).
+- **US-PLAYLIST-01** : « Créer une playlist » dans la barre de la bibliothèque, « + » quand
+  la place manque, ouvre une boîte de dialogue qu'un clic ou un toucher en dehors, « Fermer »
+  ou Échap ferment sans rien créer. Le formulaire, partagé avec US-PLAYLIST-04, demande le nom
+  (1 à 150 caractères), une description (5 000 au plus), sans balise HTML, la visibilité
+  dans une liste (privée par défaut ; ce qu'elle permet est écrit dessous) et une image
+  facultative : le crayon posé sur l'aperçu en choisit une, que l'app propose de recadrer en
+  carré (déplacer, zoomer), la poubelle la retire. L'image envoyée est un JPEG sans
+  métadonnées. Le bouton « Créer la playlist » reste en vue pendant que les champs défilent. La playlist est gardée sur l'appareil, même hors-ligne : en tête de la
+  bibliothèque, « Pas encore synchronisée », puis envoyée une seule fois au compte, même
+  rejouée (ADR 0022). Une image refusée par YouTube n'empêche pas la création ; l'image
+  choisie reste montrée sur l'appareil, dans la bibliothèque et sur la page de la playlist. Recette :
+  [REC-LIBRARY-011 et 012](recette/library.md).
 - **US-PLAYLIST-05** : synchronisation par opérations (ajout, retrait, déplacement) ; en cas
   de conflit l'utilisateur est prévenu, jamais de perte silencieuse (`REC-OFFLINE-002`).
 

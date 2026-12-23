@@ -71,11 +71,12 @@ def post(
 def unexpected(resource: str, status: int, payload: object) -> OAuthUnavailableError:
     """Échec technique nommé par la raison que donne Google, si elle est lisible."""
     return OAuthUnavailableError(
-        f"YouTube {resource} request failed (HTTP {status}, {_reason(payload)})"
+        f"YouTube {resource} request failed (HTTP {status}, {reason(payload)})"
     )
 
 
-def _reason(payload: object) -> str | None:
+def reason(payload: object) -> str | None:
+    """Raison du premier échec que donne Google (`quotaExceeded`), si elle est lisible."""
     try:
         errors = _ErrorBody.model_validate(payload).error.errors
     except ValidationError:

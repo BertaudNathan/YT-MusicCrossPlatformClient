@@ -1123,5 +1123,137 @@
   "pendingChangeForgotten": "Change forgotten. Your account keeps its version.",
   "@pendingChangeForgotten": {
     "description": "Message after a refused change is forgotten."
+  },
+  "playlistFormName": "Name",
+  "@playlistFormName": {
+    "description": "Label of the playlist name field, in the create and edit form."
+  },
+  "playlistFormDescription": "Description",
+  "@playlistFormDescription": {
+    "description": "Label of the playlist description field."
+  },
+  "playlistFormVisibility": "Visibility",
+  "@playlistFormVisibility": {
+    "description": "Heading of the playlist visibility choices."
+  },
+  "playlistFormPublicDetail": "Anyone can find and play it",
+  "@playlistFormPublicDetail": {
+    "description": "Explains the Public visibility of a playlist."
+  },
+  "playlistFormUnlistedDetail": "Only people with its link can see it",
+  "@playlistFormUnlistedDetail": {
+    "description": "Explains the Unlisted visibility of a playlist."
+  },
+  "playlistFormPrivateDetail": "Only you can see it",
+  "@playlistFormPrivateDetail": {
+    "description": "Explains the Private visibility of a playlist."
+  },
+  "playlistFormImage": "Image",
+  "@playlistFormImage": {
+    "description": "Heading of the playlist image field."
+  },
+  "playlistFormImagePreview": "Chosen image of the playlist",
+  "@playlistFormImagePreview": {
+    "description": "Screen reader label of the preview of a newly chosen playlist image."
+  },
+  "playlistFormChooseImage": "Choose an image",
+  "@playlistFormChooseImage": {
+    "description": "Button that opens the picker to choose a playlist image."
+  },
+  "playlistFormRemoveImage": "Remove the chosen image",
+  "@playlistFormRemoveImage": {
+    "description": "Button that drops the newly chosen image, keeping the playlist's current one."
+  },
+  "playlistFormCreate": "Create the playlist",
+  "@playlistFormCreate": {
+    "description": "Submit button of the form when creating a playlist."
+  },
+  "playlistFormSave": "Save",
+  "@playlistFormSave": {
+    "description": "Submit button of the form when editing a playlist."
+  },
+  "playlistTitleEmpty": "Give the playlist a name.",
+  "@playlistTitleEmpty": {
+    "description": "Error when the playlist name is empty."
+  },
+  "playlistTitleTooLong": "150 characters at most.",
+  "@playlistTitleTooLong": {
+    "description": "Error when the playlist name is longer than YouTube allows."
+  },
+  "playlistDescriptionTooLong": "5,000 characters at most.",
+  "@playlistDescriptionTooLong": {
+    "description": "Error when the playlist description is longer than YouTube allows."
+  },
+  "playlistHtmlTag": "HTML tags are not allowed.",
+  "@playlistHtmlTag": {
+    "description": "Error when the playlist name or description contains an HTML tag, which YouTube refuses."
+  },
+  "playlistImageFormat": "Choose a PNG or JPEG image.",
+  "@playlistImageFormat": {
+    "description": "Error when the chosen playlist image is neither PNG nor JPEG."
+  },
+  "playlistImageTooLarge": "Choose an image of 2 MB at most.",
+  "@playlistImageTooLarge": {
+    "description": "Error when the chosen playlist image file is too large."
+  },
+  "playlistImageNotSquare": "Choose a square image.",
+  "@playlistImageNotSquare": {
+    "description": "Error when the chosen playlist image is not square."
+  },
+  "dialogClose": "Close",
+  "@dialogClose": {
+    "description": "Button that closes a dialog without doing anything."
+  },
+  "libraryCreatePlaylist": "Create a playlist",
+  "@libraryCreatePlaylist": {
+    "description": "Button of the library that opens the dialog to create a playlist."
+  },
+  "playlistCreateTitle": "New playlist",
+  "@playlistCreateTitle": {
+    "description": "Title of the dialog that creates a playlist."
+  },
+  "libraryPlaylistNotSynced": "Not synced yet",
+  "@libraryPlaylistNotSynced": {
+    "description": "Detail of a playlist created on this device and not yet sent to the account."
+  },
+  "pendingChangeCreatePlaylist": "Create the playlist “{title}”",
+  "@pendingChangeCreatePlaylist": {
+    "description": "A waiting change: creating the playlist {title}.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "playlistCreatedAnnouncement": "Playlist “{title}” created. It will be synced as soon as possible.",
+  "@playlistCreatedAnnouncement": {
+    "description": "Said by screen readers once a playlist is created on this device.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "playlistCropTitle": "Crop the image",
+  "@playlistCropTitle": {
+    "description": "Title of the dialog where the image of a playlist is cut to a square."
+  },
+  "playlistCropArea": "Image to crop. Drag it to move it; pinch or scroll to zoom.",
+  "@playlistCropArea": {
+    "description": "Screen reader label of the square area showing the part of the image that is kept."
+  },
+  "playlistCropZoomIn": "Zoom in",
+  "@playlistCropZoomIn": {
+    "description": "Button that zooms into the image being cropped."
+  },
+  "playlistCropZoomOut": "Zoom out",
+  "@playlistCropZoomOut": {
+    "description": "Button that zooms out of the image being cropped."
+  },
+  "playlistCropConfirm": "Use this image",
+  "@playlistCropConfirm": {
+    "description": "Button that keeps the square shown as the image of the playlist."
   }
 }

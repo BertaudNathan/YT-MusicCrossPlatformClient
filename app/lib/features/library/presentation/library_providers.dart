@@ -1,23 +1,30 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/library/application/open_playlist.dart';
 import 'package:ytmusic_client/features/library/application/sync_library.dart';
 import 'package:ytmusic_client/features/library/application/watch_library.dart';
 import 'package:ytmusic_client/features/library/domain/kept_library.dart';
+import 'package:ytmusic_client/features/library/domain/kept_playlist_images.dart';
 import 'package:ytmusic_client/features/library/domain/kept_playlists.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/domain/library_repository.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_image.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_repository.dart';
 import 'package:ytmusic_client/features/library/infrastructure/drift_kept_library.dart';
+import 'package:ytmusic_client/features/library/infrastructure/drift_kept_playlist_images.dart';
 import 'package:ytmusic_client/features/library/infrastructure/drift_kept_playlists.dart';
 import 'package:ytmusic_client/features/library/infrastructure/http_library_repository.dart';
 import 'package:ytmusic_client/features/library/infrastructure/http_playlist_repository.dart';
 import 'package:ytmusic_client/features/library/infrastructure/memory_kept_library.dart';
+import 'package:ytmusic_client/features/library/infrastructure/memory_kept_playlist_images.dart';
 import 'package:ytmusic_client/features/library/infrastructure/memory_kept_playlists.dart';
+import 'package:ytmusic_client/features/library/infrastructure/playlist_image_picker.dart';
+import 'package:ytmusic_client/features/library/infrastructure/square_image_cropper.dart';
 import 'package:ytmusic_client/features/library/presentation/rating_providers.dart';
 
 /// Bibliothèque gardée : dans la base chiffrée de l'espace du compte, ou en
@@ -26,6 +33,18 @@ final keptLibraryProvider = Provider<KeptLibrary>((ref) {
   final (:db, account: _) = ref.watch(readySpaceProvider);
   return db == null ? MemoryKeptLibrary() : DriftKeptLibrary(db);
 });
+
+/// Images des playlists choisies sur l'appareil, dans l'espace du compte.
+final keptPlaylistImagesProvider = Provider<KeptPlaylistImages>((ref) {
+  final (:db, account: _) = ref.watch(readySpaceProvider);
+  return db == null ? MemoryKeptPlaylistImages() : DriftKeptPlaylistImages(db);
+});
+
+/// Images gardées sur l'appareil, par playlist.
+final StreamProvider<Map<LibraryId, PlaylistImage>> playlistImagesProvider =
+    StreamProvider.autoDispose<Map<LibraryId, PlaylistImage>>(
+      (ref) => ref.watch(keptPlaylistImagesProvider).watch(),
+    );
 
 /// Bibliothèque du compte, synchronisée avec le client HTTP authentifié ;
 /// les titres aimés pas encore envoyés y restent.
@@ -77,3 +96,13 @@ final StreamProviderFamily<PlaylistDetails?, LibraryId> playlistProvider =
     StreamProvider.autoDispose.family<PlaylistDetails?, LibraryId>(
       (ref, id) => WatchPlaylist(ref.watch(playlistRepositoryProvider))(id),
     );
+
+/// Choix de l'image d'une playlist, remplacé dans les tests.
+final playlistImagePickerProvider = Provider<PlaylistImagePicker>(
+  (ref) => PlaylistImagePicker(ImagePicker()),
+);
+
+/// Recadrage en carré de l'image d'une playlist (ADR 0022).
+final squareImageCropperProvider = Provider<SquareImageCropper>(
+  (ref) => const SquareImageCropper(),
+);
