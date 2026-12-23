@@ -836,4 +836,65 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pendingChangeForgotten =>
       'Change forgotten. Your account keeps its version.';
+
+  @override
+  String get playlistFormName => 'Name';
+
+  @override
+  String get playlistFormDescription => 'Description';
+
+  @override
+  String get playlistFormVisibility => 'Visibility';
+
+  @override
+  String get playlistFormPublicDetail => 'Anyone can find and play it';
+
+  @override
+  String get playlistFormUnlistedDetail =>
+      'Only people with its link can see it';
+
+  @override
+  String get playlistFormPrivateDetail => 'Only you can see it';
+
+  @override
+  String get playlistFormImage => 'Image';
+
+  @override
+  String get playlistFormImageHint => 'Square, PNG or JPEG, 2 MB at most';
+
+  @override
+  String get playlistFormImagePreview => 'Chosen image of the playlist';
+
+  @override
+  String get playlistFormChooseImage => 'Choose an image';
+
+  @override
+  String get playlistFormRemoveImage => 'Remove the chosen image';
+
+  @override
+  String get playlistFormCreate => 'Create the playlist';
+
+  @override
+  String get playlistFormSave => 'Save';
+
+  @override
+  String get playlistTitleEmpty => 'Give the playlist a name.';
+
+  @override
+  String get playlistTitleTooLong => '150 characters at most.';
+
+  @override
+  String get playlistDescriptionTooLong => '5,000 characters at most.';
+
+  @override
+  String get playlistHtmlTag => 'HTML tags are not allowed.';
+
+  @override
+  String get playlistImageFormat => 'Choose a PNG or JPEG image.';
+
+  @override
+  String get playlistImageTooLarge => 'Choose an image of 2 MB at most.';
+
+  @override
+  String get playlistImageNotSquare => 'Choose a square image.';
 }

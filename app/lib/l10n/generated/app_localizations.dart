@@ -1456,6 +1456,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change forgotten. Your account keeps its version.'**
   String get pendingChangeForgotten;
+
+  /// Label of the playlist name field, in the create and edit form.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get playlistFormName;
+
+  /// Label of the playlist description field.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get playlistFormDescription;
+
+  /// Heading of the playlist visibility choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility'**
+  String get playlistFormVisibility;
+
+  /// Explains the Public visibility of a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone can find and play it'**
+  String get playlistFormPublicDetail;
+
+  /// Explains the Unlisted visibility of a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people with its link can see it'**
+  String get playlistFormUnlistedDetail;
+
+  /// Explains the Private visibility of a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see it'**
+  String get playlistFormPrivateDetail;
+
+  /// Heading of the playlist image field.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get playlistFormImage;
+
+  /// What image YouTube accepts for a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Square, PNG or JPEG, 2 MB at most'**
+  String get playlistFormImageHint;
+
+  /// Screen reader label of the preview of a newly chosen playlist image.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen image of the playlist'**
+  String get playlistFormImagePreview;
+
+  /// Button that opens the picker to choose a playlist image.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an image'**
+  String get playlistFormChooseImage;
+
+  /// Button that drops the newly chosen image, keeping the playlist's current one.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the chosen image'**
+  String get playlistFormRemoveImage;
+
+  /// Submit button of the form when creating a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Create the playlist'**
+  String get playlistFormCreate;
+
+  /// Submit button of the form when editing a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get playlistFormSave;
+
+  /// Error when the playlist name is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the playlist a name.'**
+  String get playlistTitleEmpty;
+
+  /// Error when the playlist name is longer than YouTube allows.
+  ///
+  /// In en, this message translates to:
+  /// **'150 characters at most.'**
+  String get playlistTitleTooLong;
+
+  /// Error when the playlist description is longer than YouTube allows.
+  ///
+  /// In en, this message translates to:
+  /// **'5,000 characters at most.'**
+  String get playlistDescriptionTooLong;
+
+  /// Error when the playlist name or description contains an HTML tag, which YouTube refuses.
+  ///
+  /// In en, this message translates to:
+  /// **'HTML tags are not allowed.'**
+  String get playlistHtmlTag;
+
+  /// Error when the chosen playlist image is neither PNG nor JPEG.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PNG or JPEG image.'**
+  String get playlistImageFormat;
+
+  /// Error when the chosen playlist image file is too large.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an image of 2 MB at most.'**
+  String get playlistImageTooLarge;
+
+  /// Error when the chosen playlist image is not square.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a square image.'**
+  String get playlistImageNotSquare;
 }
 
 class _AppLocalizationsDelegate

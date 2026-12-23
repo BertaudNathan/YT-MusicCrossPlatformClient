@@ -1123,5 +1123,85 @@
   "pendingChangeForgotten": "Change forgotten. Your account keeps its version.",
   "@pendingChangeForgotten": {
     "description": "Message after a refused change is forgotten."
+  },
+  "playlistFormName": "Name",
+  "@playlistFormName": {
+    "description": "Label of the playlist name field, in the create and edit form."
+  },
+  "playlistFormDescription": "Description",
+  "@playlistFormDescription": {
+    "description": "Label of the playlist description field."
+  },
+  "playlistFormVisibility": "Visibility",
+  "@playlistFormVisibility": {
+    "description": "Heading of the playlist visibility choices."
+  },
+  "playlistFormPublicDetail": "Anyone can find and play it",
+  "@playlistFormPublicDetail": {
+    "description": "Explains the Public visibility of a playlist."
+  },
+  "playlistFormUnlistedDetail": "Only people with its link can see it",
+  "@playlistFormUnlistedDetail": {
+    "description": "Explains the Unlisted visibility of a playlist."
+  },
+  "playlistFormPrivateDetail": "Only you can see it",
+  "@playlistFormPrivateDetail": {
+    "description": "Explains the Private visibility of a playlist."
+  },
+  "playlistFormImage": "Image",
+  "@playlistFormImage": {
+    "description": "Heading of the playlist image field."
+  },
+  "playlistFormImageHint": "Square, PNG or JPEG, 2 MB at most",
+  "@playlistFormImageHint": {
+    "description": "What image YouTube accepts for a playlist."
+  },
+  "playlistFormImagePreview": "Chosen image of the playlist",
+  "@playlistFormImagePreview": {
+    "description": "Screen reader label of the preview of a newly chosen playlist image."
+  },
+  "playlistFormChooseImage": "Choose an image",
+  "@playlistFormChooseImage": {
+    "description": "Button that opens the picker to choose a playlist image."
+  },
+  "playlistFormRemoveImage": "Remove the chosen image",
+  "@playlistFormRemoveImage": {
+    "description": "Button that drops the newly chosen image, keeping the playlist's current one."
+  },
+  "playlistFormCreate": "Create the playlist",
+  "@playlistFormCreate": {
+    "description": "Submit button of the form when creating a playlist."
+  },
+  "playlistFormSave": "Save",
+  "@playlistFormSave": {
+    "description": "Submit button of the form when editing a playlist."
+  },
+  "playlistTitleEmpty": "Give the playlist a name.",
+  "@playlistTitleEmpty": {
+    "description": "Error when the playlist name is empty."
+  },
+  "playlistTitleTooLong": "150 characters at most.",
+  "@playlistTitleTooLong": {
+    "description": "Error when the playlist name is longer than YouTube allows."
+  },
+  "playlistDescriptionTooLong": "5,000 characters at most.",
+  "@playlistDescriptionTooLong": {
+    "description": "Error when the playlist description is longer than YouTube allows."
+  },
+  "playlistHtmlTag": "HTML tags are not allowed.",
+  "@playlistHtmlTag": {
+    "description": "Error when the playlist name or description contains an HTML tag, which YouTube refuses."
+  },
+  "playlistImageFormat": "Choose a PNG or JPEG image.",
+  "@playlistImageFormat": {
+    "description": "Error when the chosen playlist image is neither PNG nor JPEG."
+  },
+  "playlistImageTooLarge": "Choose an image of 2 MB at most.",
+  "@playlistImageTooLarge": {
+    "description": "Error when the chosen playlist image file is too large."
+  },
+  "playlistImageNotSquare": "Choose a square image.",
+  "@playlistImageNotSquare": {
+    "description": "Error when the chosen playlist image is not square."
   }
 }
