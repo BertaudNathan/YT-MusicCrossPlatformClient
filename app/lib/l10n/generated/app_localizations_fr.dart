@@ -858,7 +858,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Seules les personnes qui ont son lien peuvent la voir';
 
   @override
-  String get playlistFormPrivateDetail => 'Vous seul pouvez la voir';
+  String get playlistFormPrivateDetail => 'Visible par vous uniquement';
 
   @override
   String get playlistFormImage => 'Image';
