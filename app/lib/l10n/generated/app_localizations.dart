@@ -1576,6 +1576,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a square image.'**
   String get playlistImageNotSquare;
+
+  /// Button that closes a dialog without doing anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get dialogClose;
+
+  /// Button of the library that opens the dialog to create a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a playlist'**
+  String get libraryCreatePlaylist;
+
+  /// Title of the dialog that creates a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'New playlist'**
+  String get playlistCreateTitle;
+
+  /// Detail of a playlist created on this device and not yet sent to the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get libraryPlaylistNotSynced;
+
+  /// A waiting change: creating the playlist {title}.
+  ///
+  /// In en, this message translates to:
+  /// **'Create the playlist “{title}”'**
+  String pendingChangeCreatePlaylist(String title);
+
+  /// Said by screen readers once a playlist is created on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist “{title}” created. It will be synced as soon as possible.'**
+  String playlistCreatedAnnouncement(String title);
 }
 
 class _AppLocalizationsDelegate

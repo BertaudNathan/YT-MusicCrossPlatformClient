@@ -5,7 +5,9 @@ import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_failure.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/domain/library_repository.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_creation.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_draft.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_repository.dart';
 import 'package:ytmusic_client/features/library/domain/track_rating.dart';
 
@@ -101,4 +103,19 @@ final class FakeTrackRatings implements TrackRatings {
     yield List.of(rated);
     yield* _changes.stream;
   }
+}
+
+/// Créations factices : retient les playlists créées ; [pending] est la
+/// liste des créations en attente montrée.
+final class FakePlaylistCreations implements PlaylistCreations {
+  new([this.pending = const []]);
+
+  final List<PendingPlaylist> pending;
+  final created = <PlaylistDraft>[];
+
+  @override
+  Future<void> create(PlaylistDraft draft) async => created.add(draft);
+
+  @override
+  Stream<List<PendingPlaylist>> watchPending() => Stream.value(pending);
 }

@@ -246,5 +246,11 @@
   "playlistHtmlTag": "Les balises HTML ne sont pas permises.",
   "playlistImageFormat": "Choisissez une image PNG ou JPEG.",
   "playlistImageTooLarge": "Choisissez une image de 2 Mo au plus.",
-  "playlistImageNotSquare": "Choisissez une image carrée."
+  "playlistImageNotSquare": "Choisissez une image carrée.",
+  "dialogClose": "Fermer",
+  "libraryCreatePlaylist": "Créer une playlist",
+  "playlistCreateTitle": "Nouvelle playlist",
+  "libraryPlaylistNotSynced": "Pas encore synchronisée",
+  "pendingChangeCreatePlaylist": "Créer la playlist « {title} »",
+  "playlistCreatedAnnouncement": "Playlist « {title} » créée. Elle sera synchronisée dès que possible."
 }

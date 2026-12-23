@@ -49,4 +49,7 @@ abstract final class AppSizes {
 
   /// Largeur maximale d'un texte long (environ 80 caractères par ligne).
   static const double maxReadingWidth = 720;
+
+  /// Largeur maximale d'une boîte de dialogue (Material 3).
+  static const double dialogMaxWidth = 560;
 }

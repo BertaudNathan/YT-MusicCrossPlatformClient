@@ -4,19 +4,22 @@ import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_creation.dart';
 import 'package:ytmusic_client/features/search/presentation/catalog_page_frame.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
-/// Playlists du compte, dans l'ordre de YouTube ; une playlist touchée
-/// ouvre sa page (US-PLAYLIST-06).
+/// Playlists du compte, dans l'ordre de YouTube, après celles créées sur
+/// l'appareil et pas encore envoyées ; une playlist du compte touchée ouvre
+/// sa page (US-PLAYLIST-06).
 class LibraryPlaylistList extends StatelessWidget {
-  const new({required this.playlists, super.key});
+  const new({required this.playlists, this.pending = const [], super.key});
 
   final List<LibraryPlaylist> playlists;
+  final List<PendingPlaylist> pending;
 
   @override
   Widget build(BuildContext context) {
-    if (playlists.isEmpty) {
+    if (playlists.isEmpty && pending.isEmpty) {
       return StateMessage(
         icon: Icons.queue_music,
         message: context.l10n.libraryNoPlaylists,
@@ -24,10 +27,45 @@ class LibraryPlaylistList extends StatelessWidget {
     }
     return readableWidth(
       ListView.builder(
-        itemCount: playlists.length,
-        itemBuilder: (context, index) => LibraryPlaylistTile(
-          playlist: playlists[index],
-          onOpen: () => openPlaylistPage(context, playlists[index].id.value),
+        itemCount: pending.length + playlists.length,
+        itemBuilder: (context, index) => index < pending.length
+            ? PendingPlaylistTile(playlist: pending[index])
+            : _tile(context, playlists[index - pending.length]),
+      ),
+    );
+  }
+}
+
+Widget _tile(BuildContext context, LibraryPlaylist playlist) =>
+    LibraryPlaylistTile(
+      playlist: playlist,
+      onOpen: () => openPlaylistPage(context, playlist.id.value),
+    );
+
+/// Une playlist créée sur l'appareil, pas encore envoyée : elle n'a pas
+/// encore de page à ouvrir.
+class PendingPlaylistTile extends StatelessWidget {
+  const new({required this.playlist, super.key});
+
+  final PendingPlaylist playlist;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final draft = playlist.draft;
+    return MergeSemantics(
+      child: ListTile(
+        leading: const ArtworkImage(uri: null, placeholder: Icons.queue_music),
+        title: Text(
+          draft.title.value,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Text(
+          [
+            l10n.libraryPlaylistNotSynced,
+            visibilityLabel(draft.visibility, l10n),
+          ].join(l10n.searchDetailsSeparator),
         ),
       ),
     );

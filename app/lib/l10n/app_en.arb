@@ -1203,5 +1203,41 @@
   "playlistImageNotSquare": "Choose a square image.",
   "@playlistImageNotSquare": {
     "description": "Error when the chosen playlist image is not square."
+  },
+  "dialogClose": "Close",
+  "@dialogClose": {
+    "description": "Button that closes a dialog without doing anything."
+  },
+  "libraryCreatePlaylist": "Create a playlist",
+  "@libraryCreatePlaylist": {
+    "description": "Button of the library that opens the dialog to create a playlist."
+  },
+  "playlistCreateTitle": "New playlist",
+  "@playlistCreateTitle": {
+    "description": "Title of the dialog that creates a playlist."
+  },
+  "libraryPlaylistNotSynced": "Not synced yet",
+  "@libraryPlaylistNotSynced": {
+    "description": "Detail of a playlist created on this device and not yet sent to the account."
+  },
+  "pendingChangeCreatePlaylist": "Create the playlist “{title}”",
+  "@pendingChangeCreatePlaylist": {
+    "description": "A waiting change: creating the playlist {title}.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "playlistCreatedAnnouncement": "Playlist “{title}” created. It will be synced as soon as possible.",
+  "@playlistCreatedAnnouncement": {
+    "description": "Said by screen readers once a playlist is created on this device.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
   }
 }

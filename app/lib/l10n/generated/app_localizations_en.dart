@@ -897,4 +897,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playlistImageNotSquare => 'Choose a square image.';
+
+  @override
+  String get dialogClose => 'Close';
+
+  @override
+  String get libraryCreatePlaylist => 'Create a playlist';
+
+  @override
+  String get playlistCreateTitle => 'New playlist';
+
+  @override
+  String get libraryPlaylistNotSynced => 'Not synced yet';
+
+  @override
+  String pendingChangeCreatePlaylist(String title) {
+    return 'Create the playlist “$title”';
+  }
+
+  @override
+  String playlistCreatedAnnouncement(String title) {
+    return 'Playlist “$title” created. It will be synced as soon as possible.';
+  }
 }

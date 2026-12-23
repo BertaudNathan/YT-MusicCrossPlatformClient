@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/domain/pending_change.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_creation.dart';
 import 'package:ytmusic_client/features/library/domain/track_rating.dart';
+import 'package:ytmusic_client/features/library/infrastructure/outbox_playlist_creations.dart';
 import 'package:ytmusic_client/features/library/infrastructure/outbox_track_ratings.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
@@ -13,6 +15,15 @@ PendingChangeLabel pendingChangeLabelOf(
   AppLocalizations l10n,
   PendingChange change,
 ) {
+  if (change.operation == playlistCreationOperation) {
+    final pending = pendingPlaylistOf(change);
+    return pending == null
+        ? _unknown(l10n)
+        : (
+            icon: Icons.playlist_add,
+            text: l10n.pendingChangeCreatePlaylist(pending.draft.title.value),
+          );
+  }
   final rating = change.operation == trackRatingOperation
       ? trackRatingOf(change)
       : null;
@@ -25,6 +36,9 @@ PendingChangeLabel pendingChangeLabelOf(
       icon: Icons.heart_broken_outlined,
       text: l10n.pendingChangeUnlike(track.title),
     ),
-    null => (icon: Icons.help_outline, text: l10n.pendingChangeUnknown),
+    null => _unknown(l10n),
   };
 }
+
+PendingChangeLabel _unknown(AppLocalizations l10n) =>
+    (icon: Icons.help_outline, text: l10n.pendingChangeUnknown);
