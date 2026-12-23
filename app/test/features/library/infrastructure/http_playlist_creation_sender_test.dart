@@ -9,6 +9,7 @@ import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_draft.dart';
 import 'package:ytmusic_client/features/library/infrastructure/http_playlist_creation_sender.dart';
 import 'package:ytmusic_client/features/library/infrastructure/memory_kept_library.dart';
+import 'package:ytmusic_client/features/library/infrastructure/memory_kept_playlist_images.dart';
 import 'package:ytmusic_client/features/library/infrastructure/outbox_playlist_creations.dart';
 
 import '../../auth/application/auth_fakes.dart';
@@ -61,7 +62,12 @@ Future<PendingChange> _change(PlaylistDraft draft) async {
   return (await outbox.pending()).single;
 }
 
-typedef _Sent = ({SendOutcome outcome, _Server server, MemoryKeptLibrary kept});
+typedef _Sent = ({
+  SendOutcome outcome,
+  _Server server,
+  MemoryKeptLibrary kept,
+  MemoryKeptPlaylistImages images,
+});
 
 Future<_Sent> _send(
   List<(int, String)> answers, {
@@ -69,17 +75,24 @@ Future<_Sent> _send(
 }) async {
   final server = _Server(answers);
   final kept = MemoryKeptLibrary();
+  final images = MemoryKeptPlaylistImages();
   await kept.keep(Library(syncedAt: testNow));
   final dio = Dio(BaseOptions(baseUrl: 'https://api.test'))
     ..httpClientAdapter = server;
   final change = await _change(sampleDraft(withImage: withImage));
-  final outcome = await HttpPlaylistCreationSender(dio, kept).send(change);
-  return (outcome: outcome, server: server, kept: kept);
+  final outcome = await HttpPlaylistCreationSender(
+    dio,
+    kept,
+    images,
+  ).send(change);
+  return (outcome: outcome, server: server, kept: kept, images: images);
 }
 
 void main() {
   test('should create the playlist once, whatever the replays', () async {
-    final (:outcome, :server, :kept) = await _send([(201, _created)]);
+    final (:outcome, :server, :kept, images: _) = await _send([
+      (201, _created),
+    ]);
 
     expect(outcome, SendOutcome.sent);
     final [request] = server.requests;
@@ -98,7 +111,7 @@ void main() {
   });
 
   test('should send the image of the new playlist', () async {
-    final (:outcome, :server, kept: _) = await _send([
+    final (:outcome, :server, kept: _, :images) = await _send([
       (201, _created),
       (204, ''),
     ], withImage: true);
@@ -111,25 +124,29 @@ void main() {
     );
     expect(image.contentType, 'image/png');
     expect(server.bodies.last, samplePng);
+    final kept = await images.watch().first;
+    expect([for (final id in kept.keys) id.value], ['PLGfGJFH5ltY8xQ3']);
   });
 
   test('should keep the playlist when its image is refused', () async {
-    final (:outcome, server: _, :kept) = await _send([
+    final (:outcome, server: _, :kept, :images) = await _send([
       (201, _created),
       (409, '{"code":"image_refused"}'),
     ], withImage: true);
 
     expect(outcome, SendOutcome.sent);
     expect((await kept.watch().first)!.playlists, hasLength(1));
+    expect((await images.watch().first).values.single.bytes, samplePng);
   });
 
   test('should try the image again later, the key avoiding a twin', () async {
-    final (:outcome, server: _, kept: _) = await _send([
+    final (:outcome, server: _, kept: _, :images) = await _send([
       (201, _created),
       (502, '{}'),
     ], withImage: true);
 
     expect(outcome, SendOutcome.retryLater);
+    expect(await images.watch().first, hasLength(1));
   });
 
   for (final (status, expected) in [
@@ -141,10 +158,13 @@ void main() {
   ]) {
     test('should answer $expected to a creation answered $status', () async {
       final body = status == 201 ? '{"playlistId":"x"}' : '{}';
-      final (:outcome, server: _, :kept) = await _send([(status, body)]);
+      final (:outcome, server: _, :kept, :images) = await _send([
+        (status, body),
+      ], withImage: true);
 
       expect(outcome, expected);
       expect((await kept.watch().first)!.playlists, isEmpty);
+      expect(await images.watch().first, isEmpty);
     });
   }
 
@@ -161,6 +181,7 @@ void main() {
     final outcome = await HttpPlaylistCreationSender(
       dioOn(server),
       MemoryKeptLibrary(),
+      MemoryKeptPlaylistImages(),
     ).send(change);
 
     expect(outcome, SendOutcome.rejected);

@@ -3547,6 +3547,227 @@ class PendingChangeEntriesCompanion extends UpdateCompanion<PendingChangeRow> {
   }
 }
 
+class $PlaylistImageEntriesTable extends PlaylistImageEntries
+    with TableInfo<$PlaylistImageEntriesTable, PlaylistImageRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlaylistImageEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _playlistIdMeta = const VerificationMeta(
+    'playlistId',
+  );
+  @override
+  late final GeneratedColumn<String> playlistId = GeneratedColumn<String>(
+    'playlist_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _imageMeta = const VerificationMeta('image');
+  @override
+  late final GeneratedColumn<Uint8List> image = GeneratedColumn<Uint8List>(
+    'image',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [playlistId, image];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'playlist_images';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlaylistImageRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('playlist_id')) {
+      context.handle(
+        _playlistIdMeta,
+        playlistId.isAcceptableOrUnknown(data['playlist_id']!, _playlistIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_playlistIdMeta);
+    }
+    if (data.containsKey('image')) {
+      context.handle(
+        _imageMeta,
+        image.isAcceptableOrUnknown(data['image']!, _imageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_imageMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {playlistId};
+  @override
+  PlaylistImageRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlaylistImageRow(
+      playlistId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}playlist_id'],
+      )!,
+      image: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}image'],
+      )!,
+    );
+  }
+
+  @override
+  $PlaylistImageEntriesTable createAlias(String alias) {
+    return $PlaylistImageEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class PlaylistImageRow extends DataClass
+    implements Insertable<PlaylistImageRow> {
+  final String playlistId;
+
+  /// PNG ou JPEG, sans métadonnées.
+  final Uint8List image;
+  const PlaylistImageRow({required this.playlistId, required this.image});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['playlist_id'] = Variable<String>(playlistId);
+    map['image'] = Variable<Uint8List>(image);
+    return map;
+  }
+
+  PlaylistImageEntriesCompanion toCompanion(bool nullToAbsent) {
+    return PlaylistImageEntriesCompanion(
+      playlistId: Value(playlistId),
+      image: Value(image),
+    );
+  }
+
+  factory PlaylistImageRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlaylistImageRow(
+      playlistId: serializer.fromJson<String>(json['playlistId']),
+      image: serializer.fromJson<Uint8List>(json['image']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'playlistId': serializer.toJson<String>(playlistId),
+      'image': serializer.toJson<Uint8List>(image),
+    };
+  }
+
+  PlaylistImageRow copyWith({String? playlistId, Uint8List? image}) =>
+      PlaylistImageRow(
+        playlistId: playlistId ?? this.playlistId,
+        image: image ?? this.image,
+      );
+  PlaylistImageRow copyWithCompanion(PlaylistImageEntriesCompanion data) {
+    return PlaylistImageRow(
+      playlistId: data.playlistId.present
+          ? data.playlistId.value
+          : this.playlistId,
+      image: data.image.present ? data.image.value : this.image,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlaylistImageRow(')
+          ..write('playlistId: $playlistId, ')
+          ..write('image: $image')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(playlistId, $driftBlobEquality.hash(image));
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlaylistImageRow &&
+          other.playlistId == this.playlistId &&
+          $driftBlobEquality.equals(other.image, this.image));
+}
+
+class PlaylistImageEntriesCompanion extends UpdateCompanion<PlaylistImageRow> {
+  final Value<String> playlistId;
+  final Value<Uint8List> image;
+  final Value<int> rowid;
+  const PlaylistImageEntriesCompanion({
+    this.playlistId = const Value.absent(),
+    this.image = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PlaylistImageEntriesCompanion.insert({
+    required String playlistId,
+    required Uint8List image,
+    this.rowid = const Value.absent(),
+  }) : playlistId = Value(playlistId),
+       image = Value(image);
+  static Insertable<PlaylistImageRow> custom({
+    Expression<String>? playlistId,
+    Expression<Uint8List>? image,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (playlistId != null) 'playlist_id': playlistId,
+      if (image != null) 'image': image,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PlaylistImageEntriesCompanion copyWith({
+    Value<String>? playlistId,
+    Value<Uint8List>? image,
+    Value<int>? rowid,
+  }) {
+    return PlaylistImageEntriesCompanion(
+      playlistId: playlistId ?? this.playlistId,
+      image: image ?? this.image,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (playlistId.present) {
+      map['playlist_id'] = Variable<String>(playlistId.value);
+    }
+    if (image.present) {
+      map['image'] = Variable<Uint8List>(image.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlaylistImageEntriesCompanion(')
+          ..write('playlistId: $playlistId, ')
+          ..write('image: $image, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SpaceDatabase extends GeneratedDatabase {
   _$SpaceDatabase(QueryExecutor e) : super(e);
   $SpaceDatabaseManager get managers => $SpaceDatabaseManager(this);
@@ -3567,6 +3788,8 @@ abstract class _$SpaceDatabase extends GeneratedDatabase {
       $PlaylistTrackEntriesTable(this);
   late final $PendingChangeEntriesTable pendingChangeEntries =
       $PendingChangeEntriesTable(this);
+  late final $PlaylistImageEntriesTable playlistImageEntries =
+      $PlaylistImageEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3581,6 +3804,7 @@ abstract class _$SpaceDatabase extends GeneratedDatabase {
     keptPlaylistEntries,
     playlistTrackEntries,
     pendingChangeEntries,
+    playlistImageEntries,
   ];
 }
 
@@ -5703,6 +5927,178 @@ typedef $$PendingChangeEntriesTableProcessedTableManager =
       PendingChangeRow,
       PrefetchHooks Function()
     >;
+typedef $$PlaylistImageEntriesTableCreateCompanionBuilder =
+    PlaylistImageEntriesCompanion Function({
+      required String playlistId,
+      required Uint8List image,
+      Value<int> rowid,
+    });
+typedef $$PlaylistImageEntriesTableUpdateCompanionBuilder =
+    PlaylistImageEntriesCompanion Function({
+      Value<String> playlistId,
+      Value<Uint8List> image,
+      Value<int> rowid,
+    });
+
+class $$PlaylistImageEntriesTableFilterComposer
+    extends Composer<_$SpaceDatabase, $PlaylistImageEntriesTable> {
+  $$PlaylistImageEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get playlistId => $composableBuilder(
+    column: $table.playlistId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get image => $composableBuilder(
+    column: $table.image,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PlaylistImageEntriesTableOrderingComposer
+    extends Composer<_$SpaceDatabase, $PlaylistImageEntriesTable> {
+  $$PlaylistImageEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get playlistId => $composableBuilder(
+    column: $table.playlistId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get image => $composableBuilder(
+    column: $table.image,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PlaylistImageEntriesTableAnnotationComposer
+    extends Composer<_$SpaceDatabase, $PlaylistImageEntriesTable> {
+  $$PlaylistImageEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get playlistId => $composableBuilder(
+    column: $table.playlistId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<Uint8List> get image =>
+      $composableBuilder(column: $table.image, builder: (column) => column);
+}
+
+class $$PlaylistImageEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$SpaceDatabase,
+          $PlaylistImageEntriesTable,
+          PlaylistImageRow,
+          $$PlaylistImageEntriesTableFilterComposer,
+          $$PlaylistImageEntriesTableOrderingComposer,
+          $$PlaylistImageEntriesTableAnnotationComposer,
+          $$PlaylistImageEntriesTableCreateCompanionBuilder,
+          $$PlaylistImageEntriesTableUpdateCompanionBuilder,
+          (
+            PlaylistImageRow,
+            BaseReferences<
+              _$SpaceDatabase,
+              $PlaylistImageEntriesTable,
+              PlaylistImageRow
+            >,
+          ),
+          PlaylistImageRow,
+          PrefetchHooks Function()
+        > {
+  $$PlaylistImageEntriesTableTableManager(
+    _$SpaceDatabase db,
+    $PlaylistImageEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlaylistImageEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PlaylistImageEntriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PlaylistImageEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> playlistId = const Value.absent(),
+                Value<Uint8List> image = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PlaylistImageEntriesCompanion(
+                playlistId: playlistId,
+                image: image,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String playlistId,
+                required Uint8List image,
+                Value<int> rowid = const Value.absent(),
+              }) => PlaylistImageEntriesCompanion.insert(
+                playlistId: playlistId,
+                image: image,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PlaylistImageEntriesTable, PlaylistImageRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$SpaceDatabase,
+                    $PlaylistImageEntriesTable,
+                    PlaylistImageRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PlaylistImageEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SpaceDatabase,
+      $PlaylistImageEntriesTable,
+      PlaylistImageRow,
+      $$PlaylistImageEntriesTableFilterComposer,
+      $$PlaylistImageEntriesTableOrderingComposer,
+      $$PlaylistImageEntriesTableAnnotationComposer,
+      $$PlaylistImageEntriesTableCreateCompanionBuilder,
+      $$PlaylistImageEntriesTableUpdateCompanionBuilder,
+      (
+        PlaylistImageRow,
+        BaseReferences<
+          _$SpaceDatabase,
+          $PlaylistImageEntriesTable,
+          PlaylistImageRow
+        >,
+      ),
+      PlaylistImageRow,
+      PrefetchHooks Function()
+    >;
 
 class $SpaceDatabaseManager {
   final _$SpaceDatabase _db;
@@ -5734,4 +6130,6 @@ class $SpaceDatabaseManager {
       $$PlaylistTrackEntriesTableTableManager(_db, _db.playlistTrackEntries);
   $$PendingChangeEntriesTableTableManager get pendingChangeEntries =>
       $$PendingChangeEntriesTableTableManager(_db, _db.pendingChangeEntries);
+  $$PlaylistImageEntriesTableTableManager get playlistImageEntries =>
+      $$PlaylistImageEntriesTableTableManager(_db, _db.playlistImageEntries);
 }

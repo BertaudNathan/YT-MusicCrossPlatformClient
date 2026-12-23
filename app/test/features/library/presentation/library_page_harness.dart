@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/infrastructure/outbox/memory_outbox.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
+import 'package:ytmusic_client/features/library/infrastructure/memory_kept_playlist_images.dart';
 import 'package:ytmusic_client/features/library/presentation/library_page.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/outbox_providers.dart';
@@ -22,6 +23,7 @@ final class LibraryPageHarness {
 
   final FakeLibraryRepository repository;
   final player = PlayerDoubles();
+  final images = MemoryKeptPlaylistImages();
   final ratings = FakeTrackRatings();
   FakePlaylistCreations creations = FakePlaylistCreations();
 
@@ -43,6 +45,7 @@ final class LibraryPageHarness {
           connectivityStatusProvider.overrideWith(
             (ref) => const Stream.empty(),
           ),
+          keptPlaylistImagesProvider.overrideWithValue(images),
           ...player.overrides,
         ],
         child: MaterialApp(

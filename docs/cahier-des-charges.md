@@ -357,7 +357,8 @@ Critères d'acceptation :
   carré (déplacer, zoomer), la poubelle la retire. L'image envoyée est un JPEG sans
   métadonnées. Le bouton « Créer la playlist » reste en vue pendant que les champs défilent. La playlist est gardée sur l'appareil, même hors-ligne : en tête de la
   bibliothèque, « Pas encore synchronisée », puis envoyée une seule fois au compte, même
-  rejouée (ADR 0022). Une image refusée par YouTube n'empêche pas la création. Recette :
+  rejouée (ADR 0022). Une image refusée par YouTube n'empêche pas la création ; l'image
+  choisie reste montrée sur l'appareil, dans la bibliothèque et sur la page de la playlist. Recette :
   [REC-LIBRARY-011 et 012](recette/library.md).
 - **US-PLAYLIST-05** : synchronisation par opérations (ajout, retrait, déplacement) ; en cas
   de conflit l'utilisateur est prévenu, jamais de perte silencieuse (`REC-OFFLINE-002`).

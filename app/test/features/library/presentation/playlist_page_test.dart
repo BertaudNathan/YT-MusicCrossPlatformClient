@@ -3,14 +3,17 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
+import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
 import 'package:ytmusic_client/features/library/domain/library_failure.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
+import 'package:ytmusic_client/features/search/presentation/catalog_page_header.dart';
 
 import '../../search/presentation/search_page_harness.dart'
     show expectAccessible;
 import '../application/library_fakes.dart';
 import '../library_samples.dart';
+import '../playlist_samples.dart';
 import 'playlist_page_harness.dart';
 
 FakePlaylistRepository _kept({
@@ -28,6 +31,19 @@ void main() {
       expect(find.text('42 tracks · Private'), findsOneWidget);
       expect(find.text('Get Lucky'), findsOneWidget);
       expect(find.text('Give Life Back to Music'), findsOneWidget);
+    });
+
+    testWidgets('should show the image chosen on the device', (tester) async {
+      final harness = PlaylistPageHarness(_kept());
+      await harness.images.keep(running.id, sampleImage());
+
+      await harness.pump(tester);
+
+      final header = find.descendant(
+        of: find.byType(CatalogPageHeader),
+        matching: find.byType(ArtworkImage),
+      );
+      expect(tester.widget<ArtworkImage>(header).bytes, samplePng);
     });
 
     testWidgets('should sync the playlist when opened', (tester) async {

@@ -28,7 +28,7 @@ void main() {
 
     expect(await db.select(db.recentSearchEntries).get(), hasLength(1));
     expect(await db.lastOpenedAt(), DateTime.utc(2026, 12));
-    expect(Variable.withInt(db.schemaVersion).value, 7);
+    expect(Variable.withInt(db.schemaVersion).value, 8);
   });
 
   test('should add the kept search results to a version 2 space', () async {
@@ -197,5 +197,29 @@ void main() {
         );
 
     expect(await db.select(db.pendingChangeEntries).get(), hasLength(1));
+  });
+
+  test('should add the playlist images to a version 7 space', () async {
+    final executor = NativeDatabase.memory(
+      setup: (raw) => raw
+        ..execute(
+          'CREATE TABLE space_settings (name TEXT NOT NULL PRIMARY KEY, '
+          'value TEXT NOT NULL)',
+        )
+        ..execute('PRAGMA user_version = 7'),
+    );
+    final db = SpaceDatabase(executor);
+    addTearDown(db.close);
+
+    await db
+        .into(db.playlistImageEntries)
+        .insert(
+          PlaylistImageEntriesCompanion.insert(
+            playlistId: 'PLGfGJFH5ltY8',
+            image: Uint8List.fromList([1]),
+          ),
+        );
+
+    expect(await db.select(db.playlistImageEntries).get(), hasLength(1));
   });
 }

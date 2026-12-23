@@ -311,7 +311,9 @@ Résultat attendu :
 - Étape 5 : l'aperçu revient au pictogramme, sans poubelle.
 - Étape 6 : la boîte se ferme, « Playlist « Recette 011 » créée… » est annoncé ; la
   playlist apparaît en tête, puis devient ouvrable une fois envoyée.
-- Étape 7 : la playlist y figure, non répertoriée, avec sa description et l'image recadrée.
+- Étape 7 : la playlist y figure, non répertoriée, avec sa description. Dans l'app, la
+  bibliothèque et la page de la playlist montrent l'image recadrée, même si YouTube ne
+  la montre pas ou l'a refusée ; elle reste après une relance de l'app.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
 

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
+import 'package:ytmusic_client/features/library/infrastructure/memory_kept_playlist_images.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_page.dart';
 import 'package:ytmusic_client/features/player/application/playback_state.dart';
@@ -19,6 +20,7 @@ final class PlaylistPageHarness {
 
   final FakePlaylistRepository repository;
   final player = PlayerDoubles();
+  final images = MemoryKeptPlaylistImages();
 
   Future<void> pump(
     WidgetTester tester, {
@@ -32,6 +34,7 @@ final class PlaylistPageHarness {
       ProviderScope(
         overrides: [
           playlistRepositoryProvider.overrideWithValue(repository),
+          keptPlaylistImagesProvider.overrideWithValue(images),
           ...player.overrides,
         ],
         child: MaterialApp(

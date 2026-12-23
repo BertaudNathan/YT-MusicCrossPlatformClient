@@ -95,6 +95,7 @@ class _PlaylistsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => LibraryPlaylistList(
     playlists: playlists,
     pending: ref.watch(pendingPlaylistsProvider).value ?? const [],
+    images: ref.watch(playlistImagesProvider).value ?? const {},
   );
 }
 

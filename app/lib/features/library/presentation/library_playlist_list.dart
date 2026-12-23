@@ -4,7 +4,9 @@ import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
+import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_creation.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_image.dart';
 import 'package:ytmusic_client/features/search/presentation/catalog_page_frame.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
@@ -12,10 +14,18 @@ import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 /// l'appareil et pas encore envoyées ; une playlist du compte touchée ouvre
 /// sa page (US-PLAYLIST-06).
 class LibraryPlaylistList extends StatelessWidget {
-  const new({required this.playlists, this.pending = const [], super.key});
+  const new({
+    required this.playlists,
+    this.pending = const [],
+    this.images = const {},
+    super.key,
+  });
 
   final List<LibraryPlaylist> playlists;
   final List<PendingPlaylist> pending;
+
+  /// Images choisies sur l'appareil, montrées à la place des pochettes.
+  final Map<LibraryId, PlaylistImage> images;
 
   @override
   Widget build(BuildContext context) {
@@ -30,17 +40,21 @@ class LibraryPlaylistList extends StatelessWidget {
         itemCount: pending.length + playlists.length,
         itemBuilder: (context, index) => index < pending.length
             ? PendingPlaylistTile(playlist: pending[index])
-            : _tile(context, playlists[index - pending.length]),
+            : _tile(context, playlists[index - pending.length], images),
       ),
     );
   }
 }
 
-Widget _tile(BuildContext context, LibraryPlaylist playlist) =>
-    LibraryPlaylistTile(
-      playlist: playlist,
-      onOpen: () => openPlaylistPage(context, playlist.id.value),
-    );
+Widget _tile(
+  BuildContext context,
+  LibraryPlaylist playlist,
+  Map<LibraryId, PlaylistImage> images,
+) => LibraryPlaylistTile(
+  playlist: playlist,
+  image: images[playlist.id],
+  onOpen: () => openPlaylistPage(context, playlist.id.value),
+);
 
 /// Une playlist créée sur l'appareil, pas encore envoyée : elle n'a pas
 /// encore de page à ouvrir.
@@ -55,7 +69,11 @@ class PendingPlaylistTile extends StatelessWidget {
     final draft = playlist.draft;
     return MergeSemantics(
       child: ListTile(
-        leading: const ArtworkImage(uri: null, placeholder: Icons.queue_music),
+        leading: ArtworkImage(
+          uri: null,
+          bytes: draft.image?.bytes,
+          placeholder: Icons.queue_music,
+        ),
         title: Text(
           draft.title.value,
           maxLines: 2,
@@ -75,10 +93,18 @@ class PendingPlaylistTile extends StatelessWidget {
 /// Une playlist : pochette, titre, nombre de titres et visibilité, lus d'un
 /// seul tenant par les lecteurs d'écran ; la toucher l'ouvre.
 class LibraryPlaylistTile extends StatelessWidget {
-  const new({required this.playlist, required this.onOpen, super.key});
+  const new({
+    required this.playlist,
+    required this.onOpen,
+    this.image,
+    super.key,
+  });
 
   final LibraryPlaylist playlist;
   final VoidCallback onOpen;
+
+  /// Image choisie sur l'appareil, montrée à la place de la pochette.
+  final PlaylistImage? image;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +114,7 @@ class LibraryPlaylistTile extends StatelessWidget {
         onTap: onOpen,
         leading: ArtworkImage(
           uri: playlist.artwork?.uri,
+          bytes: image?.bytes,
           placeholder: Icons.queue_music,
         ),
         title: Text(

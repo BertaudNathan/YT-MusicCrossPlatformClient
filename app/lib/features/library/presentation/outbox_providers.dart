@@ -31,6 +31,7 @@ final changeSendersProvider = Provider<Map<String, ChangeSender>>(
     playlistCreationOperation: HttpPlaylistCreationSender(
       ref.watch(authenticatedApiClientProvider),
       ref.watch(keptLibraryProvider),
+      ref.watch(keptPlaylistImagesProvider),
     ),
   },
 );

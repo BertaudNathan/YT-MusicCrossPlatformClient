@@ -9,6 +9,7 @@ import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/presentation/library_playlist_list.dart';
+import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_id.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
@@ -51,18 +52,21 @@ class PlaylistTrackList extends ConsumerWidget {
   }
 }
 
-class _PlaylistHeader extends StatelessWidget {
+/// Pochette de YouTube, ou l'image choisie sur l'appareil s'il y en a une.
+class _PlaylistHeader extends ConsumerWidget {
   const new({required this.details});
 
   final PlaylistDetails details;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final playlist = details.playlist;
+    final kept = ref.watch(playlistImagesProvider).value?[playlist.id];
     return CatalogPageHeader(
       title: playlist.title,
       artwork: playlist.artwork?.uri,
+      artworkBytes: kept?.bytes,
       placeholder: Icons.queue_music,
       details: [
         Text(

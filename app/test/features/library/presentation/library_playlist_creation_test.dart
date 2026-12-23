@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
+import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
 import 'package:ytmusic_client/features/library/domain/library_failure.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_creation.dart';
@@ -124,5 +125,29 @@ void main() {
         await expectAccessible(tester);
       });
     }
+
+    testWidgets('should show the image chosen on the device', (tester) async {
+      final harness = _harness()
+        ..creations = FakePlaylistCreations([
+          PendingPlaylist(key: 'k', draft: sampleDraft(withImage: true)),
+        ]);
+      await harness.images.keep(running.id, sampleImage(side: 2));
+      await harness.pump(tester);
+
+      expect(_artworkOf(tester, 'Road trip').bytes, samplePng);
+      expect(_artworkOf(tester, 'Pour courir').bytes, samplePngOf(2));
+      expect(_artworkOf(tester, 'Soirée').bytes, isNull);
+    });
   });
 }
+
+ArtworkImage _artworkOf(WidgetTester tester, String title) =>
+    tester.widget<ArtworkImage>(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text(title),
+          matching: find.byType(ListTile),
+        ),
+        matching: find.byType(ArtworkImage),
+      ),
+    );

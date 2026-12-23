@@ -39,7 +39,14 @@ de la prise de vue (EXIF).
   « Pas encore synchronisée », sans page à ouvrir. L'envoi crée la playlist, la garde
   tout de suite dans la bibliothèque de l'appareil, puis envoie l'image. Si l'image
   échoue pour le moment, tout l'envoi est rejoué : la clé renvoie la même playlist. Une
-  image refusée est abandonnée, la playlist restant créée.
+  image refusée n'est plus envoyée, la playlist restant créée.
+- **Image gardée sur l'appareil** : dès que la playlist existe, son image est gardée dans
+  la base chiffrée de l'espace (schéma 8 : table `playlist_images`), que YouTube l'accepte,
+  la refuse ou tarde à la montrer. `playlists.list` donne en effet la vignette du premier
+  titre, pas l'image envoyée : sans cela, une playlist créée resterait sans image. La
+  bibliothèque, la page de la playlist et la création en attente montrent l'image gardée
+  à la place de la pochette de YouTube. Elle est oubliée quand la playlist quitte la
+  bibliothèque, et avec l'espace.
 - **Recadrage** : l'utilisateur ne choisit pas une image carrée ; l'app la recadre. La photo
   choisie est redressée selon son orientation EXIF et réduite à 2 048 px de côté. Elle est
   montrée dans une zone carrée où la déplacer et zoomer (geste, molette, ou boutons
@@ -73,5 +80,7 @@ de la prise de vue (EXIF).
   lien avec le compte ni journalisation (registre, T8).
 - Une image volumineuse grossit la base de l'espace (2 Mio au plus, environ 2,7 Mio en
   base64) le temps de l'envoi.
-- La pochette d'une playlist créée n'apparaît qu'à la synchronisation suivante :
-  `playlists.insert` ne la donne pas.
+- L'image choisie n'est vue que sur l'appareil où elle a été choisie : un autre appareil
+  montre la pochette de YouTube.
+- Une image gardée pèse jusqu'à 2 Mio dans la base de l'espace (en pratique quelques
+  centaines de Kio : JPEG de 1 200 px).

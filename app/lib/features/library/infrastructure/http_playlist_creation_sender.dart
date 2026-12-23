@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:ytmusic_client/core/domain/pending_change.dart';
 import 'package:ytmusic_client/core/infrastructure/outbox/send_outcomes.dart';
 import 'package:ytmusic_client/features/library/domain/kept_library.dart';
+import 'package:ytmusic_client/features/library/domain/kept_playlist_images.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_creation.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_image.dart';
@@ -12,12 +13,14 @@ import 'package:ytmusic_client/features/library/infrastructure/outbox_playlist_c
 /// avec sa clé en `Idempotency-Key`), puis son image
 /// (`PUT /v1/playlists/{id}/image`). Un rejeu renvoie la même playlist :
 /// l'envoi recommence entier si l'image échoue pour le moment. La playlist
-/// créée est gardée tout de suite dans la bibliothèque de l'appareil.
+/// créée est gardée tout de suite dans la bibliothèque de l'appareil, et son
+/// image avec elle, que YouTube l'accepte ou non.
 final class HttpPlaylistCreationSender implements ChangeSender {
-  const new(this._dio, this._kept);
+  const new(this._dio, this._kept, this._images);
 
   final Dio _dio;
   final KeptLibrary _kept;
+  final KeptPlaylistImages _images;
 
   @override
   Future<SendOutcome> send(PendingChange change) async {
@@ -34,6 +37,7 @@ final class HttpPlaylistCreationSender implements ChangeSender {
     await _keep(created);
     final image = pending.draft.image;
     if (image == null) return SendOutcome.sent;
+    await _images.keep(created.id, image);
     return await _sendImage(created, image);
   }
 
@@ -66,8 +70,8 @@ final class HttpPlaylistCreationSender implements ChangeSender {
     );
   }
 
-  /// Une image refusée n'empêche pas la playlist d'exister : elle est
-  /// abandonnée.
+  /// Une image refusée n'empêche pas la playlist d'exister : elle n'est plus
+  /// envoyée, mais reste montrée sur l'appareil.
   Future<SendOutcome> _sendImage(
     LibraryPlaylist playlist,
     PlaylistImage image,

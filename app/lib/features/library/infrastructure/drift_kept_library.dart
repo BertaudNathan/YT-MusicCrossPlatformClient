@@ -71,6 +71,11 @@ final class DriftKeptLibrary implements KeptLibrary {
       updates: {_db.keptPlaylistEntries},
       updateKind: UpdateKind.delete,
     );
+    await _db.customUpdate(
+      'DELETE FROM playlist_images $gone',
+      updates: {_db.playlistImageEntries},
+      updateKind: UpdateKind.delete,
+    );
   }
 
   Future<Library?> _read(DateTime? syncedAt) async {

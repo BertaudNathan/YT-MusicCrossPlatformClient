@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
@@ -24,6 +26,24 @@ int? _decodedHeight(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets('should show first an image kept on the device', (tester) async {
+    final bytes = Uint8List.fromList([1, 2, 3]);
+    await _pump(
+      tester,
+      ArtworkImage(
+        uri: Uri.parse('https://i.ytimg.com/vi/x/hq.jpg'),
+        bytes: bytes,
+        placeholder: Icons.album,
+      ),
+    );
+
+    final image = tester.widget<Image>(find.byType(Image)).image;
+    expect(image, isA<ResizeImage>());
+    final memory = (image as ResizeImage).imageProvider;
+    expect(memory, isA<MemoryImage>());
+    expect((memory as MemoryImage).bytes, bytes);
+  });
+
   testWidgets('should show the placeholder without a picture', (tester) async {
     await _pump(
       tester,
