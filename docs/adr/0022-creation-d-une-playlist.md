@@ -1,0 +1,63 @@
+# ADR 0022 — Création d'une playlist et de son image
+
+- Statut : accepté
+- Date : 2026-12-23
+
+## Contexte
+
+US-PLAYLIST-01 : créer une playlist (nom, description, visibilité, image) depuis la
+bibliothèque, même sans réseau ([offline.md](../conventions/offline.md)). Les écritures
+passent par la file d'envoi (ADR 0019), qui rejoue une modification tant qu'elle n'est pas
+confirmée. Contrairement à « aimer un titre », créer n'est pas idempotent : une réponse
+perdue puis rejouée créerait deux playlists, et chaque création coûte 50 unités du quota
+de l'API YouTube Data (`playlists.insert`), l'image 50 de plus (`playlistImages.insert`).
+YouTube limite le nom à 150 caractères et la description à 5 000, sans balise HTML ;
+l'image doit être un PNG ou un JPEG carré (à 5 % près), de 2 Mo au plus selon la page la
+plus stricte de la documentation. Une photo de la galerie porte souvent le lieu et la date
+de la prise de vue (EXIF).
+
+## Décision
+
+- **Contrat** ([openapi.json](../api/openapi.json)) :
+  - `POST /v1/library/playlists`, avec un en-tête `Idempotency-Key` obligatoire (UUID v4
+    choisi par l'app). Il renvoie `201` et la playlist (`LibraryPlaylist`, vide, sans
+    pochette), ou `409 playlist_refused` (nombre maximal atteint, nom refusé).
+  - `PUT /v1/playlists/{playlistId}/image`, avec l'image brute (`image/png` ou
+    `image/jpeg`, 2 Mio au plus, type confirmé par ses premiers octets). Il renvoie `204`,
+    ou `409 image_refused`. Si la playlist a déjà une image, le serveur la remplace
+    (`playlistImages.list`, puis `update`) : l'appel est idempotent et servira aussi à
+    US-PLAYLIST-04.
+  - Les règles de YouTube (longueurs, balises) sont vérifiées à la frontière, par l'app et
+    par le serveur.
+- **Idempotence côté serveur** : `CreatePlaylist` retient en mémoire, pour chaque clé, la
+  playlist créée (identifiant, nom, visibilité), 24 heures, 10 000 clés au plus (les plus
+  anciennes oubliées d'abord). Un rejeu avec la même clé renvoie cette playlist sans
+  rappeler YouTube. Un échec n'est pas retenu.
+- **Côté app** : la création est un `PendingChange` `playlist.create`, dont la cible est la
+  clé et le détail la playlist (image en base64). Elle reste dans la base chiffrée de
+  l'espace du compte jusqu'à son envoi. Elle est montrée en tête des playlists,
+  « Pas encore synchronisée », sans page à ouvrir. L'envoi crée la playlist, la garde
+  tout de suite dans la bibliothèque de l'appareil, puis envoie l'image. Si l'image
+  échoue pour le moment, tout l'envoi est rejoué : la clé renvoie la même playlist. Une
+  image refusée est abandonnée, la playlist restant créée.
+- **Métadonnées** : l'app retire de l'image, avant de la garder, les segments JPEG APP1 et
+  APP3 à APP13, APP15 et les commentaires (EXIF, XMP, IPTC), ainsi que les blocs PNG
+  `eXIf`, `tEXt`, `zTXt`, `iTXt` et `tIME`. Elle garde ce qui décide des couleurs (JFIF,
+  profil ICC, Adobe).
+- **Interface** : « Créer une playlist » dans la barre de la bibliothèque, réduit à « + »
+  (libellé gardé pour les lecteurs d'écran) sous `AppSizes.compactWidth`. Le bouton ouvre
+  le formulaire partagé avec US-PLAYLIST-04 dans une boîte de dialogue (`showFormDialog`).
+  Un clic ou un toucher en dehors, « Fermer » ou Échap la ferment sans rien créer ; la
+  création est annoncée aux lecteurs d'écran.
+
+## Conséquences
+
+- Un rejeu après un redémarrage du serveur, ou plus de 24 heures après la création, peut
+  créer une seconde playlist ; une base partagée (Redis) l'éviterait si le serveur passe à
+  plusieurs instances.
+- Le nom d'une playlist créée reste jusqu'à 24 heures dans la mémoire du serveur, sans
+  lien avec le compte ni journalisation (registre, T8).
+- Une image volumineuse grossit la base de l'espace (2 Mio au plus, environ 2,7 Mio en
+  base64) le temps de l'envoi.
+- La pochette d'une playlist créée n'apparaît qu'à la synchronisation suivante :
+  `playlists.insert` ne la donne pas.

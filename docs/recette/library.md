@@ -278,3 +278,58 @@ Résultat attendu :
 - Étape 4 : le titre y figure.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-011 — Créer une playlist depuis la bibliothèque
+
+Priorité : haute | Plateformes : toutes | Test auto : app/test/features/library/presentation/library_playlist_creation_test.dart, app/test/core/ui/components/form_dialog_test.dart, app/test/features/library/infrastructure/http_playlist_creation_sender_test.dart, server/tests/api/test_playlist_write_routes.py
+
+Préconditions : connecté, bibliothèque synchronisée, une image carrée PNG ou JPEG sur
+l'appareil.
+
+Étapes :
+
+1. Sur un écran large, ouvrir la bibliothèque ; sur un téléphone, la même page.
+2. Toucher « Créer une playlist » (ou « + »), puis toucher ou cliquer en dehors de la
+   boîte de dialogue.
+3. La rouvrir, saisir le nom « Recette 011 », une description, choisir « Non répertoriée »
+   et l'image, puis « Créer la playlist », avec le lecteur d'écran actif.
+4. Ouvrir music.youtube.com, rubrique des playlists, puis synchroniser la bibliothèque.
+
+Résultat attendu :
+
+- Étape 1 : « Créer une playlist » est écrit en toutes lettres sur l'écran large ; le
+  téléphone montre « + », annoncé « Créer une playlist ».
+- Étape 2 : la boîte de dialogue se ferme, rien n'est créé.
+- Étape 3 : la boîte se ferme, « Playlist « Recette 011 » créée… » est annoncé ; la
+  playlist apparaît en tête, puis devient ouvrable une fois envoyée.
+- Étape 4 : la playlist y figure, non répertoriée, avec sa description et son image.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-012 — Créer une playlist sans réseau
+
+Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux (web : en mémoire le temps de la session) | Test auto : app/test/features/library/infrastructure/outbox_playlist_creations_test.dart, server/tests/application/test_create_playlist.py
+
+Préconditions : connecté, bibliothèque synchronisée.
+
+Étapes :
+
+1. Passer en mode avion, créer la playlist « Recette 012 » avec une photo prise par
+   l'appareil.
+2. Ouvrir « Modifications à synchroniser ».
+3. Fermer l'app, la relancer, toujours en mode avion, et ouvrir la bibliothèque.
+4. Quitter le mode avion.
+5. Ouvrir music.youtube.com ; télécharger l'image de la playlist et lire ses métadonnées
+   (`exiftool`).
+
+Résultat attendu :
+
+- Étape 1 : aucun message d'erreur ; la playlist est en tête, « Pas encore synchronisée ».
+- Étape 2 : « Créer la playlist « Recette 012 » » est en attente.
+- Étape 3 : la playlist est toujours là, « Pas encore synchronisée ».
+- Étape 4 : elle est envoyée une seule fois et devient ouvrable.
+- Étape 5 : une seule playlist « Recette 012 » ; son image ne porte ni lieu ni date de
+  prise de vue.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+

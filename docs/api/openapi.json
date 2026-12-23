@@ -1097,7 +1097,7 @@
           "library"
         ],
         "summary": "Créer une playlist",
-        "description": "Crée une playlist dans le compte (US-PLAYLIST-01), avec l'API YouTube Data v3 et le jeton présenté (`playlists.insert`, 50 unités de quota ; ADR 0022). L'app la rejoue depuis sa file d'envoi : une requête répétée avec la même clé d'idempotence, dans les 24 heures et tant que le serveur n'a pas redémarré, renvoie la même playlist sans en créer une autre. Le serveur ne garde que la clé et l'identifiant de la playlist créée, en mémoire.",
+        "description": "Crée une playlist dans le compte (US-PLAYLIST-01), avec l'API YouTube Data v3 et le jeton présenté (`playlists.insert`, 50 unités de quota ; ADR 0022). L'app la rejoue depuis sa file d'envoi : une requête répétée avec la même clé d'idempotence, dans les 24 heures et tant que le serveur n'a pas redémarré, renvoie la même playlist sans en créer une autre. Le serveur ne garde que la clé et la playlist créée (identifiant, nom, visibilité), en mémoire, sans lien avec le compte.",
         "security": [
           {
             "bearerAuth": []
