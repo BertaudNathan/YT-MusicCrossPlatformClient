@@ -234,7 +234,6 @@
   "playlistFormUnlistedDetail": "Seules les personnes qui ont son lien peuvent la voir",
   "playlistFormPrivateDetail": "Visible par vous uniquement",
   "playlistFormImage": "Image",
-  "playlistFormImageHint": "Carrée, en PNG ou JPEG, 2 Mo au plus",
   "playlistFormImagePreview": "Image choisie pour la playlist",
   "playlistFormChooseImage": "Choisir une image",
   "playlistFormRemoveImage": "Retirer l'image choisie",
@@ -252,5 +251,10 @@
   "playlistCreateTitle": "Nouvelle playlist",
   "libraryPlaylistNotSynced": "Pas encore synchronisée",
   "pendingChangeCreatePlaylist": "Créer la playlist « {title} »",
-  "playlistCreatedAnnouncement": "Playlist « {title} » créée. Elle sera synchronisée dès que possible."
+  "playlistCreatedAnnouncement": "Playlist « {title} » créée. Elle sera synchronisée dès que possible.",
+  "playlistCropTitle": "Recadrer l'image",
+  "playlistCropArea": "Image à recadrer. Faites-la glisser pour la déplacer ; pincez ou faites défiler pour zoomer.",
+  "playlistCropZoomIn": "Agrandir",
+  "playlistCropZoomOut": "Réduire",
+  "playlistCropConfirm": "Utiliser cette image"
 }

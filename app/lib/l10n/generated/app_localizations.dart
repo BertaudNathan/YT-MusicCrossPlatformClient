@@ -1499,12 +1499,6 @@ abstract class AppLocalizations {
   /// **'Image'**
   String get playlistFormImage;
 
-  /// What image YouTube accepts for a playlist.
-  ///
-  /// In en, this message translates to:
-  /// **'Square, PNG or JPEG, 2 MB at most'**
-  String get playlistFormImageHint;
-
   /// Screen reader label of the preview of a newly chosen playlist image.
   ///
   /// In en, this message translates to:
@@ -1612,6 +1606,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Playlist “{title}” created. It will be synced as soon as possible.'**
   String playlistCreatedAnnouncement(String title);
+
+  /// Title of the dialog where the image of a playlist is cut to a square.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop the image'**
+  String get playlistCropTitle;
+
+  /// Screen reader label of the square area showing the part of the image that is kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Image to crop. Drag it to move it; pinch or scroll to zoom.'**
+  String get playlistCropArea;
+
+  /// Button that zooms into the image being cropped.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get playlistCropZoomIn;
+
+  /// Button that zooms out of the image being cropped.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get playlistCropZoomOut;
+
+  /// Button that keeps the square shown as the image of the playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this image'**
+  String get playlistCropConfirm;
 }
 
 class _AppLocalizationsDelegate

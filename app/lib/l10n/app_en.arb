@@ -1152,10 +1152,6 @@
   "@playlistFormImage": {
     "description": "Heading of the playlist image field."
   },
-  "playlistFormImageHint": "Square, PNG or JPEG, 2 MB at most",
-  "@playlistFormImageHint": {
-    "description": "What image YouTube accepts for a playlist."
-  },
   "playlistFormImagePreview": "Chosen image of the playlist",
   "@playlistFormImagePreview": {
     "description": "Screen reader label of the preview of a newly chosen playlist image."
@@ -1239,5 +1235,25 @@
         "example": "Road trip"
       }
     }
+  },
+  "playlistCropTitle": "Crop the image",
+  "@playlistCropTitle": {
+    "description": "Title of the dialog where the image of a playlist is cut to a square."
+  },
+  "playlistCropArea": "Image to crop. Drag it to move it; pinch or scroll to zoom.",
+  "@playlistCropArea": {
+    "description": "Screen reader label of the square area showing the part of the image that is kept."
+  },
+  "playlistCropZoomIn": "Zoom in",
+  "@playlistCropZoomIn": {
+    "description": "Button that zooms into the image being cropped."
+  },
+  "playlistCropZoomOut": "Zoom out",
+  "@playlistCropZoomOut": {
+    "description": "Button that zooms out of the image being cropped."
+  },
+  "playlistCropConfirm": "Use this image",
+  "@playlistCropConfirm": {
+    "description": "Button that keeps the square shown as the image of the playlist."
   }
 }

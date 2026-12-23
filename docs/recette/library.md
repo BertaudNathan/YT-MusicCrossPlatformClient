@@ -281,28 +281,37 @@ Statut : ☐ OK ☐ KO — Version / date / testeur
 
 ## REC-LIBRARY-011 — Créer une playlist depuis la bibliothèque
 
-Priorité : haute | Plateformes : toutes | Test auto : app/test/features/library/presentation/library_playlist_creation_test.dart, app/test/core/ui/components/form_dialog_test.dart, app/test/features/library/infrastructure/http_playlist_creation_sender_test.dart, server/tests/api/test_playlist_write_routes.py
+Priorité : haute | Plateformes : toutes | Test auto : app/test/features/library/presentation/library_playlist_creation_test.dart, app/test/features/library/presentation/playlist_form_test.dart, app/test/features/library/presentation/playlist_image_crop_test.dart, app/test/core/ui/components/form_dialog_test.dart, app/test/features/library/infrastructure/http_playlist_creation_sender_test.dart, server/tests/api/test_playlist_write_routes.py
 
-Préconditions : connecté, bibliothèque synchronisée, une image carrée PNG ou JPEG sur
-l'appareil.
+Préconditions : connecté, bibliothèque synchronisée, une photo en paysage sur l'appareil.
 
 Étapes :
 
 1. Sur un écran large, ouvrir la bibliothèque ; sur un téléphone, la même page.
 2. Toucher « Créer une playlist » (ou « + »), puis toucher ou cliquer en dehors de la
    boîte de dialogue.
-3. La rouvrir, saisir le nom « Recette 011 », une description, choisir « Non répertoriée »
-   et l'image, puis « Créer la playlist », avec le lecteur d'écran actif.
-4. Ouvrir music.youtube.com, rubrique des playlists, puis synchroniser la bibliothèque.
+3. La rouvrir, saisir le nom « Recette 011 » et une description ; ouvrir la liste
+   « Visibilité » et choisir « Non répertoriée ».
+4. Toucher le crayon sur l'aperçu de l'image et choisir une photo en paysage ; la
+   déplacer, zoomer, puis « Utiliser cette image ».
+5. Toucher la poubelle, puis rechoisir la photo et la recadrer.
+6. « Créer la playlist », avec le lecteur d'écran actif.
+7. Ouvrir music.youtube.com, rubrique des playlists, puis synchroniser la bibliothèque.
 
 Résultat attendu :
 
 - Étape 1 : « Créer une playlist » est écrit en toutes lettres sur l'écran large ; le
   téléphone montre « + », annoncé « Créer une playlist ».
 - Étape 2 : la boîte de dialogue se ferme, rien n'est créé.
-- Étape 3 : la boîte se ferme, « Playlist « Recette 011 » créée… » est annoncé ; la
+- Étape 3 : la liste ne propose que Publique, Non répertoriée et Privée ; sous elle
+  s'affiche « Seules les personnes qui ont son lien peuvent la voir ». Le bouton
+  « Créer la playlist » reste visible pendant que les champs défilent.
+- Étape 4 : la photo s'affiche dans une zone carrée ; l'aperçu montre ensuite le carré
+  choisi, le crayon et la poubelle posés dessus.
+- Étape 5 : l'aperçu revient au pictogramme, sans poubelle.
+- Étape 6 : la boîte se ferme, « Playlist « Recette 011 » créée… » est annoncé ; la
   playlist apparaît en tête, puis devient ouvrable une fois envoyée.
-- Étape 4 : la playlist y figure, non répertoriée, avec sa description et son image.
+- Étape 7 : la playlist y figure, non répertoriée, avec sa description et l'image recadrée.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
 

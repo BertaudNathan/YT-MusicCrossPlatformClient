@@ -860,9 +860,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playlistFormImage => 'Image';
 
   @override
-  String get playlistFormImageHint => 'Square, PNG or JPEG, 2 MB at most';
-
-  @override
   String get playlistFormImagePreview => 'Chosen image of the playlist';
 
   @override
@@ -919,4 +916,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String playlistCreatedAnnouncement(String title) {
     return 'Playlist “$title” created. It will be synced as soon as possible.';
   }
+
+  @override
+  String get playlistCropTitle => 'Crop the image';
+
+  @override
+  String get playlistCropArea =>
+      'Image to crop. Drag it to move it; pinch or scroll to zoom.';
+
+  @override
+  String get playlistCropZoomIn => 'Zoom in';
+
+  @override
+  String get playlistCropZoomOut => 'Zoom out';
+
+  @override
+  String get playlistCropConfirm => 'Use this image';
 }

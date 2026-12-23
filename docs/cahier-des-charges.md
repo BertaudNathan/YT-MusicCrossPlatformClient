@@ -352,8 +352,10 @@ Critères d'acceptation :
   la place manque, ouvre une boîte de dialogue qu'un clic ou un toucher en dehors, « Fermer »
   ou Échap ferment sans rien créer. Le formulaire, partagé avec US-PLAYLIST-04, demande le nom
   (1 à 150 caractères), une description (5 000 au plus), sans balise HTML, la visibilité
-  (privée par défaut) et une image facultative (PNG ou JPEG carré, 2 Mo au plus), sans ses
-  métadonnées. La playlist est gardée sur l'appareil, même hors-ligne : en tête de la
+  dans une liste (privée par défaut ; ce qu'elle permet est écrit dessous) et une image
+  facultative : le crayon posé sur l'aperçu en choisit une, que l'app propose de recadrer en
+  carré (déplacer, zoomer), la poubelle la retire. L'image envoyée est un JPEG sans
+  métadonnées. Le bouton « Créer la playlist » reste en vue pendant que les champs défilent. La playlist est gardée sur l'appareil, même hors-ligne : en tête de la
   bibliothèque, « Pas encore synchronisée », puis envoyée une seule fois au compte, même
   rejouée (ADR 0022). Une image refusée par YouTube n'empêche pas la création. Recette :
   [REC-LIBRARY-011 et 012](recette/library.md).

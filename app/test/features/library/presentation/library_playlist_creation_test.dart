@@ -62,7 +62,6 @@ void main() {
 
       expect(find.text('New playlist'), findsOneWidget);
       await tester.enterText(find.byType(TextFormField).first, 'Road trip');
-      await tester.ensureVisible(find.text('Create the playlist'));
       await tester.tap(find.text('Create the playlist'));
       await tester.pumpAndSettle();
 

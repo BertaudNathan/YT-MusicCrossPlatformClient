@@ -73,32 +73,47 @@ class _PlaylistFormState extends State<PlaylistForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Les champs défilent ; le bouton reste en vue, même au clavier.
     return Form(
       key: _form,
-      child: SingleChildScrollView(
-        padding: const EdgeInsetsDirectional.all(AppSizes.spaceMd),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSizes.spaceMd,
-          children: [
-            ..._textFields(l10n),
-            _imageField(l10n),
-            PlaylistVisibilityField(
-              value: _visibility,
-              onChanged: (visibility) =>
-                  setState(() => _visibility = visibility),
-            ),
-            AppButton(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(child: _fields(l10n)),
+          Padding(
+            padding: const EdgeInsetsDirectional.all(AppSizes.spaceMd),
+            child: AppButton(
               label: widget.initial == null
                   ? l10n.playlistFormCreate
                   : l10n.playlistFormSave,
               onPressed: _submitting ? null : () => unawaited(_submit()),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
+
+  Widget _fields(AppLocalizations l10n) => SingleChildScrollView(
+    padding: const EdgeInsetsDirectional.only(
+      start: AppSizes.spaceMd,
+      end: AppSizes.spaceMd,
+      top: AppSizes.spaceMd,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSizes.spaceMd,
+      children: [
+        ..._textFields(l10n),
+        PlaylistVisibilityField(
+          value: _visibility,
+          onChanged: (visibility) => setState(() => _visibility = visibility),
+        ),
+        _imageField(l10n),
+      ],
+    ),
+  );
 
   List<Widget> _textFields(AppLocalizations l10n) => [
     _TextField(

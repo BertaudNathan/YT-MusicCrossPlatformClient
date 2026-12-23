@@ -54,6 +54,23 @@ Future<List<PlaylistDraft>> _pump(
   return drafts;
 }
 
+Finder get _visibility =>
+    find.byType(DropdownButtonFormField<PlaylistVisibility>);
+
+Future<void> _choose(WidgetTester tester, String visibility) async {
+  await tester.ensureVisible(_visibility);
+  await tester.tap(_visibility);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(visibility).last);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _press(WidgetTester tester, String tooltip) async {
+  await tester.ensureVisible(find.byTooltip(tooltip));
+  await tester.tap(find.byTooltip(tooltip));
+  await tester.pumpAndSettle();
+}
+
 Future<void> _submit(WidgetTester tester, String label) async {
   await tester.ensureVisible(find.text(label));
   await tester.tap(find.text(label));
@@ -65,15 +82,26 @@ void main() {
     await _pump(tester);
 
     expect(tester.widget<TextFormField>(_name).controller?.text, '');
-    expect(
-      tester
-          .widget<RadioGroup<PlaylistVisibility>>(
-            find.byType(RadioGroup<PlaylistVisibility>),
-          )
-          .groupValue,
-      PlaylistVisibility.private,
-    );
+    expect(find.text('Private'), findsOneWidget);
+    expect(find.text('Only you can see it'), findsOneWidget);
     expect(find.text('Create the playlist'), findsOneWidget);
+  });
+
+  testWidgets('should offer the visibilities in a list, detailing the chosen', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    await tester.tap(_visibility);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Public'), findsOneWidget);
+    expect(find.text('Unlisted'), findsOneWidget);
+    expect(find.text('Anyone can find and play it'), findsNothing);
+    await tester.tap(find.text('Unlisted'));
+    await tester.pumpAndSettle();
+    expect(find.text('Only people with its link can see it'), findsOneWidget);
+    expect(find.text('Only you can see it'), findsNothing);
   });
 
   testWidgets('should refuse a playlist without a name', (tester) async {
@@ -105,8 +133,7 @@ void main() {
 
     await tester.enterText(_name, '  Road trip ');
     await tester.enterText(_description, 'For the car');
-    await tester.ensureVisible(find.text('Public'));
-    await tester.tap(find.text('Public'));
+    await _choose(tester, 'Public');
     await _submit(tester, 'Create the playlist');
 
     final draft = drafts.single;
@@ -135,12 +162,12 @@ void main() {
     final drafts = await _pump(tester, pickImage: () async => _png(600, 600));
     await tester.enterText(_name, 'Road trip');
 
-    await _submit(tester, 'Choose an image');
-    expect(find.text('Remove the chosen image'), findsOneWidget);
+    await _press(tester, 'Choose an image');
+    expect(find.byTooltip('Remove the chosen image'), findsOneWidget);
     await _submit(tester, 'Create the playlist');
     expect(drafts.last.image?.mimeType, 'image/png');
 
-    await _submit(tester, 'Remove the chosen image');
+    await _press(tester, 'Remove the chosen image');
     await _submit(tester, 'Create the playlist');
     expect(drafts.last.image, isNull);
   });
@@ -149,11 +176,11 @@ void main() {
     final drafts = await _pump(tester, pickImage: () async => _png(600, 300));
     await tester.enterText(_name, 'Road trip');
 
-    await _submit(tester, 'Choose an image');
+    await _press(tester, 'Choose an image');
     await _submit(tester, 'Create the playlist');
 
     expect(find.text('Choose a square image.'), findsOneWidget);
-    expect(find.text('Remove the chosen image'), findsNothing);
+    expect(find.byTooltip('Remove the chosen image'), findsNothing);
     expect(drafts.single.image, isNull);
   });
 
@@ -162,10 +189,48 @@ void main() {
   ) async {
     await _pump(tester, initial: _existing);
 
-    await _submit(tester, 'Choose an image');
+    await _press(tester, 'Choose an image');
 
     expect(find.byType(ArtworkImage), findsOneWidget);
-    expect(find.text('Remove the chosen image'), findsNothing);
+    expect(find.byTooltip('Remove the chosen image'), findsNothing);
+  });
+
+  testWidgets('should lay the image buttons over the image', (tester) async {
+    await _pump(tester, pickImage: () async => _png(600, 600));
+    await _press(tester, 'Choose an image');
+
+    final image = tester.getRect(
+      find.bySemanticsLabel('Chosen image of the playlist'),
+    );
+    for (final (tooltip, icon) in [
+      ('Choose an image', Icons.edit),
+      ('Remove the chosen image', Icons.delete_outline),
+    ]) {
+      final button = find.byTooltip(tooltip);
+      expect(image.contains(tester.getCenter(button)), isTrue, reason: tooltip);
+      expect(
+        find.descendant(of: button, matching: find.byIcon(icon)),
+        findsOneWidget,
+      );
+    }
+    expect(find.text('Choose an image'), findsNothing);
+  });
+
+  testWidgets('should keep its button in sight while the fields scroll', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 480);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await _pump(tester);
+
+    final button = tester.getRect(find.text('Create the playlist'));
+    expect(button.bottom, lessThanOrEqualTo(480));
+    expect(tester.hitTestOnBinding(button.center).path.isNotEmpty, isTrue);
+    await tester.tap(find.text('Create the playlist'));
+    await tester.pumpAndSettle();
+    expect(find.text('Give the playlist a name.'), findsOneWidget);
   });
 
   testWidgets('should not send twice while saving', (tester) async {
@@ -210,7 +275,7 @@ void main() {
     testWidgets('should meet accessibility guidelines ($name)', (tester) async {
       final handle = tester.ensureSemantics();
       await _pump(tester, initial: _existing, theme: theme);
-      await _submit(tester, 'Choose an image');
+      await _press(tester, 'Choose an image');
 
       await expectAccessibleComponent(tester);
       handle.dispose();

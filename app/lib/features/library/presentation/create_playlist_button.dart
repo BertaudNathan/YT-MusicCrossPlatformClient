@@ -10,6 +10,7 @@ import 'package:ytmusic_client/features/library/domain/playlist_draft.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_creation_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_form.dart';
+import 'package:ytmusic_client/features/library/presentation/playlist_image_crop.dart';
 
 /// Ouvre la création d'une playlist (US-PLAYLIST-01) dans une boîte de
 /// dialogue : « Créer une playlist » quand l'écran a la place, « + » sinon.
@@ -26,11 +27,13 @@ class CreatePlaylistButton extends ConsumerWidget {
 
   static Future<void> _open(BuildContext context, WidgetRef ref) async {
     final picker = ref.read(playlistImagePickerProvider);
+    final cropper = ref.read(squareImageCropperProvider);
     final created = await showFormDialog<PlaylistDraft>(
       context,
       title: context.l10n.playlistCreateTitle,
       builder: (dialog) => PlaylistForm(
-        pickImage: picker.call,
+        pickImage: () =>
+            pickSquareImage(dialog, pick: picker.call, cropper: cropper),
         onSubmit: (draft) async {
           await createPlaylist(ref, draft);
           if (dialog.mounted) Navigator.of(dialog).pop(draft);

@@ -1,67 +1,58 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/domain/artwork_url.dart';
-import 'package:ytmusic_client/core/ui/components/app_button.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/components/section_header.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_image.dart';
+import 'package:ytmusic_client/features/library/presentation/library_playlist_list.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
-/// Qui peut voir la playlist, chaque choix expliqué.
+/// Qui peut voir la playlist : une liste des trois visibilités, et sous
+/// elle ce que permet celle choisie.
 class PlaylistVisibilityField extends StatelessWidget {
   const new({required this.value, required this.onChanged, super.key});
 
   final PlaylistVisibility value;
   final ValueChanged<PlaylistVisibility> onChanged;
 
-  static List<(PlaylistVisibility, String, String)> _choices(
-    AppLocalizations l10n,
-  ) => [
-    (
-      PlaylistVisibility.public,
-      l10n.libraryVisibilityPublic,
-      l10n.playlistFormPublicDetail,
-    ),
-    (
-      PlaylistVisibility.unlisted,
-      l10n.libraryVisibilityUnlisted,
-      l10n.playlistFormUnlistedDetail,
-    ),
-    (
-      PlaylistVisibility.private,
-      l10n.libraryVisibilityPrivate,
-      l10n.playlistFormPrivateDetail,
-    ),
-  ];
+  static String _detail(PlaylistVisibility visibility, AppLocalizations l10n) =>
+      switch (visibility) {
+        PlaylistVisibility.public => l10n.playlistFormPublicDetail,
+        PlaylistVisibility.unlisted => l10n.playlistFormUnlistedDetail,
+        PlaylistVisibility.private => l10n.playlistFormPrivateDetail,
+      };
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return RadioGroup<PlaylistVisibility>(
-      groupValue: value,
+    return DropdownButtonFormField<PlaylistVisibility>(
+      initialValue: value,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: l10n.playlistFormVisibility,
+        helperText: _detail(value, l10n),
+        helperMaxLines: 3,
+      ),
+      items: [
+        for (final visibility in PlaylistVisibility.values)
+          DropdownMenuItem(
+            value: visibility,
+            child: Text(visibilityLabel(visibility, l10n)),
+          ),
+      ],
       onChanged: (visibility) {
         if (visibility != null) onChanged(visibility);
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SectionHeader(l10n.playlistFormVisibility),
-          for (final (visibility, label, detail) in _choices(l10n))
-            RadioListTile<PlaylistVisibility>(
-              value: visibility,
-              title: Text(label),
-              subtitle: Text(detail),
-            ),
-        ],
-      ),
     );
   }
 }
 
 /// Image de la playlist : la nouvelle si une a été choisie, sinon l'actuelle.
-/// Un refus est dit sous les boutons et annoncé au lecteur d'écran.
+/// Ses actions sont posées sur elle : le crayon en choisit une, la poubelle
+/// retire celle choisie. Un refus est dit dessous et annoncé au lecteur
+/// d'écran.
 class PlaylistImageField extends StatelessWidget {
   const new({
     required this.current,
@@ -82,19 +73,25 @@ class PlaylistImageField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final error = this.error;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSizes.spaceSm,
       children: [
-        SectionHeader(l10n.playlistFormImage),
-        _Preview(current: current, chosen: chosen),
-        Text(l10n.playlistFormImageHint),
-        _ImageButtons(
-          chosen: chosen != null,
-          onChoose: onChoose,
-          onRemove: onRemove,
+        SectionHeader(context.l10n.playlistFormImage),
+        Stack(
+          children: [
+            _Preview(current: current, chosen: chosen),
+            PositionedDirectional(
+              top: AppSizes.spaceXs,
+              end: AppSizes.spaceXs,
+              child: _ImageButtons(
+                chosen: chosen != null,
+                onChoose: onChoose,
+                onRemove: onRemove,
+              ),
+            ),
+          ],
         ),
         if (error != null) _ImageError(error),
       ],
@@ -116,20 +113,20 @@ class _ImageButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Wrap(
-      spacing: AppSizes.spaceSm,
-      runSpacing: AppSizes.spaceSm,
+    // Sur fond propre : lisibles quelle que soit l'image dessous.
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        AppButton(
-          label: l10n.playlistFormChooseImage,
+        IconButton.filledTonal(
+          icon: const Icon(Icons.edit),
+          tooltip: l10n.playlistFormChooseImage,
           onPressed: onChoose,
-          variant: AppButtonVariant.secondary,
         ),
         if (chosen)
-          AppButton(
-            label: l10n.playlistFormRemoveImage,
+          IconButton.filledTonal(
+            icon: const Icon(Icons.delete_outline),
+            tooltip: l10n.playlistFormRemoveImage,
             onPressed: onRemove,
-            variant: AppButtonVariant.text,
           ),
       ],
     );
@@ -158,6 +155,8 @@ class _Preview extends StatelessWidget {
   final ArtworkUrl? current;
   final PlaylistImage? chosen;
 
+  static const double _size = AppSizes.artworkMd;
+
   @override
   Widget build(BuildContext context) {
     final chosen = this.chosen;
@@ -165,20 +164,23 @@ class _Preview extends StatelessWidget {
       return ArtworkImage(
         uri: current?.uri,
         placeholder: Icons.queue_music,
-        size: AppSizes.artworkProfile,
+        size: _size,
       );
     }
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppSizes.radiusSm),
       child: Image.memory(
         chosen.bytes,
-        width: AppSizes.artworkProfile,
-        height: AppSizes.artworkProfile,
+        width: _size,
+        height: _size,
         fit: BoxFit.cover,
         semanticLabel: context.l10n.playlistFormImagePreview,
-        errorBuilder: (context, _, _) => const SizedBox.square(
-          dimension: AppSizes.artworkProfile,
-          child: Icon(Icons.broken_image_outlined),
+        errorBuilder: (context, _, _) => Semantics(
+          label: context.l10n.playlistFormImagePreview,
+          child: const SizedBox.square(
+            dimension: _size,
+            child: Icon(Icons.broken_image_outlined),
+          ),
         ),
       ),
     );

@@ -40,13 +40,27 @@ de la prise de vue (EXIF).
   tout de suite dans la bibliothèque de l'appareil, puis envoie l'image. Si l'image
   échoue pour le moment, tout l'envoi est rejoué : la clé renvoie la même playlist. Une
   image refusée est abandonnée, la playlist restant créée.
-- **Métadonnées** : l'app retire de l'image, avant de la garder, les segments JPEG APP1 et
-  APP3 à APP13, APP15 et les commentaires (EXIF, XMP, IPTC), ainsi que les blocs PNG
-  `eXIf`, `tEXt`, `zTXt`, `iTXt` et `tIME`. Elle garde ce qui décide des couleurs (JFIF,
-  profil ICC, Adobe).
+- **Recadrage** : l'utilisateur ne choisit pas une image carrée ; l'app la recadre. La photo
+  choisie est redressée selon son orientation EXIF et réduite à 2 048 px de côté. Elle est
+  montrée dans une zone carrée où la déplacer et zoomer (geste, molette, ou boutons
+  « Agrandir » et « Réduire » pour le clavier et les lecteurs d'écran). Le carré gardé
+  devient un JPEG neuf (1 200 px de côté au plus, qualité 85), sans aucune métadonnée.
+  Le travail se fait hors du fil de l'interface (`compute`), sauf sur le web.
+- **Dépendance** : `image` (4.13, MIT, 160/160 points pub, les 6 plateformes, aucune
+  vulnérabilité connue dans OSV), déjà tirée par `media_kit`, devient directe. Elle décode,
+  redresse, découpe et encode en Dart pur, donc aussi sur Windows et Linux, que ne couvrent
+  pas les recadreurs natifs (`image_cropper`).
+- **Métadonnées** : en plus du réencodage, l'app retire de l'image, avant de la garder, les
+  segments JPEG APP1 et APP3 à APP13, APP15 et les commentaires (EXIF, XMP, IPTC), ainsi que
+  les blocs PNG `eXIf`, `tEXt`, `zTXt`, `iTXt` et `tIME`. Elle garde ce qui décide des
+  couleurs (JFIF, profil ICC, Adobe). Une image qui ne se décode pas n'est pas recadrée :
+  sa validation dit pourquoi elle est refusée.
 - **Interface** : « Créer une playlist » dans la barre de la bibliothèque, réduit à « + »
   (libellé gardé pour les lecteurs d'écran) sous `AppSizes.compactWidth`. Le bouton ouvre
   le formulaire partagé avec US-PLAYLIST-04 dans une boîte de dialogue (`showFormDialog`).
+  La visibilité se choisit dans une liste (publique, non répertoriée, privée), avec sous
+  elle ce que permet celle choisie. Le crayon et la poubelle sont posés sur l'aperçu de
+  l'image. Les champs défilent, le bouton de validation reste en vue.
   Un clic ou un toucher en dehors, « Fermer » ou Échap la ferment sans rien créer ; la
   création est annoncée aux lecteurs d'écran.
 

@@ -77,4 +77,15 @@ void main() {
       );
     });
   });
+
+  group('squareImageCropperProvider', () {
+    test('should crop to the size YouTube shows', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      final cropper = container.read(squareImageCropperProvider);
+
+      expect(cropper.maxSide, 1200);
+    });
+  });
 }
