@@ -98,6 +98,18 @@ void main() {
     expect(await device.images.watch().first, isEmpty);
   });
 
+  test('should drop a refused update with the deleted playlist', () async {
+    final device = await _Device.withSamples();
+    await device.edits.update(running.id, sampleDraft());
+    final [update] = await device.outbox.pending();
+    await device.outbox.markFailed(update.id);
+
+    await device.edits.delete(running);
+
+    final [left] = await device.outbox.watch().first;
+    expect(left.operation, playlistDeletionOperation);
+  });
+
   test('should only send the deletion of a playlist edited before', () async {
     final device = await _Device.withSamples();
     await device.edits.update(running.id, sampleDraft());

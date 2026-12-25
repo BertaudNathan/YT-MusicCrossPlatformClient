@@ -86,6 +86,17 @@ class OutboxReplayController extends Notifier<void> {
     }
     _running = true;
     _timer?.cancel();
+    final DateTime? next;
+    try {
+      next = await _replayAll();
+    } finally {
+      // Même interrompu (base fermée), un rejeu ne bloque pas les suivants.
+      _running = false;
+    }
+    if (next != null && ref.mounted) _retryAt(next);
+  }
+
+  Future<DateTime?> _replayAll() async {
     DateTime? next;
     do {
       _again = false;
@@ -95,8 +106,7 @@ class OutboxReplayController extends Notifier<void> {
         ref.read(clockProvider),
       )();
     } while (_again && ref.mounted);
-    _running = false;
-    if (next != null && ref.mounted) _retryAt(next);
+    return next;
   }
 
   void _retryAt(DateTime next) {

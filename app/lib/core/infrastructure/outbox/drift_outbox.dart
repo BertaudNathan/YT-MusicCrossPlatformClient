@@ -18,10 +18,7 @@ final class DriftOutbox implements Outbox {
     required DateTime at,
   }) => _db.transaction(() async {
     await (_db.delete(_db.pendingChangeEntries)..where(
-          (row) =>
-              row.operation.equals(operation) &
-              row.target.equals(target) &
-              row.failed.equals(false),
+          (row) => row.operation.equals(operation) & row.target.equals(target),
         ))
         .go();
     await _db

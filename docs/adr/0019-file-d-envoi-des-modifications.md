@@ -17,8 +17,8 @@ fois hors-ligne envoyé dix fois, épuiserait le quota du projet.
   format choisi par l'opération, heure, nombre d'essais, prochain essai, échec), gardée dans
   la base chiffrée de l'espace du compte (schéma 7 : table `pending_changes`) ; en mémoire
   le temps de la session sur le web.
-- Une modification **remplace** celle de même opération et de même cible pas encore
-  envoyée : seule la dernière compte (aimer puis retirer hors-ligne n'envoie qu'un
+- Une modification **remplace** celle de même opération et de même cible, en
+  attente ou refusée : seule la dernière compte (aimer puis retirer hors-ligne n'envoie qu'un
   retrait). Les opérations dont l'ordre compte (US-PLAYLIST-05) auront une cible qui les
   distingue.
 - `ReplayOutbox` rejoue la file **dans l'ordre**. Envoyée : oubliée. Refusée pour de bon

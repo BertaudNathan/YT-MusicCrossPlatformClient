@@ -12,8 +12,15 @@ import 'package:ytmusic_client/features/offline/presentation/connectivity_provid
 final class _Sent implements ChangeSender {
   final targets = <String>[];
 
+  /// Prochain envoi interrompu, comme par une base fermée.
+  bool breaks = false;
+
   @override
   Future<SendOutcome> send(PendingChange change) async {
+    if (breaks) {
+      breaks = false;
+      throw StateError('closed');
+    }
     targets.add(change.target);
     return SendOutcome.sent;
   }
@@ -23,6 +30,7 @@ typedef _Setup = ({
   StreamController<ConnectivityStatus> statuses,
   _Sent sent,
   MemoryOutbox outbox,
+  ProviderContainer container,
 });
 
 Future<_Setup> _replaying() async {
@@ -44,7 +52,7 @@ Future<_Setup> _replaying() async {
   );
   addTearDown(container.dispose);
   container.listen(outboxReplayProvider, (_, _) {});
-  return (statuses: statuses, sent: sent, outbox: outbox);
+  return (statuses: statuses, sent: sent, outbox: outbox, container: container);
 }
 
 void main() {
@@ -60,6 +68,17 @@ void main() {
 
     expect(setup.sent.targets, ['a']);
     expect(await setup.outbox.pending(), isEmpty);
+  });
+
+  test('should replay again after an interrupted replay', () async {
+    final setup = await _replaying();
+    final replay = setup.container.read(outboxReplayProvider.notifier);
+    setup.sent.breaks = true;
+    await expectLater(replay.replay(), throwsStateError);
+
+    await replay.replay();
+
+    expect(setup.sent.targets, ['a']);
   });
 
   test('should send the waiting changes when online at launch', () async {

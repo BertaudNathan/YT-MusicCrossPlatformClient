@@ -29,7 +29,7 @@ modification pas encore envoyée.
   ouverte et à l'image gardées.
   - Une modification remplace la précédente pas encore envoyée, et en reprend l'image si elle
     n'en a pas de nouvelle.
-  - Supprimer retire de la file la modification en attente de la même playlist.
+  - Supprimer retire de la file la modification de la même playlist, en attente ou refusée.
   - Une synchronisation réapplique les modifications en attente à ce qu'elle reçoit ; une
     playlist supprimée ne réapparaît pas avant l'envoi.
   - Une suppression à laquelle le compte répond « introuvable » est réussie. Une modification,
@@ -48,5 +48,7 @@ modification pas encore envoyée.
   supprimée n'est pas retrouvée.
 - Une playlist créée et pas encore envoyée ne peut être ni modifiée ni supprimée.
 - L'image d'une playlist peut être remplacée, pas retirée.
+- Un réglage que l'app ne connaît pas (langue par défaut, posée par un autre outil) est effacé
+  par une modification.
 - Une playlist gardée par une version précédente, ouverte sans réseau, ne peut être modifiée
   qu'après une synchronisation.

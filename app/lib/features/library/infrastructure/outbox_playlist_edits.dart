@@ -75,9 +75,10 @@ final class OutboxPlaylistEdits implements PlaylistEdits {
     );
   }
 
-  /// Modifier une playlist avant de la supprimer ne sert à rien.
+  /// Modifier une playlist avant de la supprimer ne sert à rien, même si la
+  /// modification a été refusée.
   Future<void> _dropUpdate(LibraryId id) async {
-    for (final change in await _outbox.pending()) {
+    for (final change in await _outbox.watch().first) {
       if (change.operation == playlistUpdateOperation &&
           change.target == id.value) {
         await _outbox.remove(change.id);

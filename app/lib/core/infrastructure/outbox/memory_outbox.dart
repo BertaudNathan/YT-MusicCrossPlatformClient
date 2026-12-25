@@ -17,9 +17,7 @@ final class MemoryOutbox implements Outbox {
     required DateTime at,
   }) async {
     _changes
-      ..removeWhere(
-        (c) => c.operation == operation && c.target == target && !c.failed,
-      )
+      ..removeWhere((c) => c.operation == operation && c.target == target)
       ..add(
         PendingChange(
           id: newChangeId(),

@@ -65,7 +65,8 @@ abstract interface class ChangeSender {
 /// File d'envoi des modifications (outbox), gardée dans l'espace du compte.
 abstract interface class Outbox {
   /// Ajoute une modification faite à [at], en remplaçant celle de même
-  /// [operation] et [target] pas encore envoyée : seule la dernière compte.
+  /// [operation] et [target], en attente ou refusée : seule la dernière
+  /// compte, et réessayer l'ancienne ne doit pas l'écraser.
   Future<void> put({
     required String operation,
     required String target,
