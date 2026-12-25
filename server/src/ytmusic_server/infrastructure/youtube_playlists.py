@@ -2,6 +2,7 @@
 de 50 `playlistItems.list` et `videos.list` pour les durées, une unité de quota chacune."""
 
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from typing import Final
 
 import httpx2
@@ -10,6 +11,7 @@ from pydantic import Field
 from ytmusic_server.domain.account import TokenRejected
 from ytmusic_server.domain.catalog import CatalogItemNotFound
 from ytmusic_server.domain.library import (
+    ITEM_ID,
     MAX_PLAYLIST_TRACKS,
     PlaylistOutcome,
     PlaylistPage,
@@ -29,6 +31,7 @@ from ytmusic_server.infrastructure.youtube_data_pages import (
 from ytmusic_server.infrastructure.youtube_library import PLAYLIST_PART, PlaylistResource
 
 _VIDEO_ID: Final = r"^[A-Za-z0-9_-]{11}$"
+_DURATION_READERS: Final = 4
 
 
 class _ItemSnippet(Snippet):
@@ -41,12 +44,14 @@ class _ItemDetails(DataModel):
 
 
 class _Item(DataModel):
+    id: str = Field(pattern=ITEM_ID)
     snippet: _ItemSnippet
     content_details: _ItemDetails
 
     def track(self, duration_seconds: int | None) -> PlaylistTrack:
         return PlaylistTrack(
             video_id=self.content_details.video_id,
+            item_id=self.id,
             title=self.snippet.title,
             artist=artist_of_channel(self.snippet.video_owner_channel_title),
             duration_seconds=duration_seconds,
@@ -87,17 +92,26 @@ class YouTubePlaylists:
     def _tracks(self, playlist_id: str, token: str) -> Iterator[PlaylistTrack]:
         params = {"part": "snippet,contentDetails", "playlistId": playlist_id}
         pages = self._reader.pages("playlistItems", params, token, MAX_PLAYLIST_TRACKS // PAGE_SIZE)
-        for page in pages:
-            items = valid_list(_Item, page)
-            durations = self._durations([item.content_details.video_id for item in items], token)
-            # Une vidéo supprimée ou privée n'est pas rendue par `videos.list` : omise.
-            for item in items:
-                if (video_id := item.content_details.video_id) in durations:
-                    yield item.track(durations[video_id])
+        # Chaque page donne accès à la suivante ; les durées, elles, sont lues à côté.
+        with ThreadPoolExecutor(_DURATION_READERS) as pool:
+            read = [
+                (items, pool.submit(self._durations, items, token)) for items in map(_items, pages)
+            ]
+            for items, reading in read:
+                durations = reading.result()
+                # Une vidéo supprimée ou privée n'est pas rendue par `videos.list` : omise.
+                for item in items:
+                    if (video_id := item.content_details.video_id) in durations:
+                        yield item.track(durations[video_id])
 
-    def _durations(self, video_ids: list[str], token: str) -> dict[str, int | None]:
-        if not video_ids:
+    def _durations(self, items: list[_Item], token: str) -> dict[str, int | None]:
+        if not items:
             return {}
-        params = {"part": "contentDetails", "id": ",".join(dict.fromkeys(video_ids))}
+        video_ids = dict.fromkeys(item.content_details.video_id for item in items)
+        params = {"part": "contentDetails", "id": ",".join(video_ids)}
         videos = self._reader.valid_items("videos", params, token, _Video, max_pages=1)
         return {video.id: seconds_of(video.content_details.duration) for video in videos}
+
+
+def _items(page: list[object]) -> list[_Item]:
+    return valid_list(_Item, page)

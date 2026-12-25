@@ -197,12 +197,13 @@ _PLAYLIST = PlaylistPage.of(
     [
         PlaylistTrack(
             video_id="5NV6Rdv1a3I",
+            item_id="row-5NV6Rdv1a3I",
             title="Get Lucky",
             artist=ArtistCredit(name="Daft Punk"),
             duration_seconds=248,
             artwork=Artwork("https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg"),
         ),
-        PlaylistTrack(video_id="IluRBvnYMoY", title="Give Life Back"),
+        PlaylistTrack(video_id="IluRBvnYMoY", item_id="row-IluRBvnYMoY", title="Give Life Back"),
     ],
 )
 _ALBUM_PAGE = AlbumPage(
@@ -328,7 +329,10 @@ SCENARIOS = [
         for operation, body in [
             ("addPlaylistTrack", None),
             ("removePlaylistTrack", None),
-            ("movePlaylistTrack", {"after": "IluRBvnYMoY"}),
+            (
+                "movePlaylistTrack",
+                {"itemId": "UEx1", "after": {"videoId": "IluRBvnYMoY", "itemId": "UEx2"}},
+            ),
         ]
         for status, app, headers, video_id in [
             (204, _tracks(PlaylistEdited()), _BEARER, "5NV6Rdv1a3I"),

@@ -87,6 +87,15 @@ class PlaylistWriter(Protocol):
     ) -> ImageOutcome: ...
 
 
+@dataclass(frozen=True, slots=True)
+class PlaylistRow:
+    """Ligne d'une playlist : un titre, et l'identifiant de sa ligne s'il est connu, pour
+    distinguer ses copies ; sans lui, la première copie."""
+
+    video_id: str = field(repr=False)
+    item_id: str | None = field(default=None, repr=False)
+
+
 class PlaylistTracks(Protocol):
     """Titres des playlists du propriétaire d'un jeton, en écriture (implémentés dans
     l'infrastructure).
@@ -99,14 +108,15 @@ class PlaylistTracks(Protocol):
         ...
 
     def remove(
-        self, access_token: str, playlist_id: str, video_id: str, *, keep: int
+        self, access_token: str, playlist_id: str, row: PlaylistRow, *, keep: int
     ) -> EditOutcome:
-        """Retire le titre de la playlist, sauf ses `keep` premières copies."""
+        """Retire la ligne de la playlist ; si son identifiant n'est pas connu, toutes les
+        copies du titre sauf les `keep` premières."""
         ...
 
     def move(
-        self, access_token: str, playlist_id: str, video_id: str, *, after: str | None
+        self, access_token: str, playlist_id: str, row: PlaylistRow, *, after: PlaylistRow | None
     ) -> EditOutcome:
-        """Place le titre juste après `after`, ou au début ; introuvable si l'un des deux n'est
+        """Place la ligne juste après `after`, ou au début ; introuvable si l'une des deux n'est
         plus dans la playlist."""
         ...

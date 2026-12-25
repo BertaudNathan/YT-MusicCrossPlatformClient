@@ -1,7 +1,7 @@
 """Titres d'une playlist, en écriture : ajout, retrait et déplacement (`playlistItems.insert`,
 `delete` et `update`) par l'API YouTube Data v3 (ADR 0024 et 0025), 50 unités de quota chacun.
-Chacun lit d'abord la playlist (`playlistItems.list`, une unité par page) : le rejouer ne change
-rien."""
+Chacun lit d'abord les lignes des titres concernés (`playlistItems.list`, une unité par titre) :
+le rejouer ne change rien."""
 
 from typing import Final
 
@@ -9,8 +9,7 @@ import httpx2
 from pydantic import Field, ValidationError
 
 from ytmusic_server.domain.catalog import CatalogItemNotFound
-from ytmusic_server.domain.library import MAX_PLAYLIST_TRACKS
-from ytmusic_server.domain.playlist_edits import EditOutcome, PlaylistEdited
+from ytmusic_server.domain.playlist_edits import EditOutcome, PlaylistEdited, PlaylistRow
 from ytmusic_server.infrastructure.youtube_data_api import API_ROOT, HTTP_OK, unexpected
 from ytmusic_server.infrastructure.youtube_data_pages import PAGE_SIZE, DataModel
 from ytmusic_server.infrastructure.youtube_writes import YouTubeWrites, edit_outcome
@@ -34,7 +33,6 @@ class _Item(DataModel):
 
 class _Page(DataModel):
     items: list[_Item]
-    next_page_token: str | None = None
 
 
 class YouTubePlaylistTracks:
@@ -44,7 +42,7 @@ class YouTubePlaylistTracks:
         self._writes = YouTubeWrites(http)
 
     def add(self, access_token: str, playlist_id: str, video_id: str) -> EditOutcome:
-        copies = self._items(access_token, playlist_id, {"videoId": video_id})
+        copies = self._copies(access_token, playlist_id, video_id)
         if not isinstance(copies, list):
             return copies
         if copies:
@@ -53,12 +51,13 @@ class YouTubePlaylistTracks:
         return self._write("insert", "POST", access_token, body)
 
     def remove(
-        self, access_token: str, playlist_id: str, video_id: str, *, keep: int
+        self, access_token: str, playlist_id: str, row: PlaylistRow, *, keep: int
     ) -> EditOutcome:
-        copies = self._items(access_token, playlist_id, {"videoId": video_id})
+        copies = self._copies(access_token, playlist_id, row.video_id)
         if not isinstance(copies, list):
             return copies
-        for copy in copies[keep:]:
+        known = [copy for copy in copies if copy.id == row.item_id]
+        for copy in copies[keep:] if row.item_id is None else known:
             status, payload = self._writes.send(
                 "DELETE", _URL, access_token, params={"id": copy.id}
             )
@@ -69,24 +68,23 @@ class YouTubePlaylistTracks:
         return PlaylistEdited()
 
     def move(
-        self, access_token: str, playlist_id: str, video_id: str, *, after: str | None
+        self, access_token: str, playlist_id: str, row: PlaylistRow, *, after: PlaylistRow | None
     ) -> EditOutcome:
-        items = self._items(access_token, playlist_id, {})
-        if not isinstance(items, list):
-            return items
-        videos = [item.snippet.resource_id.video_id for item in items]
-        if video_id not in videos:
-            return CatalogItemNotFound()
-        source = videos.index(video_id)
-        others = videos[:source] + videos[source + 1 :]
-        if after is not None and after not in others:
-            return CatalogItemNotFound()
-        target = 0 if after is None else others.index(after) + 1
-        if target == source:
+        moved = self._item(access_token, playlist_id, row)
+        if not isinstance(moved, _Item):
+            return moved
+        target = 0
+        if after is not None:
+            previous = self._item(access_token, playlist_id, after)
+            if not isinstance(previous, _Item):
+                return previous
+            if previous.id == moved.id:
+                return CatalogItemNotFound()
+            target = _place_after(previous, moved)
+        if target == moved.snippet.position:
             return PlaylistEdited()
-        snippet = _snippet(playlist_id, video_id) | {"position": target}
-        body = {"id": items[source].id, "snippet": snippet}
-        return self._write("update", "PUT", access_token, body)
+        snippet = _snippet(playlist_id, row.video_id) | {"position": target}
+        return self._write("update", "PUT", access_token, {"id": moved.id, "snippet": snippet})
 
     def _write(self, operation: str, method: str, access_token: str, body: object) -> EditOutcome:
         status, payload = self._writes.send(
@@ -94,23 +92,34 @@ class YouTubePlaylistTracks:
         )
         return edit_outcome(f"playlistItems.{operation}", status, payload)
 
-    def _items(
-        self, access_token: str, playlist_id: str, only: dict[str, str]
+    def _item(self, access_token: str, playlist_id: str, row: PlaylistRow) -> _Item | EditOutcome:
+        copies = self._copies(access_token, playlist_id, row.video_id)
+        if not isinstance(copies, list):
+            return copies
+        found = (copy for copy in copies if row.item_id in (None, copy.id))
+        return next(found, CatalogItemNotFound())
+
+    def _copies(
+        self, access_token: str, playlist_id: str, video_id: str
     ) -> list[_Item] | EditOutcome:
-        """Titres de la playlist, vidéos illisibles comprises, dans son ordre ; ou pourquoi ils
-        ne peuvent pas être lus."""
-        params = {"part": "snippet", "playlistId": playlist_id, "maxResults": str(PAGE_SIZE)} | only
-        items: list[_Item] = []
-        for _ in range(MAX_PLAYLIST_TRACKS // PAGE_SIZE):
-            status, payload = self._writes.send("GET", _URL, access_token, params=params)
-            if status != HTTP_OK:
-                return edit_outcome("playlistItems.list", status, payload)
-            page = _page_of(payload)
-            items += page.items
-            if page.next_page_token is None:
-                break
-            params |= {"pageToken": page.next_page_token}
-        return sorted(items, key=lambda item: item.snippet.position)
+        """Lignes du titre, dans l'ordre de la playlist : une seule page, sans lire le reste de
+        la playlist ; ou pourquoi elles ne peuvent pas être lues."""
+        params = {
+            "part": "snippet",
+            "playlistId": playlist_id,
+            "videoId": video_id,
+            "maxResults": str(PAGE_SIZE),
+        }
+        status, payload = self._writes.send("GET", _URL, access_token, params=params)
+        if status != HTTP_OK:
+            return edit_outcome("playlistItems.list", status, payload)
+        return sorted(_page_of(payload).items, key=lambda item: item.snippet.position)
+
+
+def _place_after(previous: _Item, moved: _Item) -> int:
+    """Place juste après `previous`, une fois `moved` ôtée de la sienne."""
+    place = previous.snippet.position
+    return place if place > moved.snippet.position else place + 1
 
 
 def _page_of(payload: object) -> _Page:

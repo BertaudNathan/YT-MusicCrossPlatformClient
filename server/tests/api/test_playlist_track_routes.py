@@ -5,7 +5,7 @@ from tests.playlist_fakes import FakePlaylistTracks
 from ytmusic_server.api.main import create_app
 from ytmusic_server.domain.account import TokenRejected
 from ytmusic_server.domain.catalog import CatalogItemNotFound
-from ytmusic_server.domain.playlist_edits import PlaylistRefused
+from ytmusic_server.domain.playlist_edits import PlaylistRefused, PlaylistRow
 
 _BEARER = {"Authorization": "Bearer ya29.a"}
 _PLAYLIST = "PLGfGJFH5ltY8xQ3"
@@ -28,24 +28,42 @@ def test_should_add_the_track_to_the_playlist() -> None:
     assert tracks.asked == [("add", "ya29.a", _PLAYLIST, _VIDEO)]
 
 
-@pytest.mark.parametrize(("query", "keep"), [("", 0), ("?keep=2", 2)])
-def test_should_remove_the_track_from_the_playlist(query: str, keep: int) -> None:
+@pytest.mark.parametrize(
+    ("query", "item_id", "keep"),
+    [("", None, 0), ("?keep=2", None, 2), ("?itemId=UEx.a_-%3D", "UEx.a_-=", 0)],
+)
+def test_should_remove_the_track_from_the_playlist(
+    query: str, item_id: str | None, keep: int
+) -> None:
     tracks = FakePlaylistTracks()
 
     response = _client(tracks).delete(_PATH + query, headers=_BEARER)
 
     assert (response.status_code, response.content) == (204, b"")
-    assert tracks.asked == [("remove", "ya29.a", _PLAYLIST, _VIDEO, keep)]
+    assert tracks.asked == [("remove", "ya29.a", _PLAYLIST, PlaylistRow(_VIDEO, item_id), keep)]
 
 
-@pytest.mark.parametrize("after", [_OTHER, None])
-def test_should_move_the_track_in_the_playlist(after: str | None) -> None:
+@pytest.mark.parametrize(
+    ("body", "row", "after"),
+    [
+        ({"after": None}, PlaylistRow(_VIDEO), None),
+        ({"after": {"videoId": _OTHER}}, PlaylistRow(_VIDEO), PlaylistRow(_OTHER)),
+        (
+            {"itemId": "a", "after": {"videoId": _VIDEO, "itemId": "b"}},
+            PlaylistRow(_VIDEO, "a"),
+            PlaylistRow(_VIDEO, "b"),
+        ),
+    ],
+)
+def test_should_move_the_track_in_the_playlist(
+    body: object, row: PlaylistRow, after: PlaylistRow | None
+) -> None:
     tracks = FakePlaylistTracks()
 
-    response = _client(tracks).put(_POSITION, json={"after": after}, headers=_BEARER)
+    response = _client(tracks).put(_POSITION, json=body, headers=_BEARER)
 
     assert (response.status_code, response.content) == (204, b"")
-    assert tracks.asked == [("move", "ya29.a", _PLAYLIST, _VIDEO, after)]
+    assert tracks.asked == [("move", "ya29.a", _PLAYLIST, row, after)]
 
 
 @pytest.mark.parametrize(
@@ -54,9 +72,12 @@ def test_should_move_the_track_in_the_playlist(after: str | None) -> None:
         ("PUT", f"/v1/playlists/{_PLAYLIST}/tracks/short", None),
         ("PUT", f"/v1/playlists/x/tracks/{_VIDEO}", None),
         ("DELETE", f"{_PATH}?keep=-1", None),
-        ("DELETE", f"{_PATH}?keep=1000", None),
+        ("DELETE", f"{_PATH}?keep=5000", None),
         ("PUT", _POSITION, {}),
-        ("PUT", _POSITION, {"after": "short"}),
+        ("DELETE", f"{_PATH}?itemId=a/b", None),
+        ("PUT", _POSITION, {"after": {"videoId": "short"}}),
+        ("PUT", _POSITION, {"after": {"videoId": _OTHER, "itemId": ""}}),
+        ("PUT", _POSITION, {"after": _OTHER}),
         ("PUT", _POSITION, {"after": None, "position": 2}),
     ],
 )

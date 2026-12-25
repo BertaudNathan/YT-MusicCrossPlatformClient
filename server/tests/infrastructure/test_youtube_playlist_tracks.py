@@ -6,10 +6,10 @@ import pytest
 from ytmusic_server.domain.account import TokenRejected
 from ytmusic_server.domain.catalog import CatalogItemNotFound
 from ytmusic_server.domain.oauth import OAuthUnavailableError
-from ytmusic_server.domain.playlist_edits import PlaylistEdited, PlaylistRefused
+from ytmusic_server.domain.playlist_edits import PlaylistEdited, PlaylistRefused, PlaylistRow
 from ytmusic_server.infrastructure.youtube_playlist_tracks import YouTubePlaylistTracks
 
-_A, _B, _C = "aaaaaaaaaaa", "bbbbbbbbbbb", "ccccccccccc"
+_A, _B = "aaaaaaaaaaa", "bbbbbbbbbbb"
 
 
 def _error(reason: str) -> object:
@@ -117,7 +117,7 @@ def test_should_fail_technically_when_a_track_is_refused_for_now(
 def test_should_remove_every_copy_of_the_track() -> None:
     google = _Google(_page(_A, _A), (204, None), (204, None))
 
-    outcome = google.tracks().remove("ya29.access", "PL1x", _A, keep=0)
+    outcome = google.tracks().remove("ya29.access", "PL1x", PlaylistRow(_A), keep=0)
 
     assert outcome == PlaylistEdited()
     search, *deletions = google.sent
@@ -134,7 +134,7 @@ def test_should_keep_the_first_copies_asked_for() -> None:
     # Google ne promet pas l'ordre des titres : leur place fait foi.
     google = _Google((200, {"items": body["items"][::-1]}), (204, None))
 
-    assert google.tracks().remove("ya29.x", "PL1x", _A, keep=1) == PlaylistEdited()
+    assert google.tracks().remove("ya29.x", "PL1x", PlaylistRow(_A), keep=1) == PlaylistEdited()
 
     assert [dict(r.url.params) for r in google.sent[1:]] == [{"id": "item1"}]
 
@@ -143,57 +143,97 @@ def test_should_keep_the_first_copies_asked_for() -> None:
 def test_should_have_nothing_to_remove_when_the_track_is_gone(
     answers: list[tuple[int, object]],
 ) -> None:
-    assert _Google(*answers).tracks().remove("ya29.x", "PL1x", _A, keep=0) == PlaylistEdited()
+    assert (
+        _Google(*answers).tracks().remove("ya29.x", "PL1x", PlaylistRow(_A), keep=0)
+        == PlaylistEdited()
+    )
+
+
+def test_should_only_remove_the_row_asked_for() -> None:
+    google = _Google(_page(_A, _A), (204, None))
+
+    outcome = google.tracks().remove("ya29.x", "PL1x", PlaylistRow(_A, "item0"), keep=0)
+
+    assert outcome == PlaylistEdited()
+    assert [dict(r.url.params) for r in google.sent[1:]] == [{"id": "item0"}]
+
+
+def test_should_leave_the_other_copies_when_the_row_is_gone() -> None:
+    google = _Google(_page(_A, _A))
+
+    outcome = google.tracks().remove("ya29.x", "PL1x", PlaylistRow(_A, "gone"), keep=0)
+
+    assert outcome == PlaylistEdited()
+    assert len(google.sent) == 1
 
 
 @pytest.mark.parametrize(
-    ("after", "moved", "position"),
-    [(None, _C, 0), (_A, _C, 1), (_C, _A, 2), (_B, _A, 1)],
+    ("source", "anchor", "position"),
+    # Au-delà de la première page aussi : seuls les deux titres sont lus.
+    [(2, None, 0), (2, 0, 1), (0, 2, 2), (4000, 1200, 1201), (1200, 4000, 4000)],
 )
 def test_should_move_the_track_right_after_another(
-    after: str | None, moved: str, position: int
+    source: int, anchor: int | None, position: int
 ) -> None:
-    google = _Google(_page(_A, _B, _C), (200, {"id": "item"}))
+    lists = [_page(_A, first=source)] + ([] if anchor is None else [_page(_B, first=anchor)])
+    google = _Google(*lists, (200, {"id": "item"}))
 
-    outcome = google.tracks().move("ya29.access", "PL1x", moved, after=after)
+    after = None if anchor is None else PlaylistRow(_B)
+    outcome = google.tracks().move("ya29.access", "PL1x", PlaylistRow(_A), after=after)
 
     assert outcome == PlaylistEdited()
-    listing, update = google.sent
-    assert "videoId" not in listing.url.params
+    *reads, update = google.sent
+    assert [r.url.params["videoId"] for r in reads] == [_A, _B][: len(lists)]
     assert (update.method, update.url.path) == ("PUT", "/youtube/v3/playlistItems")
     assert dict(update.url.params) == {"part": "snippet"}
     assert json.loads(update.content) == {
-        "id": f"item{[_A, _B, _C].index(moved)}",
+        "id": f"item{source}",
         "snippet": {
             "playlistId": "PL1x",
-            "resourceId": {"kind": "youtube#video", "videoId": moved},
+            "resourceId": {"kind": "youtube#video", "videoId": _A},
             "position": position,
         },
     }
 
 
-@pytest.mark.parametrize(("after", "moved"), [(None, _A), (_A, _B)])
-def test_should_write_nothing_when_the_track_is_in_its_place(after: str | None, moved: str) -> None:
-    google = _Google(_page(_A, _B, _C))
+def test_should_move_one_copy_after_another() -> None:
+    google = _Google(_page(_A, _A, _A), _page(_A, _A, _A), (200, {"id": "item2"}))
 
-    assert google.tracks().move("ya29.x", "PL1x", moved, after=after) == PlaylistEdited()
-    assert len(google.sent) == 1
+    moved, after = PlaylistRow(_A, "item2"), PlaylistRow(_A, "item0")
+    assert google.tracks().move("a", "PL1x", moved, after=after) == PlaylistEdited()
 
-
-def test_should_look_for_the_tracks_on_every_page() -> None:
-    google = _Google(_page(_A, _B, following="next"), _page(_C, first=2), (200, {"id": "item2"}))
-
-    assert google.tracks().move("ya29.x", "PL1x", _C, after=_A) == PlaylistEdited()
-
-    assert google.sent[1].url.params["pageToken"] == "next"
-    assert json.loads(google.sent[2].content)["snippet"]["position"] == 1
+    update = json.loads(google.sent[-1].content)
+    assert (update["id"], update["snippet"]["position"]) == ("item2", 1)
 
 
-@pytest.mark.parametrize(("after", "moved"), [(_C, _A), (None, _C), (_A, _A)])
-def test_should_not_find_the_place_of_a_missing_track(after: str | None, moved: str) -> None:
-    google = _Google(_page(_A, _B))
+@pytest.mark.parametrize(("source", "anchor"), [(0, None), (4, 3)])
+def test_should_write_nothing_when_the_track_is_in_its_place(
+    source: int, anchor: int | None
+) -> None:
+    lists = [_page(_A, first=source)] + ([] if anchor is None else [_page(_B, first=anchor)])
+    google = _Google(*lists)
 
-    assert google.tracks().move("ya29.x", "PL1x", moved, after=after) == CatalogItemNotFound()
+    after = None if anchor is None else PlaylistRow(_B)
+    assert google.tracks().move("a", "PL1x", PlaylistRow(_A), after=after) == PlaylistEdited()
+    assert len(google.sent) == len(lists)
+
+
+@pytest.mark.parametrize(
+    ("moved", "after", "answers"),
+    [
+        (PlaylistRow(_A), None, [_page()]),
+        (PlaylistRow(_A, "gone"), None, [_page(_A)]),
+        (PlaylistRow(_A), PlaylistRow(_B), [_page(_A), _page()]),
+        (PlaylistRow(_A), PlaylistRow(_B, "gone"), [_page(_A), _page(_B, first=1)]),
+        (PlaylistRow(_A), PlaylistRow(_A), [_page(_A), _page(_A)]),
+    ],
+)
+def test_should_not_find_the_place_of_a_missing_track(
+    moved: PlaylistRow, after: PlaylistRow | None, answers: list[tuple[int, object]]
+) -> None:
+    google = _Google(*answers)
+
+    assert google.tracks().move("a", "PL1x", moved, after=after) == CatalogItemNotFound()
 
 
 @pytest.mark.parametrize(
@@ -207,19 +247,19 @@ def test_should_not_find_the_place_of_a_missing_track(after: str | None, moved: 
     ],
 )
 def test_should_say_why_a_track_is_not_moved(status: int, reason: str, outcome: object) -> None:
-    google = _Google(_page(_A, _B), (status, _error(reason)))
+    google = _Google(_page(_A, first=1), (status, _error(reason)))
 
-    assert google.tracks().move("ya29.x", "PL1x", _B, after=None) == outcome
+    assert google.tracks().move("ya29.x", "PL1x", PlaylistRow(_A), after=None) == outcome
 
 
 def test_should_say_why_a_track_is_not_removed() -> None:
     google = _Google(_page(_A), (403, _error("playlistItemsNotAccessible")))
 
-    assert google.tracks().remove("ya29.x", "PL1x", _A, keep=0) == PlaylistRefused()
+    assert google.tracks().remove("ya29.x", "PL1x", PlaylistRow(_A), keep=0) == PlaylistRefused()
 
 
 def test_should_say_why_the_tracks_are_not_read() -> None:
-    refused = 404, _error("playlistNotFound")
+    refused, row = (404, _error("playlistNotFound")), PlaylistRow(_A)
 
-    assert _Google(refused).tracks().move("a", "PL1x", _A, after=None) == CatalogItemNotFound()
-    assert _Google(refused).tracks().remove("a", "PL1x", _A, keep=0) == CatalogItemNotFound()
+    assert _Google(refused).tracks().move("a", "PL1x", row, after=None) == CatalogItemNotFound()
+    assert _Google(refused).tracks().remove("a", "PL1x", row, keep=0) == CatalogItemNotFound()

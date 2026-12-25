@@ -1,7 +1,7 @@
 """Écritures factices des titres d'une playlist."""
 
 from ytmusic_server.domain.oauth import OAuthUnavailableError
-from ytmusic_server.domain.playlist_edits import EditOutcome, PlaylistEdited
+from ytmusic_server.domain.playlist_edits import EditOutcome, PlaylistEdited, PlaylistRow
 
 _EDITED = PlaylistEdited()
 
@@ -17,14 +17,14 @@ class FakePlaylistTracks:
         return self._note("add", access_token, playlist_id, video_id)
 
     def remove(
-        self, access_token: str, playlist_id: str, video_id: str, *, keep: int
+        self, access_token: str, playlist_id: str, row: PlaylistRow, *, keep: int
     ) -> EditOutcome:
-        return self._note("remove", access_token, playlist_id, video_id, keep)
+        return self._note("remove", access_token, playlist_id, row, keep)
 
     def move(
-        self, access_token: str, playlist_id: str, video_id: str, *, after: str | None
+        self, access_token: str, playlist_id: str, row: PlaylistRow, *, after: PlaylistRow | None
     ) -> EditOutcome:
-        return self._note("move", access_token, playlist_id, video_id, after)
+        return self._note("move", access_token, playlist_id, row, after)
 
     def _note(self, *asked: object) -> EditOutcome:
         self.asked.append(asked)
