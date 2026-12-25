@@ -400,3 +400,35 @@ Résultat attendu :
 - Étape 5 : les deux playlists n'existent plus.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-015 — Ajouter un titre à une playlist
+
+Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux, web | Test auto : app/test/features/library/presentation/add_to_playlist_test.dart, app/test/features/library/infrastructure/outbox_playlist_edits_test.dart, server/tests/infrastructure/test_youtube_playlist_writer.py
+
+Préconditions : connecté, bibliothèque synchronisée, une playlist de test dans le compte.
+
+Étapes :
+
+1. Chercher un titre, ouvrir son menu « ⋮ », « Ajouter à une playlist », puis choisir la
+   playlist de test.
+2. Ouvrir la playlist de test, puis music.youtube.com.
+3. Ajouter encore le même titre à la même playlist.
+4. Lire un autre titre, ouvrir le lecteur plein écran et l'ajouter avec son bouton.
+5. En mode avion, ajouter un troisième titre depuis la file d'attente, puis ouvrir
+   « Modifications à synchroniser ».
+6. Quitter le mode avion, puis ouvrir music.youtube.com.
+7. Rouvrir le choix de la playlist et toucher en dehors.
+
+Résultat attendu :
+
+- Étape 1 : les playlists du compte sont listées ; « « … » ajouté à « … ». » est affiché.
+- Étape 2 : le titre est à la fin de la playlist, des deux côtés.
+- Étape 3 : « « … » est déjà dans « … ». » ; il n'y est qu'une fois.
+- Étape 4 : le titre est ajouté ; le bouton montre son texte dans une fenêtre large, son
+  pictogramme seul sur un téléphone.
+- Étape 5 : le titre est dans la playlist sur l'appareil ; « Ajouter « … » à « … » » est en
+  attente.
+- Étape 6 : le titre y est, une seule fois, et la modification a quitté la liste.
+- Étape 7 : la boîte se ferme, rien n'est ajouté.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
