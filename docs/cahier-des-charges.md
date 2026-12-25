@@ -360,6 +360,12 @@ Critères d'acceptation :
   rejouée (ADR 0022). Une image refusée par YouTube n'empêche pas la création ; l'image
   choisie reste montrée sur l'appareil, dans la bibliothèque et sur la page de la playlist. Recette :
   [REC-LIBRARY-011 et 012](recette/library.md).
+- **US-PLAYLIST-04** : le menu de la page d'une playlist du compte la modifie ou la supprime.
+  « Modifier » ouvre le formulaire de US-PLAYLIST-01, rempli : nom, description, visibilité,
+  image. « Supprimer » demande confirmation en nommant la playlist, puis revient à la
+  bibliothèque. Les deux s'appliquent tout de suite sur l'appareil, même hors-ligne, puis sont
+  envoyés au compte ; une synchronisation ne les annule pas en attendant (ADR 0023). Recette :
+  [REC-LIBRARY-013 et 014](recette/library.md).
 - **US-PLAYLIST-05** : synchronisation par opérations (ajout, retrait, déplacement) ; en cas
   de conflit l'utilisateur est prévenu, jamais de perte silencieuse (`REC-OFFLINE-002`).
 
