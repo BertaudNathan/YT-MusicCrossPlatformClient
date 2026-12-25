@@ -59,4 +59,27 @@ void main() {
       (Icons.playlist_add, 'Créer la playlist « Road trip »'),
     );
   });
+
+  test('should describe a playlist update and deletion with its name', () {
+    const update =
+        '{"title":"Road trip","description":"","visibility":"private"}';
+
+    final updated = pendingChangeLabelOf(
+      fr,
+      _change('playlist.update', update),
+    );
+    final deleted = pendingChangeLabelOf(
+      en,
+      _change('playlist.delete', '{"title":"Road trip"}'),
+    );
+
+    expect(
+      (updated.icon, updated.text),
+      (Icons.edit_outlined, 'Modifier la playlist « Road trip »'),
+    );
+    expect(
+      (deleted.icon, deleted.text),
+      (Icons.playlist_remove, 'Delete the playlist “Road trip”'),
+    );
+  });
 }

@@ -82,7 +82,7 @@ class YouTubePlaylists:
             return TokenRejected()
         except MissingError:
             return CatalogItemNotFound()
-        return PlaylistPage.of(found[0].playlist(), tracks)
+        return PlaylistPage.of(found[0].playlist(), tracks, found[0].snippet.description)
 
     def _tracks(self, playlist_id: str, token: str) -> Iterator[PlaylistTrack]:
         params = {"part": "snippet,contentDetails", "playlistId": playlist_id}

@@ -343,3 +343,60 @@ Résultat attendu :
   prise de vue.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-013 — Modifier une playlist
+
+Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux, web | Test auto : app/test/features/library/presentation/playlist_actions_test.dart, app/test/features/library/infrastructure/outbox_playlist_edits_test.dart, server/tests/api/test_playlist_write_routes.py
+
+Préconditions : connecté, une playlist du compte avec une description.
+
+Étapes :
+
+1. Ouvrir la playlist, sur un téléphone puis dans une fenêtre large, et choisir « Modifier ».
+2. Changer le nom, puis toucher en dehors de la boîte de dialogue.
+3. Rouvrir « Modifier », changer le nom, la visibilité et l'image, puis « Enregistrer ».
+4. Revenir à la bibliothèque et la synchroniser.
+5. Ouvrir la playlist sur music.youtube.com.
+6. En mode avion, changer encore le nom, puis ouvrir « Modifications à synchroniser ».
+7. Quitter le mode avion.
+
+Résultat attendu :
+
+- Étape 1 : « Lire », « Aléatoire », « Modifier » et « Supprimer » sont côte à côte, en
+  pictogrammes sur le téléphone, avec leur texte dans la fenêtre large. Le formulaire est
+  rempli avec le nom, la description, la visibilité et l'image
+  de la playlist.
+- Étape 2 : la boîte se ferme, rien n'a changé.
+- Étape 3 : la page montre tout de suite le nouveau nom, la visibilité et l'image ; « Playlist
+  « … » enregistrée. » est affiché.
+- Étape 4 : la bibliothèque montre les mêmes.
+- Étape 5 : le nom et la visibilité ont changé ; la description est intacte.
+- Étape 6 : le nom change sur l'appareil ; « Modifier la playlist « … » » est en attente.
+- Étape 7 : la modification est envoyée et quitte la liste.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-014 — Supprimer une playlist
+
+Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux, web | Test auto : app/test/features/library/presentation/playlist_actions_test.dart, app/test/features/library/infrastructure/http_playlist_edit_sender_test.dart, server/tests/infrastructure/test_youtube_playlist_writer.py
+
+Préconditions : connecté, deux playlists de test dans le compte (à supprimer pour de bon).
+
+Étapes :
+
+1. Ouvrir la première, puis « Supprimer » et « Annuler ».
+2. Recommencer et confirmer.
+3. En mode avion, supprimer la seconde, puis relancer l'app.
+4. Quitter le mode avion, puis synchroniser la bibliothèque.
+5. Ouvrir music.youtube.com.
+
+Résultat attendu :
+
+- Étape 1 : la confirmation nomme la playlist et dit que c'est définitif ; rien n'est supprimé.
+- Étape 2 : retour à la bibliothèque, sans la playlist ; « Playlist « … » supprimée. » est
+  affiché.
+- Étape 3 : la playlist a disparu, et reste absente après la relance.
+- Étape 4 : elle ne réapparaît pas ; « Modifications à synchroniser » est vide.
+- Étape 5 : les deux playlists n'existent plus.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur

@@ -25,6 +25,7 @@ import 'package:ytmusic_client/features/library/infrastructure/memory_kept_playl
 import 'package:ytmusic_client/features/library/infrastructure/memory_kept_playlists.dart';
 import 'package:ytmusic_client/features/library/infrastructure/playlist_image_picker.dart';
 import 'package:ytmusic_client/features/library/infrastructure/square_image_cropper.dart';
+import 'package:ytmusic_client/features/library/presentation/playlist_edit_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/rating_providers.dart';
 
 /// Bibliothèque gardée : dans la base chiffrée de l'espace du compte, ou en
@@ -47,13 +48,14 @@ final StreamProvider<Map<LibraryId, PlaylistImage>> playlistImagesProvider =
     );
 
 /// Bibliothèque du compte, synchronisée avec le client HTTP authentifié ;
-/// les titres aimés pas encore envoyés y restent.
+/// les titres aimés et les playlists modifiées pas encore envoyés y restent.
 final libraryRepositoryProvider = Provider<LibraryRepository>(
   (ref) => HttpLibraryRepository(
     ref.watch(authenticatedApiClientProvider),
     ref.watch(keptLibraryProvider),
     ref.watch(clockProvider),
-    ref.watch(trackRatingsProvider),
+    ratings: ref.watch(trackRatingsProvider),
+    edits: ref.watch(playlistEditsProvider),
   ),
 );
 
@@ -82,6 +84,7 @@ final playlistRepositoryProvider = Provider<PlaylistRepository>(
     ref.watch(authenticatedApiClientProvider),
     ref.watch(keptPlaylistsProvider),
     ref.watch(clockProvider),
+    ref.watch(playlistEditsProvider),
   ),
 );
 

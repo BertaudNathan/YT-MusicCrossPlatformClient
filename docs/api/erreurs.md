@@ -60,8 +60,9 @@ nécessaire sans perte de données (US-AUTH-06).
 
 ## playlist_refused
 
-**409.** YouTube refuse de créer la playlist : le compte a déjà le nombre maximal de
-playlists, ou le nom est refusé. Côté app : la création est marquée en échec dans
+**409.** YouTube refuse d'écrire la playlist : le compte a déjà le nombre maximal de
+playlists, le nom est refusé, ou le compte ne peut ni modifier ni supprimer cette playlist.
+Côté app : la création, la modification ou la suppression est marquée en échec dans
 « Modifications à synchroniser », sans nouvel essai.
 
 ## image_refused

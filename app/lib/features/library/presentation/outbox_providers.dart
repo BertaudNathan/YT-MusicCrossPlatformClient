@@ -9,8 +9,10 @@ import 'package:ytmusic_client/core/infrastructure/outbox/memory_outbox.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_creation.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_edits.dart';
 import 'package:ytmusic_client/features/library/domain/track_rating.dart';
 import 'package:ytmusic_client/features/library/infrastructure/http_playlist_creation_sender.dart';
+import 'package:ytmusic_client/features/library/infrastructure/http_playlist_edit_sender.dart';
 import 'package:ytmusic_client/features/library/infrastructure/http_rating_sender.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
 import 'package:ytmusic_client/features/offline/presentation/connectivity_providers.dart';
@@ -25,6 +27,13 @@ final outboxProvider = Provider<Outbox>((ref) {
 /// Qui envoie chaque genre de modification, avec le client authentifié.
 final changeSendersProvider = Provider<Map<String, ChangeSender>>(
   (ref) => {
+    for (final operation in [
+      playlistUpdateOperation,
+      playlistDeletionOperation,
+    ])
+      operation: HttpPlaylistEditSender(
+        ref.watch(authenticatedApiClientProvider),
+      ),
     trackRatingOperation: HttpRatingSender(
       ref.watch(authenticatedApiClientProvider),
     ),
@@ -77,6 +86,17 @@ class OutboxReplayController extends Notifier<void> {
     }
     _running = true;
     _timer?.cancel();
+    final DateTime? next;
+    try {
+      next = await _replayAll();
+    } finally {
+      // Même interrompu (base fermée), un rejeu ne bloque pas les suivants.
+      _running = false;
+    }
+    if (next != null && ref.mounted) _retryAt(next);
+  }
+
+  Future<DateTime?> _replayAll() async {
     DateTime? next;
     do {
       _again = false;
@@ -86,8 +106,7 @@ class OutboxReplayController extends Notifier<void> {
         ref.read(clockProvider),
       )();
     } while (_again && ref.mounted);
-    _running = false;
-    if (next != null && ref.mounted) _retryAt(next);
+    return next;
   }
 
   void _retryAt(DateTime next) {

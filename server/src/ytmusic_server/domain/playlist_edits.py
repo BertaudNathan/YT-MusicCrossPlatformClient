@@ -1,5 +1,6 @@
-"""Écritures sur les playlists du compte : création (US-PLAYLIST-01) et image (US-PLAYLIST-01
-et 04), avec le jeton de l'utilisateur par l'API YouTube Data v3 (ADR 0022).
+"""Écritures sur les playlists du compte : création (US-PLAYLIST-01), modification et
+suppression (US-PLAYLIST-04) et image, avec le jeton de l'utilisateur par l'API YouTube Data
+v3 (ADR 0022 et 0023).
 
 Le nom, la description et l'image d'une playlist sont des données personnelles : jamais
 journalisés, absents des `repr`, jamais gardés par le serveur."""
@@ -17,7 +18,8 @@ _SIGNATURES: Final = {"image/png": b"\x89PNG\r\n\x1a\n", "image/jpeg": b"\xff\xd
 
 @dataclass(frozen=True, slots=True)
 class PlaylistDraft:
-    """Playlist à créer, déjà validée par le contrat (nom, description sans balise HTML)."""
+    """Playlist à créer, ou ce qu'elle devient, déjà validée par le contrat (nom, description
+    sans balise HTML)."""
 
     title: str = field(repr=False)
     description: str = field(repr=False)
@@ -26,7 +28,13 @@ class PlaylistDraft:
 
 @dataclass(frozen=True, slots=True)
 class PlaylistRefused:
-    """YouTube refuse de créer la playlist (nombre maximal atteint, nom refusé)."""
+    """YouTube refuse d'écrire la playlist (nombre maximal atteint, nom refusé, playlist que le
+    compte ne peut pas modifier)."""
+
+
+@dataclass(frozen=True, slots=True)
+class PlaylistEdited:
+    """La playlist est modifiée, ou supprimée, comme demandé."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +66,7 @@ class PlaylistImage:
 
 
 type CreationOutcome = LibraryPlaylist | PlaylistRefused | TokenRejected
+type EditOutcome = PlaylistEdited | PlaylistRefused | CatalogItemNotFound | TokenRejected
 type ImageOutcome = ImageSet | ImageRefused | CatalogItemNotFound | TokenRejected
 
 
@@ -68,6 +77,10 @@ class PlaylistWriter(Protocol):
     répond de façon inattendue."""
 
     def create(self, access_token: str, draft: PlaylistDraft) -> CreationOutcome: ...
+
+    def update(self, access_token: str, playlist_id: str, draft: PlaylistDraft) -> EditOutcome: ...
+
+    def delete(self, access_token: str, playlist_id: str) -> EditOutcome: ...
 
     def set_image(
         self, access_token: str, playlist_id: str, image: PlaylistImage

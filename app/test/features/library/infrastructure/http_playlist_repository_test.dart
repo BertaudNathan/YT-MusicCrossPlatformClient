@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -7,12 +8,15 @@ import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_failure.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_edits.dart';
 import 'package:ytmusic_client/features/library/infrastructure/http_playlist_repository.dart';
 import 'package:ytmusic_client/features/library/infrastructure/memory_kept_playlists.dart';
 
 import '../../auth/application/auth_fakes.dart';
 import '../../search/infrastructure/fake_server.dart';
+import '../application/library_fakes.dart';
 import '../library_samples.dart';
+import '../playlist_samples.dart';
 
 String get _fixture =>
     File('test/fixtures/library/playlist.json').readAsStringSync();
@@ -22,10 +26,15 @@ typedef _Setup = ({
   MemoryKeptPlaylists kept,
 });
 
-_Setup _on(FakeServer server) {
+_Setup _on(FakeServer server, [List<PlaylistEdit> waiting = const []]) {
   final kept = MemoryKeptPlaylists();
   return (
-    repository: HttpPlaylistRepository(dioOn(server), kept, FakeClock()),
+    repository: HttpPlaylistRepository(
+      dioOn(server),
+      kept,
+      FakeClock(),
+      FakePlaylistEdits(waiting),
+    ),
     kept: kept,
   );
 }
@@ -52,6 +61,7 @@ void main() {
 
     final playlist = details.playlist;
     expect((playlist.id, playlist.title), (running.id, 'Pour courir'));
+    expect(details.description, 'Le dimanche');
     expect(
       (playlist.trackCount, playlist.visibility, playlist.artwork),
       (42, PlaylistVisibility.private, art),
@@ -76,6 +86,39 @@ void main() {
     final kept = await setup.repository.watch(running.id).first;
     expect(describePlaylist(kept), describePlaylist(synced));
     expect(kept!.syncedAt, testNow);
+  });
+
+  test('should not know the description an older server leaves out', () async {
+    final body = jsonDecode(_fixture) as Map<String, Object?>
+      ..remove('description');
+
+    final server = FakeServer(200, jsonEncode(body));
+
+    final details = _value(await _on(server).repository.sync(running.id));
+    expect(details.description, isNull);
+  });
+
+  test('should keep an update not sent yet over the synced playlist', () async {
+    final setup = _on(FakeServer(200, _fixture), [
+      PlaylistUpdate(id: running.id, draft: sampleDraft()),
+    ]);
+
+    final details = _value(await setup.repository.sync(running.id));
+
+    expect(details.playlist.title, 'Road trip');
+    final kept = await setup.kept.watch(running.id).first;
+    expect(kept?.playlist.title, 'Road trip');
+  });
+
+  test('should not bring back a playlist whose deletion is waiting', () async {
+    final setup = _on(FakeServer(200, _fixture), [
+      PlaylistDeletion(id: running.id, title: running.title),
+    ]);
+
+    final result = await setup.repository.sync(running.id);
+
+    expect(_failure(result), LibraryFailure.notFound);
+    expect(await setup.kept.watch(running.id).first, isNull);
   });
 
   test('should forget a playlist that no longer exists', () async {

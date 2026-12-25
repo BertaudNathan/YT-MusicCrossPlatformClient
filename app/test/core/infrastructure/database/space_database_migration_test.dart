@@ -3,6 +3,12 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ytmusic_client/core/infrastructure/database/space_database.dart';
 
+/// Table des playlists ouvertes, telle que créée de la version 6 à la 8.
+const _keptPlaylistsV6 =
+    'CREATE TABLE kept_playlists (playlist_id TEXT NOT NULL PRIMARY KEY, '
+    'title TEXT NOT NULL, track_count INTEGER NOT NULL, '
+    'visibility TEXT NOT NULL, artwork TEXT, synced_at TEXT NOT NULL)';
+
 void main() {
   test('should add the recent searches to a version 1 space', () async {
     final executor = NativeDatabase.memory(
@@ -28,7 +34,7 @@ void main() {
 
     expect(await db.select(db.recentSearchEntries).get(), hasLength(1));
     expect(await db.lastOpenedAt(), DateTime.utc(2026, 12));
-    expect(Variable.withInt(db.schemaVersion).value, 8);
+    expect(Variable.withInt(db.schemaVersion).value, 9);
   });
 
   test('should add the kept search results to a version 2 space', () async {
@@ -177,6 +183,7 @@ void main() {
           'CREATE TABLE space_settings (name TEXT NOT NULL PRIMARY KEY, '
           'value TEXT NOT NULL)',
         )
+        ..execute(_keptPlaylistsV6)
         ..execute('PRAGMA user_version = 6'),
     );
     final db = SpaceDatabase(executor);
@@ -206,6 +213,7 @@ void main() {
           'CREATE TABLE space_settings (name TEXT NOT NULL PRIMARY KEY, '
           'value TEXT NOT NULL)',
         )
+        ..execute(_keptPlaylistsV6)
         ..execute('PRAGMA user_version = 7'),
     );
     final db = SpaceDatabase(executor);
@@ -221,5 +229,24 @@ void main() {
         );
 
     expect(await db.select(db.playlistImageEntries).get(), hasLength(1));
+  });
+
+  test('should add the description to a version 8 space', () async {
+    final executor = NativeDatabase.memory(
+      setup: (raw) => raw
+        ..execute(_keptPlaylistsV6)
+        ..execute(
+          "INSERT INTO kept_playlists VALUES ('PLGfGJFH5ltY8', 'Pour courir', "
+          "42, 'private', NULL, '2026-12-14T09:30:00.000Z')",
+        )
+        ..execute('PRAGMA user_version = 8'),
+    );
+    final db = SpaceDatabase(executor);
+    addTearDown(db.close);
+
+    final row = await db.select(db.keptPlaylistEntries).getSingle();
+
+    // Inconnue jusqu'à la prochaine synchronisation, pas vide.
+    expect((row.title, row.description), ('Pour courir', null));
   });
 }

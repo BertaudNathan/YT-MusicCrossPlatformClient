@@ -10,6 +10,7 @@ from ytmusic_server.domain.playlist_edits import (
     ImageRefused,
     ImageSet,
     PlaylistDraft,
+    PlaylistEdited,
     PlaylistRefused,
 )
 
@@ -18,6 +19,7 @@ _KEY = {"Idempotency-Key": "3f6c2b9e-8a1d-4c5e-9b7a-2d4e6f8a0b1c"}
 _BODY = {"title": "Road trip", "description": "For the car", "visibility": "private"}
 _CREATED = LibraryPlaylist("PLGfGJFH5ltY8xQ3", "Road trip", 0, "private")
 _PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
+_PATH = "/v1/playlists/PLGfGJFH5ltY8xQ3"
 _IMAGE_PATH = "/v1/playlists/PLGfGJFH5ltY8xQ3/image"
 
 
@@ -159,3 +161,66 @@ def test_should_refuse_a_malformed_playlist_id() -> None:
     )
 
     assert response.status_code == 422
+
+
+def test_should_update_the_playlist() -> None:
+    writer = FakePlaylistWriter(edited=PlaylistEdited())
+
+    response = _client(writer).put(_PATH, json=_BODY, headers=_BEARER)
+
+    assert (response.status_code, response.content) == (204, b"")
+    assert writer.updated_for == [
+        (
+            "ya29.a",
+            "PLGfGJFH5ltY8xQ3",
+            PlaylistDraft(title="Road trip", description="For the car", visibility="private"),
+        )
+    ]
+
+
+@pytest.mark.parametrize(
+    ("path", "body"),
+    [
+        (_PATH, _BODY | {"title": ""}),
+        (_PATH, _BODY | {"title": "<b>Rock</b>"}),
+        (_PATH, {"title": "Road trip", "visibility": "private"}),
+        ("/v1/playlists/x", _BODY),
+    ],
+)
+def test_should_refuse_an_invalid_update_without_asking_youtube(path: str, body: object) -> None:
+    writer = FakePlaylistWriter(edited=PlaylistEdited())
+
+    response = _client(writer).put(path, json=body, headers=_BEARER)
+
+    assert response.status_code == 422
+    assert writer.updated_for == []
+
+
+def test_should_delete_the_playlist() -> None:
+    writer = FakePlaylistWriter(edited=PlaylistEdited())
+
+    response = _client(writer).delete(_PATH, headers=_BEARER)
+
+    assert (response.status_code, response.content) == (204, b"")
+    assert writer.deleted_for == [("ya29.a", "PLGfGJFH5ltY8xQ3")]
+
+
+@pytest.mark.parametrize("method", ["PUT", "DELETE"])
+@pytest.mark.parametrize(
+    ("outcome", "status", "code"),
+    [
+        (TokenRejected(), 401, "token_rejected"),
+        (CatalogItemNotFound(), 404, "not_found"),
+        (PlaylistRefused(), 409, "playlist_refused"),
+        (None, 502, "oauth_unavailable"),
+    ],
+)
+def test_should_describe_a_failed_edit(
+    method: str, outcome: object, status: int, code: str
+) -> None:
+    response = _client(FakePlaylistWriter(edited=outcome)).request(  # type: ignore[arg-type]
+        method, _PATH, json=_BODY if method == "PUT" else None, headers=_BEARER
+    )
+
+    assert response.status_code == status
+    assert response.json()["code"] == code

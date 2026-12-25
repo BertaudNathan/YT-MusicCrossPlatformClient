@@ -43,6 +43,7 @@ class LibraryBody(CamelModel):
 
 
 class PlaylistPageBody(LibraryPlaylistBody):
+    description: str
     tracks: list[LikedTrackBody]
 
 
@@ -121,6 +122,7 @@ def get_playlist(
         raise ApiProblemError(ProblemCode.NOT_FOUND)
     return PlaylistPageBody(
         **playlist_body(page.playlist).model_dump(),
+        description=page.description,
         tracks=[_liked(track) for track in page.tracks],
     )
 

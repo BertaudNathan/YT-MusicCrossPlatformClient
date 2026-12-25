@@ -36,11 +36,15 @@ class _PlaylistStatus(DataModel):
     privacy_status: Literal["public", "unlisted", "private"]
 
 
+class _PlaylistSnippet(Snippet):
+    description: str = Field(default="", max_length=5000)
+
+
 class PlaylistResource(DataModel):
     """Playlist telle que `playlists.list` la décrit."""
 
     id: str = Field(pattern=r"^[A-Za-z0-9_-]{2,64}$")
-    snippet: Snippet
+    snippet: _PlaylistSnippet
     content_details: _PlaylistDetails
     status: _PlaylistStatus
 

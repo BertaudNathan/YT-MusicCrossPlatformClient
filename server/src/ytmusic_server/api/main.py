@@ -31,6 +31,7 @@ from ytmusic_server.api.security_headers import add_security_headers
 from ytmusic_server.api.stream_routes import router as stream_router
 from ytmusic_server.api.stream_routes import youtube_unavailable_handler
 from ytmusic_server.application.create_playlist import CreatePlaylist
+from ytmusic_server.application.edit_playlist import DeletePlaylist, UpdatePlaylist
 from ytmusic_server.application.get_current_account import GetCurrentAccount
 from ytmusic_server.application.get_library import GetLibrary
 from ytmusic_server.application.get_service_info import GetServiceInfo
@@ -109,6 +110,8 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     app.state.rate_track = RateTrack(account_ratings or YouTubeRatings(http))
     writer = playlist_writer or YouTubePlaylistWriter(http)
     app.state.create_playlist = CreatePlaylist(writer, time.monotonic)
+    app.state.update_playlist = UpdatePlaylist(writer)
+    app.state.delete_playlist = DeletePlaylist(writer)
     app.state.set_playlist_image = SetPlaylistImage(writer)
     _add_catalog_use_cases(app, verifier, catalog, stream_resolver)
     app.state.stream_fetcher = stream_fetcher or GoogleVideoFetcher(http)

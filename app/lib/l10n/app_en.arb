@@ -162,7 +162,7 @@
   "@legalPrivacyDeviceHeading": {
     "description": "Privacy policy: heading of the list of data the app keeps on the device."
   },
-  "legalPrivacyDeviceBody": "For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs and the tracks of the playlists you opened;\n• the songs you liked or unliked that are not sent to your account yet, until they are.\n\nThis database can't be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.",
+  "legalPrivacyDeviceBody": "For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted.\n\nThis database can't be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.",
   "@legalPrivacyDeviceBody": {
     "description": "Privacy policy: list of the data kept on the device, per account (encrypted space) and for the whole device. Keep the quoted label identical to the sign-out checkbox."
   },
@@ -1255,5 +1255,71 @@
   "playlistCropConfirm": "Use this image",
   "@playlistCropConfirm": {
     "description": "Button that keeps the square shown as the image of the playlist."
+  },
+  "playlistEditAction": "Edit",
+  "@playlistEditAction": {
+    "description": "Menu action that opens the dialog to edit a playlist."
+  },
+  "playlistEditTitle": "Edit the playlist",
+  "@playlistEditTitle": {
+    "description": "Title of the dialog that edits a playlist."
+  },
+  "playlistEditedMessage": "Playlist “{title}” saved.",
+  "@playlistEditedMessage": {
+    "description": "Message shown once a playlist is edited on this device.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "playlistDeleteAction": "Delete",
+  "@playlistDeleteAction": {
+    "description": "Menu action and confirmation button that delete a playlist."
+  },
+  "playlistDeleteTitle": "Delete this playlist?",
+  "@playlistDeleteTitle": {
+    "description": "Title of the confirmation asked before deleting a playlist."
+  },
+  "playlistDeleteMessage": "“{title}” will be deleted from your YouTube account, on all your devices. This can't be undone.",
+  "@playlistDeleteMessage": {
+    "description": "Confirmation asked before deleting a playlist.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "playlistDeletedMessage": "Playlist “{title}” deleted.",
+  "@playlistDeletedMessage": {
+    "description": "Message shown once a playlist is deleted on this device.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "pendingChangeUpdatePlaylist": "Edit the playlist “{title}”",
+  "@pendingChangeUpdatePlaylist": {
+    "description": "A change waiting to be sent: a playlist edited on this device.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "pendingChangeDeletePlaylist": "Delete the playlist “{title}”",
+  "@pendingChangeDeletePlaylist": {
+    "description": "A change waiting to be sent: a playlist deleted on this device.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
   }
 }

@@ -79,6 +79,7 @@ final PlaylistTrack giveInPlaylist = PlaylistTrack(
 /// Playlist ouverte type : « Pour courir » et deux titres.
 final PlaylistDetails samplePlaylist = PlaylistDetails(
   playlist: running,
+  description: 'Le dimanche',
   syncedAt: syncedAt,
   tracks: [luckyInPlaylist, giveInPlaylist],
 );
@@ -88,6 +89,7 @@ String describePlaylist(PlaylistDetails? details) => details == null
     ? 'none'
     : [
         details.syncedAt,
+        details.description,
         (
           details.playlist.id,
           details.playlist.title,

@@ -46,7 +46,7 @@ class SpaceDatabase extends _$SpaceDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -71,6 +71,11 @@ class SpaceDatabase extends _$SpaceDatabase {
       if (from < 7) await m.createTable(pendingChangeEntries);
       // Version 8 : images des playlists choisies sur l'appareil.
       if (from < 8) await m.createTable(playlistImageEntries);
+      // Version 9 : description des playlists ouvertes (US-PLAYLIST-04) ;
+      // la table créée juste au-dessus l'a déjà.
+      if (from >= 6 && from < 9) {
+        await m.addColumn(keptPlaylistEntries, keptPlaylistEntries.description);
+      }
     },
   );
 

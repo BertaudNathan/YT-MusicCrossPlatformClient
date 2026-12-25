@@ -23,6 +23,7 @@ from ytmusic_server.domain.oauth import (
 )
 from ytmusic_server.domain.playlist_edits import (
     CreationOutcome,
+    EditOutcome,
     ImageOutcome,
     PlaylistDraft,
     PlaylistImage,
@@ -239,14 +240,21 @@ class FakeRatings:
 
 
 class FakePlaylistWriter:
-    """Écritures factices de playlists : renvoient `created` et `image`, ou lèvent s'ils
-    valent None, et notent les demandes."""
+    """Écritures factices de playlists : renvoient `created`, `edited` (modification et
+    suppression) et `image`, ou lèvent s'ils valent None, et notent les demandes."""
 
     def __init__(
-        self, *, created: CreationOutcome | None = None, image: ImageOutcome | None = None
+        self,
+        *,
+        created: CreationOutcome | None = None,
+        edited: EditOutcome | None = None,
+        image: ImageOutcome | None = None,
     ) -> None:
         self._created = created
+        self._edited = edited
         self._image = image
+        self.updated_for: list[tuple[str, str, PlaylistDraft]] = []
+        self.deleted_for: list[tuple[str, str]] = []
         self.created_for: list[tuple[str, PlaylistDraft]] = []
         self.images_for: list[tuple[str, str, PlaylistImage]] = []
 
@@ -255,6 +263,19 @@ class FakePlaylistWriter:
         if self._created is None:
             raise OAuthUnavailableError("YouTube unreachable")
         return self._created
+
+    def update(self, access_token: str, playlist_id: str, draft: PlaylistDraft) -> EditOutcome:
+        self.updated_for.append((access_token, playlist_id, draft))
+        return self._edit()
+
+    def delete(self, access_token: str, playlist_id: str) -> EditOutcome:
+        self.deleted_for.append((access_token, playlist_id))
+        return self._edit()
+
+    def _edit(self) -> EditOutcome:
+        if self._edited is None:
+            raise OAuthUnavailableError("YouTube unreachable")
+        return self._edited
 
     def set_image(self, access_token: str, playlist_id: str, image: PlaylistImage) -> ImageOutcome:
         self.images_for.append((access_token, playlist_id, image))

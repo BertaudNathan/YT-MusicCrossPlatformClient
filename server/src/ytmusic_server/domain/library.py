@@ -85,10 +85,13 @@ class PlaylistPage:
 
     playlist: LibraryPlaylist
     tracks: tuple[PlaylistTrack, ...] = field(repr=False)
+    description: str = field(default="", repr=False)
 
     @classmethod
-    def of(cls, playlist: LibraryPlaylist, tracks: Iterable[PlaylistTrack]) -> "PlaylistPage":
-        return cls(playlist, tuple(tracks)[:MAX_PLAYLIST_TRACKS])
+    def of(
+        cls, playlist: LibraryPlaylist, tracks: Iterable[PlaylistTrack], description: str = ""
+    ) -> "PlaylistPage":
+        return cls(playlist, tuple(tracks)[:MAX_PLAYLIST_TRACKS], description)
 
 
 type PlaylistOutcome = PlaylistPage | CatalogItemNotFound | TokenRejected

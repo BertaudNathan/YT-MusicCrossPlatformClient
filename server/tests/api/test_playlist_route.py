@@ -31,6 +31,7 @@ _PAGE = PlaylistPage.of(
         ),
         PlaylistTrack(video_id="IluRBvnYMoY", title="Give Life Back"),
     ],
+    "Le dimanche",
 )
 
 
@@ -52,6 +53,7 @@ def test_should_return_the_playlist_and_its_tracks() -> None:
     assert body == {
         "playlistId": "PLGfGJFH5ltY8",
         "title": "Pour courir",
+        "description": "Le dimanche",
         "trackCount": 2,
         "visibility": "unlisted",
         "artwork": _ART.url,

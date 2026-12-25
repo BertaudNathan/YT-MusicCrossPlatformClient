@@ -3,30 +3,46 @@ import 'package:ytmusic_client/core/ui/components/app_button.dart';
 import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 
-/// Action d'une barre d'app : écrite en toutes lettres quand l'écran a la
-/// place (au moins [AppSizes.compactWidth]), sinon réduite à son
-/// pictogramme, qui garde [label] pour les lecteurs d'écran et en info-bulle.
+/// Action d'une page (composants.md) : un vrai bouton, pictogramme et texte
+/// quand l'écran a la place, réduit à son pictogramme sinon, qui garde
+/// [label] en info-bulle et pour les lecteurs d'écran. Des actions voisines
+/// changent ensemble : toutes suivent la largeur de l'écran.
 class AdaptiveActionButton extends StatelessWidget {
   const new({
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.variant = AppButtonVariant.tonal,
     super.key,
   });
 
   final IconData icon;
   final String label;
+
+  /// `null` désactive le bouton.
   final VoidCallback? onPressed;
+  final AppButtonVariant variant;
 
   @override
-  Widget build(BuildContext context) {
-    final roomy = MediaQuery.sizeOf(context).width >= AppSizes.compactWidth;
-    return roomy
-        ? AppButton(
-            label: label,
-            onPressed: onPressed,
-            variant: AppButtonVariant.text,
-          )
-        : AppIconButton(icon: icon, label: label, onPressed: onPressed);
+  Widget build(BuildContext context) => _roomy(context)
+      ? AppButton(
+          icon: icon,
+          label: label,
+          onPressed: onPressed,
+          variant: variant,
+        )
+      : AppIconButton(
+          icon: icon,
+          label: label,
+          onPressed: onPressed,
+          variant: variant,
+        );
+
+  /// Au moins [AppSizes.compactWidth], à la taille du texte choisie : agrandi,
+  /// il prend la place d'un écran plus large.
+  static bool _roomy(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final words = MediaQuery.textScalerOf(context).scale(AppSizes.compactWidth);
+    return width >= words;
   }
 }

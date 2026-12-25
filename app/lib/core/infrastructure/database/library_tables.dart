@@ -67,6 +67,9 @@ class KeptPlaylistEntries extends Table {
 
   TextColumn get artwork => text().nullable()();
 
+  /// Vide si elle n'en a pas ; `null` tant qu'elle n'est pas connue.
+  TextColumn get description => text().nullable()();
+
   /// Fin de la dernière synchronisation réussie, ISO 8601 en UTC.
   TextColumn get syncedAt => text()();
 

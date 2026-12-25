@@ -96,6 +96,19 @@ void outboxContract(Future<Outbox> Function() open) {
     expect((await outbox.watch().first).single.failed, isTrue);
   });
 
+  test(
+    'should replace a failed change, not to send it after the new',
+    () async {
+      final outbox = await open();
+      await outbox.put(operation: 'op', target: 'a', payload: '1', at: _at);
+      await outbox.markFailed((await outbox.pending()).single.id);
+
+      await outbox.put(operation: 'op', target: 'a', payload: '2', at: _at);
+
+      expect((await outbox.watch().first).single.payload, '2');
+    },
+  );
+
   test('should send again a failed change, from scratch', () async {
     final outbox = await open();
     await outbox.put(operation: 'op', target: 'a', payload: '1', at: _at);

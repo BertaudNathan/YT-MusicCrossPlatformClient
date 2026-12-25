@@ -546,6 +546,127 @@
             "$ref": "#/components/responses/UnexpectedError"
           }
         }
+      },
+      "put": {
+        "operationId": "updatePlaylist",
+        "tags": [
+          "library"
+        ],
+        "summary": "Modifier une playlist",
+        "description": "Remplace le nom, la description et la visibilité d'une playlist du compte (US-PLAYLIST-04), avec l'API YouTube Data v3 et le jeton présenté (`playlists.update`, 50 unités de quota ; ADR 0023). Idempotent. Rien n'est conservé par le serveur.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "description": "Playlist du compte.",
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistId"
+            },
+            "example": "PLGfGJFH5ltY8xQ3"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaylistDraft"
+              },
+              "examples": {
+                "PlaylistDraft": {
+                  "$ref": "#/components/examples/PlaylistDraft"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Playlist modifiée.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/PlaylistRefused"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deletePlaylist",
+        "tags": [
+          "library"
+        ],
+        "summary": "Supprimer une playlist",
+        "description": "Supprime définitivement une playlist du compte (US-PLAYLIST-04), avec l'API YouTube Data v3 et le jeton présenté (`playlists.delete`, 50 unités de quota ; ADR 0023). Une playlist déjà supprimée est introuvable.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "description": "Playlist du compte.",
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistId"
+            },
+            "example": "PLGfGJFH5ltY8xQ3"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Playlist supprimée.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/PlaylistRefused"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
       }
     },
     "/v1/search": {
@@ -1784,7 +1905,7 @@
         }
       },
       "PlaylistRefused": {
-        "description": "YouTube refuse de créer la playlist (nombre maximal de playlists du compte atteint).",
+        "description": "YouTube refuse d'écrire la playlist : nombre maximal de playlists du compte atteint, nom refusé, ou playlist que le compte ne peut pas modifier.",
         "headers": {
           "Cache-Control": {
             "$ref": "#/components/headers/CacheControl"
@@ -2853,6 +2974,7 @@
         "required": [
           "playlistId",
           "title",
+          "description",
           "trackCount",
           "visibility",
           "artwork",
@@ -2864,6 +2986,11 @@
           },
           "title": {
             "$ref": "#/components/schemas/DisplayText"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 5000,
+            "description": "Description de la playlist, vide si elle n'en a pas."
           },
           "trackCount": {
             "type": "integer",
@@ -2906,7 +3033,7 @@
       },
       "PlaylistDraft": {
         "type": "object",
-        "description": "Playlist à créer (US-PLAYLIST-01).",
+        "description": "Playlist à créer (US-PLAYLIST-01), ou ce qu'elle devient (US-PLAYLIST-04).",
         "required": [
           "title",
           "description",
@@ -3303,6 +3430,7 @@
         "value": {
           "playlistId": "PLGfGJFH5ltY8",
           "title": "Pour courir",
+          "description": "Pour mes sorties du dimanche",
           "trackCount": 42,
           "visibility": "private",
           "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg",

@@ -31,6 +31,7 @@ final class DriftKeptPlaylists implements KeptPlaylists {
           KeptPlaylistEntriesCompanion.insert(
             playlistId: playlist.id.value,
             title: playlist.title,
+            description: Value(details.description),
             trackCount: playlist.trackCount,
             visibility: playlist.visibility.name,
             artwork: Value(playlist.artwork?.uri.toString()),
@@ -76,6 +77,7 @@ final class DriftKeptPlaylists implements KeptPlaylists {
     return PlaylistDetails(
       playlist: playlist,
       syncedAt: syncedAt.toUtc(),
+      description: row.description,
       tracks: [for (final track in tracks) ?_trackOf(track)],
     );
   }

@@ -21,6 +21,7 @@ ajouté ici dans la PR qui l'introduit ([CLAUDE.md](../CLAUDE.md) §4).
 | **SpaceId** | Identifiant d'un `AccountSpace` : HMAC-SHA256 de l'identifiant de chaîne avec un sel propre à l'appareil ; nom du dossier de l'espace, ne révèle pas le compte. |
 | **SpaceKey** | Clé de 256 bits qui chiffre la base d'un `AccountSpace`, gardée dans le stockage sécurisé du système. |
 | **ListeningEvent** | Une écoute enregistrée localement : titre, artistes, début, durée réellement écoutée. Aucune donnée d'appareil, de lieu ou de compte. |
+| **PlaylistEdit** | Modification ou suppression d'une playlist du compte faite sur l'appareil, appliquée tout de suite et en attente d'envoi (`PendingChange` ; US-PLAYLIST-04, ADR 0023). |
 | **PendingPlaylist** | Playlist créée sur l'appareil, pas encore enregistrée par le compte : un `PendingChange` dont la clé d'idempotence évite une double création au rejeu (US-PLAYLIST-01, ADR 0022). |
 | **PendingChange** | Modification faite localement et en attente d'envoi au serveur (outbox). Idempotente. Une nouvelle modification du même élément remplace celle pas encore envoyée ; refusée pour de bon, elle reste visible, marquée en échec (ADR 0019). |
 | **PlaybackSession** | Lecture en cours : titre, position, état, file d'attente. Synchronisable entre appareils. |

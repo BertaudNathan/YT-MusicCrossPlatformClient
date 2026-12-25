@@ -5,19 +5,22 @@ import 'package:ytmusic_client/features/library/domain/kept_playlists.dart';
 import 'package:ytmusic_client/features/library/domain/library_failure.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_edits.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_repository.dart';
 import 'package:ytmusic_client/features/library/infrastructure/library_failure_mapper.dart';
 import 'package:ytmusic_client/features/library/infrastructure/library_mapper.dart';
 
 /// Playlists lues sur l'appareil et synchronisées par
 /// `GET /v1/playlists/{playlistId}`, avec le client HTTP authentifié
-/// (US-PLAYLIST-06).
+/// (US-PLAYLIST-06). Les modifications pas encore envoyées restent
+/// appliquées (US-PLAYLIST-04).
 final class HttpPlaylistRepository implements PlaylistRepository {
-  const new(this._dio, this._kept, this._clock);
+  const new(this._dio, this._kept, this._clock, this._edits);
 
   final Dio _dio;
   final KeptPlaylists _kept;
   final Clock _clock;
+  final PlaylistEdits _edits;
 
   @override
   Stream<PlaylistDetails?> watch(LibraryId id) => _kept.watch(id);
@@ -37,6 +40,19 @@ final class HttpPlaylistRepository implements PlaylistRepository {
     final details = playlistDetailsFrom(response.data, syncedAt: _clock.now());
     if (details == null || details.playlist.id != id) {
       return const Err(LibraryFailure.unexpected);
+    }
+    return await _keep(details);
+  }
+
+  /// Une playlist supprimée sur l'appareil ne revient pas en attendant
+  /// l'envoi de sa suppression.
+  Future<Result<PlaylistDetails, LibraryFailure>> _keep(
+    PlaylistDetails synced,
+  ) async {
+    final details = synced.edited(await _edits.pending());
+    if (details == null) {
+      await _kept.forget(synced.playlist.id);
+      return const Err(LibraryFailure.notFound);
     }
     await _kept.keep(details);
     return Success(details);

@@ -2175,6 +2175,17 @@ class $KeptPlaylistEntriesTable extends KeptPlaylistEntries
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _syncedAtMeta = const VerificationMeta(
     'syncedAt',
   );
@@ -2193,6 +2204,7 @@ class $KeptPlaylistEntriesTable extends KeptPlaylistEntries
     trackCount,
     visibility,
     artwork,
+    description,
     syncedAt,
   ];
   @override
@@ -2245,6 +2257,15 @@ class $KeptPlaylistEntriesTable extends KeptPlaylistEntries
         artwork.isAcceptableOrUnknown(data['artwork']!, _artworkMeta),
       );
     }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
     if (data.containsKey('synced_at')) {
       context.handle(
         _syncedAtMeta,
@@ -2282,6 +2303,10 @@ class $KeptPlaylistEntriesTable extends KeptPlaylistEntries
         DriftSqlType.string,
         data['${effectivePrefix}artwork'],
       ),
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
       syncedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}synced_at'],
@@ -2304,6 +2329,9 @@ class KeptPlaylistRow extends DataClass implements Insertable<KeptPlaylistRow> {
   final String visibility;
   final String? artwork;
 
+  /// Vide si elle n'en a pas ; `null` tant qu'elle n'est pas connue.
+  final String? description;
+
   /// Fin de la dernière synchronisation réussie, ISO 8601 en UTC.
   final String syncedAt;
   const KeptPlaylistRow({
@@ -2312,6 +2340,7 @@ class KeptPlaylistRow extends DataClass implements Insertable<KeptPlaylistRow> {
     required this.trackCount,
     required this.visibility,
     this.artwork,
+    this.description,
     required this.syncedAt,
   });
   @override
@@ -2323,6 +2352,9 @@ class KeptPlaylistRow extends DataClass implements Insertable<KeptPlaylistRow> {
     map['visibility'] = Variable<String>(visibility);
     if (!nullToAbsent || artwork != null) {
       map['artwork'] = Variable<String>(artwork);
+    }
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
     }
     map['synced_at'] = Variable<String>(syncedAt);
     return map;
@@ -2337,6 +2369,9 @@ class KeptPlaylistRow extends DataClass implements Insertable<KeptPlaylistRow> {
       artwork: artwork == null && nullToAbsent
           ? const Value.absent()
           : Value(artwork),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
       syncedAt: Value(syncedAt),
     );
   }
@@ -2352,6 +2387,7 @@ class KeptPlaylistRow extends DataClass implements Insertable<KeptPlaylistRow> {
       trackCount: serializer.fromJson<int>(json['trackCount']),
       visibility: serializer.fromJson<String>(json['visibility']),
       artwork: serializer.fromJson<String?>(json['artwork']),
+      description: serializer.fromJson<String?>(json['description']),
       syncedAt: serializer.fromJson<String>(json['syncedAt']),
     );
   }
@@ -2364,6 +2400,7 @@ class KeptPlaylistRow extends DataClass implements Insertable<KeptPlaylistRow> {
       'trackCount': serializer.toJson<int>(trackCount),
       'visibility': serializer.toJson<String>(visibility),
       'artwork': serializer.toJson<String?>(artwork),
+      'description': serializer.toJson<String?>(description),
       'syncedAt': serializer.toJson<String>(syncedAt),
     };
   }
@@ -2374,6 +2411,7 @@ class KeptPlaylistRow extends DataClass implements Insertable<KeptPlaylistRow> {
     int? trackCount,
     String? visibility,
     Value<String?> artwork = const Value.absent(),
+    Value<String?> description = const Value.absent(),
     String? syncedAt,
   }) => KeptPlaylistRow(
     playlistId: playlistId ?? this.playlistId,
@@ -2381,6 +2419,7 @@ class KeptPlaylistRow extends DataClass implements Insertable<KeptPlaylistRow> {
     trackCount: trackCount ?? this.trackCount,
     visibility: visibility ?? this.visibility,
     artwork: artwork.present ? artwork.value : this.artwork,
+    description: description.present ? description.value : this.description,
     syncedAt: syncedAt ?? this.syncedAt,
   );
   KeptPlaylistRow copyWithCompanion(KeptPlaylistEntriesCompanion data) {
@@ -2396,6 +2435,9 @@ class KeptPlaylistRow extends DataClass implements Insertable<KeptPlaylistRow> {
           ? data.visibility.value
           : this.visibility,
       artwork: data.artwork.present ? data.artwork.value : this.artwork,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
       syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
     );
   }
@@ -2408,14 +2450,22 @@ class KeptPlaylistRow extends DataClass implements Insertable<KeptPlaylistRow> {
           ..write('trackCount: $trackCount, ')
           ..write('visibility: $visibility, ')
           ..write('artwork: $artwork, ')
+          ..write('description: $description, ')
           ..write('syncedAt: $syncedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(playlistId, title, trackCount, visibility, artwork, syncedAt);
+  int get hashCode => Object.hash(
+    playlistId,
+    title,
+    trackCount,
+    visibility,
+    artwork,
+    description,
+    syncedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2425,6 +2475,7 @@ class KeptPlaylistRow extends DataClass implements Insertable<KeptPlaylistRow> {
           other.trackCount == this.trackCount &&
           other.visibility == this.visibility &&
           other.artwork == this.artwork &&
+          other.description == this.description &&
           other.syncedAt == this.syncedAt);
 }
 
@@ -2434,6 +2485,7 @@ class KeptPlaylistEntriesCompanion extends UpdateCompanion<KeptPlaylistRow> {
   final Value<int> trackCount;
   final Value<String> visibility;
   final Value<String?> artwork;
+  final Value<String?> description;
   final Value<String> syncedAt;
   final Value<int> rowid;
   const KeptPlaylistEntriesCompanion({
@@ -2442,6 +2494,7 @@ class KeptPlaylistEntriesCompanion extends UpdateCompanion<KeptPlaylistRow> {
     this.trackCount = const Value.absent(),
     this.visibility = const Value.absent(),
     this.artwork = const Value.absent(),
+    this.description = const Value.absent(),
     this.syncedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -2451,6 +2504,7 @@ class KeptPlaylistEntriesCompanion extends UpdateCompanion<KeptPlaylistRow> {
     required int trackCount,
     required String visibility,
     this.artwork = const Value.absent(),
+    this.description = const Value.absent(),
     required String syncedAt,
     this.rowid = const Value.absent(),
   }) : playlistId = Value(playlistId),
@@ -2464,6 +2518,7 @@ class KeptPlaylistEntriesCompanion extends UpdateCompanion<KeptPlaylistRow> {
     Expression<int>? trackCount,
     Expression<String>? visibility,
     Expression<String>? artwork,
+    Expression<String>? description,
     Expression<String>? syncedAt,
     Expression<int>? rowid,
   }) {
@@ -2473,6 +2528,7 @@ class KeptPlaylistEntriesCompanion extends UpdateCompanion<KeptPlaylistRow> {
       if (trackCount != null) 'track_count': trackCount,
       if (visibility != null) 'visibility': visibility,
       if (artwork != null) 'artwork': artwork,
+      if (description != null) 'description': description,
       if (syncedAt != null) 'synced_at': syncedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -2484,6 +2540,7 @@ class KeptPlaylistEntriesCompanion extends UpdateCompanion<KeptPlaylistRow> {
     Value<int>? trackCount,
     Value<String>? visibility,
     Value<String?>? artwork,
+    Value<String?>? description,
     Value<String>? syncedAt,
     Value<int>? rowid,
   }) {
@@ -2493,6 +2550,7 @@ class KeptPlaylistEntriesCompanion extends UpdateCompanion<KeptPlaylistRow> {
       trackCount: trackCount ?? this.trackCount,
       visibility: visibility ?? this.visibility,
       artwork: artwork ?? this.artwork,
+      description: description ?? this.description,
       syncedAt: syncedAt ?? this.syncedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -2516,6 +2574,9 @@ class KeptPlaylistEntriesCompanion extends UpdateCompanion<KeptPlaylistRow> {
     if (artwork.present) {
       map['artwork'] = Variable<String>(artwork.value);
     }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
     if (syncedAt.present) {
       map['synced_at'] = Variable<String>(syncedAt.value);
     }
@@ -2533,6 +2594,7 @@ class KeptPlaylistEntriesCompanion extends UpdateCompanion<KeptPlaylistRow> {
           ..write('trackCount: $trackCount, ')
           ..write('visibility: $visibility, ')
           ..write('artwork: $artwork, ')
+          ..write('description: $description, ')
           ..write('syncedAt: $syncedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -5127,6 +5189,7 @@ typedef $$KeptPlaylistEntriesTableCreateCompanionBuilder =
       required int trackCount,
       required String visibility,
       Value<String?> artwork,
+      Value<String?> description,
       required String syncedAt,
       Value<int> rowid,
     });
@@ -5137,6 +5200,7 @@ typedef $$KeptPlaylistEntriesTableUpdateCompanionBuilder =
       Value<int> trackCount,
       Value<String> visibility,
       Value<String?> artwork,
+      Value<String?> description,
       Value<String> syncedAt,
       Value<int> rowid,
     });
@@ -5172,6 +5236,11 @@ class $$KeptPlaylistEntriesTableFilterComposer
 
   ColumnFilters<String> get artwork => $composableBuilder(
     column: $table.artwork,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5215,6 +5284,11 @@ class $$KeptPlaylistEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get syncedAt => $composableBuilder(
     column: $table.syncedAt,
     builder: (column) => ColumnOrderings(column),
@@ -5250,6 +5324,11 @@ class $$KeptPlaylistEntriesTableAnnotationComposer
 
   GeneratedColumn<String> get artwork =>
       $composableBuilder(column: $table.artwork, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get syncedAt =>
       $composableBuilder(column: $table.syncedAt, builder: (column) => column);
@@ -5303,6 +5382,7 @@ class $$KeptPlaylistEntriesTableTableManager
                 Value<int> trackCount = const Value.absent(),
                 Value<String> visibility = const Value.absent(),
                 Value<String?> artwork = const Value.absent(),
+                Value<String?> description = const Value.absent(),
                 Value<String> syncedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => KeptPlaylistEntriesCompanion(
@@ -5311,6 +5391,7 @@ class $$KeptPlaylistEntriesTableTableManager
                 trackCount: trackCount,
                 visibility: visibility,
                 artwork: artwork,
+                description: description,
                 syncedAt: syncedAt,
                 rowid: rowid,
               ),
@@ -5321,6 +5402,7 @@ class $$KeptPlaylistEntriesTableTableManager
                 required int trackCount,
                 required String visibility,
                 Value<String?> artwork = const Value.absent(),
+                Value<String?> description = const Value.absent(),
                 required String syncedAt,
                 Value<int> rowid = const Value.absent(),
               }) => KeptPlaylistEntriesCompanion.insert(
@@ -5329,6 +5411,7 @@ class $$KeptPlaylistEntriesTableTableManager
                 trackCount: trackCount,
                 visibility: visibility,
                 artwork: artwork,
+                description: description,
                 syncedAt: syncedAt,
                 rowid: rowid,
               ),

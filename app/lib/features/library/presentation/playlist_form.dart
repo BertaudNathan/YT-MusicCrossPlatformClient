@@ -20,6 +20,9 @@ typedef PlaylistFormInitial = ({
   String description,
   PlaylistVisibility visibility,
   ArtworkUrl? artwork,
+
+  // Image gardée sur l'appareil, montrée à la place de la pochette.
+  PlaylistImage? image,
 });
 
 /// Formulaire de création (US-PLAYLIST-01) et de modification
@@ -137,6 +140,7 @@ class _PlaylistFormState extends State<PlaylistForm> {
     final failure = _imageFailure;
     return PlaylistImageField(
       current: widget.initial?.artwork,
+      kept: widget.initial?.image,
       chosen: _image,
       error: failure == null ? null : playlistFieldMessage(failure, l10n),
       onChoose: () => unawaited(_pickImage()),
