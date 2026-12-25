@@ -445,7 +445,8 @@ la main.
 Étapes :
 
 1. Ouvrir la playlist de test, puis le menu « ⋮ » du troisième titre et « Monter ».
-2. Glisser le premier titre à la fin : par sa poignée à la souris, après un appui long au doigt.
+2. Ouvrir « Modifier les titres », glisser le premier titre à la fin par sa poignée, puis
+   « Valider ».
 3. Ouvrir le menu d'un titre, puis « Retirer de la playlist ».
 4. Ouvrir music.youtube.com.
 5. En mode avion, déplacer un titre et en retirer un autre, puis ouvrir « Modifications à
@@ -496,5 +497,44 @@ Résultat attendu :
 - Étape 4 : le titre déplacé est tout de suite à sa place ; l'autre titre ajouté apparaît peu
   après.
 - Étape 5 : la playlist se synchronise à l'ouverture.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-018 — Modifier plusieurs titres d'une playlist à la fois
+
+Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux, web | Test auto : app/test/features/library/presentation/playlist_editor_test.dart, app/test/features/library/presentation/playlist_selection_test.dart, app/test/features/library/domain/playlist_rearrangement_test.dart, app/test/features/library/infrastructure/outbox_playlist_arrangement_test.dart
+
+Préconditions : connecté, une playlist de test d'au moins six titres et deux autres playlists
+dans le compte.
+
+Étapes :
+
+1. Ouvrir la playlist de test, puis « Modifier les titres ».
+2. Cocher deux titres, puis glisser l'un d'eux plus bas par sa poignée.
+3. Toucher la corbeille d'un autre titre, puis « Retirer ».
+4. Toucher « Annuler ».
+5. Refaire les étapes 1 à 3, puis « Valider ». Ouvrir music.youtube.com.
+6. Rouvrir le mode édition, cocher deux titres et, par le menu de la barre, « Tout aimer », puis
+   « Ajouter à des playlists » : en cocher deux, puis « Ajouter ».
+7. Déplacer un titre, puis revenir en arrière.
+8. Sur ordinateur, au clavier : aller sur un titre, Ctrl + flèche bas deux fois, puis Alt +
+   flèche bas.
+9. Avec un lecteur d'écran, parcourir une ligne et la barre.
+
+Résultat attendu :
+
+- Étape 1 : cases, corbeilles et poignées apparaissent ; la barre du bas dit « Aucun titre
+  sélectionné » et « Supprimer la sélection » est désactivé.
+- Étape 2 : les deux titres se suivent à la nouvelle place.
+- Étape 3 : une confirmation est demandée ; le titre disparaît.
+- Étape 4 : la playlist est comme au départ.
+- Étape 5 : « Playlist « … » enregistrée. » ; mêmes titres, dans le même ordre, sur
+  music.youtube.com.
+- Étape 6 : la barre dit « Titres aimés. », puis « Ajoutés à …, …. » ; la playlist ouverte n'est
+  pas proposée.
+- Étape 7 : « Abandonner vos changements ? » est demandé ; la page reste ouverte.
+- Étape 8 : trois titres sont sélectionnés, puis descendent ensemble.
+- Étape 9 : le titre et l'état de sa case sont lus d'un seul tenant ; le nombre de titres
+  sélectionnés est annoncé quand il change.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur

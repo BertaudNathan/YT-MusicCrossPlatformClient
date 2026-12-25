@@ -19,6 +19,7 @@
 - Des actions voisines changent de forme ensemble. L'action principale est pleine (`primary`),
   les autres pleines en teinte douce (`tonal`).
 - Pas de menu « ⋮ » pour les actions d'une page. Il est réservé aux lignes d'une liste (un titre
-  dans une file ou des résultats), où des boutons se répéteraient à chaque ligne.
+  dans une file ou des résultats), où des boutons se répéteraient à chaque ligne, et aux actions
+  secondaires d'une barre de sélection, après ses vrais boutons.
 - Une action momentanément impossible est désactivée, pas cachée. Une action qui n'a pas de sens
   ici (modifier la playlist d'un autre) est absente.

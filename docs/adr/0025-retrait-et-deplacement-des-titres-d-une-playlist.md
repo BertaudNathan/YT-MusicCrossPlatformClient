@@ -50,8 +50,12 @@ Ouvrir une playlist la relisait à chaque fois : 1 + 2 unités de quota par page
 - **Taille** : 5 000 titres au plus au lieu de 1 000. Le serveur lit les durées en parallèle des
   pages (4 à la fois), et l'app attend la réponse 2 minutes.
 - **Interface** : le menu de chaque titre propose « Monter », « Descendre » et « Retirer de la
-  playlist ». Un titre se glisse aussi, par sa poignée à la souris, après un appui long au doigt.
-  Le menu suffit au clavier et au lecteur d'écran, à qui la nouvelle place est annoncée.
+  playlist ». Pour plusieurs titres, un mode édition travaille sur un brouillon
+  (`PlaylistRearrangement`), rejoué sur la playlist si elle est synchronisée entre-temps.
+  « Valider » le compare à la playlist de départ et n'envoie que le nécessaire : un retrait par
+  ligne retirée, puis un déplacement par ligne hors de la plus longue suite restée dans l'ordre.
+  Tout est appliqué sur l'appareil en une écriture. Les menus et les raccourcis suffisent au
+  clavier et au lecteur d'écran, à qui la nouvelle place est annoncée.
 
 ## Conséquences
 
@@ -59,7 +63,9 @@ Ouvrir une playlist la relisait à chaque fois : 1 + 2 unités de quota par page
   synchronisation demandée. La page dit la date de la dernière.
 - Relire une playlist de 5 000 titres coûte environ 200 unités de quota et autant de requêtes :
   la première ouverture est longue.
-- Monter un titre de plusieurs places par son menu demande un geste par place.
+- L'API YouTube Data n'a pas d'écriture groupée : chaque titre retiré, déplacé, aimé ou ajouté
+  coûte 50 unités. Avec le quota par défaut de 10 000 unités par jour, environ 200 titres par
+  jour pour tous les utilisateurs ; le reste attend dans la file d'envoi.
 - Les vidéos supprimées ou privées, que l'app ne montre pas, restent où elles sont : elles
   peuvent se trouver entre deux titres voisins à l'écran.
 - Au-delà de 5 000 titres, les suivants ne sont pas montrés.
