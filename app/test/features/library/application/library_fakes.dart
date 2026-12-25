@@ -129,6 +129,17 @@ final class FakePlaylistEdits implements PlaylistEdits {
   final List<PlaylistEdit> waiting;
   final updated = <(LibraryId, PlaylistDraft)>[];
   final deleted = <LibraryPlaylist>[];
+  final added = <(LibraryId, PlaylistTrack)>[];
+
+  /// Le titre est déjà dans la playlist choisie.
+  bool alreadyThere = false;
+
+  @override
+  Future<bool> add(LibraryPlaylist playlist, PlaylistTrack track) async {
+    if (alreadyThere) return false;
+    added.add((playlist.id, track));
+    return true;
+  }
 
   @override
   Future<void> update(LibraryId id, PlaylistDraft draft) async =>

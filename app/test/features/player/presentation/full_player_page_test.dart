@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/routing/app_routes.dart';
@@ -7,9 +8,13 @@ import 'package:ytmusic_client/core/ui/components/full_player.dart';
 import 'package:ytmusic_client/features/auth/domain/account.dart';
 import 'package:ytmusic_client/features/auth/domain/account_id.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
+import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
+import 'package:ytmusic_client/features/library/presentation/playlist_edit_providers.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 
 import '../../../core/routing/router_harness.dart';
+import '../../library/application/library_fakes.dart';
+import '../../library/library_samples.dart';
 import '../player_fakes.dart';
 
 final _account = Account(
@@ -19,11 +24,18 @@ final _account = Account(
 );
 
 /// Téléphone en portrait : le lecteur tient sans défiler.
-Future<ProviderContainer> _playing(WidgetTester tester) async {
+Future<ProviderContainer> _playing(
+  WidgetTester tester, {
+  List<Override> overrides = const [],
+}) async {
   tester.view.physicalSize = const Size(400, 860);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final container = await pumpApp(tester, Authenticated(_account));
+  final container = await pumpApp(
+    tester,
+    Authenticated(_account),
+    overrides: overrides,
+  );
   await openDeepLink(tester, container, AppRoutes.home);
   await container.read(playerControllerProvider.notifier).playAll([
     trackOf('one'),
@@ -81,5 +93,28 @@ void main() {
     await _swipe(tester, const Offset(-200, 0));
 
     expect(container.read(playerControllerProvider).track?.title, 'two');
+  });
+
+  testWidgets('should offer to add the current track to a playlist', (
+    tester,
+  ) async {
+    final edits = FakePlaylistEdits();
+    await _playing(
+      tester,
+      overrides: [
+        libraryRepositoryProvider.overrideWithValue(
+          FakeLibraryRepository(kept: sampleLibrary),
+        ),
+        playlistEditsProvider.overrideWithValue(edits),
+      ],
+    );
+
+    await tester.tap(find.byTooltip('Add to a playlist'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Soirée'));
+    await tester.pumpAndSettle();
+
+    final [(playlist, track)] = edits.added;
+    expect((playlist, track.title), (party.id, 'one'));
   });
 }

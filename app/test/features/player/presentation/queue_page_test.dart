@@ -118,7 +118,11 @@ void main() {
     await page.pump(tester);
     await page.play(tester);
 
-    expect(find.byTooltip('More actions for one'), findsNothing);
+    await tester.tap(find.byTooltip('More actions for one'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add to a playlist'), findsOneWidget);
+    expect(find.text('Remove from queue'), findsNothing);
   });
 
   testWidgets('should leave shuffle and repeat to the player bar', (
@@ -149,4 +153,20 @@ void main() {
       handle.dispose();
     });
   }
+
+  testWidgets('should offer to add any track of the queue to a playlist', (
+    tester,
+  ) async {
+    final page = _Page();
+    await page.pump(tester);
+    await page.play(tester);
+
+    for (final title in ['one', 'two']) {
+      await tester.tap(find.byTooltip('More actions for $title'));
+      await tester.pumpAndSettle();
+      expect(find.text('Add to a playlist'), findsOneWidget);
+      await tester.tapAt(Offset.zero);
+      await tester.pumpAndSettle();
+    }
+  });
 }

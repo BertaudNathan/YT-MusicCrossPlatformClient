@@ -77,6 +77,14 @@ final PlaylistTrack giveInPlaylist = PlaylistTrack(
 );
 
 /// Playlist ouverte type : « Pour courir » et deux titres.
+/// Titre qui n'est dans aucune playlist d'exemple.
+final PlaylistTrack newTrack = PlaylistTrack(
+  id: libraryIdOf(LibraryItemKind.track, 'dQw4w9WgXcQ'),
+  title: 'Never Gonna Give You Up',
+  artists: const [Credit('Rick Astley')],
+  duration: const Duration(seconds: 213),
+);
+
 final PlaylistDetails samplePlaylist = PlaylistDetails(
   playlist: running,
   description: 'Le dimanche',

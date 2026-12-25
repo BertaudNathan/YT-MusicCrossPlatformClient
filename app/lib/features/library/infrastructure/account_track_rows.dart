@@ -40,6 +40,17 @@ AccountTrackFields? accountTrackFrom(Object? raw) {
   return null;
 }
 
+/// Titre au format du contrat, relu par [accountTrackFrom].
+Map<String, Object?> accountTrackJson(AccountTrackFields track) => {
+  'videoId': track.id.value,
+  'title': track.title,
+  'artists': [
+    for (final artist in track.artists) {'name': artist.name},
+  ],
+  'durationSeconds': track.duration?.inSeconds,
+  'artwork': track.artwork?.uri.toString(),
+};
+
 /// Playlist lue dans un corps du contrat (`LibraryPlaylist`, `PlaylistPage`).
 LibraryPlaylist? libraryPlaylistFrom(Object? raw) {
   if (raw

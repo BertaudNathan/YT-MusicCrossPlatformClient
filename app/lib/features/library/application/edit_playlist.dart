@@ -1,5 +1,6 @@
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_draft.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_edits.dart';
 
@@ -21,4 +22,15 @@ final class DeletePlaylist {
   final PlaylistEdits _edits;
 
   Future<void> call(LibraryPlaylist playlist) => _edits.delete(playlist);
+}
+
+/// Ajoute un titre à une playlist du compte (US-PLAYLIST-02), de la même
+/// façon ; faux si elle l'a déjà.
+final class AddToPlaylist {
+  const new(this._edits);
+
+  final PlaylistEdits _edits;
+
+  Future<bool> call(LibraryPlaylist playlist, PlaylistTrack track) =>
+      _edits.add(playlist, track);
 }

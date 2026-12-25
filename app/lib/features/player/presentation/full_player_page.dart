@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/routing/app_routes.dart';
+import 'package:ytmusic_client/core/ui/components/adaptive_action_button.dart';
 import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
 import 'package:ytmusic_client/core/ui/components/full_player.dart';
 import 'package:ytmusic_client/core/ui/components/side_panel_layout.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
+import 'package:ytmusic_client/features/library/presentation/add_to_playlist.dart';
 import 'package:ytmusic_client/features/library/presentation/like_track_button.dart';
 import 'package:ytmusic_client/features/player/application/playback_session.dart';
 import 'package:ytmusic_client/features/player/presentation/playback_mode_buttons.dart';
@@ -45,7 +47,7 @@ class FullPlayerPage extends ConsumerWidget {
             label: l10n.playerMinimize,
             onPressed: () => _minimize(context),
           ),
-          actions: const [_LikeCurrent(), _QueueToggle()],
+          actions: const [_AddCurrent(), _LikeCurrent(), _QueueToggle()],
         ),
         body: SafeArea(
           child: SidePanelLayout(
@@ -130,6 +132,24 @@ class _NothingPlays extends StatelessWidget {
   );
 }
 
+/// « Ajouter à une playlist » pour le titre en cours, s'il y en a un.
+class _AddCurrent extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(playerControllerProvider.select((s) => s.track));
+    final track = current == null ? null : playlistTrackOf(current);
+    return track == null
+        ? const SizedBox.shrink()
+        : AdaptiveActionButton(
+            icon: Icons.playlist_add,
+            label: context.l10n.trackAddToPlaylist,
+            onPressed: () => unawaited(addToPlaylist(context, ref, track)),
+          );
+  }
+}
+
 /// « J'aime » du titre en cours, s'il y en a un.
 class _LikeCurrent extends ConsumerWidget {
   const new();
@@ -164,7 +184,6 @@ class _QueuePanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final queue = ref.watch(playerControllerProvider.select((s) => s.queue));
-    final player = ref.read(playerControllerProvider.notifier);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -183,7 +202,7 @@ class _QueuePanel extends ConsumerWidget {
                 )
               : QueueList(
                   queue: queue,
-                  actions: queueListActions(context, player, queue),
+                  actions: queueListActions(context, ref, queue),
                 ),
         ),
       ],

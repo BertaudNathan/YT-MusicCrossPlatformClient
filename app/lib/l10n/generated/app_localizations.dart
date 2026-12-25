@@ -302,7 +302,7 @@ abstract class AppLocalizations {
   /// Privacy policy: list of the data kept on the device, per account (encrypted space) and for the whole device. Keep the quoted label identical to the sign-out checkbox.
   ///
   /// In en, this message translates to:
-  /// **'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.'**
+  /// **'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added to them.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.'**
   String get legalPrivacyDeviceBody;
 
   /// Privacy policy: heading of the section about the project's relay server.
@@ -1690,6 +1690,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete the playlist “{title}”'**
   String pendingChangeDeletePlaylist(String title);
+
+  /// Track action, and title of the dialog it opens to choose one of the account's playlists.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to a playlist'**
+  String get trackAddToPlaylist;
+
+  /// Below “No playlists yet.” in the dialog that adds a track to a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Create one from your library.'**
+  String get playlistChoiceNone;
+
+  /// Message shown once a track is added to a playlist on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'“{track}” added to “{playlist}”.'**
+  String playlistTrackAdded(String track, String playlist);
+
+  /// Message shown when the chosen playlist already has the track: nothing is added.
+  ///
+  /// In en, this message translates to:
+  /// **'“{track}” is already in “{playlist}”.'**
+  String playlistTrackAlreadyThere(String track, String playlist);
+
+  /// A change waiting to be sent: a track added to a playlist on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Add “{track}” to “{playlist}”'**
+  String pendingChangeAddToPlaylist(String track, String playlist);
 }
 
 class _AppLocalizationsDelegate

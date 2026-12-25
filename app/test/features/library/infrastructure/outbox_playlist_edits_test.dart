@@ -125,6 +125,68 @@ void main() {
     expect((edits.last as PlaylistDeletion).title, 'Pour courir');
   });
 
+  test('should add a track on the device at once', () async {
+    final device = await _Device.withSamples();
+
+    expect(await device.edits.add(running, newTrack), isTrue);
+
+    final open = await device.playlists.watch(running.id).first;
+    expect(open?.tracks.last.id, newTrack.id);
+    final library = await device.library.watch().first;
+    expect(library?.playlists.first.trackCount, 43);
+  });
+
+  test('should queue every added track, readable again', () async {
+    final device = await _Device.withSamples();
+    await device.edits.add(running, newTrack);
+    await device.edits.add(party, newTrack);
+
+    final [first, second] = await device.edits.pending();
+
+    final addition = first as PlaylistAddition;
+    expect((addition.id, addition.title), (running.id, 'Pour courir'));
+    expect(
+      (addition.track.id, addition.track.title, addition.track.duration),
+      (newTrack.id, newTrack.title, newTrack.duration),
+    );
+    expect([for (final a in addition.track.artists) a.name], ['Rick Astley']);
+    expect(second.id, party.id);
+  });
+
+  test('should not queue a track the playlist is known to have', () async {
+    final device = await _Device.withSamples();
+    await device.edits.add(party, newTrack);
+
+    expect(await device.edits.add(running, luckyInPlaylist), isFalse);
+    expect(await device.edits.add(party, newTrack), isFalse);
+
+    expect(await device.edits.pending(), hasLength(1));
+  });
+
+  test('should forget the tracks added to a deleted playlist', () async {
+    final device = await _Device.withSamples();
+    await device.edits.add(running, newTrack);
+    await device.edits.add(party, newTrack);
+
+    await device.edits.delete(running);
+
+    expect(
+      [for (final e in await device.edits.pending()) (e.runtimeType, e.id)],
+      [(PlaylistAddition, party.id), (PlaylistDeletion, running.id)],
+    );
+  });
+
+  test('should read nothing from an unreadable addition', () {
+    const track =
+        '{"playlist":"A","track":{"videoId":"dQw4w9WgXcQ","title":"B"}}';
+    final target = '${running.id.value}/${newTrack.id.value}';
+
+    expect(playlistEditOf(_change('playlist.add', target, track)), isNotNull);
+    expect(playlistEditOf(_change('playlist.add', '?/x', track)), isNull);
+    expect(playlistEditOf(_change('playlist.add', target, '{}')), isNull);
+    expect(playlistEditOf(_change('playlist.add', target, 'no json')), isNull);
+  });
+
   test('should queue the edit without a kept library', () async {
     final device = _Device();
 

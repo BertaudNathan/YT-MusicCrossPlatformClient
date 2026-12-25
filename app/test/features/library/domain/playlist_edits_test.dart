@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_edits.dart';
 
 import '../library_samples.dart';
@@ -48,4 +49,28 @@ void main() {
   test('should have no open playlist left once deleted', () {
     expect(samplePlaylist.edited([deletion]), isNull);
   });
+
+  test('should count an added track in the library, name kept', () {
+    final library = sampleLibrary.edited([update, _addition(newTrack)]);
+
+    final renamed = library.playlists.first;
+    expect((renamed.title, renamed.trackCount), ('Road trip', 43));
+  });
+
+  test('should put an added track at the end of the open playlist', () {
+    final details = samplePlaylist.edited([_addition(newTrack)]);
+
+    expect(details?.tracks, [...samplePlaylist.tracks, newTrack]);
+    expect(details?.playlist.trackCount, 43);
+    expect(details?.description, 'Le dimanche');
+  });
+
+  test('should not add twice a track the playlist already has', () {
+    final details = samplePlaylist.edited([_addition(luckyInPlaylist)]);
+
+    expect(describePlaylist(details), describePlaylist(samplePlaylist));
+  });
 }
+
+PlaylistAddition _addition(PlaylistTrack track) =>
+    PlaylistAddition(id: running.id, title: running.title, track: track);

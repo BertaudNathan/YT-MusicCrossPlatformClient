@@ -50,15 +50,13 @@ final class OutboxTrackRatings implements TrackRatings {
     final track = rating.track;
     return jsonEncode({
       'liked': rating.liked,
-      'track': {
-        'videoId': track.id.value,
-        'title': track.title,
-        'artists': [
-          for (final artist in track.artists) {'name': artist.name},
-        ],
-        'durationSeconds': track.duration?.inSeconds,
-        'artwork': track.artwork?.uri.toString(),
-      },
+      'track': accountTrackJson((
+        id: track.id,
+        title: track.title,
+        artists: track.artists,
+        duration: track.duration,
+        artwork: track.artwork,
+      )),
     });
   }
 }

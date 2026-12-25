@@ -82,4 +82,23 @@ void main() {
       (Icons.playlist_remove, 'Delete the playlist “Road trip”'),
     );
   });
+
+  test('should describe an added track with its playlist', () {
+    final change = PendingChange(
+      id: 'x',
+      operation: 'playlist.add',
+      target: 'PLparty/dQw4w9WgXcQ',
+      payload:
+          '{"playlist":"Soirée",'
+          '"track":{"videoId":"dQw4w9WgXcQ","title":"Never"}}',
+      createdAt: DateTime.utc(2026, 12, 25),
+    );
+
+    final label = pendingChangeLabelOf(fr, change);
+
+    expect(
+      (label.icon, label.text),
+      (Icons.playlist_add, 'Ajouter « Never » à « Soirée »'),
+    );
+  });
 }

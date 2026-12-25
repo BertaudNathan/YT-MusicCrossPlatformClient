@@ -120,4 +120,37 @@ void main() {
     expect(outcome, SendOutcome.rejected);
     expect(server.requests, isEmpty);
   });
+
+  test('should add the track to the playlist', () async {
+    final (:outcome, :server) = await _send(_addition, [(204, '')]);
+
+    expect(outcome, SendOutcome.sent);
+    final [request] = server.requests;
+    expect(
+      '${request.method} ${request.path}',
+      'PUT /v1/playlists/PLGfGJFH5ltY8/tracks/dQw4w9WgXcQ',
+    );
+  });
+
+  for (final (status, expected) in [
+    (404, SendOutcome.rejected),
+    (409, SendOutcome.rejected),
+    (502, SendOutcome.retryLater),
+  ]) {
+    test('should answer $expected when an addition fails ($status)', () async {
+      final (:outcome, server: _) = await _send(_addition, [(status, '{}')]);
+
+      expect(outcome, expected);
+    });
+  }
 }
+
+final _addition = PendingChange(
+  id: 'x',
+  operation: playlistAdditionOperation,
+  target: '${running.id.value}/dQw4w9WgXcQ',
+  payload:
+      '{"playlist":"Pour courir", '
+      '"track":{"videoId":"dQw4w9WgXcQ","title":"Never"}}',
+  createdAt: testNow,
+);

@@ -1,16 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
-import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
-import 'package:ytmusic_client/features/library/domain/library_failure.dart';
 import 'package:ytmusic_client/features/library/presentation/create_playlist_button.dart';
 import 'package:ytmusic_client/features/library/presentation/library_liked_list.dart';
 import 'package:ytmusic_client/features/library/presentation/library_playlist_list.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/library_sync_controller.dart';
 import 'package:ytmusic_client/features/library/presentation/library_sync_status.dart';
+import 'package:ytmusic_client/features/library/presentation/no_kept_library.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_creation_providers.dart';
 
 /// Bibliothèque du compte (US-LIBRARY-01) : playlists et titres aimés,
@@ -42,7 +41,7 @@ class LibraryPage extends ConsumerWidget {
         ),
         body: SafeArea(
           child: kept == null
-              ? _NoLibrary(sync: sync, onRetry: onSync)
+              ? NoKeptLibrary(sync: sync, onRetry: onSync)
               : _LibraryView(library: kept, sync: sync, onSync: onSync),
         ),
       ),
@@ -123,33 +122,4 @@ class _Tabs extends StatelessWidget {
       ),
     ],
   );
-}
-
-/// Aucune bibliothèque gardée sur l'appareil : la première synchronisation
-/// est en cours, ou elle a échoué.
-class _NoLibrary extends StatelessWidget {
-  const new({required this.sync, required this.onRetry});
-
-  final LibrarySyncState sync;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final failure = sync.failure;
-    if (sync.syncing || failure == null) {
-      return Center(
-        child: CircularProgressIndicator(semanticsLabel: l10n.librarySyncing),
-      );
-    }
-    final offline = failure == LibraryFailure.offline;
-    return StateMessage(
-      icon: offline ? Icons.cloud_off : Icons.error_outline,
-      message: offline
-          ? l10n.libraryFirstSyncOffline
-          : l10n.libraryFirstSyncFailed,
-      actionLabel: l10n.searchRetryButton,
-      onAction: onRetry,
-    );
-  }
 }
