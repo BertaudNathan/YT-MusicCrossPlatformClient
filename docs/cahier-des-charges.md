@@ -366,6 +366,13 @@ Critères d'acceptation :
   suite sur l'appareil, même hors-ligne, puis sur le compte. Un titre déjà présent n'est pas
   ajouté deux fois, et l'app le dit quand elle le sait (ADR 0024). Recette :
   [REC-LIBRARY-015](recette/library.md).
+- **US-PLAYLIST-03** : sur la page d'une playlist du compte, le menu de chaque titre le monte,
+  le descend ou le retire de la playlist ; il se glisse aussi à sa place, par sa poignée à la
+  souris, après un appui long au doigt. Le changement est montré tout de suite, même
+  hors-ligne, puis envoyé au compte. Une place est dite par rapport à un autre titre, pour
+  rester juste si la playlist a changé ailleurs. Retirer un doublon laisse l'autre ; tant qu'il
+  en reste, la page dit que l'ordre ne peut pas changer (ADR 0025). Recette :
+  [REC-LIBRARY-016](recette/library.md).
 - **US-PLAYLIST-04** : sur la page d'une playlist du compte, deux boutons à côté de « Lire » et
   « Aléatoire » la modifient ou la suppriment (pictogramme et texte, ou pictogramme seul sur
   petit écran).

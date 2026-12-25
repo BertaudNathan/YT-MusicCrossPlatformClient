@@ -403,7 +403,7 @@ Statut : ☐ OK ☐ KO — Version / date / testeur
 
 ## REC-LIBRARY-015 — Ajouter un titre à une playlist
 
-Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux, web | Test auto : app/test/features/library/presentation/add_to_playlist_test.dart, app/test/features/library/infrastructure/outbox_playlist_edits_test.dart, server/tests/infrastructure/test_youtube_playlist_writer.py
+Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux, web | Test auto : app/test/features/library/presentation/add_to_playlist_test.dart, app/test/features/library/infrastructure/outbox_playlist_edits_test.dart, server/tests/infrastructure/test_youtube_playlist_tracks.py
 
 Préconditions : connecté, bibliothèque synchronisée, une playlist de test dans le compte.
 
@@ -430,5 +430,42 @@ Résultat attendu :
   attente.
 - Étape 6 : le titre y est, une seule fois, et la modification a quitté la liste.
 - Étape 7 : la boîte se ferme, rien n'est ajouté.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-016 — Retirer et réordonner les titres d'une playlist
+
+Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux, web | Test auto : app/test/features/library/presentation/playlist_arrangement_test.dart, app/test/features/library/infrastructure/outbox_playlist_arrangement_test.dart, server/tests/infrastructure/test_youtube_playlist_tracks.py
+
+Préconditions : connecté, une playlist de test d'au moins quatre titres dans le compte, triée à
+la main.
+
+Étapes :
+
+1. Ouvrir la playlist de test, puis le menu « ⋮ » du troisième titre et « Monter ».
+2. Glisser le premier titre à la fin : par sa poignée à la souris, après un appui long au doigt.
+3. Ouvrir le menu d'un titre, puis « Retirer de la playlist ».
+4. Ouvrir music.youtube.com.
+5. En mode avion, déplacer un titre et en retirer un autre, puis ouvrir « Modifications à
+   synchroniser ».
+6. Quitter le mode avion, puis ouvrir music.youtube.com.
+7. Sur music.youtube.com, ajouter à la playlist un titre qu'elle a déjà, puis la synchroniser
+   dans l'app.
+8. Retirer une des deux copies.
+9. Avec un lecteur d'écran, monter un titre par son menu.
+
+Résultat attendu :
+
+- Étape 1 : le titre est à la deuxième place.
+- Étape 2 : le titre reste où il est lâché, sans revenir en arrière.
+- Étape 3 : « « … » retiré de « … ». » est affiché ; le nombre de titres baisse d'un.
+- Étape 4 : mêmes titres, dans le même ordre.
+- Étape 5 : les changements sont montrés ; « Déplacer « … » dans « … » » et « Retirer « … » de
+  « … » » sont en attente.
+- Étape 6 : mêmes titres, dans le même ordre ; les modifications ont quitté la liste.
+- Étape 7 : la page dit de retirer les doublons pour changer l'ordre ; « Monter », « Descendre »
+  et les poignées ont disparu.
+- Étape 8 : l'autre copie reste ; les titres peuvent de nouveau être déplacés.
+- Étape 9 : « « … » est maintenant le numéro … sur … » est annoncé.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
