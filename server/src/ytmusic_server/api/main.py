@@ -17,6 +17,7 @@ from ytmusic_server.api.auth_routes import router as auth_router
 from ytmusic_server.api.library_routes import router as library_router
 from ytmusic_server.api.me_routes import router as me_router
 from ytmusic_server.api.page_routes import router as page_router
+from ytmusic_server.api.playlist_track_routes import router as playlist_track_router
 from ytmusic_server.api.playlist_write_routes import router as playlist_write_router
 from ytmusic_server.api.problems import (
     ApiProblemError,
@@ -30,12 +31,13 @@ from ytmusic_server.api.search_routes import router as search_router
 from ytmusic_server.api.security_headers import add_security_headers
 from ytmusic_server.api.stream_routes import router as stream_router
 from ytmusic_server.api.stream_routes import youtube_unavailable_handler
-from ytmusic_server.application.create_playlist import CreatePlaylist
-from ytmusic_server.application.edit_playlist import (
+from ytmusic_server.application.arrange_playlist import (
     AddPlaylistTrack,
-    DeletePlaylist,
-    UpdatePlaylist,
+    MovePlaylistTrack,
+    RemovePlaylistTrack,
 )
+from ytmusic_server.application.create_playlist import CreatePlaylist
+from ytmusic_server.application.edit_playlist import DeletePlaylist, UpdatePlaylist
 from ytmusic_server.application.get_current_account import GetCurrentAccount
 from ytmusic_server.application.get_library import GetLibrary
 from ytmusic_server.application.get_service_info import GetServiceInfo
@@ -50,7 +52,7 @@ from ytmusic_server.domain.account import AccountDirectory, TokenVerifier
 from ytmusic_server.domain.catalog import Catalog
 from ytmusic_server.domain.library import AccountLibrary, AccountPlaylists, AccountRatings
 from ytmusic_server.domain.oauth import OAuthGateway, OAuthUnavailableError
-from ytmusic_server.domain.playlist_edits import PlaylistWriter
+from ytmusic_server.domain.playlist_edits import PlaylistTracks, PlaylistWriter
 from ytmusic_server.domain.service_info import VersionProvider
 from ytmusic_server.domain.streams import StreamFetcher, StreamResolver, YouTubeUnavailableError
 from ytmusic_server.infrastructure.cached_stream_resolver import CachedStreamResolver
@@ -63,6 +65,7 @@ from ytmusic_server.infrastructure.googlevideo_fetcher import GoogleVideoFetcher
 from ytmusic_server.infrastructure.package_version_provider import PackageVersionProvider
 from ytmusic_server.infrastructure.youtube_account_directory import YouTubeAccountDirectory
 from ytmusic_server.infrastructure.youtube_library import YouTubeLibrary
+from ytmusic_server.infrastructure.youtube_playlist_tracks import YouTubePlaylistTracks
 from ytmusic_server.infrastructure.youtube_playlist_writer import YouTubePlaylistWriter
 from ytmusic_server.infrastructure.youtube_playlists import YouTubePlaylists
 from ytmusic_server.infrastructure.youtube_ratings import YouTubeRatings
@@ -81,6 +84,7 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     account_playlists: AccountPlaylists | None = None,
     account_ratings: AccountRatings | None = None,
     playlist_writer: PlaylistWriter | None = None,
+    playlist_tracks: PlaylistTracks | None = None,
     catalog: Catalog | None = None,
     token_verifier: TokenVerifier | None = None,
     stream_resolver: StreamResolver | None = None,
@@ -116,8 +120,8 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     app.state.create_playlist = CreatePlaylist(writer, time.monotonic)
     app.state.update_playlist = UpdatePlaylist(writer)
     app.state.delete_playlist = DeletePlaylist(writer)
-    app.state.add_playlist_track = AddPlaylistTrack(writer)
     app.state.set_playlist_image = SetPlaylistImage(writer)
+    _add_track_use_cases(app, playlist_tracks or YouTubePlaylistTracks(http))
     _add_catalog_use_cases(app, verifier, catalog, stream_resolver)
     app.state.stream_fetcher = stream_fetcher or GoogleVideoFetcher(http)
     app.middleware("http")(add_security_headers)
@@ -130,12 +134,19 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
         me_router,
         library_router,
         playlist_write_router,
+        playlist_track_router,
         search_router,
         page_router,
         stream_router,
     ):
         app.include_router(routes)
     return app
+
+
+def _add_track_use_cases(app: FastAPI, tracks: PlaylistTracks) -> None:
+    app.state.add_playlist_track = AddPlaylistTrack(tracks)
+    app.state.remove_playlist_track = RemovePlaylistTrack(tracks)
+    app.state.move_playlist_track = MovePlaylistTrack(tracks)
 
 
 _CATALOG_USE_CASES: Final = (

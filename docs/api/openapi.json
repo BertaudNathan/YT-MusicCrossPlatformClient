@@ -732,6 +732,160 @@
             "$ref": "#/components/responses/UnexpectedError"
           }
         }
+      },
+      "delete": {
+        "operationId": "removePlaylistTrack",
+        "tags": [
+          "library"
+        ],
+        "summary": "Retirer un titre d'une playlist",
+        "description": "Retire le titre d'une playlist du compte (US-PLAYLIST-03), avec l'API YouTube Data v3 et le jeton présenté (`playlistItems.list`, 1 unité de quota, puis `playlistItems.delete`, 50 unités par copie retirée ; ADR 0025). `keep` copies restent, les premières de la playlist. Un titre qui n'y est plus : 204. Idempotent : l'app peut rejouer la requête depuis sa file d'envoi (outbox). Rien n'est conservé par le serveur.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "description": "Playlist du compte.",
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistId"
+            },
+            "example": "PLGfGJFH5ltY8"
+          },
+          {
+            "name": "videoId",
+            "in": "path",
+            "required": true,
+            "description": "Titre à retirer.",
+            "schema": {
+              "$ref": "#/components/schemas/VideoId"
+            },
+            "example": "5NV6Rdv1a3I"
+          },
+          {
+            "name": "keep",
+            "in": "query",
+            "required": false,
+            "description": "Copies du titre à garder, pour ne retirer qu'un doublon.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999,
+              "default": 0
+            },
+            "example": 0
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "La playlist n'a pas plus de `keep` copies du titre.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/PlaylistRefused"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/playlists/{playlistId}/tracks/{videoId}/position": {
+      "put": {
+        "operationId": "movePlaylistTrack",
+        "tags": [
+          "library"
+        ],
+        "summary": "Déplacer un titre dans une playlist",
+        "description": "Place le titre juste après un autre, ou au début, dans une playlist du compte (US-PLAYLIST-03), avec l'API YouTube Data v3 et le jeton présenté (`playlistItems.list`, 1 unité de quota par page de 50 titres, puis `playlistItems.update`, 50 unités ; ADR 0025). Un titre déjà à sa place : 204, sans écriture. Idempotent : l'app peut rejouer la requête depuis sa file d'envoi (outbox). 404 si l'un des deux titres n'est plus dans la playlist ; 409 si la playlist est triée automatiquement. Rien n'est conservé par le serveur.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "description": "Playlist du compte.",
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistId"
+            },
+            "example": "PLGfGJFH5ltY8"
+          },
+          {
+            "name": "videoId",
+            "in": "path",
+            "required": true,
+            "description": "Titre à déplacer ; s'il y est plusieurs fois, sa première copie.",
+            "schema": {
+              "$ref": "#/components/schemas/VideoId"
+            },
+            "example": "5NV6Rdv1a3I"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Le titre est à sa place.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/PlaylistRefused"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaylistTrackPosition"
+              },
+              "example": {
+                "after": "IluRBvnYMoY"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/search": {
@@ -3032,6 +3186,27 @@
           }
         },
         "additionalProperties": false
+      },
+      "PlaylistTrackPosition": {
+        "type": "object",
+        "description": "Place d'un titre dans une playlist, dite par rapport à un autre : elle reste juste si la playlist change entre-temps.",
+        "required": [
+          "after"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "description": "Titre qui le précède ; `null` au début de la playlist.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/VideoId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
       },
       "PlaylistPage": {
         "type": "object",

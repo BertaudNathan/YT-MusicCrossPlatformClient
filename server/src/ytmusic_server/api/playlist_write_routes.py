@@ -1,7 +1,6 @@
 """Routes `POST /v1/library/playlists` (créer une playlist, US-PLAYLIST-01), `PUT` et
-`DELETE /v1/playlists/{playlistId}` (la modifier, la supprimer, US-PLAYLIST-04),
-`PUT /v1/playlists/{playlistId}/tracks/{videoId}` (y ajouter un titre, US-PLAYLIST-02) et
-`PUT /v1/playlists/{playlistId}/image` (son image), ADR 0022 à 0024."""
+`DELETE /v1/playlists/{playlistId}` (la modifier, la supprimer, US-PLAYLIST-04)
+et `PUT /v1/playlists/{playlistId}/image` (son image), ADR 0022 et 0023."""
 
 import re
 from typing import Annotated, Final
@@ -14,11 +13,7 @@ from ytmusic_server.api.catalog_bodies import CamelModel
 from ytmusic_server.api.library_routes import LibraryPlaylistBody, playlist_body
 from ytmusic_server.api.problems import ApiProblemError, ProblemCode
 from ytmusic_server.application.create_playlist import CreatePlaylist
-from ytmusic_server.application.edit_playlist import (
-    AddPlaylistTrack,
-    DeletePlaylist,
-    UpdatePlaylist,
-)
+from ytmusic_server.application.edit_playlist import DeletePlaylist, UpdatePlaylist
 from ytmusic_server.application.set_playlist_image import SetPlaylistImage
 from ytmusic_server.domain.account import TokenRejected
 from ytmusic_server.domain.catalog import CatalogItemNotFound
@@ -34,7 +29,6 @@ from ytmusic_server.domain.playlist_edits import (
 
 router = APIRouter(prefix="/v1", tags=["library"])
 _PLAYLIST_ID: Final = r"^[A-Za-z0-9_-]{2,64}$"
-_VIDEO_ID: Final = r"^[A-Za-z0-9_-]{11}$"
 _IDEMPOTENCY_KEY: Final = r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
 # Une balise : « < » collé à une lettre ou à « / », jusqu'au « > » ; YouTube les refuse.
 _HTML_TAG: Final = re.compile(r"</?[A-Za-z][^<>]*>")
@@ -77,13 +71,7 @@ def get_delete_playlist(request: Request) -> DeletePlaylist:
     return use_case
 
 
-def get_add_playlist_track(request: Request) -> AddPlaylistTrack:
-    use_case: AddPlaylistTrack = request.app.state.add_playlist_track
-    return use_case
-
-
-type _PlaylistId = Annotated[str, Path(alias="playlistId", pattern=_PLAYLIST_ID)]
-type _VideoId = Annotated[str, Path(alias="videoId", pattern=_VIDEO_ID)]
+type PlaylistIdPath = Annotated[str, Path(alias="playlistId", pattern=_PLAYLIST_ID)]
 
 
 def get_set_playlist_image(request: Request) -> SetPlaylistImage:
@@ -112,36 +100,25 @@ def create_playlist(
 @router.put("/playlists/{playlistId}", status_code=204)
 def update_playlist(
     token: Annotated[str, Depends(access_token)],
-    playlist_id: _PlaylistId,
+    playlist_id: PlaylistIdPath,
     body: PlaylistDraftBody,
     use_case: Annotated[UpdatePlaylist, Depends(get_update_playlist)],
 ) -> Response:
     """Bloquant (httpx2) : FastAPI l'exécute hors de la boucle d'évènements."""
-    return _edited(use_case(token, playlist_id, body.draft()))
+    return edited(use_case(token, playlist_id, body.draft()))
 
 
 @router.delete("/playlists/{playlistId}", status_code=204)
 def delete_playlist(
     token: Annotated[str, Depends(access_token)],
-    playlist_id: _PlaylistId,
+    playlist_id: PlaylistIdPath,
     use_case: Annotated[DeletePlaylist, Depends(get_delete_playlist)],
 ) -> Response:
     """Bloquant (httpx2) : FastAPI l'exécute hors de la boucle d'évènements."""
-    return _edited(use_case(token, playlist_id))
+    return edited(use_case(token, playlist_id))
 
 
-@router.put("/playlists/{playlistId}/tracks/{videoId}", status_code=204)
-def add_playlist_track(
-    token: Annotated[str, Depends(access_token)],
-    playlist_id: _PlaylistId,
-    video_id: _VideoId,
-    use_case: Annotated[AddPlaylistTrack, Depends(get_add_playlist_track)],
-) -> Response:
-    """Bloquant (httpx2) : FastAPI l'exécute hors de la boucle d'évènements."""
-    return _edited(use_case(token, playlist_id, video_id))
-
-
-def _edited(outcome: EditOutcome) -> Response:
+def edited(outcome: EditOutcome) -> Response:
     if isinstance(outcome, TokenRejected):
         raise ApiProblemError(ProblemCode.TOKEN_REJECTED)
     if isinstance(outcome, CatalogItemNotFound):
@@ -168,7 +145,7 @@ async def image_body(request: Request) -> PlaylistImage:
 @router.put("/playlists/{playlistId}/image", status_code=204)
 def set_playlist_image(
     token: Annotated[str, Depends(access_token)],
-    playlist_id: _PlaylistId,
+    playlist_id: PlaylistIdPath,
     image: Annotated[PlaylistImage, Depends(image_body)],
     use_case: Annotated[SetPlaylistImage, Depends(get_set_playlist_image)],
 ) -> Response:
