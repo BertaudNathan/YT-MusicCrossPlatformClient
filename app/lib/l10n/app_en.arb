@@ -1256,10 +1256,6 @@
   "@playlistCropConfirm": {
     "description": "Button that keeps the square shown as the image of the playlist."
   },
-  "playlistActions": "Playlist actions",
-  "@playlistActions": {
-    "description": "Tooltip of the ⋮ button of a playlist page, which opens the menu to edit or delete the playlist."
-  },
   "playlistEditAction": "Edit",
   "@playlistEditAction": {
     "description": "Menu action that opens the dialog to edit a playlist."

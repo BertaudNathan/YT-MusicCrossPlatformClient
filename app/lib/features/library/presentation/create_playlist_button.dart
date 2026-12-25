@@ -4,6 +4,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/adaptive_action_button.dart';
+import 'package:ytmusic_client/core/ui/components/app_button.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_draft.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_creation_providers.dart';
@@ -19,6 +20,7 @@ class CreatePlaylistButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => AdaptiveActionButton(
     icon: Icons.add,
     label: context.l10n.libraryCreatePlaylist,
+    variant: AppButtonVariant.primary,
     onPressed: () => unawaited(_open(context, ref)),
   );
 

@@ -938,9 +938,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get playlistCropConfirm => 'Utiliser cette image';
 
   @override
-  String get playlistActions => 'Actions de la playlist';
-
-  @override
   String get playlistEditAction => 'Modifier';
 
   @override

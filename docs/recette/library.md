@@ -352,7 +352,7 @@ Préconditions : connecté, une playlist du compte avec une description.
 
 Étapes :
 
-1. Ouvrir la playlist, puis « Actions de la playlist » et « Modifier ».
+1. Ouvrir la playlist, sur un téléphone puis dans une fenêtre large, et choisir « Modifier ».
 2. Changer le nom, puis toucher en dehors de la boîte de dialogue.
 3. Rouvrir « Modifier », changer le nom, la visibilité et l'image, puis « Enregistrer ».
 4. Revenir à la bibliothèque et la synchroniser.
@@ -362,7 +362,9 @@ Préconditions : connecté, une playlist du compte avec une description.
 
 Résultat attendu :
 
-- Étape 1 : le formulaire est rempli avec le nom, la description, la visibilité et l'image
+- Étape 1 : « Lire », « Aléatoire », « Modifier » et « Supprimer » sont côte à côte, en
+  pictogrammes sur le téléphone, avec leur texte dans la fenêtre large. Le formulaire est
+  rempli avec le nom, la description, la visibilité et l'image
   de la playlist.
 - Étape 2 : la boîte se ferme, rien n'a changé.
 - Étape 3 : la page montre tout de suite le nouveau nom, la visibilité et l'image ; « Playlist
@@ -382,7 +384,7 @@ Préconditions : connecté, deux playlists de test dans le compte (à supprimer 
 
 Étapes :
 
-1. Ouvrir la première, puis « Actions de la playlist », « Supprimer » et « Annuler ».
+1. Ouvrir la première, puis « Supprimer » et « Annuler ».
 2. Recommencer et confirmer.
 3. En mode avion, supprimer la seconde, puis relancer l'app.
 4. Quitter le mode avion, puis synchroniser la bibliothèque.

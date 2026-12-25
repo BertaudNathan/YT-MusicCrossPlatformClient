@@ -934,9 +934,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playlistCropConfirm => 'Use this image';
 
   @override
-  String get playlistActions => 'Playlist actions';
-
-  @override
   String get playlistEditAction => 'Edit';
 
   @override

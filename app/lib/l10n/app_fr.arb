@@ -257,7 +257,6 @@
   "playlistCropZoomIn": "Agrandir",
   "playlistCropZoomOut": "Réduire",
   "playlistCropConfirm": "Utiliser cette image",
-  "playlistActions": "Actions de la playlist",
   "playlistEditAction": "Modifier",
   "playlistEditTitle": "Modifier la playlist",
   "playlistEditedMessage": "Playlist « {title} » enregistrée.",

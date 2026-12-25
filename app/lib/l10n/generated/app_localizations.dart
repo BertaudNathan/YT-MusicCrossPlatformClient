@@ -1637,12 +1637,6 @@ abstract class AppLocalizations {
   /// **'Use this image'**
   String get playlistCropConfirm;
 
-  /// Tooltip of the ⋮ button of a playlist page, which opens the menu to edit or delete the playlist.
-  ///
-  /// In en, this message translates to:
-  /// **'Playlist actions'**
-  String get playlistActions;
-
   /// Menu action that opens the dialog to edit a playlist.
   ///
   /// In en, this message translates to:

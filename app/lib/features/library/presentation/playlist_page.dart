@@ -11,7 +11,6 @@ import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/library_sync_controller.dart';
 import 'package:ytmusic_client/features/library/presentation/library_sync_status.dart';
-import 'package:ytmusic_client/features/library/presentation/playlist_actions_button.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_track_list.dart';
 
 /// Route de la page d'une playlist, placée par le routeur sous la garde
@@ -49,7 +48,6 @@ class PlaylistPage extends ConsumerWidget {
               label: context.l10n.playlistSyncButton,
               onPressed: sync.syncing ? null : onSync,
             ),
-          if (kept != null && !gone) PlaylistActionsButton(details: kept),
         ],
       ),
       body: SafeArea(

@@ -3,13 +3,12 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ytmusic_client/core/ui/components/app_button.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
-import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/presentation/library_playlist_list.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
+import 'package:ytmusic_client/features/library/presentation/playlist_actions.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_id.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
@@ -18,7 +17,7 @@ import 'package:ytmusic_client/features/search/presentation/catalog_page_header.
 import 'package:ytmusic_client/features/search/presentation/play_results.dart';
 import 'package:ytmusic_client/features/search/presentation/track_actions.dart';
 
-/// En-tête d'une playlist, « Lire » et « Aléatoire », puis ses titres dans
+/// En-tête d'une playlist et ses actions, puis ses titres dans
 /// son ordre : un titre touché la lit à partir de lui ; chacun peut être lu
 /// ensuite ou ajouté à la file, comme dans les résultats de recherche.
 class PlaylistTrackList extends ConsumerWidget {
@@ -34,16 +33,17 @@ class PlaylistTrackList extends ConsumerWidget {
       ListView.builder(
         // Toujours défilable : « tirer pour actualiser » marche aussi vide.
         physics: const AlwaysScrollableScrollPhysics(),
-        itemCount: results.length + 2,
+        itemCount: results.length + (results.isEmpty ? 3 : 2),
         itemBuilder: (context, index) => switch (index) {
           0 => _PlaylistHeader(details: details),
-          1 when results.isEmpty => StateMessage(
+          1 => PlaylistActions(
+            details: details,
+            onPlay: results.isEmpty ? null : () => actions.play(results.first),
+            onShuffle: results.isEmpty ? null : () => _shuffle(ref, results),
+          ),
+          _ when results.isEmpty => StateMessage(
             icon: Icons.queue_music,
             message: context.l10n.playlistNoTracks,
-          ),
-          1 => _PlayButtons(
-            onPlay: () => actions.play(results.first),
-            onShuffle: () => _shuffle(ref, results),
           ),
           _ => trackTileOf(context, actions, results[index - 2]),
         },
@@ -79,31 +79,6 @@ class _PlaylistHeader extends ConsumerWidget {
       ],
     );
   }
-}
-
-class _PlayButtons extends StatelessWidget {
-  const new({required this.onPlay, required this.onShuffle});
-
-  final VoidCallback onPlay;
-  final VoidCallback onShuffle;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(bottom: AppSizes.spaceSm),
-    child: Wrap(
-      alignment: WrapAlignment.center,
-      spacing: AppSizes.spaceSm,
-      runSpacing: AppSizes.spaceSm,
-      children: [
-        AppButton(label: context.l10n.playlistPlayButton, onPressed: onPlay),
-        AppButton(
-          label: context.l10n.playlistShuffleButton,
-          onPressed: onShuffle,
-          variant: AppButtonVariant.secondary,
-        ),
-      ],
-    ),
-  );
 }
 
 /// Lit toute la playlist dans un ordre mélangé : un titre au hasard d'abord,

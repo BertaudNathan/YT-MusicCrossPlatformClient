@@ -22,18 +22,71 @@ PlaylistPageHarness _harness({PlaylistDetails? details}) => PlaylistPageHarness(
   ),
 );
 
-Future<void> _openMenu(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Playlist actions'));
-  await tester.pumpAndSettle();
+void _onScreen(WidgetTester tester, double width) {
+  tester.view
+    ..physicalSize = Size(width, 900)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
 }
 
 Future<void> _choose(WidgetTester tester, String action) async {
-  await _openMenu(tester);
   await tester.tap(find.text(action));
   await tester.pumpAndSettle();
 }
 
+const List<(String, IconData)> _actions = [
+  ('Play', Icons.play_arrow),
+  ('Shuffle', Icons.shuffle),
+  ('Edit', Icons.edit_outlined),
+  ('Delete', Icons.delete_outline),
+];
+
 void main() {
+  group('The actions of a playlist', () {
+    testWidgets('should sit on one line, icons and words, with room', (
+      tester,
+    ) async {
+      _onScreen(tester, 1200);
+      await _harness().pump(tester);
+
+      final line = tester.getCenter(find.text('Play')).dy;
+      for (final (label, icon) in _actions) {
+        expect(tester.getCenter(find.text(label)).dy, line);
+        expect(find.byIcon(icon), findsOneWidget);
+      }
+    });
+
+    testWidgets('should sit on one line, icons only, on a phone', (
+      tester,
+    ) async {
+      _onScreen(tester, 360);
+      await _harness().pump(tester);
+
+      final line = tester.getCenter(find.byTooltip('Play')).dy;
+      for (final (label, _) in _actions) {
+        expect(find.text(label), findsNothing);
+        expect(tester.getCenter(find.byTooltip(label)).dy, line);
+      }
+    });
+
+    testWidgets('should still edit and delete an empty playlist', (
+      tester,
+    ) async {
+      final empty = PlaylistDetails(
+        playlist: running,
+        description: '',
+        syncedAt: syncedAt,
+      );
+      await _harness(details: empty).pump(tester);
+
+      expect(find.text('Play'), findsNothing);
+      expect(find.text('Shuffle'), findsNothing);
+      expect(find.text('Edit'), findsOneWidget);
+      expect(find.text('Delete'), findsOneWidget);
+      expect(find.text('This playlist has no tracks.'), findsOneWidget);
+    });
+  });
+
   group('Editing a playlist', () {
     testWidgets('should start from the playlist as it is', (tester) async {
       final harness = _harness();
@@ -71,10 +124,7 @@ void main() {
     });
 
     testWidgets('should save nothing on a tap outside', (tester) async {
-      tester.view
-        ..physicalSize = const Size(1200, 900)
-        ..devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+      _onScreen(tester, 1200);
       final harness = _harness();
       await harness.pump(tester);
       await _choose(tester, 'Edit');
@@ -92,10 +142,9 @@ void main() {
       final unknown = PlaylistDetails(playlist: running, syncedAt: syncedAt);
       await _harness(details: unknown).pump(tester);
 
-      await _openMenu(tester);
+      await _choose(tester, 'Edit');
 
-      expect(find.text('Edit'), findsNothing);
-      expect(find.text('Delete'), findsOneWidget);
+      expect(find.text('Edit the playlist'), findsNothing);
     });
   });
 
@@ -122,7 +171,7 @@ void main() {
         await harness.pump(tester, overLibrary: overLibrary);
         await _choose(tester, 'Delete');
 
-        await tester.tap(find.text('Delete'));
+        await tester.tap(find.text('Delete').last);
         await tester.pumpAndSettle();
 
         expect([for (final p in harness.edits.deleted) p.id], [running.id]);
@@ -139,7 +188,21 @@ void main() {
 
     await harness.pump(tester);
 
-    expect(find.byTooltip('Playlist actions'), findsNothing);
+    expect(find.text('Play'), findsOneWidget);
+    expect(find.text('Edit'), findsNothing);
+    expect(find.text('Delete'), findsNothing);
+  });
+
+  testWidgets('should keep the icon buttons accessible on a phone', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    _onScreen(tester, 360);
+    for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+      await _harness().pump(tester, theme: theme);
+      await expectAccessible(tester);
+    }
+    handle.dispose();
   });
 
   for (final (name, theme) in [

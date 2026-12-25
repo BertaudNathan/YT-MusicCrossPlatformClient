@@ -4,48 +4,83 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/routing/app_routes.dart';
-import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
+import 'package:ytmusic_client/core/ui/components/adaptive_action_button.dart';
+import 'package:ytmusic_client/core/ui/components/app_button.dart';
 import 'package:ytmusic_client/core/ui/components/confirm_dialog.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
+import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_dialog.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_edit_providers.dart';
 
-/// Menu d'une playlist du compte (US-PLAYLIST-04) : la modifier, ou la
-/// supprimer après confirmation. Absent d'une playlist que la bibliothèque
-/// n'a pas : le compte ne peut pas l'écrire.
-class PlaylistActionsButton extends ConsumerWidget {
-  const new({required this.details, super.key});
+/// Actions d'une playlist, côte à côte : la lire, dans l'ordre ou mélangée,
+/// et, si elle est au compte, la modifier ou la supprimer après confirmation
+/// (US-PLAYLIST-04). Une playlist que la bibliothèque n'a pas ne peut pas
+/// être écrite.
+class PlaylistActions extends ConsumerWidget {
+  const new({
+    required this.details,
+    required this.onPlay,
+    required this.onShuffle,
+    super.key,
+  });
 
   final PlaylistDetails details;
+
+  /// `null` si la playlist n'a rien à lire : l'action n'est pas proposée.
+  final VoidCallback? onPlay;
+  final VoidCallback? onShuffle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final owned = ref.watch(libraryProvider).value?.playlists ?? const [];
-    if (!owned.any((playlist) => playlist.id == details.playlist.id)) {
-      return const SizedBox.shrink();
-    }
+    final editable = owned.any((p) => p.id == details.playlist.id);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: AppSizes.spaceSm),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: AppSizes.spaceSm,
+        runSpacing: AppSizes.spaceSm,
+        children: [
+          if (onPlay != null)
+            AdaptiveActionButton(
+              icon: Icons.play_arrow,
+              label: l10n.playlistPlayButton,
+              onPressed: onPlay,
+              variant: AppButtonVariant.primary,
+            ),
+          if (onShuffle != null)
+            AdaptiveActionButton(
+              icon: Icons.shuffle,
+              label: l10n.playlistShuffleButton,
+              onPressed: onShuffle,
+            ),
+          if (editable) ..._editButtons(context, ref),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _editButtons(BuildContext context, WidgetRef ref) {
     final description = details.description;
-    return ActionsMenuButton(
-      label: l10n.playlistActions,
-      actions: [
+    return [
+      AdaptiveActionButton(
+        icon: Icons.edit_outlined,
+        label: context.l10n.playlistEditAction,
         // Une modification remplace la description : sans la connaître, elle
         // l'effacerait. La synchronisation de la page la donne.
-        if (description != null)
-          MenuAction(
-            label: l10n.playlistEditAction,
-            icon: Icons.edit_outlined,
-            onSelected: () => unawaited(_edit(context, ref, description)),
-          ),
-        MenuAction(
-          label: l10n.playlistDeleteAction,
-          icon: Icons.delete_outline,
-          onSelected: () => unawaited(_delete(context, ref)),
-        ),
-      ],
-    );
+        onPressed: description == null
+            ? null
+            : () => unawaited(_edit(context, ref, description)),
+      ),
+      AdaptiveActionButton(
+        icon: Icons.delete_outline,
+        label: context.l10n.playlistDeleteAction,
+        onPressed: () => unawaited(_delete(context, ref)),
+      ),
+    ];
   }
 
   Future<void> _edit(

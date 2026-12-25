@@ -9,3 +9,16 @@
   `PlaybackControls`, `SeekBar`, `MiniPlayer`, `SwipeArea` (gestes de balayage), `EmptyState`, `ErrorState`, `LoadingSkeleton`.
 - Mise en page responsive via breakpoints du design system (mobile / tablette / desktop) :
   barre de navigation en bas sur mobile, `NavigationRail` + panneau lecteur sur desktop/web.
+
+## Boutons d'action
+
+- Les actions d'une page ou d'un en-tête sont de **vrais boutons visibles**, côte à côte, près
+  de ce qu'elles concernent : pictogramme **et** texte quand il y a la place, pictogramme seul
+  sinon (petit écran, texte agrandi). Composant : `AdaptiveActionButton`, qui choisit seul et
+  garde le libellé en info-bulle et pour les lecteurs d'écran.
+- Des actions voisines changent de forme ensemble. L'action principale est pleine (`primary`),
+  les autres pleines en teinte douce (`tonal`).
+- Pas de menu « ⋮ » pour les actions d'une page. Il est réservé aux lignes d'une liste (un titre
+  dans une file ou des résultats), où des boutons se répéteraient à chaque ligne.
+- Une action momentanément impossible est désactivée, pas cachée. Une action qui n'a pas de sens
+  ici (modifier la playlist d'un autre) est absente.

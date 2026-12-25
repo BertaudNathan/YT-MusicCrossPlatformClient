@@ -50,6 +50,7 @@ class _AlbumView extends ConsumerWidget {
           if (tracks.isNotEmpty)
             Center(
               child: AppButton(
+                icon: Icons.play_arrow,
                 label: context.l10n.albumPlayButton,
                 onPressed: () => actions.play(tracks.first),
               ),

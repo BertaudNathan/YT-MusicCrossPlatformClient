@@ -5,6 +5,9 @@ enum AppButtonVariant {
   /// Action principale de l'écran (bouton plein).
   primary,
 
+  /// Action à côté de la principale (bouton plein, teinte douce).
+  tonal,
+
   /// Action secondaire (bouton contour).
   secondary,
 
@@ -18,11 +21,15 @@ class AppButton extends StatelessWidget {
   const new({
     required this.label,
     required this.onPressed,
+    this.icon,
     this.variant = AppButtonVariant.primary,
     super.key,
   });
 
   final String label;
+
+  /// Pictogramme devant le libellé, décoratif.
+  final IconData? icon;
 
   /// `null` désactive le bouton, annoncé comme tel.
   final VoidCallback? onPressed;
@@ -31,16 +38,28 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final child = Text(label, textAlign: TextAlign.center);
+    final icon = this.icon == null ? null : Icon(this.icon);
     return switch (variant) {
-      AppButtonVariant.primary => FilledButton(
+      AppButtonVariant.primary => FilledButton.icon(
         onPressed: onPressed,
-        child: child,
+        icon: icon,
+        label: child,
       ),
-      AppButtonVariant.secondary => OutlinedButton(
+      AppButtonVariant.tonal => FilledButton.tonalIcon(
         onPressed: onPressed,
-        child: child,
+        icon: icon,
+        label: child,
       ),
-      AppButtonVariant.text => TextButton(onPressed: onPressed, child: child),
+      AppButtonVariant.secondary => OutlinedButton.icon(
+        onPressed: onPressed,
+        icon: icon,
+        label: child,
+      ),
+      AppButtonVariant.text => TextButton.icon(
+        onPressed: onPressed,
+        icon: icon,
+        label: child,
+      ),
     };
   }
 }
