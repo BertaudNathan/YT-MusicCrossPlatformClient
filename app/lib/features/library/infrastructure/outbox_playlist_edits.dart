@@ -61,25 +61,40 @@ final class OutboxPlaylistEdits implements PlaylistEdits {
   @override
   Future<bool> add(LibraryPlaylist playlist, PlaylistTrack track) async {
     final id = playlist.id;
-    if (await _has(id, track)) return false;
+    // Le titre distingue les ajouts à une même playlist.
+    final target = '${id.value}/${track.id.value}';
+    final last = await _lastAddition(target);
+    final shown = await _isShown(id, track);
+    // Refusé, le titre est encore montré ici, mais pas sur le compte.
+    final refused = last?.failed ?? false;
+    if (!refused && (shown || last != null)) return false;
     await _outbox.put(
       operation: playlistAdditionOperation,
-      // Le titre distingue les ajouts à une même playlist.
-      target: '${id.value}/${track.id.value}',
+      target: target,
       payload: additionPayload(playlist.title, track),
       at: _clock.now(),
     );
-    await _apply(PlaylistAddition(id: id, title: playlist.title, track: track));
+    if (!shown) {
+      await _apply(
+        PlaylistAddition(id: id, title: playlist.title, track: track),
+      );
+    }
     return true;
   }
 
-  /// Dans la playlist gardée, ou en attente d'y être ajouté.
-  Future<bool> _has(LibraryId id, PlaylistTrack track) async {
+  /// Ajout pas encore envoyé, ou refusé.
+  Future<PendingChange?> _lastAddition(String target) async {
+    final changes = await _outbox.watch().first;
+    return changes
+        .where((change) => change.operation == playlistAdditionOperation)
+        .where((change) => change.target == target)
+        .firstOrNull;
+  }
+
+  /// Vrai si la playlist gardée sur l'appareil contient [track].
+  Future<bool> _isShown(LibraryId id, PlaylistTrack track) async {
     final open = await _kept.playlists.watch(id).first;
-    if (open?.tracks.any((kept) => kept.id == track.id) ?? false) return true;
-    return (await pending()).whereType<PlaylistAddition>().any(
-      (waiting) => waiting.id == id && waiting.track.id == track.id,
-    );
+    return open?.tracks.any((kept) => kept.id == track.id) ?? false;
   }
 
   @override

@@ -38,4 +38,4 @@ requête rejouée par la file d'envoi (réponse perdue) créerait un doublon.
 - Un titre déjà dans une playlist jamais ouverte sur l'appareil est annoncé « ajouté », et le
   nombre de titres affiché est trop grand d'une unité jusqu'à la synchronisation suivante.
 - Un ajout refusé reste visible sur l'appareil jusqu'à la synchronisation suivante, et est
-  montré en échec.
+  montré en échec. L'ajouter encore remplace l'ajout refusé et le renvoie.

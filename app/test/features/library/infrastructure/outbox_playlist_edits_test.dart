@@ -163,6 +163,23 @@ void main() {
     expect(await device.edits.pending(), hasLength(1));
   });
 
+  test('should queue a refused track again, shown only once', () async {
+    final device = await _Device.withSamples();
+    await device.edits.add(running, newTrack);
+    final [refused] = await device.outbox.pending();
+    await device.outbox.markFailed(refused.id);
+
+    expect(await device.edits.add(running, newTrack), isTrue);
+
+    expect(await device.outbox.watch().first, hasLength(1));
+    expect(await device.edits.pending(), hasLength(1));
+    final open = await device.playlists.watch(running.id).first;
+    final shown = open!.tracks.where((track) => track.id == newTrack.id);
+    expect(shown, hasLength(1));
+    final library = await device.library.watch().first;
+    expect(library?.playlists.first.trackCount, 43);
+  });
+
   test('should forget the tracks added to a deleted playlist', () async {
     final device = await _Device.withSamples();
     await device.edits.add(running, newTrack);
