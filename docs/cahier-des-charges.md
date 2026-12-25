@@ -341,7 +341,8 @@ Critères d'acceptation :
   privées sont omises. « Lire » lit la playlist depuis le début, « Aléatoire » dans un ordre
   mélangé ; un titre touché la lit depuis lui ; chaque titre peut être lu ensuite ou ajouté
   à la file, et ses artistes ouvrent leur page quand ils sont connus. Ouvrir la page la
-  synchronise ; le geste « tirer pour actualiser » aussi. Chaque playlist ouverte est
+  synchronise si elle ne l'a pas été depuis 24 heures ; son bouton, le geste « tirer pour
+  actualiser » et l'envoi d'une modification la synchronisent toujours (ADR 0025). Chaque playlist ouverte est
   gardée dans la base chiffrée de l'espace du compte : affichée tout de suite, y compris
   sans réseau, avec la date de sa dernière synchronisation ; jamais ouverte sur cet appareil
   et sans réseau, un message clair et « Réessayer ». Une playlist supprimée du compte
@@ -370,8 +371,8 @@ Critères d'acceptation :
   le descend ou le retire de la playlist ; il se glisse aussi à sa place, par sa poignée à la
   souris, après un appui long au doigt. Le changement est montré tout de suite, même
   hors-ligne, puis envoyé au compte. Une place est dite par rapport à un autre titre, pour
-  rester juste si la playlist a changé ailleurs. Retirer un doublon laisse l'autre ; tant qu'il
-  en reste, la page dit que l'ordre ne peut pas changer (ADR 0025). Recette :
+  rester juste si la playlist a changé ailleurs. Les copies d'un même titre se retirent et se
+  déplacent séparément (ADR 0025). Recette :
   [REC-LIBRARY-016](recette/library.md).
 - **US-PLAYLIST-04** : sur la page d'une playlist du compte, deux boutons à côté de « Lire » et
   « Aléatoire » la modifient ou la suppriment (pictogramme et texte, ou pictogramme seul sur

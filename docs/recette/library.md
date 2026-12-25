@@ -210,16 +210,18 @@ cet appareil.
 
 Étapes :
 
-1. Fermer l'app, passer en mode avion, relancer l'app et ouvrir la playlist déjà ouverte.
+1. Fermer l'app, passer en mode avion, relancer l'app, ouvrir la playlist déjà ouverte, puis
+   toucher son bouton de synchronisation.
 2. Toucher « Lire ».
 3. Toujours en mode avion, ouvrir la playlist jamais ouverte.
 4. Quitter le mode avion, supprimer la première playlist sur music.youtube.com, puis
-   rouvrir la page de cette playlist depuis l'historique de navigation de l'app.
+   rouvrir la page de cette playlist depuis l'historique de navigation de l'app et la
+   synchroniser.
 5. Revenir à la bibliothèque et la synchroniser.
 
 Résultat attendu :
 
-- Étape 1 : la playlist s'affiche aussitôt ; « Hors connexion. Playlist du *date* à
+- Étape 1 : la playlist s'affiche aussitôt ; une fois le bouton touché, « Hors connexion. Playlist du *date* à
   *heure*. » est affiché et annoncé.
 - Étape 2 : la lecture se lance si les titres sont disponibles hors-ligne ; sinon le
   lecteur l'annonce clairement, sans planter.
@@ -450,8 +452,8 @@ la main.
    synchroniser ».
 6. Quitter le mode avion, puis ouvrir music.youtube.com.
 7. Sur music.youtube.com, ajouter à la playlist un titre qu'elle a déjà, puis la synchroniser
-   dans l'app.
-8. Retirer une des deux copies.
+   dans l'app avec son bouton.
+8. Déplacer la première copie, puis la retirer.
 9. Avec un lecteur d'écran, monter un titre par son menu.
 
 Résultat attendu :
@@ -463,9 +465,36 @@ Résultat attendu :
 - Étape 5 : les changements sont montrés ; « Déplacer « … » dans « … » » et « Retirer « … » de
   « … » » sont en attente.
 - Étape 6 : mêmes titres, dans le même ordre ; les modifications ont quitté la liste.
-- Étape 7 : la page dit de retirer les doublons pour changer l'ordre ; « Monter », « Descendre »
-  et les poignées ont disparu.
-- Étape 8 : l'autre copie reste ; les titres peuvent de nouveau être déplacés.
+- Étape 7 : les deux copies sont montrées.
+- Étape 8 : seule la copie choisie se déplace, puis disparaît ; l'autre reste à sa place, aussi
+  sur music.youtube.com.
 - Étape 9 : « « … » est maintenant le numéro … sur … » est annoncé.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-017 — Rouvrir une playlist dans la journée
+
+Priorité : moyenne | Plateformes : toutes (web : le temps de la session) | Test auto : app/test/features/library/presentation/playlist_page_test.dart, app/test/features/library/domain/playlist_details_test.dart, app/test/features/library/infrastructure/refreshing_edit_sender_test.dart
+
+Préconditions : connecté, une playlist de test dans le compte.
+
+Étapes :
+
+1. Ouvrir la playlist de test, revenir à la bibliothèque, puis la rouvrir.
+2. Sur music.youtube.com, ajouter un titre à cette playlist, puis la rouvrir dans l'app.
+3. Toucher le bouton de synchronisation, ou tirer la liste vers le bas.
+4. Sur music.youtube.com, ajouter un autre titre ; attendre une minute, puis déplacer un titre
+   dans l'app.
+5. Rouvrir la playlist plus de 24 heures après.
+
+Résultat attendu :
+
+- Étape 1 : la playlist s'affiche tout de suite, sans « Synchronisation de la playlist… », avec
+  la date de la dernière synchronisation.
+- Étape 2 : le nouveau titre n'est pas encore montré.
+- Étape 3 : le nouveau titre apparaît et la date change.
+- Étape 4 : le titre déplacé est tout de suite à sa place ; l'autre titre ajouté apparaît peu
+  après.
+- Étape 5 : la playlist se synchronise à l'ouverture.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
