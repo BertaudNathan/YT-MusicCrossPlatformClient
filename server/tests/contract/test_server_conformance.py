@@ -51,7 +51,12 @@ from ytmusic_server.domain.library import (
     Rated,
 )
 from ytmusic_server.domain.oauth import Granted, PollStatus, RefreshRejected
-from ytmusic_server.domain.playlist_edits import ImageRefused, ImageSet, PlaylistRefused
+from ytmusic_server.domain.playlist_edits import (
+    ImageRefused,
+    ImageSet,
+    PlaylistEdited,
+    PlaylistRefused,
+)
 from ytmusic_server.domain.streams import Resolution, TrackUnavailable
 
 _CREATED = LibraryPlaylist("PLGfGJFH5ltY8xQ3", "Road trip", 0, "private")
@@ -97,8 +102,10 @@ def _playlists(outcome: object) -> Callable[[], FastAPI]:
     return lambda: create_app(account_playlists=FakePlaylists(outcome), env={})  # type: ignore[arg-type]
 
 
-def _writer(*, created: object = _CREATED, image: object = ImageSet()) -> Callable[[], FastAPI]:
-    writer = FakePlaylistWriter(created=created, image=image)  # type: ignore[arg-type]
+def _writer(
+    *, created: object = _CREATED, edited: object = PlaylistEdited(), image: object = ImageSet()
+) -> Callable[[], FastAPI]:
+    writer = FakePlaylistWriter(created=created, edited=edited, image=image)  # type: ignore[arg-type]
     return lambda: create_app(playlist_writer=writer, env={})
 
 
@@ -282,6 +289,26 @@ SCENARIOS = [
             (409, _writer(created=PlaylistRefused()), _BEARER | _KEY),
             (422, _writer(), _BEARER),
             (502, _writer(created=None), _BEARER | _KEY),
+        ]
+    ],
+    *[
+        Scenario(
+            operation,
+            status,
+            app,
+            body=body,
+            headers=headers,
+            path_params={"playlistId": playlist_id},
+        )
+        for operation, body in [("updatePlaylist", _DRAFT), ("deletePlaylist", None)]
+        for status, app, headers, playlist_id in [
+            (204, _writer(), _BEARER, "PLGfGJFH5ltY8"),
+            (401, _writer(), {}, "PLGfGJFH5ltY8"),
+            (401, _writer(edited=TokenRejected()), _BEARER, "PLGfGJFH5ltY8"),
+            (404, _writer(edited=CatalogItemNotFound()), _BEARER, "PLGfGJFH5ltY8"),
+            (409, _writer(edited=PlaylistRefused()), _BEARER, "PLGfGJFH5ltY8"),
+            (422, _writer(), _BEARER, "x"),
+            (502, _writer(edited=None), _BEARER, "PLGfGJFH5ltY8"),
         ]
     ],
     *[

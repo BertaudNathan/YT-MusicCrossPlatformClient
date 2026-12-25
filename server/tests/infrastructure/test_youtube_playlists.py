@@ -245,3 +245,18 @@ def test_should_fail_technically_when_youtube_answers_unexpectedly(resource: str
         google.playlists().playlist("ya29.access", _ID)
 
     assert "ya29" not in str(error.value)
+
+
+@pytest.mark.parametrize(
+    ("snippet", "description"),
+    [({"description": "Le dimanche"}, "Le dimanche"), ({}, "")],
+)
+def test_should_read_the_description(snippet: dict[str, str], description: str) -> None:
+    google = _google([], [])
+    playlist = _PLAYLIST | {"snippet": _PLAYLIST["snippet"] | snippet}
+    google._pages["playlists"] = [{"items": [playlist]}]
+
+    page = google.playlists().playlist("ya29.access", _ID)
+
+    assert isinstance(page, PlaylistPage)
+    assert page.description == description

@@ -11,6 +11,7 @@ from ytmusic_server.domain.playlist_edits import (
     ImageRefused,
     ImageSet,
     PlaylistDraft,
+    PlaylistEdited,
     PlaylistImage,
     PlaylistRefused,
 )
@@ -163,3 +164,57 @@ def test_should_fail_technically_when_youtube_refuses_the_image_for_now() -> Non
 
     with pytest.raises(OAuthUnavailableError):
         _Google((403, _error("quotaExceeded"))).writer().set_image("ya29.x", "PL1x", _IMAGE)
+
+
+def test_should_update_the_playlist_whole() -> None:
+    google = _Google((200, _INSERTED))
+
+    outcome = google.writer().update("ya29.access", "PL1x", _DRAFT)
+
+    assert outcome == PlaylistEdited()
+    (request,) = google.sent
+    assert (request.method, request.url.path) == ("PUT", "/youtube/v3/playlists")
+    assert dict(request.url.params) == {"part": "snippet,status"}
+    assert request.headers["authorization"] == "Bearer ya29.access"
+    # YouTube efface un champ absent : la description est toujours envoyée.
+    assert json.loads(request.content) == {
+        "id": "PL1x",
+        "snippet": {"title": "Road trip", "description": "For the car"},
+        "status": {"privacyStatus": "unlisted"},
+    }
+
+
+def test_should_delete_the_playlist() -> None:
+    google = _Google((204, None))
+
+    outcome = google.writer().delete("ya29.access", "PL1x")
+
+    assert outcome == PlaylistEdited()
+    (request,) = google.sent
+    assert (request.method, request.url.path) == ("DELETE", "/youtube/v3/playlists")
+    assert dict(request.url.params) == {"id": "PL1x"}
+
+
+_EDIT_FAILURES = [
+    (401, None, TokenRejected()),
+    (404, _error("playlistNotFound"), CatalogItemNotFound()),
+    (403, _error("playlistForbidden"), PlaylistRefused()),
+    (400, _error("playlistOperationUnsupported"), PlaylistRefused()),
+    (400, _error("invalidPlaylistSnippet"), PlaylistRefused()),
+]
+
+
+@pytest.mark.parametrize(("status", "body", "outcome"), _EDIT_FAILURES)
+def test_should_say_why_a_playlist_is_not_edited(
+    status: int, body: object, outcome: object
+) -> None:
+    assert _Google((status, body)).writer().update("ya29.x", "PL1x", _DRAFT) == outcome
+    assert _Google((status, body)).writer().delete("ya29.x", "PL1x") == outcome
+
+
+@pytest.mark.parametrize(("status", "body"), [(403, _error("quotaExceeded")), (500, None)])
+def test_should_fail_technically_when_an_edit_is_refused_for_now(status: int, body: object) -> None:
+    with pytest.raises(OAuthUnavailableError):
+        _Google((status, body)).writer().update("ya29.x", "PL1x", _DRAFT)
+    with pytest.raises(OAuthUnavailableError):
+        _Google((status, body)).writer().delete("ya29.x", "PL1x")
