@@ -58,6 +58,22 @@ void main() {
       );
     });
 
+    testWidgets('should open a playlist synced within a day as it is', (
+      tester,
+    ) async {
+      final repository = _kept()..recent = true;
+      await PlaylistPageHarness(repository).pump(tester);
+
+      expect(repository.asked, [const Duration(hours: 24)]);
+      expect(repository.synced, isEmpty);
+      expect(find.text('Get Lucky'), findsOneWidget);
+
+      // À la demande, elle l'est toujours.
+      await tester.tap(find.byTooltip('Sync playlist'));
+      await tester.pumpAndSettle();
+      expect(repository.synced, [running.id]);
+    });
+
     testWidgets('should keep showing the playlist when offline', (
       tester,
     ) async {

@@ -22,3 +22,15 @@ final class SyncPlaylist {
   Future<Result<PlaylistDetails, LibraryFailure>> call(LibraryId id) =>
       _repository.sync(id);
 }
+
+/// Vrai si une playlist peut s'ouvrir telle qu'elle est gardée : synchronisée
+/// depuis moins de 24 heures (ADR 0025).
+final class IsPlaylistRecent {
+  const new(this._repository);
+
+  static const _within = Duration(hours: 24);
+
+  final PlaylistRepository _repository;
+
+  Future<bool> call(LibraryId id) => _repository.isRecent(id, within: _within);
+}

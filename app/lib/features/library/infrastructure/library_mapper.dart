@@ -48,21 +48,22 @@ PlaylistDetails? playlistDetailsFrom(
         final String description => description,
         _ => null,
       },
-      tracks: [
-        for (final raw in tracks) ?playlistTrackOf(accountTrackFrom(raw)),
-      ],
+      tracks: [for (final raw in tracks) ?playlistTrackFrom(raw)],
     );
   }
   return null;
 }
 
-/// Titre de playlist tiré de [track], s'il est valide.
-PlaylistTrack? playlistTrackOf(AccountTrackFields? track) => track == null
-    ? null
-    : PlaylistTrack(
-        id: track.id,
-        title: track.title,
-        artists: track.artists,
-        duration: track.duration,
-        artwork: track.artwork,
-      );
+/// Titre de playlist lu dans [raw] (`PlaylistTrack`), s'il est valide.
+PlaylistTrack? playlistTrackFrom(Object? raw) {
+  final track = accountTrackFrom(raw);
+  if (track == null) return null;
+  return PlaylistTrack(
+    id: track.id,
+    title: track.title,
+    artists: track.artists,
+    duration: track.duration,
+    artwork: track.artwork,
+    rowId: raw is Map ? playlistRowIdOf(raw['itemId']) : null,
+  );
+}

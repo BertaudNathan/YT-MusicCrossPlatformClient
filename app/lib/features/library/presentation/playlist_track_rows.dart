@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
-import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 
 /// Titres montrés d'une playlist, et ce qu'on peut y changer.
@@ -14,20 +13,23 @@ final class PlaylistArrangement {
   /// Vrai si la playlist est au compte.
   final bool editable;
 
-  bool get hasDuplicates =>
-      {for (final track in tracks) track.id}.length < tracks.length;
-
-  /// Un titre se place après un autre : présent deux fois, on ne saurait pas
-  /// duquel il s'agit (ADR 0025).
-  bool get movable => editable && !hasDuplicates;
+  /// Clé de chaque ligne, unique même entre des copies dont la ligne n'est pas
+  /// encore connue.
+  List<Key> get keys {
+    final seen = <PlaylistRow, int>{};
+    return [
+      for (final PlaylistTrack(:row) in tracks)
+        ValueKey((row, seen.update(row, (n) => n + 1, ifAbsent: () => 0))),
+    ];
+  }
 
   int copiesOf(PlaylistTrack track) =>
       tracks.where((other) => other.id == track.id).length;
 
   /// Ordre une fois le titre [from] placé en [to], et celui qu'il suit.
-  ({List<PlaylistTrack> tracks, LibraryId? after}) moved(int from, int to) {
+  ({List<PlaylistTrack> tracks, PlaylistRow? after}) moved(int from, int to) {
     final others = [...tracks]..removeAt(from);
-    final after = to == 0 ? null : others[to - 1].id;
+    final after = to == 0 ? null : others[to - 1].row;
     return (tracks: others..insert(to, tracks[from]), after: after);
   }
 }
@@ -51,35 +53,28 @@ class PlaylistTrackRows extends StatelessWidget {
   // Toujours défilable : « tirer pour actualiser » marche aussi vide.
   static const _physics = AlwaysScrollableScrollPhysics();
 
-  /// Le dernier doublon retiré change de liste : l'endroit où on en était est
-  /// gardé.
-  static const PageStorageKey<String> _place = PageStorageKey(
-    'playlist-tracks',
-  );
-
   @override
   Widget build(BuildContext context) {
     final count = arrangement.tracks.length;
     // Une liste réordonnable propose toujours de déplacer ses lignes aux
     // lecteurs d'écran : elle ne sert que si c'est possible.
-    if (!arrangement.movable) {
+    if (!arrangement.editable) {
       return ListView.builder(
-        key: _place,
         physics: _physics,
         itemCount: count + 1,
         itemBuilder: (context, index) =>
             index == 0 ? header : itemBuilder(context, index - 1),
       );
     }
+    final keys = arrangement.keys;
     return ReorderableListView.builder(
-      key: _place,
       physics: _physics,
       header: header,
       buildDefaultDragHandles: false,
       itemCount: count,
       onReorderItem: onMove,
       itemBuilder: (context, index) => _DraggableRow(
-        key: ValueKey(arrangement.tracks[index].id),
+        key: keys[index],
         index: index,
         child: itemBuilder(context, index),
       ),

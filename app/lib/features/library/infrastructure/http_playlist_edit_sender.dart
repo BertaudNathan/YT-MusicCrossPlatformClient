@@ -5,6 +5,7 @@ import 'package:ytmusic_client/features/library/domain/playlist_edits.dart';
 import 'package:ytmusic_client/features/library/infrastructure/http_playlist_image_upload.dart';
 import 'package:ytmusic_client/features/library/infrastructure/outbox_playlist_edits.dart';
 import 'package:ytmusic_client/features/library/infrastructure/playlist_draft_payload.dart';
+import 'package:ytmusic_client/features/library/infrastructure/playlist_track_payload.dart';
 
 /// Envoie une playlist modifiée (`PUT /v1/playlists/{id}`, puis sa nouvelle
 /// image) ou supprimée (`DELETE`), ou un titre ajouté, retiré (`PUT` et
@@ -52,7 +53,10 @@ final class HttpPlaylistEditSender implements ChangeSender {
     try {
       await _dio.delete<void>(
         _pathOf(removal),
-        queryParameters: {if (removal.keep > 0) 'keep': removal.keep},
+        queryParameters: switch (removal.track.rowId) {
+          final row? => {'itemId': row.value},
+          null => {if (removal.keep > 0) 'keep': removal.keep},
+        },
       );
     } on DioException catch (error) {
       // Le titre ou la playlist n'existe plus : rien de plus à retirer.
@@ -66,7 +70,10 @@ final class HttpPlaylistEditSender implements ChangeSender {
     try {
       await _dio.put<void>(
         '${_pathOf(move)}/position',
-        data: {'after': move.after?.value},
+        data: {
+          'itemId': ?move.track.rowId?.value,
+          'after': playlistRowJson(move.after),
+        },
       );
     } on DioException catch (error) {
       return sendOutcomeOf(error);

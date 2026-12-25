@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_edits.dart';
 import 'package:ytmusic_client/features/library/infrastructure/account_track_rows.dart';
 import 'package:ytmusic_client/features/library/infrastructure/library_mapper.dart';
@@ -9,16 +10,23 @@ import 'package:ytmusic_client/features/library/infrastructure/library_mapper.da
 /// l'envoyer, et le montrer d'ici là.
 String playlistTrackPayload(PlaylistTrackEdit edit) => jsonEncode({
   'playlist': edit.title,
-  'track': accountTrackJson((
-    id: edit.track.id,
-    title: edit.track.title,
-    artists: edit.track.artists,
-    duration: edit.track.duration,
-    artwork: edit.track.artwork,
-  )),
+  'track': {
+    ...accountTrackJson((
+      id: edit.track.id,
+      title: edit.track.title,
+      artists: edit.track.artists,
+      duration: edit.track.duration,
+      artwork: edit.track.artwork,
+    )),
+    'itemId': edit.track.rowId?.value,
+  },
   if (edit case PlaylistRemoval(:final keep)) 'keep': keep,
-  if (edit case PlaylistMove(:final after)) 'after': after?.value,
+  if (edit case PlaylistMove(:final after)) 'after': playlistRowJson(after),
 });
+
+/// Ligne au format du contrat (`PlaylistRow`).
+Map<String, Object?>? playlistRowJson(PlaylistRow? row) =>
+    row == null ? null : {'videoId': row.track.value, 'itemId': ?row.id?.value};
 
 /// Genre de modification de [edit] dans la file d'envoi.
 String playlistTrackOperation(PlaylistTrackEdit edit) => switch (edit) {
@@ -42,7 +50,7 @@ PlaylistTrackEdit? playlistTrackEditOf(
     return null;
   }
   if (raw case {'playlist': final String title, 'track': final Object fields}) {
-    final track = playlistTrackOf(accountTrackFrom(fields));
+    final track = playlistTrackFrom(fields);
     if (track == null) return null;
     return switch ((operation, raw)) {
       (playlistAdditionOperation, _) => PlaylistAddition(
@@ -53,18 +61,19 @@ PlaylistTrackEdit? playlistTrackEditOf(
       (playlistRemovalOperation, {'keep': final int keep}) when keep >= 0 =>
         PlaylistRemoval(id: id, title: title, track: track, keep: keep),
       (playlistMoveOperation, {'after': final Object? after})
-          when after == null || _trackId(after) != null =>
-        PlaylistMove(
-          id: id,
-          title: title,
-          track: track,
-          after: _trackId(after),
-        ),
+          when after == null || _rowOf(after) != null =>
+        PlaylistMove(id: id, title: title, track: track, after: _rowOf(after)),
       _ => null,
     };
   }
   return null;
 }
 
-LibraryId? _trackId(Object? raw) =>
-    raw is String ? libraryIdOf(LibraryItemKind.track, raw) : null;
+PlaylistRow? _rowOf(Object? raw) {
+  if (raw case {'videoId': final String videoId}) {
+    final track = libraryIdOf(LibraryItemKind.track, videoId);
+    if (track == null) return null;
+    return (track: track, id: playlistRowIdOf(raw['itemId']));
+  }
+  return null;
+}

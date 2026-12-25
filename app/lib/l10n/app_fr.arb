@@ -274,7 +274,6 @@
   "playlistRemoveTrack": "Retirer de la playlist",
   "playlistTrackRemoved": "« {track} » retiré de « {playlist} ».",
   "playlistTrackMoved": "« {track} » est maintenant le numéro {position} sur {total}.",
-  "playlistDuplicatesHint": "Retirez les doublons pour changer l'ordre des titres.",
   "pendingChangeRemoveFromPlaylist": "Retirer « {track} » de « {playlist} »",
   "pendingChangeMoveInPlaylist": "Déplacer « {track} » dans « {playlist} »"
 }

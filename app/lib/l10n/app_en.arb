@@ -1408,10 +1408,6 @@
       }
     }
   },
-  "playlistDuplicatesHint": "Remove the duplicates to change the order of the tracks.",
-  "@playlistDuplicatesHint": {
-    "description": "Shown on a playlist page when a track is in it more than once: its tracks cannot be moved."
-  },
   "pendingChangeRemoveFromPlaylist": "Remove “{track}” from “{playlist}”",
   "@pendingChangeRemoveFromPlaylist": {
     "description": "A change waiting to be sent: a track taken out of a playlist on this device.",

@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
-import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/presentation/library_playlist_list.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
@@ -62,7 +61,7 @@ class _PlaylistTrackListState extends ConsumerState<PlaylistTrackList> {
     );
     return readableWidth(
       PlaylistTrackRows(
-        header: _header(results, actions, arrangement),
+        header: _header(results, actions),
         arrangement: arrangement,
         onMove: (from, to) => _move(arrangement, from, to),
         itemBuilder: (context, index) => trackTileOf(
@@ -75,45 +74,34 @@ class _PlaylistTrackListState extends ConsumerState<PlaylistTrackList> {
     );
   }
 
-  Widget _header(
-    List<TrackResult> results,
-    TrackResultActions actions,
-    PlaylistArrangement arrangement,
-  ) => Column(
-    children: [
-      _PlaylistHeader(details: widget.details),
-      PlaylistActions(
-        details: widget.details,
-        onPlay: results.isEmpty ? null : () => actions.play(results.first),
-        onShuffle: results.isEmpty ? null : () => _shuffle(ref, results),
-      ),
-      if (results.isEmpty)
-        StateMessage(
-          icon: Icons.queue_music,
-          message: context.l10n.playlistNoTracks,
-        ),
-      if (arrangement.editable && arrangement.hasDuplicates)
-        Padding(
-          padding: const EdgeInsetsDirectional.all(AppSizes.spaceMd),
-          child: Text(
-            context.l10n.playlistDuplicatesHint,
-            textAlign: TextAlign.center,
+  Widget _header(List<TrackResult> results, TrackResultActions actions) =>
+      Column(
+        children: [
+          _PlaylistHeader(details: widget.details),
+          PlaylistActions(
+            details: widget.details,
+            onPlay: results.isEmpty ? null : () => actions.play(results.first),
+            onShuffle: results.isEmpty ? null : () => _shuffle(ref, results),
           ),
-        ),
-    ],
-  );
+          if (results.isEmpty)
+            StateMessage(
+              icon: Icons.queue_music,
+              message: context.l10n.playlistNoTracks,
+            ),
+        ],
+      );
 
   List<MenuAction> _menuOf(PlaylistArrangement arrangement, int index) {
     final l10n = context.l10n;
     final last = arrangement.tracks.length - 1;
     return [
-      if (arrangement.movable && index > 0)
+      if (arrangement.editable && index > 0)
         MenuAction(
           label: l10n.queueMoveUp,
           icon: Icons.arrow_upward,
           onSelected: () => _move(arrangement, index, index - 1),
         ),
-      if (arrangement.movable && index < last)
+      if (arrangement.editable && index < last)
         MenuAction(
           label: l10n.queueMoveDown,
           icon: Icons.arrow_downward,

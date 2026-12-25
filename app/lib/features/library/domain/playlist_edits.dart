@@ -49,7 +49,8 @@ final class PlaylistAddition extends PlaylistTrackEdit {
   const new({required super.id, required super.title, required super.track});
 }
 
-/// Le titre est retiré, sauf ses [keep] premières copies.
+/// La ligne est retirée ; si elle n'est pas connue, toutes les copies du
+/// titre sauf les [keep] premières.
 final class PlaylistRemoval extends PlaylistTrackEdit {
   const new({
     required super.id,
@@ -71,7 +72,7 @@ final class PlaylistMove extends PlaylistTrackEdit {
     required this.after,
   });
 
-  final LibraryId? after;
+  final PlaylistRow? after;
 }
 
 /// Modifications de playlists : appliquées tout de suite sur l'appareil,
@@ -85,7 +86,8 @@ abstract interface class PlaylistEdits {
   /// pour y être déjà.
   Future<bool> add(LibraryPlaylist playlist, PlaylistTrack track);
 
-  /// Retire [track] de [playlist], sauf ses [keep] premières copies.
+  /// Retire [track] de [playlist] ; si sa ligne n'est pas connue, toutes ses
+  /// copies sauf les [keep] premières.
   Future<void> remove(
     LibraryPlaylist playlist,
     PlaylistTrack track, {
@@ -96,7 +98,7 @@ abstract interface class PlaylistEdits {
   Future<void> move(
     LibraryPlaylist playlist,
     PlaylistTrack track, {
-    required LibraryId? after,
+    required PlaylistRow? after,
   });
 
   /// Modifications pas encore envoyées ni refusées, dans l'ordre.

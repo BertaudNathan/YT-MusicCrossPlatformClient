@@ -2683,6 +2683,15 @@ class $PlaylistTrackEntriesTable extends PlaylistTrackEntries
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     playlistId,
@@ -2692,6 +2701,7 @@ class $PlaylistTrackEntriesTable extends PlaylistTrackEntries
     artists,
     durationSeconds,
     artwork,
+    itemId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2760,6 +2770,12 @@ class $PlaylistTrackEntriesTable extends PlaylistTrackEntries
         artwork.isAcceptableOrUnknown(data['artwork']!, _artworkMeta),
       );
     }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    }
     return context;
   }
 
@@ -2797,6 +2813,10 @@ class $PlaylistTrackEntriesTable extends PlaylistTrackEntries
         DriftSqlType.string,
         data['${effectivePrefix}artwork'],
       ),
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      ),
     );
   }
 
@@ -2819,6 +2839,10 @@ class PlaylistTrackRow extends DataClass
   final String artists;
   final int? durationSeconds;
   final String? artwork;
+
+  /// Ligne dans la playlist du compte, qui distingue les copies d'un titre ;
+  /// absente tant que YouTube ne l'a pas donnée (US-PLAYLIST-03).
+  final String? itemId;
   const PlaylistTrackRow({
     required this.playlistId,
     required this.position,
@@ -2827,6 +2851,7 @@ class PlaylistTrackRow extends DataClass
     required this.artists,
     this.durationSeconds,
     this.artwork,
+    this.itemId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2841,6 +2866,9 @@ class PlaylistTrackRow extends DataClass
     }
     if (!nullToAbsent || artwork != null) {
       map['artwork'] = Variable<String>(artwork);
+    }
+    if (!nullToAbsent || itemId != null) {
+      map['item_id'] = Variable<String>(itemId);
     }
     return map;
   }
@@ -2858,6 +2886,9 @@ class PlaylistTrackRow extends DataClass
       artwork: artwork == null && nullToAbsent
           ? const Value.absent()
           : Value(artwork),
+      itemId: itemId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(itemId),
     );
   }
 
@@ -2874,6 +2905,7 @@ class PlaylistTrackRow extends DataClass
       artists: serializer.fromJson<String>(json['artists']),
       durationSeconds: serializer.fromJson<int?>(json['durationSeconds']),
       artwork: serializer.fromJson<String?>(json['artwork']),
+      itemId: serializer.fromJson<String?>(json['itemId']),
     );
   }
   @override
@@ -2887,6 +2919,7 @@ class PlaylistTrackRow extends DataClass
       'artists': serializer.toJson<String>(artists),
       'durationSeconds': serializer.toJson<int?>(durationSeconds),
       'artwork': serializer.toJson<String?>(artwork),
+      'itemId': serializer.toJson<String?>(itemId),
     };
   }
 
@@ -2898,6 +2931,7 @@ class PlaylistTrackRow extends DataClass
     String? artists,
     Value<int?> durationSeconds = const Value.absent(),
     Value<String?> artwork = const Value.absent(),
+    Value<String?> itemId = const Value.absent(),
   }) => PlaylistTrackRow(
     playlistId: playlistId ?? this.playlistId,
     position: position ?? this.position,
@@ -2908,6 +2942,7 @@ class PlaylistTrackRow extends DataClass
         ? durationSeconds.value
         : this.durationSeconds,
     artwork: artwork.present ? artwork.value : this.artwork,
+    itemId: itemId.present ? itemId.value : this.itemId,
   );
   PlaylistTrackRow copyWithCompanion(PlaylistTrackEntriesCompanion data) {
     return PlaylistTrackRow(
@@ -2922,6 +2957,7 @@ class PlaylistTrackRow extends DataClass
           ? data.durationSeconds.value
           : this.durationSeconds,
       artwork: data.artwork.present ? data.artwork.value : this.artwork,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
     );
   }
 
@@ -2934,7 +2970,8 @@ class PlaylistTrackRow extends DataClass
           ..write('title: $title, ')
           ..write('artists: $artists, ')
           ..write('durationSeconds: $durationSeconds, ')
-          ..write('artwork: $artwork')
+          ..write('artwork: $artwork, ')
+          ..write('itemId: $itemId')
           ..write(')'))
         .toString();
   }
@@ -2948,6 +2985,7 @@ class PlaylistTrackRow extends DataClass
     artists,
     durationSeconds,
     artwork,
+    itemId,
   );
   @override
   bool operator ==(Object other) =>
@@ -2959,7 +2997,8 @@ class PlaylistTrackRow extends DataClass
           other.title == this.title &&
           other.artists == this.artists &&
           other.durationSeconds == this.durationSeconds &&
-          other.artwork == this.artwork);
+          other.artwork == this.artwork &&
+          other.itemId == this.itemId);
 }
 
 class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
@@ -2970,6 +3009,7 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
   final Value<String> artists;
   final Value<int?> durationSeconds;
   final Value<String?> artwork;
+  final Value<String?> itemId;
   final Value<int> rowid;
   const PlaylistTrackEntriesCompanion({
     this.playlistId = const Value.absent(),
@@ -2979,6 +3019,7 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
     this.artists = const Value.absent(),
     this.durationSeconds = const Value.absent(),
     this.artwork = const Value.absent(),
+    this.itemId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PlaylistTrackEntriesCompanion.insert({
@@ -2989,6 +3030,7 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
     required String artists,
     this.durationSeconds = const Value.absent(),
     this.artwork = const Value.absent(),
+    this.itemId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : playlistId = Value(playlistId),
        position = Value(position),
@@ -3003,6 +3045,7 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
     Expression<String>? artists,
     Expression<int>? durationSeconds,
     Expression<String>? artwork,
+    Expression<String>? itemId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3013,6 +3056,7 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
       if (artists != null) 'artists': artists,
       if (durationSeconds != null) 'duration_seconds': durationSeconds,
       if (artwork != null) 'artwork': artwork,
+      if (itemId != null) 'item_id': itemId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3025,6 +3069,7 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
     Value<String>? artists,
     Value<int?>? durationSeconds,
     Value<String?>? artwork,
+    Value<String?>? itemId,
     Value<int>? rowid,
   }) {
     return PlaylistTrackEntriesCompanion(
@@ -3035,6 +3080,7 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
       artists: artists ?? this.artists,
       durationSeconds: durationSeconds ?? this.durationSeconds,
       artwork: artwork ?? this.artwork,
+      itemId: itemId ?? this.itemId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3063,6 +3109,9 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
     if (artwork.present) {
       map['artwork'] = Variable<String>(artwork.value);
     }
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3079,6 +3128,7 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
           ..write('artists: $artists, ')
           ..write('durationSeconds: $durationSeconds, ')
           ..write('artwork: $artwork, ')
+          ..write('itemId: $itemId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5464,6 +5514,7 @@ typedef $$PlaylistTrackEntriesTableCreateCompanionBuilder =
       required String artists,
       Value<int?> durationSeconds,
       Value<String?> artwork,
+      Value<String?> itemId,
       Value<int> rowid,
     });
 typedef $$PlaylistTrackEntriesTableUpdateCompanionBuilder =
@@ -5475,6 +5526,7 @@ typedef $$PlaylistTrackEntriesTableUpdateCompanionBuilder =
       Value<String> artists,
       Value<int?> durationSeconds,
       Value<String?> artwork,
+      Value<String?> itemId,
       Value<int> rowid,
     });
 
@@ -5519,6 +5571,11 @@ class $$PlaylistTrackEntriesTableFilterComposer
 
   ColumnFilters<String> get artwork => $composableBuilder(
     column: $table.artwork,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5566,6 +5623,11 @@ class $$PlaylistTrackEntriesTableOrderingComposer
     column: $table.artwork,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PlaylistTrackEntriesTableAnnotationComposer
@@ -5601,6 +5663,9 @@ class $$PlaylistTrackEntriesTableAnnotationComposer
 
   GeneratedColumn<String> get artwork =>
       $composableBuilder(column: $table.artwork, builder: (column) => column);
+
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
 }
 
 class $$PlaylistTrackEntriesTableTableManager
@@ -5653,6 +5718,7 @@ class $$PlaylistTrackEntriesTableTableManager
                 Value<String> artists = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
                 Value<String?> artwork = const Value.absent(),
+                Value<String?> itemId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PlaylistTrackEntriesCompanion(
                 playlistId: playlistId,
@@ -5662,6 +5728,7 @@ class $$PlaylistTrackEntriesTableTableManager
                 artists: artists,
                 durationSeconds: durationSeconds,
                 artwork: artwork,
+                itemId: itemId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5673,6 +5740,7 @@ class $$PlaylistTrackEntriesTableTableManager
                 required String artists,
                 Value<int?> durationSeconds = const Value.absent(),
                 Value<String?> artwork = const Value.absent(),
+                Value<String?> itemId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PlaylistTrackEntriesCompanion.insert(
                 playlistId: playlistId,
@@ -5682,6 +5750,7 @@ class $$PlaylistTrackEntriesTableTableManager
                 artists: artists,
                 durationSeconds: durationSeconds,
                 artwork: artwork,
+                itemId: itemId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

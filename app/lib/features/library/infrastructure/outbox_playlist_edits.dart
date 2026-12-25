@@ -62,10 +62,10 @@ final class OutboxPlaylistEdits implements PlaylistEdits {
   @override
   Future<bool> add(LibraryPlaylist playlist, PlaylistTrack track) async {
     final id = playlist.id;
-    final last = (await _changesOf(
-      id,
-      track.id,
-    )).where((change) => change.operation != playlistMoveOperation).lastOrNull;
+    final last = [
+      for (final (:change, row: _) in await _changesOf(id, track.id))
+        if (change.operation != playlistMoveOperation) change,
+    ].lastOrNull;
     final shown = await _isShown(id, track);
     final added = last?.operation == playlistAdditionOperation;
     // Refusé, le titre est encore montré ici, mais pas sur le compte.
@@ -74,7 +74,8 @@ final class OutboxPlaylistEdits implements PlaylistEdits {
     final addition = PlaylistAddition(
       id: id,
       title: playlist.title,
-      track: track,
+      // Sa ligne dans la playlist d'où il vient n'est pas la sienne ici.
+      track: track.onRow(null),
     );
     await _queue(addition);
     if (!shown) await _apply(addition);
@@ -101,7 +102,7 @@ final class OutboxPlaylistEdits implements PlaylistEdits {
   Future<void> move(
     LibraryPlaylist playlist,
     PlaylistTrack track, {
-    required LibraryId? after,
+    required PlaylistRow? after,
   }) async {
     final move = PlaylistMove(
       id: playlist.id,
@@ -109,19 +110,20 @@ final class OutboxPlaylistEdits implements PlaylistEdits {
       track: track,
       after: after,
     );
-    await _dropLastMoveOf(playlist.id, track.id);
+    await _dropLastMoveOf(playlist.id, track.row);
     await _queue(move);
     await _apply(move);
   }
 
   /// Chaque modification d'un titre compte, dans l'ordre : contrairement à
   /// celles d'une playlist, elle n'en remplace pas une autre en attente. Les
-  /// refusées du même titre sont oubliées : réessayées, elles l'annuleraient.
+  /// refusées de la même ligne sont oubliées : réessayées, elles
+  /// l'annuleraient.
   Future<void> _queue(PlaylistTrackEdit edit) async {
     final base = '${edit.id.value}/${edit.track.id.value}';
     final waiting = <String>{};
-    for (final change in await _changesOf(edit.id, edit.track.id)) {
-      if (change.failed) {
+    for (final (:change, :row) in await _changesOf(edit.id, edit.track.id)) {
+      if (change.failed && sameRow(row, edit.track.row)) {
         await _outbox.remove(change.id);
       } else {
         waiting.add(change.target);
@@ -142,25 +144,27 @@ final class OutboxPlaylistEdits implements PlaylistEdits {
   /// Déplacer deux fois de suite le même titre : seule la dernière place
   /// compte. Après une autre modification, qui a pu s'appuyer sur la
   /// première, les deux sont envoyées.
-  Future<void> _dropLastMoveOf(LibraryId id, LibraryId track) async {
+  Future<void> _dropLastMoveOf(LibraryId id, PlaylistRow row) async {
     final last = (await _outbox.pending())
         .where((change) => playlistEditOf(change)?.id == id)
         .lastOrNull;
     if (last == null) return;
     if (playlistEditOf(last) case PlaylistMove(track: final moved)
-        when moved.id == track) {
+        when moved.row == row) {
       await _outbox.remove(last.id);
     }
   }
 
   /// Modifications du titre [track] de la playlist [id], refusées comprises.
-  Future<List<PendingChange>> _changesOf(LibraryId id, LibraryId track) async =>
-      [
-        for (final change in await _outbox.watch().first)
-          if (playlistEditOf(change) case final PlaylistTrackEdit edit
-              when edit.id == id && edit.track.id == track)
-            change,
-      ];
+  Future<List<({PendingChange change, PlaylistRow row})>> _changesOf(
+    LibraryId id,
+    LibraryId track,
+  ) async => [
+    for (final change in await _outbox.watch().first)
+      if (playlistEditOf(change) case final PlaylistTrackEdit edit
+          when edit.id == id && edit.track.id == track)
+        (change: change, row: edit.track.row),
+  ];
 
   /// Vrai si la playlist gardée sur l'appareil contient [track].
   Future<bool> _isShown(LibraryId id, PlaylistTrack track) async {

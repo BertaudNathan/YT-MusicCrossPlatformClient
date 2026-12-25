@@ -1009,10 +1009,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get playlistDuplicatesHint =>
-      'Retirez les doublons pour changer l\'ordre des titres.';
-
-  @override
   String pendingChangeRemoveFromPlaylist(String track, String playlist) {
     return 'Retirer « $track » de « $playlist »';
   }

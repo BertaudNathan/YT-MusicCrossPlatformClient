@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ytmusic_client/core/domain/pending_change.dart';
 import 'package:ytmusic_client/core/infrastructure/outbox/memory_outbox.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_edits.dart';
 import 'package:ytmusic_client/features/library/infrastructure/memory_kept_library.dart';
 import 'package:ytmusic_client/features/library/infrastructure/memory_kept_playlist_images.dart';
@@ -82,7 +83,11 @@ void main() {
   test('should move the track on the device at once and queue it', () async {
     final device = await _Device.withSamples();
 
-    await device.edits.move(running, luckyInPlaylist, after: giveInPlaylist.id);
+    await device.edits.move(
+      running,
+      luckyInPlaylist,
+      after: giveInPlaylist.row,
+    );
 
     expect(await device.tracks(), [
       giveInPlaylist.title,
@@ -92,13 +97,17 @@ void main() {
     final move = edit as PlaylistMove;
     expect(
       (move.track.id, move.after),
-      (luckyInPlaylist.id, giveInPlaylist.id),
+      (luckyInPlaylist.id, giveInPlaylist.row),
     );
   });
 
   test('should only send the last of moves in a row', () async {
     final device = await _Device.withSamples();
-    await device.edits.move(running, luckyInPlaylist, after: giveInPlaylist.id);
+    await device.edits.move(
+      running,
+      luckyInPlaylist,
+      after: giveInPlaylist.row,
+    );
 
     await device.edits.move(running, luckyInPlaylist, after: null);
 
@@ -112,12 +121,71 @@ void main() {
 
   test('should keep a move that a later one relies on', () async {
     final device = await _Device.withSamples();
-    await device.edits.move(running, luckyInPlaylist, after: giveInPlaylist.id);
-    await device.edits.move(running, giveInPlaylist, after: luckyInPlaylist.id);
+    await device.edits.move(
+      running,
+      luckyInPlaylist,
+      after: giveInPlaylist.row,
+    );
+    await device.edits.move(
+      running,
+      giveInPlaylist,
+      after: luckyInPlaylist.row,
+    );
 
     await device.edits.move(running, luckyInPlaylist, after: null);
 
     expect(await device.edits.pending(), hasLength(3));
+  });
+
+  test('should tell the copies of a track apart', () async {
+    final device = await _Device.withSamples();
+    final [a, b, c] = [
+      for (final row in ['a', 'b', 'c']) onRow(luckyInPlaylist, row),
+    ];
+    await device.playlists.keep(
+      PlaylistDetails(playlist: running, syncedAt: syncedAt, tracks: [a, b, c]),
+    );
+    await device.edits.move(running, a, after: c.row);
+    await device.edits.move(running, b, after: null);
+    await device.edits.remove(running, b);
+
+    final open = await device.playlists.watch(running.id).first;
+    expect([for (final t in open!.tracks) t.row], [c.row, a.row]);
+    expect(
+      [
+        for (final edit in await device.edits.pending())
+          (edit as PlaylistTrackEdit).track.row,
+      ],
+      [a.row, b.row, b.row],
+    );
+  });
+
+  test('should only forget the refused changes of the same copy', () async {
+    final device = await _Device.withSamples();
+    final [a, b] = [onRow(luckyInPlaylist, 'a'), onRow(luckyInPlaylist, 'b')];
+    await device.edits.remove(running, a);
+    await device.edits.remove(running, b);
+    for (final change in await device.outbox.pending()) {
+      await device.outbox.markFailed(change.id);
+    }
+
+    await device.edits.remove(running, b);
+
+    expect(
+      [for (final change in await device.outbox.watch().first) change.failed],
+      [true, false],
+    );
+  });
+
+  test('should not add a track with its row in another playlist', () async {
+    final device = await _Device.withSamples();
+
+    await device.edits.add(running, onRow(newTrack, 'elsewhere'));
+
+    final [edit] = await device.edits.pending();
+    expect((edit as PlaylistAddition).track.rowId, isNull);
+    final open = await device.playlists.watch(running.id).first;
+    expect(open!.tracks.last.rowId, isNull);
   });
 
   test('should read nothing from an unreadable arrangement', () {
@@ -150,7 +218,7 @@ void main() {
     );
     expect(read('playlist.move', '{"playlist":"A",$track}'), isNull);
     expect(
-      read('playlist.move', '{"playlist":"A",$track,"after":"x"}'),
+      read('playlist.move', '{"playlist":"A",$track,"after":{"videoId":"x"}}'),
       isNull,
     );
   });

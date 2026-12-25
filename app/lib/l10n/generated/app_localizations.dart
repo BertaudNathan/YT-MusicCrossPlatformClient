@@ -1739,12 +1739,6 @@ abstract class AppLocalizations {
   /// **'“{track}” is now number {position} of {total}.'**
   String playlistTrackMoved(String track, int position, int total);
 
-  /// Shown on a playlist page when a track is in it more than once: its tracks cannot be moved.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove the duplicates to change the order of the tracks.'**
-  String get playlistDuplicatesHint;
-
   /// A change waiting to be sent: a track taken out of a playlist on this device.
   ///
   /// In en, this message translates to:

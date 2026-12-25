@@ -36,7 +36,7 @@ final class AddToPlaylist {
 }
 
 /// Retire un titre d'une playlist du compte (US-PLAYLIST-03), de la même
-/// façon ; `keep` copies restent, pour ne retirer qu'un doublon.
+/// façon ; si sa ligne n'est pas connue, ses `keep` premières copies restent.
 final class RemoveFromPlaylist {
   const new(this._edits);
 
@@ -59,6 +59,6 @@ final class MoveInPlaylist {
   Future<void> call(
     LibraryPlaylist playlist,
     PlaylistTrack track, {
-    required LibraryId? after,
+    required PlaylistRow? after,
   }) => _edits.move(playlist, track, after: after);
 }

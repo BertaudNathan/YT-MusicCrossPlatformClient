@@ -5,7 +5,6 @@ import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_failure.dart';
-import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 
 import '../../search/presentation/search_page_harness.dart'
@@ -59,7 +58,7 @@ void main() {
 
     await _choose(tester, giveInPlaylist, 'Remove from the playlist');
 
-    expect(harness.edits.removed, [(running.id, giveInPlaylist.id, 0)]);
+    expect(harness.edits.removed, [(running.id, giveInPlaylist.row, 0)]);
     expect(
       find.text('“${giveInPlaylist.title}” removed from “Pour courir”.'),
       findsOneWidget,
@@ -77,8 +76,8 @@ void main() {
     await _choose(tester, giveInPlaylist, 'Move down');
 
     expect(harness.edits.moved, [
-      (running.id, giveInPlaylist.id, null),
-      (running.id, giveInPlaylist.id, luckyInPlaylist.id),
+      (running.id, giveInPlaylist.row, null),
+      (running.id, giveInPlaylist.row, luckyInPlaylist.row),
     ]);
     expect(tester.takeAnnouncements().map((a) => a.message), [
       '“${giveInPlaylist.title}” is now number 1 of 3.',
@@ -109,7 +108,7 @@ void main() {
     await _drag(tester, find.byIcon(Icons.drag_handle).first);
 
     expect(harness.edits.moved, [
-      (running.id, luckyInPlaylist.id, newTrack.id),
+      (running.id, luckyInPlaylist.row, newTrack.row),
     ]);
     // Montré à sa place tout de suite.
     expect(
@@ -117,40 +116,6 @@ void main() {
       greaterThan(tester.getTopLeft(find.text(newTrack.title)).dy),
     );
   }, variant: TargetPlatformVariant.desktop());
-
-  testWidgets('should stay in place once the last duplicate is gone', (
-    tester,
-  ) async {
-    final many = [
-      for (var i = 0; i < 30; i++)
-        PlaylistTrack(
-          id: LibraryId.create(
-            LibraryItemKind.track,
-            'track${'$i'.padLeft(6, '0')}',
-          ).fold((id) => id, (_) => throw StateError('invalid')),
-          title: 'Track $i',
-        ),
-    ];
-    final harness = _harness([...many, many.first]);
-    await harness.pump(tester);
-    await tester.drag(find.byType(ListView), const Offset(0, -900));
-    await tester.pumpAndSettle();
-    double offset() => tester
-        .state<ScrollableState>(find.byType(Scrollable).first)
-        .position
-        .pixels;
-    final before = offset();
-
-    harness.repository.next = Success(
-      PlaylistDetails(playlist: running, syncedAt: syncedAt, tracks: many),
-    );
-    await harness.repository.sync(running.id);
-    await tester.pumpAndSettle();
-
-    expect(find.byType(ReorderableListView), findsOneWidget);
-    expect(before, greaterThan(0));
-    expect(offset(), before);
-  });
 
   testWidgets('should move a track held then dragged on a phone', (
     tester,
@@ -163,32 +128,38 @@ void main() {
     await _drag(tester, find.text(luckyInPlaylist.title), hold: true);
 
     expect(harness.edits.moved, [
-      (running.id, luckyInPlaylist.id, newTrack.id),
+      (running.id, luckyInPlaylist.row, newTrack.row),
     ]);
   });
 
-  testWidgets('should only remove one copy of a duplicate, and not move', (
+  testWidgets('should move and remove the copy chosen', (tester) async {
+    _tall(tester);
+    final [first, last] = [
+      onRow(luckyInPlaylist, 'a'),
+      onRow(luckyInPlaylist, 'c'),
+    ];
+    final harness = _harness([first, giveInPlaylist, last]);
+    await harness.pump(tester);
+
+    // La première copie.
+    await _choose(tester, luckyInPlaylist, 'Move down');
+    expect(harness.edits.moved, [(running.id, first.row, giveInPlaylist.row)]);
+
+    await _choose(tester, luckyInPlaylist, 'Remove from the playlist');
+    expect(harness.edits.removed.single.$2, first.row);
+  });
+
+  testWidgets('should show copies whose rows are not known yet', (
     tester,
   ) async {
     _tall(tester);
-    final harness = _harness([
-      luckyInPlaylist,
-      giveInPlaylist,
-      luckyInPlaylist,
-    ]);
+    final harness = _harness([luckyInPlaylist, luckyInPlaylist]);
     await harness.pump(tester);
 
-    expect(
-      find.text('Remove the duplicates to change the order of the tracks.'),
-      findsOneWidget,
-    );
-    expect(find.byIcon(Icons.drag_handle), findsNothing);
-    await _open(tester, luckyInPlaylist);
-    expect(find.text('Move down'), findsNothing);
-    await tester.tap(find.text('Remove from the playlist'));
-    await tester.pumpAndSettle();
+    await _choose(tester, luckyInPlaylist, 'Remove from the playlist');
 
-    expect(harness.edits.removed, [(running.id, luckyInPlaylist.id, 1)]);
+    // L'autre copie reste.
+    expect(harness.edits.removed, [(running.id, luckyInPlaylist.row, 1)]);
   });
 
   testWidgets('should not arrange a playlist out of the library', (

@@ -90,6 +90,28 @@ void main() {
     expect(edited?.playlist.trackCount, 41);
   });
 
+  test('should only remove the copy asked for', () {
+    final first = onRow(luckyInPlaylist, 'a');
+    final last = onRow(luckyInPlaylist, 'c');
+    final details = _with([first, giveInPlaylist, last]);
+
+    final edited = details.edited([_removal(first)]);
+
+    expect(edited?.tracks, [giveInPlaylist, last]);
+    expect(edited?.edited([_removal(first)])?.tracks, edited?.tracks);
+  });
+
+  test('should move one copy, also after another one', () {
+    final [a, b, c] = [
+      for (final row in ['a', 'b', 'c']) onRow(luckyInPlaylist, row),
+    ];
+    final details = _with([a, b, c]);
+
+    expect(details.edited([_move(c, a)])?.tracks, [a, c, b]);
+    expect(details.edited([_move(a, c)])?.tracks, [b, c, a]);
+    expect(details.edited([_move(b, null)])?.tracks, [b, a, c]);
+  });
+
   test('should not count out a track the playlist no longer has', () {
     final details = samplePlaylist.edited([_removal(newTrack)]);
 
@@ -154,7 +176,7 @@ PlaylistMove _move(PlaylistTrack track, PlaylistTrack? after) => PlaylistMove(
   id: running.id,
   title: running.title,
   track: track,
-  after: after?.id,
+  after: after?.row,
 );
 
 PlaylistDetails _with(List<PlaylistTrack> tracks) =>

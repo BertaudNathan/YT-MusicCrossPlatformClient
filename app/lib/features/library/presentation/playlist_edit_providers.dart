@@ -47,7 +47,7 @@ Future<void> deletePlaylist(WidgetRef ref, LibraryPlaylist playlist) async {
   unawaited(replay.replay());
 }
 
-/// Retire [track] de [playlist], sauf ses [keep] premières copies, puis
+/// Retire [track] de [playlist] ([keep] : voir [PlaylistEdits.remove]), puis
 /// l'envoie au compte dès que possible.
 Future<void> removeFromPlaylist(
   WidgetRef ref,
@@ -67,7 +67,7 @@ Future<void> moveInPlaylist(
   WidgetRef ref,
   LibraryPlaylist playlist,
   PlaylistTrack track, {
-  required LibraryId? after,
+  required PlaylistRow? after,
 }) async {
   final replay = ref.read(outboxReplayProvider.notifier);
   final move = MoveInPlaylist(ref.read(playlistEditsProvider));

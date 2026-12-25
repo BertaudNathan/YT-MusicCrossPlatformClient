@@ -1005,10 +1005,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get playlistDuplicatesHint =>
-      'Remove the duplicates to change the order of the tracks.';
-
-  @override
   String pendingChangeRemoveFromPlaylist(String track, String playlist) {
     return 'Remove “$track” from “$playlist”';
   }

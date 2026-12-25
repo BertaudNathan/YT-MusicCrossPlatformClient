@@ -85,6 +85,10 @@ final PlaylistTrack newTrack = PlaylistTrack(
   duration: const Duration(seconds: 213),
 );
 
+/// [track] à la ligne [row] d'une playlist.
+PlaylistTrack onRow(PlaylistTrack track, String row) =>
+    track.onRow(libraryIdOf(LibraryItemKind.playlistRow, row));
+
 final PlaylistDetails samplePlaylist = PlaylistDetails(
   playlist: running,
   description: 'Le dimanche',
@@ -106,5 +110,5 @@ String describePlaylist(PlaylistDetails? details) => details == null
           details.playlist.artwork?.uri,
         ),
         for (final t in details.tracks)
-          (t.id, t.title, t.artists, t.duration, t.artwork?.uri),
+          (t.id, t.rowId, t.title, t.artists, t.duration, t.artwork?.uri),
       ].join('\n');

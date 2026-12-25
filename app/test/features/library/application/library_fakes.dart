@@ -54,6 +54,18 @@ final class FakePlaylistRepository implements PlaylistRepository {
   final Map<LibraryId, PlaylistDetails> kept;
   Result<PlaylistDetails, LibraryFailure>? next;
 
+  /// Vrai si la playlist gardée est assez récente, quel que soit l'âge permis.
+  bool recent = false;
+
+  /// Âges permis demandés.
+  final asked = <Duration>[];
+
+  @override
+  Future<bool> isRecent(LibraryId id, {required Duration within}) async {
+    asked.add(within);
+    return recent;
+  }
+
   /// Retient la synchronisation tant qu'il n'est pas complété.
   Completer<void>? gate;
   final synced = <LibraryId>[];
@@ -130,8 +142,8 @@ final class FakePlaylistEdits implements PlaylistEdits {
   final updated = <(LibraryId, PlaylistDraft)>[];
   final deleted = <LibraryPlaylist>[];
   final added = <(LibraryId, PlaylistTrack)>[];
-  final removed = <(LibraryId, LibraryId, int)>[];
-  final moved = <(LibraryId, LibraryId, LibraryId?)>[];
+  final removed = <(LibraryId, PlaylistRow, int)>[];
+  final moved = <(LibraryId, PlaylistRow, PlaylistRow?)>[];
 
   /// Le titre est déjà dans la playlist choisie.
   bool alreadyThere = false;
@@ -148,14 +160,14 @@ final class FakePlaylistEdits implements PlaylistEdits {
     LibraryPlaylist playlist,
     PlaylistTrack track, {
     int keep = 0,
-  }) async => removed.add((playlist.id, track.id, keep));
+  }) async => removed.add((playlist.id, track.row, keep));
 
   @override
   Future<void> move(
     LibraryPlaylist playlist,
     PlaylistTrack track, {
-    required LibraryId? after,
-  }) async => moved.add((playlist.id, track.id, after));
+    required PlaylistRow? after,
+  }) async => moved.add((playlist.id, track.row, after));
 
   @override
   Future<void> update(LibraryId id, PlaylistDraft draft) async =>

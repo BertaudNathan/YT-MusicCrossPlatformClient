@@ -94,6 +94,7 @@ final class DriftKeptPlaylists implements KeptPlaylists {
     artists: creditsJson(track.artists),
     durationSeconds: Value(track.duration?.inSeconds),
     artwork: Value(track.artwork?.uri.toString()),
+    itemId: Value(track.rowId?.value),
   );
 
   static PlaylistTrack? _trackOf(PlaylistTrackRow row) {
@@ -105,6 +106,7 @@ final class DriftKeptPlaylists implements KeptPlaylists {
       artists: creditsOf(row.artists),
       duration: durationOf(row.durationSeconds),
       artwork: artworkOf(row.artwork),
+      rowId: playlistRowIdOf(row.itemId),
     );
   }
 }

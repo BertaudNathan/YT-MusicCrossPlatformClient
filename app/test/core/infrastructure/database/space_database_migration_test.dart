@@ -4,6 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ytmusic_client/core/infrastructure/database/space_database.dart';
 
 /// Table des playlists ouvertes, telle que créée de la version 6 à la 8.
+const _playlistTracksV6 =
+    'CREATE TABLE playlist_tracks (playlist_id TEXT NOT NULL, '
+    'position INTEGER NOT NULL, video_id TEXT NOT NULL, title TEXT NOT NULL, '
+    'artists TEXT NOT NULL, duration_seconds INTEGER, artwork TEXT, '
+    'PRIMARY KEY (playlist_id, position))';
+
 const _keptPlaylistsV6 =
     'CREATE TABLE kept_playlists (playlist_id TEXT NOT NULL PRIMARY KEY, '
     'title TEXT NOT NULL, track_count INTEGER NOT NULL, '
@@ -34,7 +40,7 @@ void main() {
 
     expect(await db.select(db.recentSearchEntries).get(), hasLength(1));
     expect(await db.lastOpenedAt(), DateTime.utc(2026, 12));
-    expect(Variable.withInt(db.schemaVersion).value, 9);
+    expect(Variable.withInt(db.schemaVersion).value, 10);
   });
 
   test('should add the kept search results to a version 2 space', () async {
@@ -184,6 +190,7 @@ void main() {
           'value TEXT NOT NULL)',
         )
         ..execute(_keptPlaylistsV6)
+        ..execute(_playlistTracksV6)
         ..execute('PRAGMA user_version = 6'),
     );
     final db = SpaceDatabase(executor);
@@ -214,6 +221,7 @@ void main() {
           'value TEXT NOT NULL)',
         )
         ..execute(_keptPlaylistsV6)
+        ..execute(_playlistTracksV6)
         ..execute('PRAGMA user_version = 7'),
     );
     final db = SpaceDatabase(executor);
@@ -235,6 +243,7 @@ void main() {
     final executor = NativeDatabase.memory(
       setup: (raw) => raw
         ..execute(_keptPlaylistsV6)
+        ..execute(_playlistTracksV6)
         ..execute(
           "INSERT INTO kept_playlists VALUES ('PLGfGJFH5ltY8', 'Pour courir', "
           "42, 'private', NULL, '2026-12-14T09:30:00.000Z')",
@@ -248,5 +257,23 @@ void main() {
 
     // Inconnue jusqu'à la prochaine synchronisation, pas vide.
     expect((row.title, row.description), ('Pour courir', null));
+  });
+
+  test('should add the row ids to a version 9 space', () async {
+    final executor = NativeDatabase.memory(
+      setup: (raw) => raw
+        ..execute(_playlistTracksV6)
+        ..execute(
+          "INSERT INTO playlist_tracks VALUES ('PLGfGJFH5ltY8', 0, "
+          "'5NV6Rdv1a3I', 'Get Lucky', '[]', NULL, NULL)",
+        )
+        ..execute('PRAGMA user_version = 9'),
+    );
+    final db = SpaceDatabase(executor);
+    addTearDown(db.close);
+
+    final row = await db.select(db.playlistTrackEntries).getSingle();
+
+    expect((row.title, row.itemId), ('Get Lucky', null));
   });
 }

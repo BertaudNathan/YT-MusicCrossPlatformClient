@@ -1,5 +1,4 @@
 import 'package:ytmusic_client/features/library/domain/library.dart';
-import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_edits.dart';
 
@@ -40,9 +39,9 @@ extension EditedPlaylist on PlaylistDetails {
       tracks.any((kept) => kept.id == track.id) ? tracks : [...tracks, track],
     ),
     PlaylistRemoval(:final track, :final keep) => _with(
-      _without(track.id, keep),
+      _without(track.row, keep),
     ),
-    PlaylistMove(:final track, :final after) => _with(_moved(track.id, after)),
+    PlaylistMove(:final track, :final after) => _with(_moved(track.row, after)),
   };
 
   /// Les vidéos illisibles comptent dans la playlist sans être montrées :
@@ -54,19 +53,24 @@ extension EditedPlaylist on PlaylistDetails {
     tracks: changed,
   );
 
-  List<PlaylistTrack> _without(LibraryId id, int keep) {
+  List<PlaylistTrack> _without(PlaylistRow row, int keep) {
     var copies = 0;
     return [
       for (final track in tracks)
-        if (track.id != id || copies++ < keep) track,
+        if (row.id == null
+            ? track.id != row.track || copies++ < keep
+            : track.row != row)
+          track,
     ];
   }
 
-  List<PlaylistTrack> _moved(LibraryId id, LibraryId? after) {
-    final source = tracks.indexWhere((track) => track.id == id);
+  List<PlaylistTrack> _moved(PlaylistRow row, PlaylistRow? after) {
+    final source = tracks.indexWhere((track) => sameRow(track.row, row));
     if (source < 0) return tracks;
     final others = [...tracks]..removeAt(source);
-    final anchor = others.indexWhere((track) => track.id == after);
+    final anchor = after == null
+        ? -1
+        : others.indexWhere((track) => sameRow(track.row, after));
     if (after != null && anchor < 0) return tracks;
     return others..insert(anchor + 1, tracks[source]);
   }

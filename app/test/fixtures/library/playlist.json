@@ -8,6 +8,7 @@
   "tracks": [
     {
       "videoId": "5NV6Rdv1a3I",
+      "itemId": "UEx1",
       "title": "Get Lucky",
       "artists": [{ "name": "Daft Punk", "artistId": null }],
       "durationSeconds": 248,
@@ -15,6 +16,7 @@
     },
     {
       "videoId": "short",
+      "itemId": "UEx2",
       "title": "Identifiant invalide",
       "artists": [],
       "durationSeconds": null,
@@ -22,6 +24,7 @@
     },
     {
       "videoId": "IluRBvnYMoY",
+      "itemId": "UEx3",
       "title": "Give Life Back to Music",
       "artists": [],
       "durationSeconds": null,
@@ -29,6 +32,7 @@
     },
     {
       "videoId": "5NV6Rdv1a3I",
+      "itemId": "UEx4",
       "title": "Get Lucky",
       "artists": [{ "name": "Daft Punk", "artistId": null }],
       "durationSeconds": 248,

@@ -144,10 +144,15 @@ void main() {
     });
   }
 
-  for (final (keep, query) in [(0, ''), (1, '?keep=1')]) {
-    test('should remove the track, but $keep copies', () async {
+  for (final (row, keep, query) in [
+    (null, 0, ''),
+    (null, 1, '?keep=1'),
+    // La ligne suffit à dire quelle copie retirer.
+    ('UEx1=', 1, '?itemId=UEx1%3D'),
+  ]) {
+    test('should remove row $row, or all but $keep copies', () async {
       final (:outcome, :server) = await _send(
-        _trackChange(playlistRemovalOperation, '"keep":$keep'),
+        _trackChange(playlistRemovalOperation, '"keep":$keep', row: row),
         [(204, '')],
       );
 
@@ -161,10 +166,18 @@ void main() {
     });
   }
 
-  for (final after in [null, '5NV6Rdv1a3I']) {
-    test('should move the track after $after', () async {
+  for (final (row, after) in [
+    (null, null),
+    (null, {'videoId': '5NV6Rdv1a3I'}),
+    ('UEx1', {'videoId': 'dQw4w9WgXcQ', 'itemId': 'UEx2'}),
+  ]) {
+    test('should move row $row after $after', () async {
       final (:outcome, :server) = await _send(
-        _trackChange(playlistMoveOperation, '"after":${jsonEncode(after)}'),
+        _trackChange(
+          playlistMoveOperation,
+          '"after":${jsonEncode(after)}',
+          row: row,
+        ),
         [(204, '')],
       );
 
@@ -174,7 +187,10 @@ void main() {
         '${request.method} ${request.path}',
         'PUT /v1/playlists/PLGfGJFH5ltY8/tracks/dQw4w9WgXcQ/position',
       );
-      expect(jsonDecode(utf8.decode(server.bodies.single)), {'after': after});
+      expect(jsonDecode(utf8.decode(server.bodies.single)), {
+        'itemId': ?row,
+        'after': after,
+      });
     });
   }
 
@@ -199,15 +215,17 @@ void main() {
   }
 }
 
-PendingChange _trackChange(String operation, String detail) => PendingChange(
-  id: 'x',
-  operation: operation,
-  target: '${running.id.value}/dQw4w9WgXcQ',
-  payload:
-      '{"playlist":"Pour courir", '
-      '"track":{"videoId":"dQw4w9WgXcQ","title":"Never"}, $detail}',
-  createdAt: testNow,
-);
+PendingChange _trackChange(String operation, String detail, {String? row}) =>
+    PendingChange(
+      id: 'x',
+      operation: operation,
+      target: '${running.id.value}/dQw4w9WgXcQ',
+      payload:
+          '{"playlist":"Pour courir", '
+          '"track":{"videoId":"dQw4w9WgXcQ","title":"Never", '
+          '"itemId":${jsonEncode(row)}}, $detail}',
+      createdAt: testNow,
+    );
 
 final _addition = PendingChange(
   id: 'x',
