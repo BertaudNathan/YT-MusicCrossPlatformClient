@@ -1,6 +1,6 @@
 """Écritures sur les playlists du compte : création (US-PLAYLIST-01), modification et
-suppression (US-PLAYLIST-04) et image, avec le jeton de l'utilisateur par l'API YouTube Data
-v3 (ADR 0022 et 0023).
+suppression (US-PLAYLIST-04), ajout d'un titre (US-PLAYLIST-02) et image, avec le jeton de
+l'utilisateur par l'API YouTube Data v3 (ADR 0022 à 0024).
 
 Le nom, la description et l'image d'une playlist sont des données personnelles : jamais
 journalisés, absents des `repr`, jamais gardés par le serveur."""
@@ -28,13 +28,13 @@ class PlaylistDraft:
 
 @dataclass(frozen=True, slots=True)
 class PlaylistRefused:
-    """YouTube refuse d'écrire la playlist (nombre maximal atteint, nom refusé, playlist que le
-    compte ne peut pas modifier)."""
+    """YouTube refuse d'écrire la playlist (nombre maximal atteint, nom refusé, playlist pleine
+    ou que le compte ne peut pas modifier)."""
 
 
 @dataclass(frozen=True, slots=True)
 class PlaylistEdited:
-    """La playlist est modifiée, ou supprimée, comme demandé."""
+    """La playlist est modifiée, complétée ou supprimée, comme demandé."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,6 +81,10 @@ class PlaylistWriter(Protocol):
     def update(self, access_token: str, playlist_id: str, draft: PlaylistDraft) -> EditOutcome: ...
 
     def delete(self, access_token: str, playlist_id: str) -> EditOutcome: ...
+
+    def add_track(self, access_token: str, playlist_id: str, video_id: str) -> EditOutcome:
+        """Ajoute le titre à la fin de la playlist, sauf s'il y est déjà."""
+        ...
 
     def set_image(
         self, access_token: str, playlist_id: str, image: PlaylistImage

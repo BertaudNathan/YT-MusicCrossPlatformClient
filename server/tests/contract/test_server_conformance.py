@@ -313,6 +313,24 @@ SCENARIOS = [
     ],
     *[
         Scenario(
+            "addPlaylistTrack",
+            status,
+            app,
+            headers=headers,
+            path_params={"playlistId": "PLGfGJFH5ltY8", "videoId": video_id},
+        )
+        for status, app, headers, video_id in [
+            (204, _writer(), _BEARER, "5NV6Rdv1a3I"),
+            (401, _writer(), {}, "5NV6Rdv1a3I"),
+            (401, _writer(edited=TokenRejected()), _BEARER, "5NV6Rdv1a3I"),
+            (404, _writer(edited=CatalogItemNotFound()), _BEARER, "5NV6Rdv1a3I"),
+            (409, _writer(edited=PlaylistRefused()), _BEARER, "5NV6Rdv1a3I"),
+            (422, _writer(), _BEARER, "x"),
+            (502, _writer(edited=None), _BEARER, "5NV6Rdv1a3I"),
+        ]
+    ],
+    *[
+        Scenario(
             "setPlaylistImage",
             status,
             app,
