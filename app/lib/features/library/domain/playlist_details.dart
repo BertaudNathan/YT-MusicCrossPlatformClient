@@ -30,10 +30,15 @@ final class PlaylistDetails {
   const new({
     required this.playlist,
     required this.syncedAt,
+    this.description,
     this.tracks = const [],
   });
 
   final LibraryPlaylist playlist;
+
+  /// Vide si elle n'en a pas ; `null` si elle n'est pas connue (playlist
+  /// synchronisée par une version précédente).
+  final String? description;
   final List<PlaylistTrack> tracks;
 
   /// Fin de la dernière synchronisation réussie, en UTC.

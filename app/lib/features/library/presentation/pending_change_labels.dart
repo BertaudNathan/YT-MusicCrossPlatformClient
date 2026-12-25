@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/domain/pending_change.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_creation.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_edits.dart';
 import 'package:ytmusic_client/features/library/domain/track_rating.dart';
 import 'package:ytmusic_client/features/library/infrastructure/outbox_playlist_creations.dart';
+import 'package:ytmusic_client/features/library/infrastructure/outbox_playlist_edits.dart';
 import 'package:ytmusic_client/features/library/infrastructure/outbox_track_ratings.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
@@ -24,6 +26,23 @@ PendingChangeLabel pendingChangeLabelOf(
             text: l10n.pendingChangeCreatePlaylist(pending.draft.title.value),
           );
   }
+  switch (playlistEditOf(change)) {
+    case PlaylistUpdate(:final draft):
+      return (
+        icon: Icons.edit_outlined,
+        text: l10n.pendingChangeUpdatePlaylist(draft.title.value),
+      );
+    case PlaylistDeletion(:final title):
+      return (
+        icon: Icons.playlist_remove,
+        text: l10n.pendingChangeDeletePlaylist(title),
+      );
+    case null:
+      return _ratingLabel(l10n, change);
+  }
+}
+
+PendingChangeLabel _ratingLabel(AppLocalizations l10n, PendingChange change) {
   final rating = change.operation == trackRatingOperation
       ? trackRatingOf(change)
       : null;

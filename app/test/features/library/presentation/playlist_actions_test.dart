@@ -1,0 +1,160 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/domain/result.dart';
+import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
+import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
+import 'package:ytmusic_client/features/library/domain/library.dart';
+import 'package:ytmusic_client/features/library/domain/library_failure.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
+import 'package:ytmusic_client/features/library/presentation/playlist_form.dart';
+
+import '../../search/presentation/search_page_harness.dart'
+    show expectAccessible;
+import '../application/library_fakes.dart';
+import '../library_samples.dart';
+import '../playlist_samples.dart';
+import 'playlist_page_harness.dart';
+
+PlaylistPageHarness _harness({PlaylistDetails? details}) => PlaylistPageHarness(
+  FakePlaylistRepository(
+    kept: [details ?? samplePlaylist],
+    next: const Err(LibraryFailure.offline),
+  ),
+);
+
+Future<void> _openMenu(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Playlist actions'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _choose(WidgetTester tester, String action) async {
+  await _openMenu(tester);
+  await tester.tap(find.text(action));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  group('Editing a playlist', () {
+    testWidgets('should start from the playlist as it is', (tester) async {
+      final harness = _harness();
+      await harness.images.keep(running.id, sampleImage());
+      await harness.pump(tester);
+
+      await _choose(tester, 'Edit');
+
+      expect(find.text('Edit the playlist'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'Pour courir'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'Le dimanche'), findsOneWidget);
+      final preview = find.descendant(
+        of: find.byType(PlaylistForm),
+        matching: find.byType(ArtworkImage),
+      );
+      expect(tester.widget<ArtworkImage>(preview).bytes, samplePng);
+    });
+
+    testWidgets('should save what changed, close and say so', (tester) async {
+      final harness = _harness();
+      await harness.pump(tester);
+      await _choose(tester, 'Edit');
+
+      await tester.enterText(find.byType(TextFormField).first, 'Road trip');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      final [(id, draft)] = harness.edits.updated;
+      expect((id, draft.title.value), (running.id, 'Road trip'));
+      expect(draft.description.value, 'Le dimanche');
+      expect(draft.visibility, PlaylistVisibility.private);
+      expect(draft.image, isNull);
+      expect(find.text('Edit the playlist'), findsNothing);
+      expect(find.text('Playlist “Road trip” saved.'), findsOneWidget);
+    });
+
+    testWidgets('should save nothing on a tap outside', (tester) async {
+      tester.view
+        ..physicalSize = const Size(1200, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final harness = _harness();
+      await harness.pump(tester);
+      await _choose(tester, 'Edit');
+
+      await tester.tapAt(const Offset(5, 450));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Edit the playlist'), findsNothing);
+      expect(harness.edits.updated, isEmpty);
+    });
+
+    testWidgets('should wait for the description, not to erase it', (
+      tester,
+    ) async {
+      final unknown = PlaylistDetails(playlist: running, syncedAt: syncedAt);
+      await _harness(details: unknown).pump(tester);
+
+      await _openMenu(tester);
+
+      expect(find.text('Edit'), findsNothing);
+      expect(find.text('Delete'), findsOneWidget);
+    });
+  });
+
+  group('Deleting a playlist', () {
+    testWidgets('should ask first, naming the playlist', (tester) async {
+      final harness = _harness();
+      await harness.pump(tester);
+
+      await _choose(tester, 'Delete');
+
+      expect(find.text('Delete this playlist?'), findsOneWidget);
+      expect(find.textContaining('“Pour courir” will be'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(harness.edits.deleted, isEmpty);
+    });
+
+    for (final overLibrary in [true, false]) {
+      testWidgets('should delete it and show the library '
+          '(${overLibrary ? 'opened from it' : 'opened by a link'})', (
+        tester,
+      ) async {
+        final harness = _harness();
+        await harness.pump(tester, overLibrary: overLibrary);
+        await _choose(tester, 'Delete');
+
+        await tester.tap(find.text('Delete'));
+        await tester.pumpAndSettle();
+
+        expect([for (final p in harness.edits.deleted) p.id], [running.id]);
+        expect(find.text('Library page'), findsOneWidget);
+        expect(find.text('Playlist “Pour courir” deleted.'), findsOneWidget);
+      });
+    }
+  });
+
+  testWidgets("should not offer to edit a playlist that isn't the account's", (
+    tester,
+  ) async {
+    final harness = _harness()..library.kept = Library(syncedAt: syncedAt);
+
+    await harness.pump(tester);
+
+    expect(find.byTooltip('Playlist actions'), findsNothing);
+  });
+
+  for (final (name, theme) in [
+    ('light', AppTheme.light()),
+    ('dark', AppTheme.dark()),
+  ]) {
+    testWidgets('should keep both dialogs accessible ($name)', (tester) async {
+      final handle = tester.ensureSemantics();
+      for (final action in ['Edit', 'Delete']) {
+        await _harness().pump(tester, theme: theme);
+        await _choose(tester, action);
+        await expectAccessible(tester);
+        await tester.pumpWidget(const SizedBox());
+      }
+      handle.dispose();
+    });
+  }
+}

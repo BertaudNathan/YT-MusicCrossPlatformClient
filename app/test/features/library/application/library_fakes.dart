@@ -8,6 +8,7 @@ import 'package:ytmusic_client/features/library/domain/library_repository.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_creation.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_draft.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_edits.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_repository.dart';
 import 'package:ytmusic_client/features/library/domain/track_rating.dart';
 
@@ -118,4 +119,24 @@ final class FakePlaylistCreations implements PlaylistCreations {
 
   @override
   Stream<List<PendingPlaylist>> watchPending() => Stream.value(pending);
+}
+
+/// Modifications factices : retient ce qui est modifié et supprimé.
+final class FakePlaylistEdits implements PlaylistEdits {
+  new([this.waiting = const []]);
+
+  /// Modifications pas encore envoyées.
+  final List<PlaylistEdit> waiting;
+  final updated = <(LibraryId, PlaylistDraft)>[];
+  final deleted = <LibraryPlaylist>[];
+
+  @override
+  Future<void> update(LibraryId id, PlaylistDraft draft) async =>
+      updated.add((id, draft));
+
+  @override
+  Future<void> delete(LibraryPlaylist playlist) async => deleted.add(playlist);
+
+  @override
+  Future<List<PlaylistEdit>> pending() async => waiting;
 }

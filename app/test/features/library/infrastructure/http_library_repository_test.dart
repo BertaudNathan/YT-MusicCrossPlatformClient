@@ -8,6 +8,7 @@ import 'package:ytmusic_client/core/infrastructure/outbox/memory_outbox.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_failure.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_edits.dart';
 import 'package:ytmusic_client/features/library/domain/track_rating.dart';
 import 'package:ytmusic_client/features/library/infrastructure/http_library_repository.dart';
 import 'package:ytmusic_client/features/library/infrastructure/memory_kept_library.dart';
@@ -15,7 +16,9 @@ import 'package:ytmusic_client/features/library/infrastructure/outbox_track_rati
 
 import '../../auth/application/auth_fakes.dart';
 import '../../search/infrastructure/fake_server.dart';
+import '../application/library_fakes.dart';
 import '../library_samples.dart';
+import '../playlist_samples.dart';
 
 String get _fixture =>
     File('test/fixtures/library/library.json').readAsStringSync();
@@ -26,7 +29,7 @@ typedef _Setup = ({
   OutboxTrackRatings ratings,
 });
 
-_Setup _on(FakeServer server) {
+_Setup _on(FakeServer server, [List<PlaylistEdit> waiting = const []]) {
   final kept = MemoryKeptLibrary();
   final ratings = OutboxTrackRatings(kept, MemoryOutbox(), FakeClock());
   return (
@@ -34,7 +37,8 @@ _Setup _on(FakeServer server) {
       dioOn(server),
       kept,
       FakeClock(),
-      ratings,
+      ratings: ratings,
+      edits: FakePlaylistEdits(waiting),
     ),
     kept: kept,
     ratings: ratings,
@@ -99,6 +103,18 @@ void main() {
       [for (final t in library.likedTracks) t.title],
       ['Nouveau', 'Give Life Back to Music'],
     );
+    expect(describe(await setup.kept.watch().first), describe(library));
+  });
+
+  test('should keep the playlist edits not sent yet over it', () async {
+    final setup = _on(FakeServer(200, _fixture), [
+      PlaylistUpdate(id: running.id, draft: sampleDraft()),
+      PlaylistDeletion(id: party.id, title: party.title),
+    ]);
+
+    final library = _value(await setup.repository.sync());
+
+    expect([for (final p in library.playlists) p.title], ['Road trip']);
     expect(describe(await setup.kept.watch().first), describe(library));
   });
 

@@ -5,9 +5,10 @@ import 'package:ytmusic_client/features/library/domain/kept_library.dart';
 import 'package:ytmusic_client/features/library/domain/kept_playlist_images.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_creation.dart';
-import 'package:ytmusic_client/features/library/domain/playlist_image.dart';
 import 'package:ytmusic_client/features/library/infrastructure/account_track_rows.dart';
+import 'package:ytmusic_client/features/library/infrastructure/http_playlist_image_upload.dart';
 import 'package:ytmusic_client/features/library/infrastructure/outbox_playlist_creations.dart';
+import 'package:ytmusic_client/features/library/infrastructure/playlist_draft_payload.dart';
 
 /// Envoie une playlist créée sur l'appareil (`POST /v1/library/playlists`,
 /// avec sa clé en `Idempotency-Key`), puis son image
@@ -38,18 +39,13 @@ final class HttpPlaylistCreationSender implements ChangeSender {
     final image = pending.draft.image;
     if (image == null) return SendOutcome.sent;
     await _images.keep(created.id, image);
-    return await _sendImage(created, image);
+    return await sendPlaylistImage(_dio, created.id, image);
   }
 
   Future<LibraryPlaylist?> _create(PendingPlaylist pending) async {
-    final draft = pending.draft;
     final response = await _dio.post<Object?>(
       '/v1/library/playlists',
-      data: {
-        'title': draft.title.value,
-        'description': draft.description.value,
-        'visibility': draft.visibility.name,
-      },
+      data: playlistDraftBody(pending.draft),
       options: Options(headers: {'Idempotency-Key': pending.key}),
     );
     return libraryPlaylistFrom(response.data);
@@ -68,24 +64,5 @@ final class HttpPlaylistCreationSender implements ChangeSender {
         likedTracks: library.likedTracks,
       ),
     );
-  }
-
-  /// Une image refusée n'empêche pas la playlist d'exister : elle n'est plus
-  /// envoyée, mais reste montrée sur l'appareil.
-  Future<SendOutcome> _sendImage(
-    LibraryPlaylist playlist,
-    PlaylistImage image,
-  ) async {
-    try {
-      await _dio.put<void>(
-        '/v1/playlists/${playlist.id.value}/image',
-        data: image.bytes,
-        options: Options(contentType: image.mimeType),
-      );
-    } on DioException catch (error) {
-      final outcome = sendOutcomeOf(error);
-      return outcome == SendOutcome.rejected ? SendOutcome.sent : outcome;
-    }
-    return SendOutcome.sent;
   }
 }

@@ -1,11 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/infrastructure/outbox/memory_outbox.dart';
+import 'package:ytmusic_client/core/routing/app_routes.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/infrastructure/memory_kept_playlist_images.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
+import 'package:ytmusic_client/features/library/presentation/outbox_providers.dart';
+import 'package:ytmusic_client/features/library/presentation/playlist_edit_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_page.dart';
+import 'package:ytmusic_client/features/offline/presentation/connectivity_providers.dart';
 import 'package:ytmusic_client/features/player/application/playback_state.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
@@ -21,6 +29,8 @@ final class PlaylistPageHarness {
   final FakePlaylistRepository repository;
   final player = PlayerDoubles();
   final images = MemoryKeptPlaylistImages();
+  final edits = FakePlaylistEdits();
+  final library = FakeLibraryRepository(kept: sampleLibrary);
 
   Future<void> pump(
     WidgetTester tester, {
@@ -29,15 +39,28 @@ final class PlaylistPageHarness {
     ThemeData? theme,
     double textScale = 1,
     bool settle = true,
+    bool overLibrary = false,
   }) async {
+    final router = _router(id ?? running.id);
+    addTearDown(router.dispose);
+    if (overLibrary) router.go(AppRoutes.library);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           playlistRepositoryProvider.overrideWithValue(repository),
           keptPlaylistImagesProvider.overrideWithValue(images),
+          libraryRepositoryProvider.overrideWithValue(library),
+          playlistEditsProvider.overrideWithValue(edits),
+          // Rejeu de la file après une modification : rien à envoyer ici.
+          outboxProvider.overrideWithValue(MemoryOutbox()),
+          changeSendersProvider.overrideWithValue({}),
+          connectivityStatusProvider.overrideWith(
+            (ref) => const Stream.empty(),
+          ),
           ...player.overrides,
         ],
-        child: MaterialApp(
+        child: MaterialApp.router(
+          routerConfig: router,
           theme: theme ?? AppTheme.light(),
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -47,12 +70,31 @@ final class PlaylistPageHarness {
                 .copyWith(textScaler: TextScaler.linear(textScale)),
             child: child!,
           ),
-          home: PlaylistPage(id: id ?? running.id),
         ),
       ),
     );
+    if (overLibrary) {
+      await tester.pumpAndSettle();
+      unawaited(router.push(_pagePath));
+    }
     if (settle) await tester.pumpAndSettle();
   }
+
+  static const _pagePath = '/playlist';
+
+  static GoRouter _router(LibraryId id) => GoRouter(
+    initialLocation: _pagePath,
+    routes: [
+      GoRoute(
+        path: _pagePath,
+        builder: (context, state) => PlaylistPage(id: id),
+      ),
+      GoRoute(
+        path: AppRoutes.library,
+        builder: (context, state) => const Scaffold(body: Text('Library page')),
+      ),
+    ],
+  );
 
   /// État du lecteur.
   PlaybackState playerOf(WidgetTester tester) =>

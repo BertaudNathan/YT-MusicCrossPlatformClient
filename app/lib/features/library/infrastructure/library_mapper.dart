@@ -44,6 +44,10 @@ PlaylistDetails? playlistDetailsFrom(
     return PlaylistDetails(
       playlist: playlist,
       syncedAt: syncedAt,
+      description: switch (body['description']) {
+        final String description => description,
+        _ => null,
+      },
       tracks: [
         for (final raw in tracks) ?playlistTrackOf(accountTrackFrom(raw)),
       ],

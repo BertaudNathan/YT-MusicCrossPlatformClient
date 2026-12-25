@@ -29,6 +29,7 @@ final PlaylistFormInitial _existing = (
   description: 'For the car',
   visibility: PlaylistVisibility.unlisted,
   artwork: _artwork,
+  image: null,
 );
 
 Finder get _name => find.widgetWithText(TextFormField, 'Name');

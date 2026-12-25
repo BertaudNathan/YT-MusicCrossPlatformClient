@@ -137,7 +137,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalPrivacyDeviceBody =>
-      'Pour chaque compte, dans une base chiffrée avec une clé qui lui est propre :\n• vos 10 recherches récentes (le texte seul), et leurs résultats pendant 30 minutes, pour les rouvrir sans réseau ;\n• les 10 dernières pages d\'album et d\'artiste ouvertes ;\n• la file d\'écoute et l\'endroit où la lecture s\'est arrêtée, pour la reprendre après un redémarrage ;\n• votre bibliothèque telle qu\'à sa dernière synchronisation : vos playlists (titre, nombre de titres, visibilité), vos titres aimés et les titres des playlists ouvertes ;\n• les titres aimés ou retirés des titres aimés pas encore envoyés à votre compte, jusqu\'à leur envoi.\n\nCette base est illisible depuis un autre compte du même appareil. Elle est gardée à la déconnexion, pour que vous retrouviez tout, et supprimée si vous cochez « Supprimer aussi mes données de cet appareil ». Sur le web, rien n\'est écrit : ces données restent en mémoire jusqu\'à la fermeture de la page.\n\nPour tous les comptes de l\'appareil : vos réglages d\'affichage (langue, thème, animations réduites) et la qualité audio en Wi-Fi et en données mobiles, qui ne disent rien de vous.';
+      'Pour chaque compte, dans une base chiffrée avec une clé qui lui est propre :\n• vos 10 recherches récentes (le texte seul), et leurs résultats pendant 30 minutes, pour les rouvrir sans réseau ;\n• les 10 dernières pages d\'album et d\'artiste ouvertes ;\n• la file d\'écoute et l\'endroit où la lecture s\'est arrêtée, pour la reprendre après un redémarrage ;\n• votre bibliothèque telle qu\'à sa dernière synchronisation : vos playlists (titre, nombre de titres, visibilité), vos titres aimés, la description et les titres des playlists ouvertes ;\n• les images choisies pour vos playlists ;\n• les modifications pas encore envoyées à votre compte, jusqu\'à leur envoi : titres aimés ou retirés des titres aimés, playlists créées, modifiées ou supprimées.\n\nCette base est illisible depuis un autre compte du même appareil. Elle est gardée à la déconnexion, pour que vous retrouviez tout, et supprimée si vous cochez « Supprimer aussi mes données de cet appareil ». Sur le web, rien n\'est écrit : ces données restent en mémoire jusqu\'à la fermeture de la page.\n\nPour tous les comptes de l\'appareil : vos réglages d\'affichage (langue, thème, animations réduites) et la qualité audio en Wi-Fi et en données mobiles, qui ne disent rien de vous.';
 
   @override
   String get legalPrivacyServerHeading => 'Le serveur du projet';
@@ -936,4 +936,44 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get playlistCropConfirm => 'Utiliser cette image';
+
+  @override
+  String get playlistActions => 'Actions de la playlist';
+
+  @override
+  String get playlistEditAction => 'Modifier';
+
+  @override
+  String get playlistEditTitle => 'Modifier la playlist';
+
+  @override
+  String playlistEditedMessage(String title) {
+    return 'Playlist « $title » enregistrée.';
+  }
+
+  @override
+  String get playlistDeleteAction => 'Supprimer';
+
+  @override
+  String get playlistDeleteTitle => 'Supprimer cette playlist ?';
+
+  @override
+  String playlistDeleteMessage(String title) {
+    return '« $title » sera supprimée de votre compte YouTube, sur tous vos appareils. C\'est définitif.';
+  }
+
+  @override
+  String playlistDeletedMessage(String title) {
+    return 'Playlist « $title » supprimée.';
+  }
+
+  @override
+  String pendingChangeUpdatePlaylist(String title) {
+    return 'Modifier la playlist « $title »';
+  }
+
+  @override
+  String pendingChangeDeletePlaylist(String title) {
+    return 'Supprimer la playlist « $title »';
+  }
 }

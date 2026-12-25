@@ -56,6 +56,7 @@ class PlaylistVisibilityField extends StatelessWidget {
 class PlaylistImageField extends StatelessWidget {
   const new({
     required this.current,
+    required this.kept,
     required this.chosen,
     required this.error,
     required this.onChoose,
@@ -64,6 +65,9 @@ class PlaylistImageField extends StatelessWidget {
   });
 
   final ArtworkUrl? current;
+
+  /// Image actuelle gardée sur l'appareil, montrée avant [current].
+  final PlaylistImage? kept;
   final PlaylistImage? chosen;
 
   /// Raison du refus de la dernière image choisie, déjà traduite.
@@ -81,7 +85,7 @@ class PlaylistImageField extends StatelessWidget {
         SectionHeader(context.l10n.playlistFormImage),
         Stack(
           children: [
-            _Preview(current: current, chosen: chosen),
+            _Preview(current: current, kept: kept, chosen: chosen),
             PositionedDirectional(
               top: AppSizes.spaceXs,
               end: AppSizes.spaceXs,
@@ -150,9 +154,10 @@ class _ImageError extends StatelessWidget {
 }
 
 class _Preview extends StatelessWidget {
-  const new({required this.current, required this.chosen});
+  const new({required this.current, required this.kept, required this.chosen});
 
   final ArtworkUrl? current;
+  final PlaylistImage? kept;
   final PlaylistImage? chosen;
 
   static const double _size = AppSizes.artworkMd;
@@ -163,6 +168,7 @@ class _Preview extends StatelessWidget {
     if (chosen == null) {
       return ArtworkImage(
         uri: current?.uri,
+        bytes: kept?.bytes,
         placeholder: Icons.queue_music,
         size: _size,
       );
