@@ -59,6 +59,14 @@ final class PlaylistDetails {
     this.tracks = const [],
   });
 
+  /// La même playlist, avec [tracks].
+  PlaylistDetails withTracks(List<PlaylistTrack> tracks) => PlaylistDetails(
+    playlist: playlist,
+    syncedAt: syncedAt,
+    description: description,
+    tracks: tracks,
+  );
+
   final LibraryPlaylist playlist;
 
   /// Vide si elle n'en a pas ; `null` si elle n'est pas connue (playlist

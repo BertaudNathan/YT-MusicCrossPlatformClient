@@ -103,8 +103,8 @@ final class FakeTrackRatings implements TrackRatings {
   final _changes = StreamController<List<TrackRating>>.broadcast();
 
   @override
-  Future<void> rate(TrackRating rating) async {
-    rated.add(rating);
+  Future<void> rateAll(List<TrackRating> ratings) async {
+    rated.addAll(ratings);
     _changes.add(List.of(rated));
   }
 
@@ -142,32 +142,34 @@ final class FakePlaylistEdits implements PlaylistEdits {
   final updated = <(LibraryId, PlaylistDraft)>[];
   final deleted = <LibraryPlaylist>[];
   final added = <(LibraryId, PlaylistTrack)>[];
-  final removed = <(LibraryId, PlaylistRow, int)>[];
-  final moved = <(LibraryId, PlaylistRow, PlaylistRow?)>[];
+  final arranged = <PlaylistTrackEdit>[];
+
+  List<(LibraryId, PlaylistRow, int)> get removed => [
+    for (final edit in arranged.whereType<PlaylistRemoval>())
+      (edit.id, edit.track.row, edit.keep),
+  ];
+
+  List<(LibraryId, PlaylistRow, PlaylistRow?)> get moved => [
+    for (final edit in arranged.whereType<PlaylistMove>())
+      (edit.id, edit.track.row, edit.after),
+  ];
 
   /// Le titre est déjà dans la playlist choisie.
   bool alreadyThere = false;
 
   @override
-  Future<bool> add(LibraryPlaylist playlist, PlaylistTrack track) async {
-    if (alreadyThere) return false;
-    added.add((playlist.id, track));
-    return true;
+  Future<int> addAll(
+    LibraryPlaylist playlist,
+    List<PlaylistTrack> tracks,
+  ) async {
+    if (alreadyThere) return 0;
+    added.addAll([for (final track in tracks) (playlist.id, track)]);
+    return tracks.length;
   }
 
   @override
-  Future<void> remove(
-    LibraryPlaylist playlist,
-    PlaylistTrack track, {
-    int keep = 0,
-  }) async => removed.add((playlist.id, track.row, keep));
-
-  @override
-  Future<void> move(
-    LibraryPlaylist playlist,
-    PlaylistTrack track, {
-    required PlaylistRow? after,
-  }) async => moved.add((playlist.id, track.row, after));
+  Future<void> arrange(List<PlaylistTrackEdit> edits) async =>
+      arranged.addAll(edits);
 
   @override
   Future<void> update(LibraryId id, PlaylistDraft draft) async =>

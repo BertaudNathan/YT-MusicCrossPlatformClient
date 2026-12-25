@@ -18,8 +18,9 @@ final class TrackRating {
 /// Titres aimés à envoyer au compte : appliqués tout de suite sur l'appareil
 /// et gardés jusqu'à leur envoi, même hors-ligne.
 abstract interface class TrackRatings {
-  /// Applique [rating] à la bibliothèque gardée et le met en file d'envoi.
-  Future<void> rate(TrackRating rating);
+  /// Applique [ratings] dans l'ordre à la bibliothèque gardée et les met en
+  /// file d'envoi.
+  Future<void> rateAll(List<TrackRating> ratings);
 
   /// Notes pas encore envoyées, dans l'ordre.
   Future<List<TrackRating>> pending();

@@ -24,41 +24,23 @@ final class DeletePlaylist {
   Future<void> call(LibraryPlaylist playlist) => _edits.delete(playlist);
 }
 
-/// Ajoute un titre à une playlist du compte (US-PLAYLIST-02), de la même
-/// façon ; faux si elle l'a déjà.
+/// Ajoute des titres à une playlist du compte (US-PLAYLIST-02), de la même
+/// façon ; renvoie le nombre de ceux qu'elle n'avait pas déjà.
 final class AddToPlaylist {
   const new(this._edits);
 
   final PlaylistEdits _edits;
 
-  Future<bool> call(LibraryPlaylist playlist, PlaylistTrack track) =>
-      _edits.add(playlist, track);
+  Future<int> call(LibraryPlaylist playlist, List<PlaylistTrack> tracks) =>
+      _edits.addAll(playlist, tracks);
 }
 
-/// Retire un titre d'une playlist du compte (US-PLAYLIST-03), de la même
-/// façon ; si sa ligne n'est pas connue, ses `keep` premières copies restent.
-final class RemoveFromPlaylist {
+/// Retire et déplace des titres d'une playlist du compte (US-PLAYLIST-03),
+/// de la même façon.
+final class ArrangePlaylist {
   const new(this._edits);
 
   final PlaylistEdits _edits;
 
-  Future<void> call(
-    LibraryPlaylist playlist,
-    PlaylistTrack track, {
-    int keep = 0,
-  }) => _edits.remove(playlist, track, keep: keep);
-}
-
-/// Place un titre d'une playlist du compte juste après un autre, ou au début
-/// (US-PLAYLIST-03), de la même façon.
-final class MoveInPlaylist {
-  const new(this._edits);
-
-  final PlaylistEdits _edits;
-
-  Future<void> call(
-    LibraryPlaylist playlist,
-    PlaylistTrack track, {
-    required PlaylistRow? after,
-  }) => _edits.move(playlist, track, after: after);
+  Future<void> call(List<PlaylistTrackEdit> edits) => _edits.arrange(edits);
 }

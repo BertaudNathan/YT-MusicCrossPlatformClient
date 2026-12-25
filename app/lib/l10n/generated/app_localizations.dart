@@ -1750,6 +1750,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move “{track}” in “{playlist}”'**
   String pendingChangeMoveInPlaylist(String track, String playlist);
+
+  /// Button that opens the editing mode of a playlist: select, move and remove its tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit tracks'**
+  String get playlistArrangeAction;
+
+  /// Number of tracks selected while editing the tracks of a playlist; announced when it changes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No track selected} =1{1 track selected} other{{count} tracks selected}}'**
+  String playlistSelectedCount(int count);
+
+  /// Button that keeps the tracks moved and removed, and closes the editing mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get playlistArrangeSave;
+
+  /// Button that takes the selected tracks out of the playlist, after a confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove selection'**
+  String get playlistRemoveSelection;
+
+  /// Label of the bin at the end of a track, while editing a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{track}”'**
+  String playlistRemoveOne(String track);
+
+  /// Title of the confirmation asked before taking tracks out of a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Remove this track?} other{Remove {count} tracks?}}'**
+  String playlistRemoveTitle(int count);
+
+  /// Confirmation asked before taking tracks out of a playlist: nothing is done until the changes are saved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{It will leave the playlist once you save.} other{They will leave the playlist once you save.}}'**
+  String playlistRemoveMessage(int count);
+
+  /// Button that confirms taking tracks out of a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get playlistRemoveConfirm;
+
+  /// Tooltip and label of the menu with the other actions on the selected tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions for the selection'**
+  String get playlistSelectionActions;
+
+  /// Menu action that selects every track of the playlist being edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get playlistSelectAll;
+
+  /// Menu action that likes the selected tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Like all'**
+  String get playlistLikeSelection;
+
+  /// Menu action that unlikes the selected tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlike all'**
+  String get playlistUnlikeSelection;
+
+  /// Shown and announced once the selected tracks are liked.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracks liked.'**
+  String get playlistSelectionLiked;
+
+  /// Shown and announced once the selected tracks are unliked.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracks no longer liked.'**
+  String get playlistSelectionUnliked;
+
+  /// Menu action and title of the dialog that adds the selected tracks to one or more playlists.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to playlists'**
+  String get playlistAddSelection;
+
+  /// Button that adds the selected tracks to the ticked playlists.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get playlistAddConfirm;
+
+  /// Shown and announced once the selected tracks are added to playlists. {playlists} lists their names.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {playlists}.'**
+  String playlistSelectionAdded(String playlists);
+
+  /// Shown and announced when the chosen playlists already have all the selected tracks. {playlists} lists their names.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in {playlists}.'**
+  String playlistSelectionAlreadyThere(String playlists);
+
+  /// Title of the confirmation asked when going back with tracks moved or removed but not saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your changes?'**
+  String get playlistDiscardTitle;
+
+  /// Confirmation asked when going back with unsaved changes to a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'The tracks you moved or removed will go back to their place.'**
+  String get playlistDiscardMessage;
+
+  /// Button that confirms dropping the unsaved changes to a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get playlistDiscardConfirm;
 }
 
 class _AppLocalizationsDelegate

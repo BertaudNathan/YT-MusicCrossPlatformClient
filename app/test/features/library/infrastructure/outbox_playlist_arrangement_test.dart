@@ -10,6 +10,7 @@ import 'package:ytmusic_client/features/library/infrastructure/outbox_playlist_e
 
 import '../../auth/application/auth_fakes.dart';
 import '../library_samples.dart';
+import '../playlist_edit_steps.dart';
 
 /// Retirer et déplacer les titres d'une playlist (US-PLAYLIST-03).
 final class _Device {
@@ -186,6 +187,55 @@ void main() {
     expect((edit as PlaylistAddition).track.rowId, isNull);
     final open = await device.playlists.watch(running.id).first;
     expect(open!.tracks.last.rowId, isNull);
+  });
+
+  test('should queue a whole arrangement, in order, shown at once', () async {
+    final device = await _Device.withSamples();
+    PlaylistRemoval removal(PlaylistTrack track) =>
+        PlaylistRemoval(id: running.id, title: running.title, track: track);
+    await device.edits.add(running, newTrack);
+
+    await device.edits.arrange([
+      removal(luckyInPlaylist),
+      PlaylistMove(
+        id: running.id,
+        title: running.title,
+        track: newTrack,
+        after: null,
+      ),
+      removal(newTrack),
+      removal(newTrack),
+    ]);
+
+    expect(await device.tracks(), [giveInPlaylist.title]);
+    expect(
+      [for (final change in await device.outbox.pending()) change.operation],
+      [
+        playlistAdditionOperation,
+        playlistRemovalOperation,
+        playlistMoveOperation,
+        playlistRemovalOperation,
+        playlistRemovalOperation,
+      ],
+    );
+  });
+
+  test('should add several tracks, but not those already there', () async {
+    final device = await _Device.withSamples();
+
+    final added = await device.edits.addAll(running, [
+      luckyInPlaylist,
+      newTrack,
+      newTrack,
+    ]);
+
+    expect(added, 1);
+    expect(await device.tracks(), [
+      luckyInPlaylist.title,
+      giveInPlaylist.title,
+      newTrack.title,
+    ]);
+    expect(await device.edits.pending(), hasLength(1));
   });
 
   test('should read nothing from an unreadable arrangement', () {

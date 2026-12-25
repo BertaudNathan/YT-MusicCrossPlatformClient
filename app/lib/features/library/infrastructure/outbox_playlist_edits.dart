@@ -14,6 +14,7 @@ import 'package:ytmusic_client/features/library/domain/playlist_edits.dart';
 import 'package:ytmusic_client/features/library/infrastructure/account_track_rows.dart';
 import 'package:ytmusic_client/features/library/infrastructure/playlist_draft_payload.dart';
 import 'package:ytmusic_client/features/library/infrastructure/playlist_track_payload.dart';
+import 'package:ytmusic_client/features/library/infrastructure/playlist_track_queue.dart';
 
 /// Ce que l'appareil garde des playlists du compte.
 typedef KeptPlaylistStores = ({
@@ -31,6 +32,8 @@ final class OutboxPlaylistEdits implements PlaylistEdits {
   final Outbox _outbox;
   final Clock _clock;
   final KeptPlaylistStores _kept;
+
+  PlaylistTrackQueue get _queue => PlaylistTrackQueue(_outbox, _clock);
 
   @override
   Future<void> update(LibraryId id, PlaylistDraft draft) async {
@@ -60,116 +63,52 @@ final class OutboxPlaylistEdits implements PlaylistEdits {
   }
 
   @override
-  Future<bool> add(LibraryPlaylist playlist, PlaylistTrack track) async {
+  Future<int> addAll(
+    LibraryPlaylist playlist,
+    List<PlaylistTrack> tracks,
+  ) async {
     final id = playlist.id;
-    final last = [
-      for (final (:change, row: _) in await _changesOf(id, track.id))
-        if (change.operation != playlistMoveOperation) change,
-    ].lastOrNull;
-    final shown = await _isShown(id, track);
-    final added = last?.operation == playlistAdditionOperation;
-    // Refusé, le titre est encore montré ici, mais pas sur le compte.
-    final refused = added && (last?.failed ?? false);
-    if (!refused && (shown || added)) return false;
-    final addition = PlaylistAddition(
-      id: id,
-      title: playlist.title,
-      // Sa ligne dans la playlist d'où il vient n'est pas la sienne ici.
-      track: track.onRow(null),
-    );
-    await _queue(addition);
-    if (!shown) await _apply(addition);
-    return true;
-  }
-
-  @override
-  Future<void> remove(
-    LibraryPlaylist playlist,
-    PlaylistTrack track, {
-    int keep = 0,
-  }) async {
-    final removal = PlaylistRemoval(
-      id: playlist.id,
-      title: playlist.title,
-      track: track,
-      keep: keep,
-    );
-    await _queue(removal);
-    await _apply(removal);
-  }
-
-  @override
-  Future<void> move(
-    LibraryPlaylist playlist,
-    PlaylistTrack track, {
-    required PlaylistRow? after,
-  }) async {
-    final move = PlaylistMove(
-      id: playlist.id,
-      title: playlist.title,
-      track: track,
-      after: after,
-    );
-    await _dropLastMoveOf(playlist.id, track.row);
-    await _queue(move);
-    await _apply(move);
-  }
-
-  /// Chaque modification d'un titre compte, dans l'ordre : contrairement à
-  /// celles d'une playlist, elle n'en remplace pas une autre en attente. Les
-  /// refusées de la même ligne sont oubliées : réessayées, elles
-  /// l'annuleraient.
-  Future<void> _queue(PlaylistTrackEdit edit) async {
-    final base = '${edit.id.value}/${edit.track.id.value}';
-    final waiting = <String>{};
-    for (final (:change, :row) in await _changesOf(edit.id, edit.track.id)) {
-      if (change.failed && sameRow(row, edit.track.row)) {
-        await _outbox.remove(change.id);
-      } else {
-        waiting.add(change.target);
-      }
-    }
-    var target = base;
-    for (var n = 2; waiting.contains(target); n++) {
-      target = '$base/$n';
-    }
-    await _outbox.put(
-      operation: playlistTrackOperation(edit),
-      target: target,
-      payload: playlistTrackPayload(edit),
-      at: _clock.now(),
-    );
-  }
-
-  /// Déplacer deux fois de suite le même titre : seule la dernière place
-  /// compte. Après une autre modification, qui a pu s'appuyer sur la
-  /// première, les deux sont envoyées.
-  Future<void> _dropLastMoveOf(LibraryId id, PlaylistRow row) async {
-    final last = (await _outbox.pending())
-        .where((change) => playlistEditOf(change)?.id == id)
-        .lastOrNull;
-    if (last == null) return;
-    if (playlistEditOf(last) case PlaylistMove(track: final moved)
-        when moved.row == row) {
-      await _outbox.remove(last.id);
-    }
-  }
-
-  /// Modifications du titre [track] de la playlist [id], refusées comprises.
-  Future<List<({PendingChange change, PlaylistRow row})>> _changesOf(
-    LibraryId id,
-    LibraryId track,
-  ) async => [
-    for (final change in await _outbox.watch().first)
-      if (playlistEditOf(change) case final PlaylistTrackEdit edit
-          when edit.id == id && edit.track.id == track)
-        (change: change, row: edit.track.row),
-  ];
-
-  /// Vrai si la playlist gardée sur l'appareil contient [track].
-  Future<bool> _isShown(LibraryId id, PlaylistTrack track) async {
     final open = await _kept.playlists.watch(id).first;
-    return open?.tracks.any((kept) => kept.id == track.id) ?? false;
+    final shown = {
+      for (final track in open?.tracks ?? const <PlaylistTrack>[]) track.id,
+    };
+    // Dernier ajout ou retrait de chaque titre.
+    final last = {
+      for (final (:change, :edit) in await _queue.of(id))
+        if (edit is! PlaylistMove) edit.track.id: change,
+    };
+    final seen = <LibraryId>{};
+    final additions = [
+      for (final track in tracks)
+        if (seen.add(track.id) &&
+            _isMissing(last[track.id], shown: shown.contains(track.id)))
+          PlaylistAddition(
+            id: id,
+            title: playlist.title,
+            // Sa ligne dans la playlist d'où il vient n'est pas la sienne ici.
+            track: track.onRow(null),
+          ),
+    ];
+    await _queue.addAll(additions);
+    await _applyAll(id, [
+      for (final addition in additions)
+        if (!shown.contains(addition.track.id)) addition,
+    ]);
+    return additions.length;
+  }
+
+  /// Vrai si un titre manque à la playlist, vu sa dernière modification
+  /// [last]. Un ajout refusé est encore montré ici, mais pas sur le compte.
+  static bool _isMissing(PendingChange? last, {required bool shown}) {
+    final added = last?.operation == playlistAdditionOperation;
+    return added ? last!.failed : !shown;
+  }
+
+  @override
+  Future<void> arrange(List<PlaylistTrackEdit> edits) async {
+    if (edits.isEmpty) return;
+    await _queue.addAll(edits);
+    await _applyAll(edits.first.id, edits);
   }
 
   @override
@@ -199,14 +138,18 @@ final class OutboxPlaylistEdits implements PlaylistEdits {
     }
   }
 
-  Future<void> _apply(PlaylistEdit edit) async {
+  Future<void> _apply(PlaylistEdit edit) => _applyAll(edit.id, [edit]);
+
+  /// Applique [edits], tous de la playlist [id], en une seule écriture.
+  Future<void> _applyAll(LibraryId id, List<PlaylistEdit> edits) async {
+    if (edits.isEmpty) return;
     final library = await _kept.library.watch().first;
-    if (library != null) await _kept.library.keep(library.edited([edit]));
-    final open = await _kept.playlists.watch(edit.id).first;
+    if (library != null) await _kept.library.keep(library.edited(edits));
+    final open = await _kept.playlists.watch(id).first;
     if (open == null) return;
-    final edited = open.edited([edit]);
+    final edited = open.edited(edits);
     await (edited == null
-        ? _kept.playlists.forget(edit.id)
+        ? _kept.playlists.forget(id)
         : _kept.playlists.keep(edited));
   }
 }

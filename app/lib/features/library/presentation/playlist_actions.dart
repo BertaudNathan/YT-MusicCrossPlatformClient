@@ -23,6 +23,7 @@ class PlaylistActions extends ConsumerWidget {
     required this.details,
     required this.onPlay,
     required this.onShuffle,
+    required this.onArrange,
     super.key,
   });
 
@@ -31,6 +32,9 @@ class PlaylistActions extends ConsumerWidget {
   /// `null` si la playlist n'a rien à lire : l'action n'est pas proposée.
   final VoidCallback? onPlay;
   final VoidCallback? onShuffle;
+
+  /// Ouvre le mode édition des titres ; `null` s'il n'y en a pas.
+  final VoidCallback? onArrange;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -65,6 +69,11 @@ class PlaylistActions extends ConsumerWidget {
   List<Widget> _editButtons(BuildContext context, WidgetRef ref) {
     final description = details.description;
     return [
+      AdaptiveActionButton(
+        icon: Icons.checklist,
+        label: context.l10n.playlistArrangeAction,
+        onPressed: onArrange,
+      ),
       AdaptiveActionButton(
         icon: Icons.edit_outlined,
         label: context.l10n.playlistEditAction,

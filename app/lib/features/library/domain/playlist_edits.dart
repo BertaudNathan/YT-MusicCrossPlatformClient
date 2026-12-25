@@ -82,24 +82,13 @@ abstract interface class PlaylistEdits {
 
   Future<void> delete(LibraryPlaylist playlist);
 
-  /// Ajoute [track] à [playlist] ; faux, sans rien faire, s'il est connu
-  /// pour y être déjà.
-  Future<bool> add(LibraryPlaylist playlist, PlaylistTrack track);
+  /// Ajoute à [playlist] ceux de [tracks] qu'elle n'a pas déjà, à sa
+  /// connaissance ; renvoie leur nombre.
+  Future<int> addAll(LibraryPlaylist playlist, List<PlaylistTrack> tracks);
 
-  /// Retire [track] de [playlist] ; si sa ligne n'est pas connue, toutes ses
-  /// copies sauf les [keep] premières.
-  Future<void> remove(
-    LibraryPlaylist playlist,
-    PlaylistTrack track, {
-    int keep = 0,
-  });
-
-  /// Place [track] juste après [after] dans [playlist], ou au début.
-  Future<void> move(
-    LibraryPlaylist playlist,
-    PlaylistTrack track, {
-    required PlaylistRow? after,
-  });
+  /// Applique dans l'ordre les retraits et déplacements [edits] de titres
+  /// d'une même playlist.
+  Future<void> arrange(List<PlaylistTrackEdit> edits);
 
   /// Modifications pas encore envoyées ni refusées, dans l'ordre.
   Future<List<PlaylistEdit>> pending();

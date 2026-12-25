@@ -1017,4 +1017,99 @@ class AppLocalizationsFr extends AppLocalizations {
   String pendingChangeMoveInPlaylist(String track, String playlist) {
     return 'Déplacer « $track » dans « $playlist »';
   }
+
+  @override
+  String get playlistArrangeAction => 'Modifier les titres';
+
+  @override
+  String playlistSelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres sélectionnés',
+      one: '1 titre sélectionné',
+      zero: 'Aucun titre sélectionné',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playlistArrangeSave => 'Valider';
+
+  @override
+  String get playlistRemoveSelection => 'Supprimer la sélection';
+
+  @override
+  String playlistRemoveOne(String track) {
+    return 'Retirer « $track »';
+  }
+
+  @override
+  String playlistRemoveTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Retirer $count titres ?',
+      one: 'Retirer ce titre ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String playlistRemoveMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ils quitteront la playlist quand vous validerez.',
+      one: 'Il quittera la playlist quand vous validerez.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playlistRemoveConfirm => 'Retirer';
+
+  @override
+  String get playlistSelectionActions => 'Autres actions pour la sélection';
+
+  @override
+  String get playlistSelectAll => 'Tout sélectionner';
+
+  @override
+  String get playlistLikeSelection => 'Tout aimer';
+
+  @override
+  String get playlistUnlikeSelection => 'Ne plus aimer';
+
+  @override
+  String get playlistSelectionLiked => 'Titres aimés.';
+
+  @override
+  String get playlistSelectionUnliked => 'Titres retirés des titres aimés.';
+
+  @override
+  String get playlistAddSelection => 'Ajouter à des playlists';
+
+  @override
+  String get playlistAddConfirm => 'Ajouter';
+
+  @override
+  String playlistSelectionAdded(String playlists) {
+    return 'Ajoutés à $playlists.';
+  }
+
+  @override
+  String playlistSelectionAlreadyThere(String playlists) {
+    return 'Déjà dans $playlists.';
+  }
+
+  @override
+  String get playlistDiscardTitle => 'Abandonner vos changements ?';
+
+  @override
+  String get playlistDiscardMessage =>
+      'Les titres déplacés ou retirés reprendront leur place.';
+
+  @override
+  String get playlistDiscardConfirm => 'Abandonner';
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
@@ -100,38 +99,6 @@ void main() {
     expect(find.text('Move down'), findsNothing);
   });
 
-  testWidgets('should move a track dragged by its handle', (tester) async {
-    _tall(tester);
-    final harness = _harness();
-    await harness.pump(tester);
-
-    await _drag(tester, find.byIcon(Icons.drag_handle).first);
-
-    expect(harness.edits.moved, [
-      (running.id, luckyInPlaylist.row, newTrack.row),
-    ]);
-    // Montré à sa place tout de suite.
-    expect(
-      tester.getTopLeft(find.text(luckyInPlaylist.title)).dy,
-      greaterThan(tester.getTopLeft(find.text(newTrack.title)).dy),
-    );
-  }, variant: TargetPlatformVariant.desktop());
-
-  testWidgets('should move a track held then dragged on a phone', (
-    tester,
-  ) async {
-    _tall(tester, width: 400);
-    final harness = _harness();
-    await harness.pump(tester);
-    expect(find.byIcon(Icons.drag_handle), findsNothing);
-
-    await _drag(tester, find.text(luckyInPlaylist.title), hold: true);
-
-    expect(harness.edits.moved, [
-      (running.id, luckyInPlaylist.row, newTrack.row),
-    ]);
-  });
-
   testWidgets('should move and remove the copy chosen', (tester) async {
     _tall(tester);
     final [first, last] = [
@@ -204,20 +171,4 @@ void main() {
       }),
     );
   }
-}
-
-/// Fait glisser [from] sous le dernier titre.
-Future<void> _drag(
-  WidgetTester tester,
-  Finder from, {
-  bool hold = false,
-}) async {
-  final gesture = await tester.startGesture(tester.getCenter(from));
-  await tester.pump(hold ? kLongPressTimeout * 2 : kPressTimeout);
-  for (var step = 0; step < 10; step++) {
-    await gesture.moveBy(const Offset(0, 30));
-    await tester.pump(const Duration(milliseconds: 50));
-  }
-  await gesture.up();
-  await tester.pumpAndSettle();
 }

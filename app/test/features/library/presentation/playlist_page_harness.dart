@@ -13,6 +13,7 @@ import 'package:ytmusic_client/features/library/presentation/library_providers.d
 import 'package:ytmusic_client/features/library/presentation/outbox_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_edit_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_page.dart';
+import 'package:ytmusic_client/features/library/presentation/rating_providers.dart';
 import 'package:ytmusic_client/features/offline/presentation/connectivity_providers.dart';
 import 'package:ytmusic_client/features/player/application/playback_state.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
@@ -30,6 +31,7 @@ final class PlaylistPageHarness {
   final player = PlayerDoubles();
   final images = MemoryKeptPlaylistImages();
   final edits = FakePlaylistEdits();
+  final ratings = FakeTrackRatings();
   final library = FakeLibraryRepository(kept: sampleLibrary);
 
   Future<void> pump(
@@ -51,6 +53,7 @@ final class PlaylistPageHarness {
           keptPlaylistImagesProvider.overrideWithValue(images),
           libraryRepositoryProvider.overrideWithValue(library),
           playlistEditsProvider.overrideWithValue(edits),
+          trackRatingsProvider.overrideWithValue(ratings),
           // Rejeu de la file après une modification : rien à envoyer ici.
           outboxProvider.overrideWithValue(MemoryOutbox()),
           changeSendersProvider.overrideWithValue({}),

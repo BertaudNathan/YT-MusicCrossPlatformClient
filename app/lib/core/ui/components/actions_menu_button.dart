@@ -8,11 +8,15 @@ final class MenuAction {
     required this.label,
     required this.icon,
     required this.onSelected,
+    this.enabled = true,
   });
 
   final String label;
   final IconData icon;
   final VoidCallback onSelected;
+
+  /// Faux : montrée, mais impossible pour l'instant.
+  final bool enabled;
 }
 
 /// Bouton « ⋮ » qui ouvre un menu d'actions, au doigt comme au clavier. Le
@@ -34,6 +38,7 @@ class ActionsMenuButton extends StatelessWidget {
         for (var i = 0; i < actions.length; i++)
           PopupMenuItem<int>(
             value: i,
+            enabled: actions[i].enabled,
             child: Row(
               spacing: AppSizes.spaceMd,
               children: [

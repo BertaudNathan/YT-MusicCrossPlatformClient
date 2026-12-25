@@ -5,7 +5,6 @@ import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/library/application/edit_playlist.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
-import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_draft.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_edits.dart';
 import 'package:ytmusic_client/features/library/infrastructure/outbox_playlist_edits.dart';
@@ -47,30 +46,13 @@ Future<void> deletePlaylist(WidgetRef ref, LibraryPlaylist playlist) async {
   unawaited(replay.replay());
 }
 
-/// Retire [track] de [playlist] ([keep] : voir [PlaylistEdits.remove]), puis
-/// l'envoie au compte dès que possible.
-Future<void> removeFromPlaylist(
+/// Retire et déplace des titres d'une même playlist, puis l'envoie au compte
+/// dès que possible.
+Future<void> arrangePlaylist(
   WidgetRef ref,
-  LibraryPlaylist playlist,
-  PlaylistTrack track, {
-  required int keep,
-}) async {
+  List<PlaylistTrackEdit> edits,
+) async {
   final replay = ref.read(outboxReplayProvider.notifier);
-  final remove = RemoveFromPlaylist(ref.read(playlistEditsProvider));
-  await remove(playlist, track, keep: keep);
-  unawaited(replay.replay());
-}
-
-/// Place [track] juste après [after] dans [playlist], ou au début, puis
-/// l'envoie au compte dès que possible.
-Future<void> moveInPlaylist(
-  WidgetRef ref,
-  LibraryPlaylist playlist,
-  PlaylistTrack track, {
-  required PlaylistRow? after,
-}) async {
-  final replay = ref.read(outboxReplayProvider.notifier);
-  final move = MoveInPlaylist(ref.read(playlistEditsProvider));
-  await move(playlist, track, after: after);
+  await ArrangePlaylist(ref.read(playlistEditsProvider))(edits);
   unawaited(replay.replay());
 }

@@ -8,6 +8,7 @@ import 'package:ytmusic_client/features/library/infrastructure/outbox_track_rati
 
 import '../../auth/application/auth_fakes.dart';
 import '../library_samples.dart';
+import '../playlist_edit_steps.dart';
 
 typedef _Setup = ({
   OutboxTrackRatings ratings,
