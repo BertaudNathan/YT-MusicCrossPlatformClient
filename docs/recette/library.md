@@ -210,16 +210,18 @@ cet appareil.
 
 Étapes :
 
-1. Fermer l'app, passer en mode avion, relancer l'app et ouvrir la playlist déjà ouverte.
+1. Fermer l'app, passer en mode avion, relancer l'app, ouvrir la playlist déjà ouverte, puis
+   toucher son bouton de synchronisation.
 2. Toucher « Lire ».
 3. Toujours en mode avion, ouvrir la playlist jamais ouverte.
 4. Quitter le mode avion, supprimer la première playlist sur music.youtube.com, puis
-   rouvrir la page de cette playlist depuis l'historique de navigation de l'app.
+   rouvrir la page de cette playlist depuis l'historique de navigation de l'app et la
+   synchroniser.
 5. Revenir à la bibliothèque et la synchroniser.
 
 Résultat attendu :
 
-- Étape 1 : la playlist s'affiche aussitôt ; « Hors connexion. Playlist du *date* à
+- Étape 1 : la playlist s'affiche aussitôt ; une fois le bouton touché, « Hors connexion. Playlist du *date* à
   *heure*. » est affiché et annoncé.
 - Étape 2 : la lecture se lance si les titres sont disponibles hors-ligne ; sinon le
   lecteur l'annonce clairement, sans planter.
@@ -403,7 +405,7 @@ Statut : ☐ OK ☐ KO — Version / date / testeur
 
 ## REC-LIBRARY-015 — Ajouter un titre à une playlist
 
-Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux, web | Test auto : app/test/features/library/presentation/add_to_playlist_test.dart, app/test/features/library/infrastructure/outbox_playlist_edits_test.dart, server/tests/infrastructure/test_youtube_playlist_writer.py
+Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux, web | Test auto : app/test/features/library/presentation/add_to_playlist_test.dart, app/test/features/library/infrastructure/outbox_playlist_edits_test.dart, server/tests/infrastructure/test_youtube_playlist_tracks.py
 
 Préconditions : connecté, bibliothèque synchronisée, une playlist de test dans le compte.
 
@@ -430,5 +432,110 @@ Résultat attendu :
   attente.
 - Étape 6 : le titre y est, une seule fois, et la modification a quitté la liste.
 - Étape 7 : la boîte se ferme, rien n'est ajouté.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-016 — Retirer et réordonner les titres d'une playlist
+
+Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux, web | Test auto : app/test/features/library/presentation/playlist_arrangement_test.dart, app/test/features/library/infrastructure/outbox_playlist_arrangement_test.dart, server/tests/infrastructure/test_youtube_playlist_tracks.py
+
+Préconditions : connecté, une playlist de test d'au moins quatre titres dans le compte, triée à
+la main.
+
+Étapes :
+
+1. Ouvrir la playlist de test, puis le menu « ⋮ » du troisième titre et « Monter ».
+2. Ouvrir « Modifier les titres », glisser le premier titre à la fin par sa poignée, puis
+   « Valider ».
+3. Ouvrir le menu d'un titre, puis « Retirer de la playlist ».
+4. Ouvrir music.youtube.com.
+5. En mode avion, déplacer un titre et en retirer un autre, puis ouvrir « Modifications à
+   synchroniser ».
+6. Quitter le mode avion, puis ouvrir music.youtube.com.
+7. Sur music.youtube.com, ajouter à la playlist un titre qu'elle a déjà, puis la synchroniser
+   dans l'app avec son bouton.
+8. Déplacer la première copie, puis la retirer.
+9. Avec un lecteur d'écran, monter un titre par son menu.
+
+Résultat attendu :
+
+- Étape 1 : le titre est à la deuxième place.
+- Étape 2 : le titre reste où il est lâché, sans revenir en arrière.
+- Étape 3 : « « … » retiré de « … ». » est affiché ; le nombre de titres baisse d'un.
+- Étape 4 : mêmes titres, dans le même ordre.
+- Étape 5 : les changements sont montrés ; « Déplacer « … » dans « … » » et « Retirer « … » de
+  « … » » sont en attente.
+- Étape 6 : mêmes titres, dans le même ordre ; les modifications ont quitté la liste.
+- Étape 7 : les deux copies sont montrées.
+- Étape 8 : seule la copie choisie se déplace, puis disparaît ; l'autre reste à sa place, aussi
+  sur music.youtube.com.
+- Étape 9 : « « … » est maintenant le numéro … sur … » est annoncé.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-017 — Rouvrir une playlist dans la journée
+
+Priorité : moyenne | Plateformes : toutes (web : le temps de la session) | Test auto : app/test/features/library/presentation/playlist_page_test.dart, app/test/features/library/domain/playlist_details_test.dart, app/test/features/library/infrastructure/refreshing_edit_sender_test.dart
+
+Préconditions : connecté, une playlist de test dans le compte.
+
+Étapes :
+
+1. Ouvrir la playlist de test, revenir à la bibliothèque, puis la rouvrir.
+2. Sur music.youtube.com, ajouter un titre à cette playlist, puis la rouvrir dans l'app.
+3. Toucher le bouton de synchronisation, ou tirer la liste vers le bas.
+4. Sur music.youtube.com, ajouter un autre titre ; attendre une minute, puis déplacer un titre
+   dans l'app.
+5. Rouvrir la playlist plus de 24 heures après.
+
+Résultat attendu :
+
+- Étape 1 : la playlist s'affiche tout de suite, sans « Synchronisation de la playlist… », avec
+  la date de la dernière synchronisation.
+- Étape 2 : le nouveau titre n'est pas encore montré.
+- Étape 3 : le nouveau titre apparaît et la date change.
+- Étape 4 : le titre déplacé est tout de suite à sa place ; l'autre titre ajouté apparaît peu
+  après.
+- Étape 5 : la playlist se synchronise à l'ouverture.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-018 — Modifier plusieurs titres d'une playlist à la fois
+
+Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux, web | Test auto : app/test/features/library/presentation/playlist_editor_test.dart, app/test/features/library/presentation/playlist_drag_group_test.dart, app/test/features/library/presentation/playlist_selection_test.dart, app/test/features/library/domain/playlist_rearrangement_test.dart, app/test/features/library/infrastructure/outbox_playlist_arrangement_test.dart
+
+Préconditions : connecté, une playlist de test d'au moins six titres et deux autres playlists
+dans le compte.
+
+Étapes :
+
+1. Ouvrir la playlist de test, puis « Modifier les titres ».
+2. Cocher deux titres, puis glisser l'un d'eux plus bas par sa poignée.
+3. Toucher la corbeille d'un autre titre, puis « Retirer ».
+4. Toucher « Annuler ».
+5. Refaire les étapes 1 à 3, puis « Valider ». Ouvrir music.youtube.com.
+6. Rouvrir le mode édition, cocher deux titres et, par le menu de la barre, « Tout aimer », puis
+   « Ajouter à des playlists » : en cocher deux, puis « Ajouter ».
+7. Déplacer un titre, puis revenir en arrière.
+8. Sur ordinateur, au clavier : aller sur un titre, Ctrl + flèche bas deux fois, puis Alt +
+   flèche bas.
+9. Avec un lecteur d'écran, parcourir une ligne et la barre.
+
+Résultat attendu :
+
+- Étape 1 : cases, corbeilles et poignées apparaissent ; la barre du bas dit « Aucun titre
+  sélectionné » et « Supprimer la sélection » est désactivé.
+- Étape 2 : pendant le glissement, les deux titres suivent le doigt avec le nombre « 2 » ; une
+  fois lâchés, ils se suivent à la nouvelle place.
+- Étape 3 : une confirmation est demandée ; le titre disparaît.
+- Étape 4 : la playlist est comme au départ.
+- Étape 5 : « Playlist « … » enregistrée. » ; mêmes titres, dans le même ordre, sur
+  music.youtube.com.
+- Étape 6 : la barre dit « Titres aimés. », puis « Ajoutés à …, …. » ; la playlist ouverte n'est
+  pas proposée.
+- Étape 7 : « Abandonner vos changements ? » est demandé ; la page reste ouverte.
+- Étape 8 : trois titres sont sélectionnés, puis descendent ensemble.
+- Étape 9 : le titre et l'état de sa case sont lus d'un seul tenant ; le nombre de titres
+  sélectionnés est annoncé quand il change.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur

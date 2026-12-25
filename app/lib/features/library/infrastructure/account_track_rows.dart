@@ -96,6 +96,10 @@ LibraryPlaylist? libraryPlaylistOf({
 LibraryId? libraryIdOf(LibraryItemKind kind, String raw) =>
     LibraryId.create(kind, raw).fold((id) => id, (_) => null);
 
+/// Ligne de playlist validée, ou `null`.
+LibraryId? playlistRowIdOf(Object? raw) =>
+    raw is String ? libraryIdOf(LibraryItemKind.playlistRow, raw) : null;
+
 /// Durée positive en secondes, ou `null`.
 Duration? durationOf(Object? seconds) => switch (seconds) {
   final int value when value >= 0 => Duration(seconds: value),

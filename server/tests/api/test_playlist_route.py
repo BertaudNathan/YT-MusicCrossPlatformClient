@@ -24,12 +24,13 @@ _PAGE = PlaylistPage.of(
     [
         PlaylistTrack(
             video_id="5NV6Rdv1a3I",
+            item_id="row-5NV6Rdv1a3I",
             title="Get Lucky",
             artist=ArtistCredit(name="Daft Punk"),
             duration_seconds=248,
             artwork=_ART,
         ),
-        PlaylistTrack(video_id="IluRBvnYMoY", title="Give Life Back"),
+        PlaylistTrack(video_id="IluRBvnYMoY", item_id="row-IluRBvnYMoY", title="Give Life Back"),
     ],
     "Le dimanche",
 )
@@ -60,6 +61,7 @@ def test_should_return_the_playlist_and_its_tracks() -> None:
         "tracks": [
             {
                 "videoId": "5NV6Rdv1a3I",
+                "itemId": "row-5NV6Rdv1a3I",
                 "title": "Get Lucky",
                 "artists": [{"name": "Daft Punk", "artistId": None}],
                 "durationSeconds": 248,
@@ -67,6 +69,7 @@ def test_should_return_the_playlist_and_its_tracks() -> None:
             },
             {
                 "videoId": "IluRBvnYMoY",
+                "itemId": "row-IluRBvnYMoY",
                 "title": "Give Life Back",
                 "artists": [],
                 "durationSeconds": None,

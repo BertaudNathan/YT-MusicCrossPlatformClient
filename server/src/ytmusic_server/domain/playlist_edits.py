@@ -1,6 +1,6 @@
 """Écritures sur les playlists du compte : création (US-PLAYLIST-01), modification et
-suppression (US-PLAYLIST-04), ajout d'un titre (US-PLAYLIST-02) et image, avec le jeton de
-l'utilisateur par l'API YouTube Data v3 (ADR 0022 à 0024).
+suppression (US-PLAYLIST-04), image, et titres ajoutés, retirés ou déplacés (US-PLAYLIST-02 et
+03), avec le jeton de l'utilisateur par l'API YouTube Data v3 (ADR 0022 à 0025).
 
 Le nom, la description et l'image d'une playlist sont des données personnelles : jamais
 journalisés, absents des `repr`, jamais gardés par le serveur."""
@@ -29,7 +29,7 @@ class PlaylistDraft:
 @dataclass(frozen=True, slots=True)
 class PlaylistRefused:
     """YouTube refuse d'écrire la playlist (nombre maximal atteint, nom refusé, playlist pleine
-    ou que le compte ne peut pas modifier)."""
+    triée automatiquement, ou que le compte ne peut pas modifier)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,10 +82,41 @@ class PlaylistWriter(Protocol):
 
     def delete(self, access_token: str, playlist_id: str) -> EditOutcome: ...
 
-    def add_track(self, access_token: str, playlist_id: str, video_id: str) -> EditOutcome:
-        """Ajoute le titre à la fin de la playlist, sauf s'il y est déjà."""
-        ...
-
     def set_image(
         self, access_token: str, playlist_id: str, image: PlaylistImage
     ) -> ImageOutcome: ...
+
+
+@dataclass(frozen=True, slots=True)
+class PlaylistRow:
+    """Ligne d'une playlist : un titre, et l'identifiant de sa ligne s'il est connu, pour
+    distinguer ses copies ; sans lui, la première copie."""
+
+    video_id: str = field(repr=False)
+    item_id: str | None = field(default=None, repr=False)
+
+
+class PlaylistTracks(Protocol):
+    """Titres des playlists du propriétaire d'un jeton, en écriture (implémentés dans
+    l'infrastructure).
+
+    Idempotent. Lève `OAuthUnavailableError` si YouTube est injoignable, refuse pour le moment
+    (quota) ou répond de façon inattendue."""
+
+    def add(self, access_token: str, playlist_id: str, video_id: str) -> EditOutcome:
+        """Ajoute le titre à la fin de la playlist, sauf s'il y est déjà."""
+        ...
+
+    def remove(
+        self, access_token: str, playlist_id: str, row: PlaylistRow, *, keep: int
+    ) -> EditOutcome:
+        """Retire la ligne de la playlist ; si son identifiant n'est pas connu, toutes les
+        copies du titre sauf les `keep` premières."""
+        ...
+
+    def move(
+        self, access_token: str, playlist_id: str, row: PlaylistRow, *, after: PlaylistRow | None
+    ) -> EditOutcome:
+        """Place la ligne juste après `after`, ou au début ; introuvable si l'une des deux n'est
+        plus dans la playlist."""
+        ...

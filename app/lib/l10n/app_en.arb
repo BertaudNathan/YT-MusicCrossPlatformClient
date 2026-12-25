@@ -162,7 +162,7 @@
   "@legalPrivacyDeviceHeading": {
     "description": "Privacy policy: heading of the list of data the app keeps on the device."
   },
-  "legalPrivacyDeviceBody": "For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added to them.\n\nThis database can't be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.",
+  "legalPrivacyDeviceBody": "For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added, removed or moved in them.\n\nThis database can't be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.",
   "@legalPrivacyDeviceBody": {
     "description": "Privacy policy: list of the data kept on the device, per account (encrypted space) and for the whole device. Keep the quoted label identical to the sign-out checkbox."
   },
@@ -641,11 +641,11 @@
   },
   "queueMoveUp": "Move up",
   "@queueMoveUp": {
-    "description": "Queue action that moves a track one place earlier."
+    "description": "Queue or playlist action that moves a track one place earlier."
   },
   "queueMoveDown": "Move down",
   "@queueMoveDown": {
-    "description": "Queue action that moves a track one place later."
+    "description": "Queue or playlist action that moves a track one place later."
   },
   "queueRemove": "Remove from queue",
   "@queueRemove": {
@@ -1371,5 +1371,189 @@
         "example": "Road trip"
       }
     }
+  },
+  "playlistRemoveTrack": "Remove from the playlist",
+  "@playlistRemoveTrack": {
+    "description": "Track action on a playlist page: takes the track out of the playlist."
+  },
+  "playlistTrackRemoved": "“{track}” removed from “{playlist}”.",
+  "@playlistTrackRemoved": {
+    "description": "Message shown once a track is taken out of a playlist on this device.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Get Lucky"
+      },
+      "playlist": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "playlistTrackMoved": "“{track}” is now number {position} of {total}.",
+  "@playlistTrackMoved": {
+    "description": "Announced to screen readers once a track is moved in a playlist.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Get Lucky"
+      },
+      "position": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "pendingChangeRemoveFromPlaylist": "Remove “{track}” from “{playlist}”",
+  "@pendingChangeRemoveFromPlaylist": {
+    "description": "A change waiting to be sent: a track taken out of a playlist on this device.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Get Lucky"
+      },
+      "playlist": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "pendingChangeMoveInPlaylist": "Move “{track}” in “{playlist}”",
+  "@pendingChangeMoveInPlaylist": {
+    "description": "A change waiting to be sent: a track moved in a playlist on this device.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Get Lucky"
+      },
+      "playlist": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "playlistArrangeAction": "Edit tracks",
+  "@playlistArrangeAction": {
+    "description": "Button that opens the editing mode of a playlist: select, move and remove its tracks."
+  },
+  "playlistSelectedCount": "{count, plural, =0{No track selected} =1{1 track selected} other{{count} tracks selected}}",
+  "@playlistSelectedCount": {
+    "description": "Number of tracks selected while editing the tracks of a playlist; announced when it changes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "playlistArrangeSave": "Save",
+  "@playlistArrangeSave": {
+    "description": "Button that keeps the tracks moved and removed, and closes the editing mode."
+  },
+  "playlistRemoveSelection": "Remove selection",
+  "@playlistRemoveSelection": {
+    "description": "Button that takes the selected tracks out of the playlist, after a confirmation."
+  },
+  "playlistRemoveOne": "Remove “{track}”",
+  "@playlistRemoveOne": {
+    "description": "Label of the bin at the end of a track, while editing a playlist.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Get Lucky"
+      }
+    }
+  },
+  "playlistRemoveTitle": "{count, plural, =1{Remove this track?} other{Remove {count} tracks?}}",
+  "@playlistRemoveTitle": {
+    "description": "Title of the confirmation asked before taking tracks out of a playlist.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "playlistRemoveMessage": "{count, plural, =1{It will leave the playlist once you save.} other{They will leave the playlist once you save.}}",
+  "@playlistRemoveMessage": {
+    "description": "Confirmation asked before taking tracks out of a playlist: nothing is done until the changes are saved.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "playlistRemoveConfirm": "Remove",
+  "@playlistRemoveConfirm": {
+    "description": "Button that confirms taking tracks out of a playlist."
+  },
+  "playlistSelectionActions": "More actions for the selection",
+  "@playlistSelectionActions": {
+    "description": "Tooltip and label of the menu with the other actions on the selected tracks."
+  },
+  "playlistSelectAll": "Select all",
+  "@playlistSelectAll": {
+    "description": "Menu action that selects every track of the playlist being edited."
+  },
+  "playlistLikeSelection": "Like all",
+  "@playlistLikeSelection": {
+    "description": "Menu action that likes the selected tracks."
+  },
+  "playlistUnlikeSelection": "Unlike all",
+  "@playlistUnlikeSelection": {
+    "description": "Menu action that unlikes the selected tracks."
+  },
+  "playlistSelectionLiked": "Tracks liked.",
+  "@playlistSelectionLiked": {
+    "description": "Shown and announced once the selected tracks are liked."
+  },
+  "playlistSelectionUnliked": "Tracks no longer liked.",
+  "@playlistSelectionUnliked": {
+    "description": "Shown and announced once the selected tracks are unliked."
+  },
+  "playlistAddSelection": "Add to playlists",
+  "@playlistAddSelection": {
+    "description": "Menu action and title of the dialog that adds the selected tracks to one or more playlists."
+  },
+  "playlistAddConfirm": "Add",
+  "@playlistAddConfirm": {
+    "description": "Button that adds the selected tracks to the ticked playlists."
+  },
+  "playlistSelectionAdded": "Added to {playlists}.",
+  "@playlistSelectionAdded": {
+    "description": "Shown and announced once the selected tracks are added to playlists. {playlists} lists their names.",
+    "placeholders": {
+      "playlists": {
+        "type": "String",
+        "example": "Road trip, Party"
+      }
+    }
+  },
+  "playlistSelectionAlreadyThere": "Already in {playlists}.",
+  "@playlistSelectionAlreadyThere": {
+    "description": "Shown and announced when the chosen playlists already have all the selected tracks. {playlists} lists their names.",
+    "placeholders": {
+      "playlists": {
+        "type": "String",
+        "example": "Road trip, Party"
+      }
+    }
+  },
+  "playlistDiscardTitle": "Discard your changes?",
+  "@playlistDiscardTitle": {
+    "description": "Title of the confirmation asked when going back with tracks moved or removed but not saved."
+  },
+  "playlistDiscardMessage": "The tracks you moved or removed will go back to their place.",
+  "@playlistDiscardMessage": {
+    "description": "Confirmation asked when going back with unsaved changes to a playlist."
+  },
+  "playlistDiscardConfirm": "Discard",
+  "@playlistDiscardConfirm": {
+    "description": "Button that confirms dropping the unsaved changes to a playlist."
   }
 }

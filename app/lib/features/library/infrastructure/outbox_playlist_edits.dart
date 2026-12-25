@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:ytmusic_client/core/domain/clock.dart';
 import 'package:ytmusic_client/core/domain/pending_change.dart';
+import 'package:ytmusic_client/features/library/domain/edited_playlists.dart';
 import 'package:ytmusic_client/features/library/domain/kept_library.dart';
 import 'package:ytmusic_client/features/library/domain/kept_playlist_images.dart';
 import 'package:ytmusic_client/features/library/domain/kept_playlists.dart';
@@ -11,8 +12,9 @@ import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_draft.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_edits.dart';
 import 'package:ytmusic_client/features/library/infrastructure/account_track_rows.dart';
-import 'package:ytmusic_client/features/library/infrastructure/playlist_addition_payload.dart';
 import 'package:ytmusic_client/features/library/infrastructure/playlist_draft_payload.dart';
+import 'package:ytmusic_client/features/library/infrastructure/playlist_track_payload.dart';
+import 'package:ytmusic_client/features/library/infrastructure/playlist_track_queue.dart';
 
 /// Ce que l'appareil garde des playlists du compte.
 typedef KeptPlaylistStores = ({
@@ -30,6 +32,8 @@ final class OutboxPlaylistEdits implements PlaylistEdits {
   final Outbox _outbox;
   final Clock _clock;
   final KeptPlaylistStores _kept;
+
+  PlaylistTrackQueue get _queue => PlaylistTrackQueue(_outbox, _clock);
 
   @override
   Future<void> update(LibraryId id, PlaylistDraft draft) async {
@@ -59,42 +63,52 @@ final class OutboxPlaylistEdits implements PlaylistEdits {
   }
 
   @override
-  Future<bool> add(LibraryPlaylist playlist, PlaylistTrack track) async {
+  Future<int> addAll(
+    LibraryPlaylist playlist,
+    List<PlaylistTrack> tracks,
+  ) async {
     final id = playlist.id;
-    // Le titre distingue les ajouts à une même playlist.
-    final target = '${id.value}/${track.id.value}';
-    final last = await _lastAddition(target);
-    final shown = await _isShown(id, track);
-    // Refusé, le titre est encore montré ici, mais pas sur le compte.
-    final refused = last?.failed ?? false;
-    if (!refused && (shown || last != null)) return false;
-    await _outbox.put(
-      operation: playlistAdditionOperation,
-      target: target,
-      payload: additionPayload(playlist.title, track),
-      at: _clock.now(),
-    );
-    if (!shown) {
-      await _apply(
-        PlaylistAddition(id: id, title: playlist.title, track: track),
-      );
-    }
-    return true;
-  }
-
-  /// Ajout pas encore envoyé, ou refusé.
-  Future<PendingChange?> _lastAddition(String target) async {
-    final changes = await _outbox.watch().first;
-    return changes
-        .where((change) => change.operation == playlistAdditionOperation)
-        .where((change) => change.target == target)
-        .firstOrNull;
-  }
-
-  /// Vrai si la playlist gardée sur l'appareil contient [track].
-  Future<bool> _isShown(LibraryId id, PlaylistTrack track) async {
     final open = await _kept.playlists.watch(id).first;
-    return open?.tracks.any((kept) => kept.id == track.id) ?? false;
+    final shown = {
+      for (final track in open?.tracks ?? const <PlaylistTrack>[]) track.id,
+    };
+    // Dernier ajout ou retrait de chaque titre.
+    final last = {
+      for (final (:change, :edit) in await _queue.of(id))
+        if (edit is! PlaylistMove) edit.track.id: change,
+    };
+    final seen = <LibraryId>{};
+    final additions = [
+      for (final track in tracks)
+        if (seen.add(track.id) &&
+            _isMissing(last[track.id], shown: shown.contains(track.id)))
+          PlaylistAddition(
+            id: id,
+            title: playlist.title,
+            // Sa ligne dans la playlist d'où il vient n'est pas la sienne ici.
+            track: track.onRow(null),
+          ),
+    ];
+    await _queue.addAll(additions);
+    await _applyAll(id, [
+      for (final addition in additions)
+        if (!shown.contains(addition.track.id)) addition,
+    ]);
+    return additions.length;
+  }
+
+  /// Vrai si un titre manque à la playlist, vu sa dernière modification
+  /// [last]. Un ajout refusé est encore montré ici, mais pas sur le compte.
+  static bool _isMissing(PendingChange? last, {required bool shown}) {
+    final added = last?.operation == playlistAdditionOperation;
+    return added ? last!.failed : !shown;
+  }
+
+  @override
+  Future<void> arrange(List<PlaylistTrackEdit> edits) async {
+    if (edits.isEmpty) return;
+    await _queue.addAll(edits);
+    await _applyAll(edits.first.id, edits);
   }
 
   @override
@@ -124,14 +138,18 @@ final class OutboxPlaylistEdits implements PlaylistEdits {
     }
   }
 
-  Future<void> _apply(PlaylistEdit edit) async {
+  Future<void> _apply(PlaylistEdit edit) => _applyAll(edit.id, [edit]);
+
+  /// Applique [edits], tous de la playlist [id], en une seule écriture.
+  Future<void> _applyAll(LibraryId id, List<PlaylistEdit> edits) async {
+    if (edits.isEmpty) return;
     final library = await _kept.library.watch().first;
-    if (library != null) await _kept.library.keep(library.edited([edit]));
-    final open = await _kept.playlists.watch(edit.id).first;
+    if (library != null) await _kept.library.keep(library.edited(edits));
+    final open = await _kept.playlists.watch(id).first;
     if (open == null) return;
-    final edited = open.edited([edit]);
+    final edited = open.edited(edits);
     await (edited == null
-        ? _kept.playlists.forget(edit.id)
+        ? _kept.playlists.forget(id)
         : _kept.playlists.keep(edited));
   }
 }
@@ -149,10 +167,8 @@ PlaylistEdit? playlistEditOf(PendingChange change) {
     case playlistDeletionOperation:
       final title = _titleOf(change.payload);
       return title == null ? null : PlaylistDeletion(id: id, title: title);
-    case playlistAdditionOperation:
-      return playlistAdditionOf(id, change.payload);
   }
-  return null;
+  return playlistTrackEditOf(id, change.operation, change.payload);
 }
 
 String? _titleOf(String payload) {

@@ -82,9 +82,9 @@ final class DriftOutbox implements Outbox {
       );
 
   SimpleSelectStatement<$PendingChangeEntriesTable, PendingChangeRow>
-  _ordered() =>
-      _db.select(_db.pendingChangeEntries)
-        ..orderBy([(row) => OrderingTerm.asc(row.createdAt)]);
+  _ordered() => _db.select(_db.pendingChangeEntries)
+    // Rang d'insertion : deux modifications peuvent avoir la même heure.
+    ..orderBy([(_) => OrderingTerm.asc(const CustomExpression<int>('rowid'))]);
 
   /// Relue comme toute entrée externe : une ligne illisible est ignorée.
   static PendingChange? _changeOf(PendingChangeRow row) {

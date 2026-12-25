@@ -45,7 +45,8 @@ de YouTube Music refuse les jetons OAuth depuis août 2025 ; l'ADR 0010 a laiss�
   playlist que le compte peut voir : `playlists.list` (`id`) pour sa description, puis par
   page de 50 `playlistItems.list` pour ses titres dans l'ordre et `videos.list` (`id`) pour
   leurs durées. Une vidéo supprimée ou privée, que `videos.list` ne rend pas, est omise ;
-  1 000 titres au plus. Coût : 1 + 2 unités par page de 50, soit 41 au plus. Une playlist
+  5 000 titres au plus (1 000 avant l'ADR 0025). Coût : 1 + 2 unités par page de 50, soit 201
+  au plus. Une playlist
   invisible du compte, ou inconnue, est introuvable (404 `not_found`). Côté app, chaque
   playlist ouverte est gardée dans l'espace du compte (schéma 6 : tables `kept_playlists`
   et `playlist_tracks`, un titre pouvant y figurer deux fois) ; une playlist introuvable,

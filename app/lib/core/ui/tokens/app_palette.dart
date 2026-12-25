@@ -14,6 +14,8 @@ enum AppPalette {
     onPrimary: Color(0xFFFFFFFF),
     error: Color(0xFFB00020),
     onError: Color(0xFFFFFFFF),
+    danger: Color(0xFFE6003D),
+    onDanger: Color(0xFFFFFFFF),
   ),
   dark._(
     brightness: Brightness.dark,
@@ -26,6 +28,8 @@ enum AppPalette {
     onPrimary: Color(0xFF000000),
     error: Color(0xFFFF8A80),
     onError: Color(0xFF000000),
+    danger: Color(0xFFFF3D5A),
+    onDanger: Color(0xFF000000),
   ),
 
   /// Contraste élevé (US-SETTINGS-02) : chaque paire atteint 7:1.
@@ -40,6 +44,8 @@ enum AppPalette {
     onPrimary: Color(0xFFFFFFFF),
     error: Color(0xFF8B0000),
     onError: Color(0xFFFFFFFF),
+    danger: Color(0xFFB00030),
+    onDanger: Color(0xFFFFFFFF),
   ),
   highContrastDark._(
     brightness: Brightness.dark,
@@ -52,6 +58,8 @@ enum AppPalette {
     onPrimary: Color(0xFF000000),
     error: Color(0xFFFFB4AB),
     onError: Color(0xFF000000),
+    danger: Color(0xFFFF7088),
+    onDanger: Color(0xFF000000),
   );
 
   new _({
@@ -65,6 +73,8 @@ enum AppPalette {
     required this.onPrimary,
     required this.error,
     required this.onError,
+    required this.danger,
+    required this.onDanger,
   });
 
   final Brightness brightness;
@@ -78,6 +88,10 @@ enum AppPalette {
   final Color error;
   final Color onError;
 
+  /// Corbeilles : plus vif que [primary], pour ne pas s'y confondre.
+  final Color danger;
+  final Color onDanger;
+
   /// Paires (nom, texte, fond) devant respecter le contraste minimal.
   List<(String, Color, Color)> get textPairs => [
     ('onBackground/background', onBackground, background),
@@ -87,5 +101,7 @@ enum AppPalette {
     ('onPrimary/primary', onPrimary, primary),
     ('primary/background', primary, background),
     ('onError/error', onError, error),
+    ('onDanger/danger', onDanger, danger),
+    ('danger/background', danger, background),
   ];
 }

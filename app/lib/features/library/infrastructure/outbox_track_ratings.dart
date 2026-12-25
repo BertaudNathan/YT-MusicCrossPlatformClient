@@ -18,15 +18,17 @@ final class OutboxTrackRatings implements TrackRatings {
   final Clock _clock;
 
   @override
-  Future<void> rate(TrackRating rating) async {
+  Future<void> rateAll(List<TrackRating> ratings) async {
     final library = await _kept.watch().first;
-    if (library != null) await _kept.keep(library.rated([rating]));
-    await _outbox.put(
-      operation: trackRatingOperation,
-      target: rating.track.id.value,
-      payload: _payloadOf(rating),
-      at: _clock.now(),
-    );
+    if (library != null) await _kept.keep(library.rated(ratings));
+    for (final rating in ratings) {
+      await _outbox.put(
+        operation: trackRatingOperation,
+        target: rating.track.id.value,
+        payload: _payloadOf(rating),
+        at: _clock.now(),
+      );
+    }
   }
 
   @override

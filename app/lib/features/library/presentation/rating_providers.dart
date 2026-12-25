@@ -42,16 +42,29 @@ Future<void> rateTrack(
   WidgetRef ref,
   LikedTrack track, {
   required bool liked,
+}) => rateTracks(ref, [track], liked: liked);
+
+/// Aime [tracks], ou ne les aime plus, de la même façon.
+Future<void> rateTracks(
+  WidgetRef ref,
+  List<LikedTrack> tracks, {
+  required bool liked,
 }) async {
-  await RateTrack(ref.read(trackRatingsProvider))(track, liked: liked);
-  unawaited(_send(ref.read(outboxReplayProvider.notifier), ref));
+  final sent = _sender(ref);
+  await RateTracks(ref.read(trackRatingsProvider))(tracks, liked: liked);
+  unawaited(sent());
 }
 
-/// Sans bibliothèque gardée, la note envoyée ne serait plus visible : la
-/// bibliothèque est alors synchronisée, le compte la connaissant déjà.
-Future<void> _send(OutboxReplayController replay, WidgetRef ref) async {
+/// Envoi des notes, préparé avant de les enregistrer : l'écran qui les
+/// demande peut avoir disparu ensuite. Sans bibliothèque gardée, la note
+/// envoyée ne serait plus visible : la bibliothèque est alors synchronisée,
+/// le compte la connaissant déjà.
+Future<void> Function() _sender(WidgetRef ref) {
+  final replay = ref.read(outboxReplayProvider.notifier);
   final kept = ref.read(keptLibraryProvider);
   final sync = ref.read(syncLibraryProvider);
-  await replay.replay();
-  if (await kept.watch().first == null) await sync();
+  return () async {
+    await replay.replay();
+    if (await kept.watch().first == null) await sync();
+  };
 }

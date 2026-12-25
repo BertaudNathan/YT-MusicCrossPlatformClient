@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/domain/artwork_url.dart';
+import 'package:ytmusic_client/core/ui/components/app_button.dart';
+import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/components/section_header.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
@@ -127,10 +129,11 @@ class _ImageButtons extends StatelessWidget {
           onPressed: onChoose,
         ),
         if (chosen)
-          IconButton.filledTonal(
-            icon: const Icon(Icons.delete_outline),
-            tooltip: l10n.playlistFormRemoveImage,
+          AppIconButton(
+            icon: Icons.delete_outline,
+            label: l10n.playlistFormRemoveImage,
             onPressed: onRemove,
+            variant: AppButtonVariant.danger,
           ),
       ],
     );

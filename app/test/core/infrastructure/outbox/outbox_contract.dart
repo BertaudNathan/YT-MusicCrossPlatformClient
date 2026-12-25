@@ -39,6 +39,24 @@ void outboxContract(Future<Outbox> Function() open) {
     expect(first.id, isNot(pending.last.id));
   });
 
+  test('should keep the order of changes made at the same time', () async {
+    final outbox = await open();
+    // Un horodatage en texte ne se trie pas toujours comme les heures.
+    for (final (target, micros) in [('c', 0), ('a', 0), ('b', 1), ('d', 0)]) {
+      await outbox.put(
+        operation: 'op',
+        target: target,
+        payload: '',
+        at: _at.add(Duration(microseconds: micros)),
+      );
+    }
+
+    expect(
+      [for (final c in await outbox.pending()) c.target],
+      ['c', 'a', 'b', 'd'],
+    );
+  });
+
   test('should replace a change to the same target not sent yet', () async {
     final outbox = await open();
     await outbox.put(operation: 'op', target: 'a', payload: '1', at: _at);

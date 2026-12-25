@@ -24,13 +24,23 @@ final class DeletePlaylist {
   Future<void> call(LibraryPlaylist playlist) => _edits.delete(playlist);
 }
 
-/// Ajoute un titre à une playlist du compte (US-PLAYLIST-02), de la même
-/// façon ; faux si elle l'a déjà.
+/// Ajoute des titres à une playlist du compte (US-PLAYLIST-02), de la même
+/// façon ; renvoie le nombre de ceux qu'elle n'avait pas déjà.
 final class AddToPlaylist {
   const new(this._edits);
 
   final PlaylistEdits _edits;
 
-  Future<bool> call(LibraryPlaylist playlist, PlaylistTrack track) =>
-      _edits.add(playlist, track);
+  Future<int> call(LibraryPlaylist playlist, List<PlaylistTrack> tracks) =>
+      _edits.addAll(playlist, tracks);
+}
+
+/// Retire et déplace des titres d'une playlist du compte (US-PLAYLIST-03),
+/// de la même façon.
+final class ArrangePlaylist {
+  const new(this._edits);
+
+  final PlaylistEdits _edits;
+
+  Future<void> call(List<PlaylistTrackEdit> edits) => _edits.arrange(edits);
 }

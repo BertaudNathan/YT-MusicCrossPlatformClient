@@ -25,7 +25,8 @@ final GoRoute playlistRoute = GoRoute(
 );
 
 /// Playlist du compte (US-PLAYLIST-06), toujours lue sur l'appareil. Ouvrir
-/// la page la synchronise ; un échec laisse la playlist gardée affichée.
+/// la page la synchronise si elle ne l'a pas été depuis 24 heures ; un échec
+/// laisse la playlist gardée affichée.
 class PlaylistPage extends ConsumerWidget {
   const new({required this.id, super.key});
 

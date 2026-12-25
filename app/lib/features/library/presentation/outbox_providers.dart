@@ -14,6 +14,7 @@ import 'package:ytmusic_client/features/library/domain/track_rating.dart';
 import 'package:ytmusic_client/features/library/infrastructure/http_playlist_creation_sender.dart';
 import 'package:ytmusic_client/features/library/infrastructure/http_playlist_edit_sender.dart';
 import 'package:ytmusic_client/features/library/infrastructure/http_rating_sender.dart';
+import 'package:ytmusic_client/features/library/infrastructure/refreshing_edit_sender.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
 import 'package:ytmusic_client/features/offline/presentation/connectivity_providers.dart';
 
@@ -31,9 +32,12 @@ final changeSendersProvider = Provider<Map<String, ChangeSender>>(
       playlistUpdateOperation,
       playlistDeletionOperation,
       playlistAdditionOperation,
+      playlistRemovalOperation,
+      playlistMoveOperation,
     ])
-      operation: HttpPlaylistEditSender(
-        ref.watch(authenticatedApiClientProvider),
+      operation: RefreshingEditSender(
+        HttpPlaylistEditSender(ref.watch(authenticatedApiClientProvider)),
+        ref.watch(playlistRepositoryProvider),
       ),
     trackRatingOperation: HttpRatingSender(
       ref.watch(authenticatedApiClientProvider),

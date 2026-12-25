@@ -46,38 +46,52 @@ class SpaceDatabase extends _$SpaceDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, from, to) async {
-      // Version 2 : recherches récentes (US-SEARCH-01).
-      if (from < 2) await m.createTable(recentSearchEntries);
-      // Version 3 : résultats des recherches récentes, gardés 30 minutes.
-      if (from < 3) await m.createTable(keptSearchResultEntries);
-      // Version 4 : 10 dernières pages album, artiste et playlist.
-      if (from < 4) await m.createTable(keptCatalogPageEntries);
-      // Version 5 : bibliothèque du compte (US-LIBRARY-01).
-      if (from < 5) {
-        await m.createTable(libraryPlaylistEntries);
-        await m.createTable(likedTrackEntries);
-      }
-      // Version 6 : playlists ouvertes (US-PLAYLIST-06).
-      if (from < 6) {
-        await m.createTable(keptPlaylistEntries);
-        await m.createTable(playlistTrackEntries);
-      }
-      // Version 7 : file d'envoi des modifications (outbox, US-LIBRARY-02).
-      if (from < 7) await m.createTable(pendingChangeEntries);
-      // Version 8 : images des playlists choisies sur l'appareil.
-      if (from < 8) await m.createTable(playlistImageEntries);
-      // Version 9 : description des playlists ouvertes (US-PLAYLIST-04) ;
-      // la table créée juste au-dessus l'a déjà.
-      if (from >= 6 && from < 9) {
-        await m.addColumn(keptPlaylistEntries, keptPlaylistEntries.description);
-      }
+      await _createOlderTables(m, from);
+      await _extend(m, from);
     },
   );
+
+  /// Versions 2 à 6.
+  Future<void> _createOlderTables(Migrator m, int from) async {
+    // Version 2 : recherches récentes (US-SEARCH-01).
+    if (from < 2) await m.createTable(recentSearchEntries);
+    // Version 3 : résultats des recherches récentes, gardés 30 minutes.
+    if (from < 3) await m.createTable(keptSearchResultEntries);
+    // Version 4 : 10 dernières pages album, artiste et playlist.
+    if (from < 4) await m.createTable(keptCatalogPageEntries);
+    // Version 5 : bibliothèque du compte (US-LIBRARY-01).
+    if (from < 5) {
+      await m.createTable(libraryPlaylistEntries);
+      await m.createTable(likedTrackEntries);
+    }
+    // Version 6 : playlists ouvertes (US-PLAYLIST-06).
+    if (from < 6) {
+      await m.createTable(keptPlaylistEntries);
+      await m.createTable(playlistTrackEntries);
+    }
+  }
+
+  /// Versions 7 et suivantes.
+  Future<void> _extend(Migrator m, int from) async {
+    // Version 7 : file d'envoi des modifications (outbox, US-LIBRARY-02).
+    if (from < 7) await m.createTable(pendingChangeEntries);
+    // Version 8 : images des playlists choisies sur l'appareil.
+    if (from < 8) await m.createTable(playlistImageEntries);
+    // Version 9 : description des playlists ouvertes (US-PLAYLIST-04) ;
+    // la table créée juste au-dessus l'a déjà.
+    if (from >= 6 && from < 9) {
+      await m.addColumn(keptPlaylistEntries, keptPlaylistEntries.description);
+    }
+    // Version 10 : lignes des titres d'une playlist (US-PLAYLIST-03).
+    if (from >= 6 && from < 10) {
+      await m.addColumn(playlistTrackEntries, playlistTrackEntries.itemId);
+    }
+  }
 
   Future<void>? _closing;
 

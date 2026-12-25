@@ -37,6 +37,10 @@ class LikedTrackBody(CamelModel):
     artwork: str | None
 
 
+class PlaylistTrackBody(LikedTrackBody):
+    item_id: str
+
+
 class LibraryBody(CamelModel):
     playlists: list[LibraryPlaylistBody]
     liked_tracks: list[LikedTrackBody]
@@ -44,7 +48,7 @@ class LibraryBody(CamelModel):
 
 class PlaylistPageBody(LibraryPlaylistBody):
     description: str
-    tracks: list[LikedTrackBody]
+    tracks: list[PlaylistTrackBody]
 
 
 def get_library_use_case(request: Request) -> GetLibrary:
@@ -123,7 +127,10 @@ def get_playlist(
     return PlaylistPageBody(
         **playlist_body(page.playlist).model_dump(),
         description=page.description,
-        tracks=[_liked(track) for track in page.tracks],
+        tracks=[
+            PlaylistTrackBody(**_liked(track).model_dump(), item_id=track.item_id)
+            for track in page.tracks
+        ],
     )
 
 

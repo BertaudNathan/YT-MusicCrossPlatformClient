@@ -70,6 +70,10 @@ void main() {
       [for (final t in details.tracks) t.title],
       ['Get Lucky', 'Give Life Back to Music', 'Get Lucky'],
     );
+    expect(
+      [for (final t in details.tracks) t.rowId?.value],
+      ['UEx1', 'UEx3', 'UEx4'],
+    );
     final lucky = details.tracks.first;
     expect(lucky.artists, const [Credit('Daft Punk')]);
     expect(
@@ -86,6 +90,35 @@ void main() {
     final kept = await setup.repository.watch(running.id).first;
     expect(describePlaylist(kept), describePlaylist(synced));
     expect(kept!.syncedAt, testNow);
+  });
+
+  test('should share a sync already running', () async {
+    final server = FakeServer(200, _fixture);
+    final setup = _on(server);
+
+    await Future.wait([
+      setup.repository.sync(running.id),
+      setup.repository.sync(running.id),
+    ]);
+    expect(server.requests, hasLength(1));
+
+    await setup.repository.sync(running.id);
+    expect(server.requests, hasLength(2));
+  });
+
+  test('should tell a recent playlist from an old or unknown one', () async {
+    final setup = _on(FakeServer(200, _fixture));
+    Future<bool> recent(Duration within) =>
+        setup.repository.isRecent(running.id, within: within);
+    const minute = Duration(minutes: 1);
+
+    expect(await recent(minute), isFalse);
+    final syncing = setup.repository.sync(running.id);
+    expect(await recent(minute), isFalse);
+    await syncing;
+
+    expect(await recent(minute), isTrue);
+    expect(await recent(Duration.zero), isFalse);
   });
 
   test('should not know the description an older server leaves out', () async {

@@ -341,7 +341,8 @@ Critères d'acceptation :
   privées sont omises. « Lire » lit la playlist depuis le début, « Aléatoire » dans un ordre
   mélangé ; un titre touché la lit depuis lui ; chaque titre peut être lu ensuite ou ajouté
   à la file, et ses artistes ouvrent leur page quand ils sont connus. Ouvrir la page la
-  synchronise ; le geste « tirer pour actualiser » aussi. Chaque playlist ouverte est
+  synchronise si elle ne l'a pas été depuis 24 heures ; son bouton, le geste « tirer pour
+  actualiser » et l'envoi d'une modification la synchronisent toujours (ADR 0025). Chaque playlist ouverte est
   gardée dans la base chiffrée de l'espace du compte : affichée tout de suite, y compris
   sans réseau, avec la date de sa dernière synchronisation ; jamais ouverte sur cet appareil
   et sans réseau, un message clair et « Réessayer ». Une playlist supprimée du compte
@@ -366,6 +367,17 @@ Critères d'acceptation :
   suite sur l'appareil, même hors-ligne, puis sur le compte. Un titre déjà présent n'est pas
   ajouté deux fois, et l'app le dit quand elle le sait (ADR 0024). Recette :
   [REC-LIBRARY-015](recette/library.md).
+- **US-PLAYLIST-03** : sur la page d'une playlist du compte, le menu de chaque titre le monte,
+  le descend ou le retire de la playlist. « Modifier les titres » ouvre un mode édition : une
+  case à cocher devant chaque titre (aussi au clic sur la ligne, ou Ctrl et une flèche), une
+  corbeille avec confirmation et une poignée derrière. Glisser un titre choisi emmène toute la
+  sélection. Une barre au bas de la page valide, annule ou supprime la sélection ; son menu
+  l'aime, ne l'aime plus, l'ajoute à une ou plusieurs playlists ou la déplace sans la glisser.
+  Rien ne change dans la playlist avant « Valider » ; aimer et ajouter ailleurs s'appliquent
+  tout de suite. Le changement est montré tout de suite, même hors-ligne, puis envoyé au compte. Une place est dite par rapport à un autre titre, pour
+  rester juste si la playlist a changé ailleurs. Les copies d'un même titre se retirent et se
+  déplacent séparément (ADR 0025). Recette :
+  [REC-LIBRARY-016](recette/library.md).
 - **US-PLAYLIST-04** : sur la page d'une playlist du compte, deux boutons à côté de « Lire » et
   « Aléatoire » la modifient ou la suppriment (pictogramme et texte, ou pictogramme seul sur
   petit écran).

@@ -93,6 +93,11 @@ final syncPlaylistProvider = Provider<SyncPlaylist>(
   (ref) => SyncPlaylist(ref.watch(playlistRepositoryProvider)),
 );
 
+/// Playlist assez récente pour s'ouvrir sans la synchroniser, ou non.
+final isPlaylistRecentProvider = Provider<IsPlaylistRecent>(
+  (ref) => IsPlaylistRecent(ref.watch(playlistRepositoryProvider)),
+);
+
 /// Playlist gardée sur l'appareil, telle qu'à sa dernière synchronisation ;
 /// `null` tant qu'aucune n'a abouti ou si elle n'existe plus.
 final StreamProviderFamily<PlaylistDetails?, LibraryId> playlistProvider =

@@ -26,7 +26,12 @@ PendingChangeLabel pendingChangeLabelOf(
             text: l10n.pendingChangeCreatePlaylist(pending.draft.title.value),
           );
   }
-  switch (playlistEditOf(change)) {
+  final edit = playlistEditOf(change);
+  return edit == null ? _ratingLabel(l10n, change) : _editLabel(l10n, edit);
+}
+
+PendingChangeLabel _editLabel(AppLocalizations l10n, PlaylistEdit edit) {
+  switch (edit) {
     case PlaylistUpdate(:final draft):
       return (
         icon: Icons.edit_outlined,
@@ -42,8 +47,16 @@ PendingChangeLabel pendingChangeLabelOf(
         icon: Icons.playlist_add,
         text: l10n.pendingChangeAddToPlaylist(track.title, title),
       );
-    case null:
-      return _ratingLabel(l10n, change);
+    case PlaylistRemoval(:final title, :final track):
+      return (
+        icon: Icons.remove_circle_outline,
+        text: l10n.pendingChangeRemoveFromPlaylist(track.title, title),
+      );
+    case PlaylistMove(:final title, :final track):
+      return (
+        icon: Icons.swap_vert,
+        text: l10n.pendingChangeMoveInPlaylist(track.title, title),
+      );
   }
 }
 

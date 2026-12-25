@@ -22,6 +22,11 @@ final playlistEditsProvider = Provider<PlaylistEdits>(
       )),
 );
 
+/// Vrai si la bibliothèque a la playlist [id] : une autre ne peut pas être
+/// écrite.
+bool watchEditable(WidgetRef ref, LibraryId id) =>
+    ref.watch(libraryProvider).value?.playlists.any((p) => p.id == id) ?? false;
+
 /// Modifie la playlist [id], puis l'envoie au compte dès que possible.
 Future<void> updatePlaylist(
   WidgetRef ref,
@@ -38,5 +43,16 @@ Future<void> deletePlaylist(WidgetRef ref, LibraryPlaylist playlist) async {
   // Lu avant : supprimer la playlist retire de l'écran qui l'a demandé.
   final replay = ref.read(outboxReplayProvider.notifier);
   await DeletePlaylist(ref.read(playlistEditsProvider))(playlist);
+  unawaited(replay.replay());
+}
+
+/// Retire et déplace des titres d'une même playlist, puis l'envoie au compte
+/// dès que possible.
+Future<void> arrangePlaylist(
+  WidgetRef ref,
+  List<PlaylistTrackEdit> edits,
+) async {
+  final replay = ref.read(outboxReplayProvider.notifier);
+  await ArrangePlaylist(ref.read(playlistEditsProvider))(edits);
   unawaited(replay.replay());
 }

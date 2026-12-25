@@ -23,7 +23,11 @@ def _item(video_id: str, title: str, channel: str | None = "Daft Punk - Topic") 
     snippet: dict[str, Any] = {"title": title, "thumbnails": {"high": {"url": _ART}}}
     if channel is not None:
         snippet["videoOwnerChannelTitle"] = channel
-    return {"snippet": snippet, "contentDetails": {"videoId": video_id}}
+    return {
+        "id": f"row-{video_id}",
+        "snippet": snippet,
+        "contentDetails": {"videoId": video_id},
+    }
 
 
 def _video(video_id: str, duration: str = "PT4M8S") -> dict[str, Any]:
@@ -89,6 +93,7 @@ def test_should_read_the_playlist_and_its_tracks_in_order() -> None:
         [
             PlaylistTrack(
                 video_id="IluRBvnYMoY",
+                item_id="row-IluRBvnYMoY",
                 title="Give Life Back",
                 artist=ArtistCredit(name="Daft Punk"),
                 duration_seconds=275,
@@ -96,6 +101,7 @@ def test_should_read_the_playlist_and_its_tracks_in_order() -> None:
             ),
             PlaylistTrack(
                 video_id="5NV6Rdv1a3I",
+                item_id="row-5NV6Rdv1a3I",
                 title="Get Lucky",
                 artist=ArtistCredit(name="Daft Punk"),
                 duration_seconds=248,
@@ -162,11 +168,17 @@ def test_should_follow_the_next_pages_and_ask_durations_page_by_page() -> None:
     assert isinstance(page, PlaylistPage)
     assert [track.video_id for track in page.tracks] == ["5NV6Rdv1a3I", "IluRBvnYMoY"]
     resources = [request.url.path.rsplit("/", 1)[-1] for request in google.sent]
-    assert resources == ["playlists", "playlistItems", "videos", "playlistItems", "videos"]
+    # Les durées sont lues à côté, pendant que les pages se suivent.
+    assert [name for name in resources if name != "videos"] == [
+        "playlists",
+        "playlistItems",
+        "playlistItems",
+    ]
+    assert resources.count("videos") == 2
 
 
 def test_should_stop_after_the_last_page_it_may_read() -> None:
-    endless = [{"items": [_LUCKY], "nextPageToken": str(index + 1)} for index in range(30)]
+    endless = [{"items": [_LUCKY], "nextPageToken": str(index + 1)} for index in range(130)]
     google = _Google(
         {
             "playlists": [{"items": [_PLAYLIST]}],
@@ -178,7 +190,7 @@ def test_should_stop_after_the_last_page_it_may_read() -> None:
     page = google.playlists().playlist("ya29.access", _ID)
 
     assert isinstance(page, PlaylistPage)
-    assert len(page.tracks) == 20
+    assert len(page.tracks) == 100
 
 
 def test_should_not_ask_durations_for_an_empty_page() -> None:
@@ -194,8 +206,9 @@ def test_should_not_ask_durations_for_an_empty_page() -> None:
 @pytest.mark.parametrize(
     "broken",
     [
-        {"snippet": {"title": "X"}, "contentDetails": {"videoId": "short"}},
-        {"snippet": {"title": ""}, "contentDetails": {"videoId": "5NV6Rdv1a3I"}},
+        {"id": "a", "snippet": {"title": "X"}, "contentDetails": {"videoId": "short"}},
+        {"id": "a", "snippet": {"title": ""}, "contentDetails": {"videoId": "5NV6Rdv1a3I"}},
+        {"snippet": {"title": "X"}, "contentDetails": {"videoId": "5NV6Rdv1a3I"}},
         "not an object",
     ],
 )
@@ -209,13 +222,19 @@ def test_should_skip_a_malformed_item(broken: object) -> None:
 
 
 def test_should_keep_a_track_without_duration_or_artist() -> None:
-    bare = {"snippet": {"title": "Get Lucky"}, "contentDetails": {"videoId": "5NV6Rdv1a3I"}}
+    bare = {
+        "id": "row-5NV6Rdv1a3I",
+        "snippet": {"title": "Get Lucky"},
+        "contentDetails": {"videoId": "5NV6Rdv1a3I"},
+    }
     google = _google([bare], [_video("5NV6Rdv1a3I", "P0D")])
 
     page = google.playlists().playlist("ya29.access", _ID)
 
     assert isinstance(page, PlaylistPage)
-    assert page.tracks == (PlaylistTrack(video_id="5NV6Rdv1a3I", title="Get Lucky"),)
+    assert page.tracks == (
+        PlaylistTrack(video_id="5NV6Rdv1a3I", item_id="row-5NV6Rdv1a3I", title="Get Lucky"),
+    )
 
 
 def test_should_not_find_a_playlist_the_account_cannot_see() -> None:

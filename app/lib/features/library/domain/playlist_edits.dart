@@ -5,13 +5,16 @@ import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_draft.dart';
 
 /// Genres de modification de la file d'envoi : modifier une playlist, la
-/// supprimer, y ajouter un titre.
+/// supprimer, y ajouter un titre, l'en retirer, l'y déplacer.
 const playlistUpdateOperation = 'playlist.update';
 const playlistDeletionOperation = 'playlist.delete';
 const playlistAdditionOperation = 'playlist.add';
+const playlistRemovalOperation = 'playlist.remove';
+const playlistMoveOperation = 'playlist.move';
 
 /// Playlist du compte modifiée ou supprimée (US-PLAYLIST-04), ou titre
-/// ajouté (US-PLAYLIST-02), sur l'appareil et pas encore envoyé.
+/// ajouté (US-PLAYLIST-02), retiré ou déplacé (US-PLAYLIST-03), sur
+/// l'appareil et pas encore envoyé.
 @immutable
 sealed class PlaylistEdit {
   const new({required this.id});
@@ -33,12 +36,43 @@ final class PlaylistDeletion extends PlaylistEdit {
   final String title;
 }
 
-/// [track] est ajouté à la fin de la playlist nommée [title].
-final class PlaylistAddition extends PlaylistEdit {
+/// Ce qui arrive à [track] dans la playlist nommée [title].
+sealed class PlaylistTrackEdit extends PlaylistEdit {
   const new({required super.id, required this.title, required this.track});
 
   final String title;
   final PlaylistTrack track;
+}
+
+/// Le titre est ajouté à la fin, sauf s'il y est déjà.
+final class PlaylistAddition extends PlaylistTrackEdit {
+  const new({required super.id, required super.title, required super.track});
+}
+
+/// La ligne est retirée ; si elle n'est pas connue, toutes les copies du
+/// titre sauf les [keep] premières.
+final class PlaylistRemoval extends PlaylistTrackEdit {
+  const new({
+    required super.id,
+    required super.title,
+    required super.track,
+    this.keep = 0,
+  });
+
+  final int keep;
+}
+
+/// Le titre est placé juste après [after], ou au début s'il est `null` :
+/// une place dite ainsi reste juste si la playlist change entre-temps.
+final class PlaylistMove extends PlaylistTrackEdit {
+  const new({
+    required super.id,
+    required super.title,
+    required super.track,
+    required this.after,
+  });
+
+  final PlaylistRow? after;
 }
 
 /// Modifications de playlists : appliquées tout de suite sur l'appareil,
@@ -48,77 +82,14 @@ abstract interface class PlaylistEdits {
 
   Future<void> delete(LibraryPlaylist playlist);
 
-  /// Ajoute [track] à [playlist] ; faux, sans rien faire, s'il est connu
-  /// pour y être déjà.
-  Future<bool> add(LibraryPlaylist playlist, PlaylistTrack track);
+  /// Ajoute à [playlist] ceux de [tracks] qu'elle n'a pas déjà, à sa
+  /// connaissance ; renvoie leur nombre.
+  Future<int> addAll(LibraryPlaylist playlist, List<PlaylistTrack> tracks);
+
+  /// Applique dans l'ordre les retraits et déplacements [edits] de titres
+  /// d'une même playlist.
+  Future<void> arrange(List<PlaylistTrackEdit> edits);
 
   /// Modifications pas encore envoyées ni refusées, dans l'ordre.
   Future<List<PlaylistEdit>> pending();
-}
-
-/// Bibliothèque avec les playlists modifiées depuis sa synchronisation.
-extension EditedLibrary on Library {
-  Library edited(Iterable<PlaylistEdit> edits) => Library(
-    syncedAt: syncedAt,
-    playlists: [for (final playlist in playlists) ?playlist._edited(edits)],
-    likedTracks: likedTracks,
-  );
-}
-
-/// Playlist ouverte, modifiée depuis sa synchronisation.
-extension EditedPlaylist on PlaylistDetails {
-  /// Applique [edits] dans l'ordre ; `null` si la playlist est supprimée.
-  PlaylistDetails? edited(Iterable<PlaylistEdit> edits) {
-    final own = [
-      for (final edit in edits)
-        if (edit.id == playlist.id && !_hasAlready(edit)) edit,
-    ];
-    final edited = playlist._edited(own);
-    if (edited == null) return null;
-    var description = this.description;
-    final tracks = [...this.tracks];
-    for (final edit in own) {
-      if (edit is PlaylistUpdate) description = edit.draft.description.value;
-      if (edit is PlaylistAddition) tracks.add(edit.track);
-    }
-    return PlaylistDetails(
-      playlist: edited,
-      syncedAt: syncedAt,
-      description: description,
-      tracks: tracks,
-    );
-  }
-
-  bool _hasAlready(PlaylistEdit edit) =>
-      edit is PlaylistAddition &&
-      tracks.any((track) => track.id == edit.track.id);
-}
-
-extension on LibraryPlaylist {
-  LibraryPlaylist? _edited(Iterable<PlaylistEdit> edits) {
-    var playlist = this;
-    for (final edit in edits.where((edit) => edit.id == id)) {
-      switch (edit) {
-        case PlaylistDeletion():
-          return null;
-        case PlaylistUpdate(:final draft):
-          playlist = LibraryPlaylist(
-            id: id,
-            title: draft.title.value,
-            trackCount: playlist.trackCount,
-            visibility: draft.visibility,
-            artwork: artwork,
-          );
-        case PlaylistAddition():
-          playlist = LibraryPlaylist(
-            id: id,
-            title: playlist.title,
-            trackCount: playlist.trackCount + 1,
-            visibility: playlist.visibility,
-            artwork: artwork,
-          );
-      }
-    }
-    return playlist;
-  }
 }

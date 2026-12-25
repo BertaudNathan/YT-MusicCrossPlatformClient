@@ -11,7 +11,12 @@ abstract interface class PlaylistRepository {
   /// tant qu'elle n'a pas été synchronisée sur cet appareil.
   Stream<PlaylistDetails?> watch(LibraryId id);
 
-  /// Demande la playlist [id] au serveur et remplace celle gardée. Un échec
+  /// Vrai si la playlist [id] est gardée depuis moins de [within] ; faux aussi
+  /// pendant sa synchronisation.
+  Future<bool> isRecent(LibraryId id, {required Duration within});
+
+  /// Demande la playlist [id] au serveur et remplace celle gardée ; une
+  /// synchronisation déjà en cours est partagée. Un échec
   /// la laisse inchangée, sauf une playlist qui n'existe plus : oubliée.
   Future<Result<PlaylistDetails, LibraryFailure>> sync(LibraryId id);
 }

@@ -16,7 +16,8 @@ from ytmusic_server.domain.catalog import ArtistCredit, Artwork, CatalogItemNotF
 
 MAX_PLAYLISTS: Final = 500
 MAX_LIKED_TRACKS: Final = 1000
-MAX_PLAYLIST_TRACKS: Final = 1000
+MAX_PLAYLIST_TRACKS: Final = 5000
+ITEM_ID: Final = r"^[A-Za-z0-9_.=-]{1,200}$"
 _DURATION: Final = re.compile(r"^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$")
 _TOPIC_SUFFIX: Final = " - Topic"
 
@@ -70,9 +71,11 @@ class AccountLibrary(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class PlaylistTrack:
-    """Titre d'une playlist ; comme un titre aimé, sans album ni identifiant d'artiste."""
+    """Titre d'une playlist ; comme un titre aimé, sans album ni identifiant d'artiste.
+    `item_id` désigne sa ligne : un titre peut y figurer plusieurs fois."""
 
     video_id: str = field(repr=False)
+    item_id: str = field(repr=False)
     title: str = field(repr=False)
     artist: ArtistCredit | None = field(default=None, repr=False)
     duration_seconds: int | None = None

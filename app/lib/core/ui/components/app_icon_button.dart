@@ -24,11 +24,13 @@ class AppIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final icon = Icon(this.icon);
+    final style = _dangerStyle(Theme.of(context).colorScheme);
     return switch (variant) {
-      AppButtonVariant.primary => IconButton.filled(
+      AppButtonVariant.primary || AppButtonVariant.danger => IconButton.filled(
         icon: icon,
         tooltip: label,
         onPressed: onPressed,
+        style: style,
       ),
       AppButtonVariant.tonal => IconButton.filledTonal(
         icon: icon,
@@ -40,11 +42,24 @@ class AppIconButton extends StatelessWidget {
         tooltip: label,
         onPressed: onPressed,
       ),
-      AppButtonVariant.text => IconButton(
+      AppButtonVariant.text || AppButtonVariant.dangerText => IconButton(
         icon: icon,
         tooltip: label,
         onPressed: onPressed,
+        style: style,
       ),
     };
   }
+
+  /// Couleurs d'une corbeille ; `null` : celles du thème.
+  ButtonStyle? _dangerStyle(ColorScheme colors) => switch (variant) {
+    AppButtonVariant.danger => IconButton.styleFrom(
+      backgroundColor: colors.errorContainer,
+      foregroundColor: colors.onErrorContainer,
+    ),
+    AppButtonVariant.dangerText => IconButton.styleFrom(
+      foregroundColor: colors.errorContainer,
+    ),
+    _ => null,
+  };
 }

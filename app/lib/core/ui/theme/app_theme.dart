@@ -54,6 +54,9 @@ abstract final class AppTheme {
       onSecondary: palette.onPrimary,
       error: palette.error,
       onError: palette.onError,
+      // Seul rôle libre pour un second rouge : les corbeilles.
+      errorContainer: palette.danger,
+      onErrorContainer: palette.onDanger,
       surface: palette.background,
       onSurface: palette.onBackground,
       surfaceContainer: palette.surface,

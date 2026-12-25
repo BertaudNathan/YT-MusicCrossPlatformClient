@@ -18,6 +18,7 @@ import '../../auth/application/auth_fakes.dart';
 import '../../search/infrastructure/fake_server.dart';
 import '../application/library_fakes.dart';
 import '../library_samples.dart';
+import '../playlist_edit_steps.dart';
 import '../playlist_samples.dart';
 
 String get _fixture =>

@@ -100,6 +100,10 @@ class PlaylistTrackEntries extends Table {
 
   TextColumn get artwork => text().nullable()();
 
+  /// Ligne dans la playlist du compte, qui distingue les copies d'un titre ;
+  /// absente tant que YouTube ne l'a pas donnée (US-PLAYLIST-03).
+  TextColumn get itemId => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {playlistId, position};
 }

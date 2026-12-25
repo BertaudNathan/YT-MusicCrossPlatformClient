@@ -491,7 +491,7 @@
           "library"
         ],
         "summary": "Ouvrir une playlist du compte",
-        "description": "Titres d'une playlist, dans son ordre (US-PLAYLIST-06), lus avec l'API YouTube Data v3 et le jeton présenté (ADR 0018) : `playlists.list` pour la playlist, puis par page de 50 `playlistItems.list` et `videos.list` pour les durées, une unité de quota chacune. Les vidéos supprimées ou privées, que `videos.list` ne rend pas, sont omises ; 1 000 titres au plus. Une playlist que le compte ne peut pas voir est introuvable. Rien n'est conservé par le serveur.",
+        "description": "Titres d'une playlist, dans son ordre (US-PLAYLIST-06), lus avec l'API YouTube Data v3 et le jeton présenté (ADR 0018) : `playlists.list` pour la playlist, puis par page de 50 `playlistItems.list` et `videos.list` pour les durées, une unité de quota chacune. Les vidéos supprimées ou privées, que `videos.list` ne rend pas, sont omises ; 5 000 titres au plus. Une playlist que le compte ne peut pas voir est introuvable. Rien n'est conservé par le serveur.",
         "security": [
           {
             "bearerAuth": []
@@ -730,6 +730,174 @@
           },
           "default": {
             "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removePlaylistTrack",
+        "tags": [
+          "library"
+        ],
+        "summary": "Retirer un titre d'une playlist",
+        "description": "Retire le titre d'une playlist du compte (US-PLAYLIST-03), avec l'API YouTube Data v3 et le jeton présenté (`playlistItems.list`, 1 unité de quota, puis `playlistItems.delete`, 50 unités par copie retirée ; ADR 0025). Avec `itemId`, seule cette ligne est retirée ; sinon, `keep` copies du titre restent, les premières de la playlist. Un titre qui n'y est plus : 204. Idempotent : l'app peut rejouer la requête depuis sa file d'envoi (outbox). Rien n'est conservé par le serveur.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "description": "Playlist du compte.",
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistId"
+            },
+            "example": "PLGfGJFH5ltY8"
+          },
+          {
+            "name": "videoId",
+            "in": "path",
+            "required": true,
+            "description": "Titre à retirer.",
+            "schema": {
+              "$ref": "#/components/schemas/VideoId"
+            },
+            "example": "5NV6Rdv1a3I"
+          },
+          {
+            "name": "itemId",
+            "in": "query",
+            "required": false,
+            "description": "Ligne à retirer, pour distinguer les copies d'un titre.",
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistItemId"
+            },
+            "example": "UExsuY2t5"
+          },
+          {
+            "name": "keep",
+            "in": "query",
+            "required": false,
+            "description": "Copies du titre à garder ; sans effet avec `itemId`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4999,
+              "default": 0
+            },
+            "example": 0
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "La ligne n'est plus dans la playlist, ou le titre n'y a pas plus de `keep` copies.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/PlaylistRefused"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/playlists/{playlistId}/tracks/{videoId}/position": {
+      "put": {
+        "operationId": "movePlaylistTrack",
+        "tags": [
+          "library"
+        ],
+        "summary": "Déplacer un titre dans une playlist",
+        "description": "Place le titre juste après un autre, ou au début, dans une playlist du compte (US-PLAYLIST-03), avec l'API YouTube Data v3 et le jeton présenté (`playlistItems.list`, 1 unité de quota pour chacun des deux titres, puis `playlistItems.update`, 50 unités ; ADR 0025). Un titre déjà à sa place : 204, sans écriture. Idempotent : l'app peut rejouer la requête depuis sa file d'envoi (outbox). 404 si l'un des deux titres n'est plus dans la playlist ; 409 si la playlist est triée automatiquement. Rien n'est conservé par le serveur.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "description": "Playlist du compte.",
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistId"
+            },
+            "example": "PLGfGJFH5ltY8"
+          },
+          {
+            "name": "videoId",
+            "in": "path",
+            "required": true,
+            "description": "Titre à déplacer.",
+            "schema": {
+              "$ref": "#/components/schemas/VideoId"
+            },
+            "example": "5NV6Rdv1a3I"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Le titre est à sa place.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/PlaylistRefused"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaylistTrackPosition"
+              },
+              "example": {
+                "itemId": "UExsuY2t5",
+                "after": {
+                  "videoId": "IluRBvnYMoY",
+                  "itemId": "UEx2aXZl"
+                }
+              }
+            }
           }
         }
       }
@@ -3001,6 +3169,7 @@
         "description": "Titre d'une playlist, lisible par son `videoId`. Comme pour un titre aimé, l'API YouTube Data ne donne ni album ni identifiant d'artiste : l'artiste est le nom de la chaîne, sans le suffixe « - Topic ».",
         "required": [
           "videoId",
+          "itemId",
           "title",
           "artists",
           "durationSeconds",
@@ -3009,6 +3178,9 @@
         "properties": {
           "videoId": {
             "$ref": "#/components/schemas/VideoId"
+          },
+          "itemId": {
+            "$ref": "#/components/schemas/PlaylistItemId"
           },
           "title": {
             "$ref": "#/components/schemas/DisplayText"
@@ -3033,9 +3205,34 @@
         },
         "additionalProperties": false
       },
+      "PlaylistTrackPosition": {
+        "type": "object",
+        "description": "Place d'un titre dans une playlist, dite par rapport à un autre : elle reste juste si la playlist change entre-temps.",
+        "required": [
+          "after"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "itemId": {
+            "$ref": "#/components/schemas/PlaylistItemId",
+            "description": "Ligne à déplacer ; absente si l'app ne la connaît pas encore : la première copie du titre."
+          },
+          "after": {
+            "description": "Ligne qui la précède ; `null` au début de la playlist.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PlaylistRow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
       "PlaylistPage": {
         "type": "object",
-        "description": "Playlist du compte et ses titres, dans son ordre : 1 000 au plus.",
+        "description": "Playlist du compte et ses titres, dans son ordre : 5 000 au plus.",
         "required": [
           "playlistId",
           "title",
@@ -3075,7 +3272,7 @@
           },
           "tracks": {
             "type": "array",
-            "maxItems": 1000,
+            "maxItems": 5000,
             "items": {
               "$ref": "#/components/schemas/PlaylistTrack"
             }
@@ -3131,6 +3328,27 @@
         "description": "Image PNG ou JPEG, carrée à 5 % près, de 2 Mio au plus.",
         "type": "string",
         "format": "binary"
+      },
+      "PlaylistItemId": {
+        "description": "Identifiant d'une ligne de playlist : distingue les copies d'un même titre.",
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.=-]{1,200}$"
+      },
+      "PlaylistRow": {
+        "type": "object",
+        "description": "Ligne d'une playlist : un titre et, s'il est connu, l'identifiant de sa ligne ; sans lui, la première copie du titre.",
+        "required": [
+          "videoId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "videoId": {
+            "$ref": "#/components/schemas/VideoId"
+          },
+          "itemId": {
+            "$ref": "#/components/schemas/PlaylistItemId"
+          }
+        }
       }
     },
     "examples": {
@@ -3510,7 +3728,8 @@
                 }
               ],
               "durationSeconds": 248,
-              "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg"
+              "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg",
+              "itemId": "UExsuY2t5"
             }
           ]
         }

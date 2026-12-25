@@ -18,7 +18,8 @@ librarySyncProvider =
       LibrarySyncController.new,
     );
 
-/// Synchronisation d'une playlist, liée à sa page : l'ouvrir la lance.
+/// Synchronisation d'une playlist, liée à sa page : l'ouvrir la lance si elle
+/// n'a pas été synchronisée depuis 24 heures.
 final NotifierProviderFamily<
   PlaylistSyncController,
   LibrarySyncState,
@@ -76,6 +77,17 @@ class PlaylistSyncController extends SyncController {
   new(this.id);
 
   final LibraryId id;
+
+  @override
+  LibrarySyncState build() {
+    unawaited(Future.microtask(_open));
+    return (syncing: false, failure: null);
+  }
+
+  Future<void> _open() async {
+    final recent = await ref.read(isPlaylistRecentProvider)(id);
+    if (!recent && ref.mounted) await sync();
+  }
 
   @override
   Future<Result<Object, LibraryFailure>> run() =>

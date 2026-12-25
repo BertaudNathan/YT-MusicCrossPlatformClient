@@ -23,6 +23,7 @@ class PlaylistActions extends ConsumerWidget {
     required this.details,
     required this.onPlay,
     required this.onShuffle,
+    required this.onArrange,
     super.key,
   });
 
@@ -32,11 +33,13 @@ class PlaylistActions extends ConsumerWidget {
   final VoidCallback? onPlay;
   final VoidCallback? onShuffle;
 
+  /// Ouvre le mode édition des titres ; `null` s'il n'y en a pas.
+  final VoidCallback? onArrange;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final owned = ref.watch(libraryProvider).value?.playlists ?? const [];
-    final editable = owned.any((p) => p.id == details.playlist.id);
+    final editable = watchEditable(ref, details.playlist.id);
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: AppSizes.spaceSm),
       child: Wrap(
@@ -67,6 +70,11 @@ class PlaylistActions extends ConsumerWidget {
     final description = details.description;
     return [
       AdaptiveActionButton(
+        icon: Icons.checklist,
+        label: context.l10n.playlistArrangeAction,
+        onPressed: onArrange,
+      ),
+      AdaptiveActionButton(
         icon: Icons.edit_outlined,
         label: context.l10n.playlistEditAction,
         // Une modification remplace la description : sans la connaître, elle
@@ -79,6 +87,7 @@ class PlaylistActions extends ConsumerWidget {
         icon: Icons.delete_outline,
         label: context.l10n.playlistDeleteAction,
         onPressed: () => unawaited(_delete(context, ref)),
+        variant: AppButtonVariant.danger,
       ),
     ];
   }
