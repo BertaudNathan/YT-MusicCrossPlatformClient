@@ -15,6 +15,9 @@ abstract final class AppSizes {
   /// Vitesse (dp/s) au-delà de laquelle un balayage court compte quand même.
   static const double swipeVelocity = 300;
 
+  /// Ombre de ce qui flotte au-dessus de la page.
+  static const double elevationRaised = 6;
+
   static const double radiusSm = 4;
   static const double radiusMd = 12;
 

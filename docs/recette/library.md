@@ -502,7 +502,7 @@ Statut : ☐ OK ☐ KO — Version / date / testeur
 
 ## REC-LIBRARY-018 — Modifier plusieurs titres d'une playlist à la fois
 
-Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux, web | Test auto : app/test/features/library/presentation/playlist_editor_test.dart, app/test/features/library/presentation/playlist_selection_test.dart, app/test/features/library/domain/playlist_rearrangement_test.dart, app/test/features/library/infrastructure/outbox_playlist_arrangement_test.dart
+Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux, web | Test auto : app/test/features/library/presentation/playlist_editor_test.dart, app/test/features/library/presentation/playlist_drag_group_test.dart, app/test/features/library/presentation/playlist_selection_test.dart, app/test/features/library/domain/playlist_rearrangement_test.dart, app/test/features/library/infrastructure/outbox_playlist_arrangement_test.dart
 
 Préconditions : connecté, une playlist de test d'au moins six titres et deux autres playlists
 dans le compte.
@@ -525,7 +525,8 @@ Résultat attendu :
 
 - Étape 1 : cases, corbeilles et poignées apparaissent ; la barre du bas dit « Aucun titre
   sélectionné » et « Supprimer la sélection » est désactivé.
-- Étape 2 : les deux titres se suivent à la nouvelle place.
+- Étape 2 : pendant le glissement, les deux titres suivent le doigt avec le nombre « 2 » ; une
+  fois lâchés, ils se suivent à la nouvelle place.
 - Étape 3 : une confirmation est demandée ; le titre disparaît.
 - Étape 4 : la playlist est comme au départ.
 - Étape 5 : « Playlist « … » enregistrée. » ; mêmes titres, dans le même ordre, sur

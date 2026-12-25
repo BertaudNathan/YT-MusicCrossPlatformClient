@@ -87,6 +87,7 @@ class PlaylistActions extends ConsumerWidget {
         icon: Icons.delete_outline,
         label: context.l10n.playlistDeleteAction,
         onPressed: () => unawaited(_delete(context, ref)),
+        variant: AppButtonVariant.danger,
       ),
     ];
   }

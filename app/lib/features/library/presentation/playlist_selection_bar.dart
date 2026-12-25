@@ -29,7 +29,7 @@ class PlaylistSelectionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-    elevation: AppSizes.spaceSm,
+    elevation: AppSizes.elevationRaised,
     margin: const EdgeInsets.all(AppSizes.spaceSm),
     child: Padding(
       padding: const EdgeInsets.all(AppSizes.spaceSm),
@@ -71,6 +71,7 @@ class PlaylistSelectionBar extends StatelessWidget {
         icon: Icons.delete_outline,
         label: l10n.playlistRemoveSelection,
         onPressed: onRemove,
+        variant: AppButtonVariant.danger,
       ),
       ActionsMenuButton(label: l10n.playlistSelectionActions, actions: more),
     ];

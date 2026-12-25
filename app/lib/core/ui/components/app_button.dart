@@ -13,6 +13,12 @@ enum AppButtonVariant {
 
   /// Lien discret, sans fond ni contour (pages légales, aide).
   text,
+
+  /// Corbeille : supprime ou retire (bouton plein, rouge vif).
+  danger,
+
+  /// Corbeille répétée à chaque ligne d'une liste : rouge vif, sans fond.
+  dangerText,
 }
 
 /// Bouton d'action. La taille minimale (48 dp) et les couleurs viennent du
@@ -39,11 +45,13 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final child = Text(label, textAlign: TextAlign.center);
     final icon = this.icon == null ? null : Icon(this.icon);
+    final style = _dangerStyle(Theme.of(context).colorScheme);
     return switch (variant) {
-      AppButtonVariant.primary => FilledButton.icon(
+      AppButtonVariant.primary || AppButtonVariant.danger => FilledButton.icon(
         onPressed: onPressed,
         icon: icon,
         label: child,
+        style: style,
       ),
       AppButtonVariant.tonal => FilledButton.tonalIcon(
         onPressed: onPressed,
@@ -55,11 +63,24 @@ class AppButton extends StatelessWidget {
         icon: icon,
         label: child,
       ),
-      AppButtonVariant.text => TextButton.icon(
+      AppButtonVariant.text || AppButtonVariant.dangerText => TextButton.icon(
         onPressed: onPressed,
         icon: icon,
         label: child,
+        style: style,
       ),
     };
   }
+
+  /// Couleurs d'une corbeille ; `null` : celles du thème.
+  ButtonStyle? _dangerStyle(ColorScheme colors) => switch (variant) {
+    AppButtonVariant.danger => FilledButton.styleFrom(
+      backgroundColor: colors.errorContainer,
+      foregroundColor: colors.onErrorContainer,
+    ),
+    AppButtonVariant.dangerText => TextButton.styleFrom(
+      foregroundColor: colors.errorContainer,
+    ),
+    _ => null,
+  };
 }
