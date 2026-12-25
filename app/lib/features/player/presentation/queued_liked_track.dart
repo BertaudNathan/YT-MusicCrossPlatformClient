@@ -1,6 +1,7 @@
 import 'package:ytmusic_client/core/domain/artwork_url.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/player/domain/queued_track.dart';
 
 /// Titre de la file tel que la bibliothèque le garde une fois aimé ; `null`
@@ -16,3 +17,18 @@ LikedTrack? likedTrackOf(QueuedTrack track) =>
       ),
       (_) => null,
     );
+
+/// Titre de la file tel qu'une playlist du compte le garde ; `null` dans le
+/// même cas.
+PlaylistTrack? playlistTrackOf(QueuedTrack track) {
+  final fields = likedTrackOf(track);
+  return fields == null
+      ? null
+      : PlaylistTrack(
+          id: fields.id,
+          title: fields.title,
+          artists: fields.artists,
+          duration: fields.duration,
+          artwork: fields.artwork,
+        );
+}

@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/routing/catalog_links.dart';
 import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
+import 'package:ytmusic_client/features/library/domain/library_id.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
+import 'package:ytmusic_client/features/library/presentation/add_to_playlist.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
 import 'package:ytmusic_client/features/search/presentation/play_results.dart';
@@ -17,6 +20,7 @@ typedef TrackResultActions = ({
   ValueChanged<TrackResult> play,
   ValueChanged<TrackResult> playNext,
   ValueChanged<TrackResult> addToQueue,
+  ValueChanged<TrackResult> addToPlaylist,
 });
 
 /// Choisir un résultat ferme le clavier tactile : il cachait la moitié de
@@ -40,8 +44,27 @@ TrackResultActions trackActionsOn(
       closeKeyboard();
       _enqueue(context, ref, chosen, next: false);
     },
+    addToPlaylist: (chosen) {
+      closeKeyboard();
+      final track = _playlistTrackOf(chosen);
+      if (track != null) unawaited(addToPlaylist(context, ref, track));
+    },
   );
 }
+
+/// Titre tel qu'une playlist du compte le garde ; `null` si son identifiant
+/// n'est pas celui d'une vidéo YouTube.
+PlaylistTrack? _playlistTrackOf(TrackResult result) =>
+    LibraryId.create(LibraryItemKind.track, result.id.value).fold(
+      (id) => PlaylistTrack(
+        id: id,
+        title: result.title,
+        artists: result.artists,
+        duration: result.duration,
+        artwork: result.artwork,
+      ),
+      (_) => null,
+    );
 
 /// Place [chosen] dans la file (ensuite ou à la fin) et le confirme.
 void _enqueue(
@@ -74,8 +97,8 @@ void _play(WidgetRef ref, List<SearchResult> results, TrackResult chosen) {
   );
 }
 
-/// Menu d'un titre : lire ensuite, ajouter à la file, voir son album et
-/// ses artistes, puis les actions [more] propres à la liste.
+/// Menu d'un titre : lire ensuite, ajouter à la file ou à une playlist,
+/// voir son album et ses artistes, puis les actions [more] propres à la liste.
 List<MenuAction> trackMenuOf(
   BuildContext context,
   TrackResultActions actions,
@@ -92,6 +115,11 @@ List<MenuAction> trackMenuOf(
     label: context.l10n.trackAddToQueue,
     icon: Icons.queue_music,
     onSelected: () => actions.addToQueue(result),
+  ),
+  MenuAction(
+    label: context.l10n.trackAddToPlaylist,
+    icon: Icons.playlist_add,
+    onSelected: () => actions.addToPlaylist(result),
   ),
   ...trackPageActions(
     context,

@@ -669,6 +669,71 @@
         }
       }
     },
+    "/v1/playlists/{playlistId}/tracks/{videoId}": {
+      "put": {
+        "operationId": "addPlaylistTrack",
+        "tags": [
+          "library"
+        ],
+        "summary": "Ajouter un titre à une playlist",
+        "description": "Ajoute le titre à la fin d'une playlist du compte (US-PLAYLIST-02), avec l'API YouTube Data v3 et le jeton présenté (`playlistItems.list`, 1 unité de quota, puis `playlistItems.insert`, 50 unités ; ADR 0024). Un titre qui y est déjà n'est pas ajouté une seconde fois : 204. Idempotent : l'app peut rejouer la requête depuis sa file d'envoi (outbox). Rien n'est conservé par le serveur.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "description": "Playlist du compte.",
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistId"
+            },
+            "example": "PLGfGJFH5ltY8"
+          },
+          {
+            "name": "videoId",
+            "in": "path",
+            "required": true,
+            "description": "Titre à ajouter.",
+            "schema": {
+              "$ref": "#/components/schemas/VideoId"
+            },
+            "example": "5NV6Rdv1a3I"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Le titre est dans la playlist.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/PlaylistRefused"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
     "/v1/search": {
       "get": {
         "operationId": "searchCatalog",

@@ -7,9 +7,11 @@ import 'package:ytmusic_client/features/library/domain/kept_playlist_images.dart
 import 'package:ytmusic_client/features/library/domain/kept_playlists.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_draft.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_edits.dart';
 import 'package:ytmusic_client/features/library/infrastructure/account_track_rows.dart';
+import 'package:ytmusic_client/features/library/infrastructure/playlist_addition_payload.dart';
 import 'package:ytmusic_client/features/library/infrastructure/playlist_draft_payload.dart';
 
 /// Ce que l'appareil garde des playlists du compte.
@@ -45,7 +47,7 @@ final class OutboxPlaylistEdits implements PlaylistEdits {
   @override
   Future<void> delete(LibraryPlaylist playlist) async {
     final id = playlist.id;
-    await _dropUpdate(id);
+    await _dropEditsOf(id);
     await _outbox.put(
       operation: playlistDeletionOperation,
       target: id.value,
@@ -54,6 +56,45 @@ final class OutboxPlaylistEdits implements PlaylistEdits {
     );
     await _kept.images.forget(id);
     await _apply(PlaylistDeletion(id: id, title: playlist.title));
+  }
+
+  @override
+  Future<bool> add(LibraryPlaylist playlist, PlaylistTrack track) async {
+    final id = playlist.id;
+    // Le titre distingue les ajouts à une même playlist.
+    final target = '${id.value}/${track.id.value}';
+    final last = await _lastAddition(target);
+    final shown = await _isShown(id, track);
+    // Refusé, le titre est encore montré ici, mais pas sur le compte.
+    final refused = last?.failed ?? false;
+    if (!refused && (shown || last != null)) return false;
+    await _outbox.put(
+      operation: playlistAdditionOperation,
+      target: target,
+      payload: additionPayload(playlist.title, track),
+      at: _clock.now(),
+    );
+    if (!shown) {
+      await _apply(
+        PlaylistAddition(id: id, title: playlist.title, track: track),
+      );
+    }
+    return true;
+  }
+
+  /// Ajout pas encore envoyé, ou refusé.
+  Future<PendingChange?> _lastAddition(String target) async {
+    final changes = await _outbox.watch().first;
+    return changes
+        .where((change) => change.operation == playlistAdditionOperation)
+        .where((change) => change.target == target)
+        .firstOrNull;
+  }
+
+  /// Vrai si la playlist gardée sur l'appareil contient [track].
+  Future<bool> _isShown(LibraryId id, PlaylistTrack track) async {
+    final open = await _kept.playlists.watch(id).first;
+    return open?.tracks.any((kept) => kept.id == track.id) ?? false;
   }
 
   @override
@@ -75,14 +116,11 @@ final class OutboxPlaylistEdits implements PlaylistEdits {
     );
   }
 
-  /// Modifier une playlist avant de la supprimer ne sert à rien, même si la
-  /// modification a été refusée.
-  Future<void> _dropUpdate(LibraryId id) async {
+  /// Modifier ou compléter une playlist avant de la supprimer ne sert à
+  /// rien, même si la modification a été refusée.
+  Future<void> _dropEditsOf(LibraryId id) async {
     for (final change in await _outbox.watch().first) {
-      if (change.operation == playlistUpdateOperation &&
-          change.target == id.value) {
-        await _outbox.remove(change.id);
-      }
+      if (playlistEditOf(change)?.id == id) await _outbox.remove(change.id);
     }
   }
 
@@ -101,7 +139,8 @@ final class OutboxPlaylistEdits implements PlaylistEdits {
 /// Modification de playlist relue dans la file, revalidée comme toute entrée
 /// externe ; `null` si elle est illisible ou d'un autre genre.
 PlaylistEdit? playlistEditOf(PendingChange change) {
-  final id = libraryIdOf(LibraryItemKind.playlist, change.target);
+  final [playlist, ...] = change.target.split('/');
+  final id = libraryIdOf(LibraryItemKind.playlist, playlist);
   if (id == null) return null;
   switch (change.operation) {
     case playlistUpdateOperation:
@@ -110,6 +149,8 @@ PlaylistEdit? playlistEditOf(PendingChange change) {
     case playlistDeletionOperation:
       final title = _titleOf(change.payload);
       return title == null ? null : PlaylistDeletion(id: id, title: title);
+    case playlistAdditionOperation:
+      return playlistAdditionOf(id, change.payload);
   }
   return null;
 }

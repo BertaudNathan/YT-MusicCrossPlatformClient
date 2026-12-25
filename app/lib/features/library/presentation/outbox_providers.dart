@@ -30,6 +30,7 @@ final changeSendersProvider = Provider<Map<String, ChangeSender>>(
     for (final operation in [
       playlistUpdateOperation,
       playlistDeletionOperation,
+      playlistAdditionOperation,
     ])
       operation: HttpPlaylistEditSender(
         ref.watch(authenticatedApiClientProvider),

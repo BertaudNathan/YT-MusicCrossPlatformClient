@@ -360,6 +360,12 @@ Critères d'acceptation :
   rejouée (ADR 0022). Une image refusée par YouTube n'empêche pas la création ; l'image
   choisie reste montrée sur l'appareil, dans la bibliothèque et sur la page de la playlist. Recette :
   [REC-LIBRARY-011 et 012](recette/library.md).
+- **US-PLAYLIST-02** : « Ajouter à une playlist » dans le menu de chaque titre (recherche,
+  album, artiste, titres aimés, playlist, file d'attente) et dans le lecteur plein écran
+  ouvre la liste des playlists du compte ; en toucher une y ajoute le titre à la fin, tout de
+  suite sur l'appareil, même hors-ligne, puis sur le compte. Un titre déjà présent n'est pas
+  ajouté deux fois, et l'app le dit quand elle le sait (ADR 0024). Recette :
+  [REC-LIBRARY-015](recette/library.md).
 - **US-PLAYLIST-04** : sur la page d'une playlist du compte, deux boutons à côté de « Lire » et
   « Aléatoire » la modifient ou la suppriment (pictogramme et texte, ou pictogramme seul sur
   petit écran).

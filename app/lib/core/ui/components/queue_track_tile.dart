@@ -37,7 +37,8 @@ class QueueTrackTile extends StatelessWidget {
   /// `null` pour le titre en cours.
   final VoidCallback? onRemove;
 
-  /// « Voir l'album », « Voir l'artiste », à la suite des autres actions.
+  /// « Ajouter à une playlist », « Voir l'album »…, à la suite des autres
+  /// actions.
   final List<MenuAction> pageActions;
 
   @override

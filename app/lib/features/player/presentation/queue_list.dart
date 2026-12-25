@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
 import 'package:ytmusic_client/core/ui/components/queue_track_tile.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/player/domain/playback_queue.dart';
+import 'package:ytmusic_client/features/player/domain/queued_track.dart';
 import 'package:ytmusic_client/features/player/presentation/track_credits.dart';
 
 /// Actions de la liste sur la file, par position dans la file.
@@ -10,6 +12,7 @@ typedef QueueListActions = ({
   ValueChanged<int> onPlay,
   void Function(int from, int to) onMove,
   ValueChanged<int> onRemove,
+  ValueChanged<QueuedTrack> onAddToPlaylist,
 });
 
 /// Titre en cours, puis titres à venir, réordonnables au doigt, au clavier
@@ -27,7 +30,7 @@ class QueueList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ReorderableListView.builder(
-      header: _NowPlaying(entry: queue.entries[queue.index]),
+      header: _NowPlaying(entry: queue.entries[queue.index], actions: actions),
       footer: _upcoming == 0 ? const _NothingNext() : null,
       itemCount: _upcoming,
       onReorderItem: (from, to) => actions.onMove(_first + from, _first + to),
@@ -42,7 +45,7 @@ class QueueList extends StatelessWidget {
       key: ValueKey(entry.key),
       title: entry.track.title,
       credits: creditsOfTrack(context, entry.track),
-      pageActions: pageActionsOfTrack(context, entry.track),
+      pageActions: _menuOf(context, entry.track, actions),
       artwork: entry.track.artwork,
       onTap: () => actions.onPlay(position),
       onMoveUp: i > 0 ? () => actions.onMove(position, position - 1) : null,
@@ -54,10 +57,25 @@ class QueueList extends StatelessWidget {
   }
 }
 
+/// « Ajouter à une playlist », puis les pages de l'album et des artistes.
+List<MenuAction> _menuOf(
+  BuildContext context,
+  QueuedTrack track,
+  QueueListActions actions,
+) => [
+  MenuAction(
+    label: context.l10n.trackAddToPlaylist,
+    icon: Icons.playlist_add,
+    onSelected: () => actions.onAddToPlaylist(track),
+  ),
+  ...pageActionsOfTrack(context, track),
+];
+
 class _NowPlaying extends StatelessWidget {
-  const new({required this.entry});
+  const new({required this.entry, required this.actions});
 
   final QueueEntry entry;
+  final QueueListActions actions;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +87,7 @@ class _NowPlaying extends StatelessWidget {
         QueueTrackTile(
           title: entry.track.title,
           credits: creditsOfTrack(context, entry.track),
-          pageActions: pageActionsOfTrack(context, entry.track),
+          pageActions: _menuOf(context, entry.track, actions),
           artwork: entry.track.artwork,
         ),
         _Heading(text: l10n.queueUpNext),

@@ -61,8 +61,9 @@ nécessaire sans perte de données (US-AUTH-06).
 ## playlist_refused
 
 **409.** YouTube refuse d'écrire la playlist : le compte a déjà le nombre maximal de
-playlists, le nom est refusé, ou le compte ne peut ni modifier ni supprimer cette playlist.
-Côté app : la création, la modification ou la suppression est marquée en échec dans
+playlists, le nom est refusé, la playlist est pleine, ou le compte ne peut ni modifier ni
+supprimer cette playlist. Côté app : la création, la modification, la suppression ou l'ajout
+d'un titre est marqué en échec dans
 « Modifications à synchroniser », sans nouvel essai.
 
 ## image_refused
@@ -77,7 +78,8 @@ n'est pas renvoyée.
 **404.** Aucune route ne correspond au chemin demandé, l'album ou l'artiste demandé
 (`/v1/albums/{albumId}`, `/v1/artists/{artistId}`) est inconnu de YouTube Music, ou la
 playlist demandée (`/v1/playlists/{playlistId}`) n'existe pas ou n'est pas visible par le
-compte, ou le titre à aimer (`/v1/library/liked-tracks/{videoId}`) n'existe plus. Côté app :
+compte, ou le titre à aimer (`/v1/library/liked-tracks/{videoId}`) ou à ajouter à une playlist
+(`/v1/playlists/{playlistId}/tracks/{videoId}`) n'existe plus. Côté app :
 message « introuvable », sans nouvel essai ; une modification en attente d'envoi est marquée
 en échec.
 

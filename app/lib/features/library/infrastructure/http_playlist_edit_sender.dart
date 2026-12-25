@@ -7,7 +7,8 @@ import 'package:ytmusic_client/features/library/infrastructure/outbox_playlist_e
 import 'package:ytmusic_client/features/library/infrastructure/playlist_draft_payload.dart';
 
 /// Envoie une playlist modifiée (`PUT /v1/playlists/{id}`, puis sa nouvelle
-/// image) ou supprimée (`DELETE`). Rejouer l'une ou l'autre ne change rien.
+/// image) ou supprimée (`DELETE`), ou un titre ajouté
+/// (`PUT /v1/playlists/{id}/tracks/{videoId}`). Les rejouer ne change rien.
 final class HttpPlaylistEditSender implements ChangeSender {
   const new(this._dio);
 
@@ -18,6 +19,7 @@ final class HttpPlaylistEditSender implements ChangeSender {
       switch (playlistEditOf(change)) {
         final PlaylistUpdate update => await _update(update),
         final PlaylistDeletion deletion => await _delete(deletion),
+        final PlaylistAddition addition => await _add(addition),
         null => SendOutcome.rejected,
       };
 
@@ -33,6 +35,18 @@ final class HttpPlaylistEditSender implements ChangeSender {
     final image = update.draft.image;
     if (image == null) return SendOutcome.sent;
     return await sendPlaylistImage(_dio, update.id, image);
+  }
+
+  Future<SendOutcome> _add(PlaylistAddition addition) async {
+    final playlist = addition.id.value;
+    try {
+      await _dio.put<void>(
+        '/v1/playlists/$playlist/tracks/${addition.track.id.value}',
+      );
+    } on DioException catch (error) {
+      return sendOutcomeOf(error);
+    }
+    return SendOutcome.sent;
   }
 
   Future<SendOutcome> _delete(PlaylistDeletion deletion) async {

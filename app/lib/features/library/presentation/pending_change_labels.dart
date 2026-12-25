@@ -37,6 +37,11 @@ PendingChangeLabel pendingChangeLabelOf(
         icon: Icons.playlist_remove,
         text: l10n.pendingChangeDeletePlaylist(title),
       );
+    case PlaylistAddition(:final title, :final track):
+      return (
+        icon: Icons.playlist_add,
+        text: l10n.pendingChangeAddToPlaylist(track.title, title),
+      );
     case null:
       return _ratingLabel(l10n, change);
   }

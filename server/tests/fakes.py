@@ -240,8 +240,9 @@ class FakeRatings:
 
 
 class FakePlaylistWriter:
-    """Écritures factices de playlists : renvoient `created`, `edited` (modification et
-    suppression) et `image`, ou lèvent s'ils valent None, et notent les demandes."""
+    """Écritures factices de playlists : renvoient `created`, `edited` (modification,
+    suppression et ajout d'un titre) et `image`, ou lèvent s'ils valent None, et
+    notent les demandes."""
 
     def __init__(
         self,
@@ -255,6 +256,7 @@ class FakePlaylistWriter:
         self._image = image
         self.updated_for: list[tuple[str, str, PlaylistDraft]] = []
         self.deleted_for: list[tuple[str, str]] = []
+        self.added_for: list[tuple[str, str, str]] = []
         self.created_for: list[tuple[str, PlaylistDraft]] = []
         self.images_for: list[tuple[str, str, PlaylistImage]] = []
 
@@ -270,6 +272,10 @@ class FakePlaylistWriter:
 
     def delete(self, access_token: str, playlist_id: str) -> EditOutcome:
         self.deleted_for.append((access_token, playlist_id))
+        return self._edit()
+
+    def add_track(self, access_token: str, playlist_id: str, video_id: str) -> EditOutcome:
+        self.added_for.append((access_token, playlist_id, video_id))
         return self._edit()
 
     def _edit(self) -> EditOutcome:

@@ -1,7 +1,8 @@
 """Création, modification et suppression d'une playlist (`playlists.insert`, `update` et
-`delete`) et envoi de son image (`playlistImages.insert`, ou `update` si elle en a déjà une) par
-l'API YouTube Data v3 (ADR 0022 et 0023) : 50 unités de quota par écriture. Le jeton n'apparaît
-jamais dans les erreurs."""
+`delete`), ajout d'un titre (`playlistItems.insert`) et envoi de son image
+(`playlistImages.insert`, ou `update` si elle en a déjà une) par l'API YouTube Data v3
+(ADR 0022 à 0024) : 50 unités de quota par écriture. Le jeton n'apparaît jamais dans les
+erreurs."""
 
 import json
 import secrets
@@ -48,6 +49,8 @@ _REFUSED_PLAYLIST: Final = frozenset(
         "playlistTitleRequired",
         "playlistForbidden",
         "playlistOperationUnsupported",
+        "playlistContainsMaximumNumberOfVideos",
+        "playlistItemsNotAccessible",
     }
 )
 _PLAYLIST_ID: Final = r"^[A-Za-z0-9_-]{2,64}$"
@@ -67,12 +70,12 @@ class _Inserted(BaseModel):
     status: _Status
 
 
-class _ImageItem(BaseModel):
+class _Item(BaseModel):
     id: str = Field(min_length=1, max_length=200)
 
 
-class _ImageList(BaseModel):
-    items: list[_ImageItem]
+class _ItemList(BaseModel):
+    items: list[_Item]
 
 
 class YouTubePlaylistWriter:
@@ -113,6 +116,21 @@ class YouTubePlaylistWriter:
         )
         return _edit_outcome("playlists.delete", status, payload)
 
+    def add_track(self, access_token: str, playlist_id: str, video_id: str) -> EditOutcome:
+        url = f"{API_ROOT}/playlistItems"
+        params = {"part": "id", "playlistId": playlist_id, "videoId": video_id}
+        status, payload = self._send("GET", url, access_token, params=params)
+        if status != HTTP_OK:
+            return _edit_outcome("playlistItems.list", status, payload)
+        if _has_items(payload):
+            return PlaylistEdited()
+        resource = {"kind": "youtube#video", "videoId": video_id}
+        snippet = {"playlistId": playlist_id, "resourceId": resource}
+        status, payload = self._send(
+            "POST", url, access_token, params={"part": "snippet"}, json_body={"snippet": snippet}
+        )
+        return _edit_outcome("playlistItems.insert", status, payload)
+
     def set_image(self, access_token: str, playlist_id: str, image: PlaylistImage) -> ImageOutcome:
         snippet = {"playlistId": playlist_id, "type": "hero"}
         status, payload = self._upload("POST", access_token, {"snippet": snippet}, image)
@@ -130,7 +148,7 @@ class YouTubePlaylistWriter:
             params={"part": "id", "playlistId": playlist_id},
         )
         try:
-            items = _ImageList.model_validate(payload).items
+            items = _ItemList.model_validate(payload).items
         except ValidationError:
             items = []
         if status != HTTP_OK or not items:
@@ -196,6 +214,13 @@ def _resource(draft: PlaylistDraft) -> dict[str, object]:
         "snippet": {"title": draft.title, "description": draft.description},
         "status": {"privacyStatus": draft.visibility},
     }
+
+
+def _has_items(payload: object) -> bool:
+    try:
+        return bool(_ItemList.model_validate(payload).items)
+    except ValidationError:
+        raise unexpected("playlistItems.list", HTTP_OK, None) from None
 
 
 def _created(payload: object) -> LibraryPlaylist:

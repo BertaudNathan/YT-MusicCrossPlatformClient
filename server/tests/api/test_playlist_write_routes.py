@@ -20,6 +20,7 @@ _BODY = {"title": "Road trip", "description": "For the car", "visibility": "priv
 _CREATED = LibraryPlaylist("PLGfGJFH5ltY8xQ3", "Road trip", 0, "private")
 _PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
 _PATH = "/v1/playlists/PLGfGJFH5ltY8xQ3"
+_TRACK_PATH = f"{_PATH}/tracks/5NV6Rdv1a3I"
 _IMAGE_PATH = "/v1/playlists/PLGfGJFH5ltY8xQ3/image"
 
 
@@ -205,7 +206,29 @@ def test_should_delete_the_playlist() -> None:
     assert writer.deleted_for == [("ya29.a", "PLGfGJFH5ltY8xQ3")]
 
 
-@pytest.mark.parametrize("method", ["PUT", "DELETE"])
+def test_should_add_the_track_to_the_playlist() -> None:
+    writer = FakePlaylistWriter(edited=PlaylistEdited())
+
+    response = _client(writer).put(_TRACK_PATH, headers=_BEARER)
+
+    assert (response.status_code, response.content) == (204, b"")
+    assert writer.added_for == [("ya29.a", "PLGfGJFH5ltY8xQ3", "5NV6Rdv1a3I")]
+
+
+@pytest.mark.parametrize("path", [f"{_PATH}/tracks/short", "/v1/playlists/x/tracks/5NV6Rdv1a3I"])
+def test_should_refuse_a_malformed_track_without_asking_youtube(path: str) -> None:
+    writer = FakePlaylistWriter(edited=PlaylistEdited())
+
+    response = _client(writer).put(path, headers=_BEARER)
+
+    assert response.status_code == 422
+    assert writer.added_for == []
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "body"),
+    [("PUT", _PATH, _BODY), ("DELETE", _PATH, None), ("PUT", _TRACK_PATH, None)],
+)
 @pytest.mark.parametrize(
     ("outcome", "status", "code"),
     [
@@ -215,11 +238,11 @@ def test_should_delete_the_playlist() -> None:
         (None, 502, "oauth_unavailable"),
     ],
 )
-def test_should_describe_a_failed_edit(
-    method: str, outcome: object, status: int, code: str
+def test_should_describe_a_failed_edit(  # noqa: PLR0913 — un paramètre par cause et par effet
+    *, method: str, path: str, body: object, outcome: object, status: int, code: str
 ) -> None:
     response = _client(FakePlaylistWriter(edited=outcome)).request(  # type: ignore[arg-type]
-        method, _PATH, json=_BODY if method == "PUT" else None, headers=_BEARER
+        method, path, json=body, headers=_BEARER
     )
 
     assert response.status_code == status
