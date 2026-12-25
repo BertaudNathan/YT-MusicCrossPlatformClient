@@ -1,0 +1,29 @@
+# Supprime les caches d'une PR fermée : aucune autre branche ne peut les lire, et ils
+# prennent la place de ceux de develop (10 Go pour le dépôt, docs/conventions/ci-cd.md).
+name: Nettoyage du cache
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  delete:
+    name: Caches de la PR
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Suppression
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          REF: refs/pull/${{ github.event.pull_request.number }}/merge
+        run: |
+          gh api --paginate "repos/$GH_REPO/actions/caches?ref=$REF&per_page=100" \
+            --jq '.actions_caches[].id' > ids.txt
+          while read -r id; do
+            gh api -X DELETE "repos/$GH_REPO/actions/caches/$id"
+          done < ids.txt
+          echo "$(wc -l < ids.txt) caches supprimés"
