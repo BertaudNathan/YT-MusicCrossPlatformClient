@@ -143,7 +143,71 @@ void main() {
       expect(outcome, expected);
     });
   }
+
+  for (final (keep, query) in [(0, ''), (1, '?keep=1')]) {
+    test('should remove the track, but $keep copies', () async {
+      final (:outcome, :server) = await _send(
+        _trackChange(playlistRemovalOperation, '"keep":$keep'),
+        [(204, '')],
+      );
+
+      expect(outcome, SendOutcome.sent);
+      final [request] = server.requests;
+      expect(
+        '${request.method} ${request.uri.path}'
+            '${request.uri.hasQuery ? '?${request.uri.query}' : ''}',
+        'DELETE /v1/playlists/PLGfGJFH5ltY8/tracks/dQw4w9WgXcQ$query',
+      );
+    });
+  }
+
+  for (final after in [null, '5NV6Rdv1a3I']) {
+    test('should move the track after $after', () async {
+      final (:outcome, :server) = await _send(
+        _trackChange(playlistMoveOperation, '"after":${jsonEncode(after)}'),
+        [(204, '')],
+      );
+
+      expect(outcome, SendOutcome.sent);
+      final [request] = server.requests;
+      expect(
+        '${request.method} ${request.path}',
+        'PUT /v1/playlists/PLGfGJFH5ltY8/tracks/dQw4w9WgXcQ/position',
+      );
+      expect(jsonDecode(utf8.decode(server.bodies.single)), {'after': after});
+    });
+  }
+
+  for (final (status, removed, moved) in [
+    // Déjà retiré : il n'y a plus rien à retirer.
+    (404, SendOutcome.sent, SendOutcome.rejected),
+    (409, SendOutcome.rejected, SendOutcome.rejected),
+    (502, SendOutcome.retryLater, SendOutcome.retryLater),
+  ]) {
+    test('should say what an arrangement answered $status becomes', () async {
+      final removal = await _send(
+        _trackChange(playlistRemovalOperation, '"keep":0'),
+        [(status, '{}')],
+      );
+      final move = await _send(
+        _trackChange(playlistMoveOperation, '"after":null'),
+        [(status, '{}')],
+      );
+
+      expect((removal.outcome, move.outcome), (removed, moved));
+    });
+  }
 }
+
+PendingChange _trackChange(String operation, String detail) => PendingChange(
+  id: 'x',
+  operation: operation,
+  target: '${running.id.value}/dQw4w9WgXcQ',
+  payload:
+      '{"playlist":"Pour courir", '
+      '"track":{"videoId":"dQw4w9WgXcQ","title":"Never"}, $detail}',
+  createdAt: testNow,
+);
 
 final _addition = PendingChange(
   id: 'x',

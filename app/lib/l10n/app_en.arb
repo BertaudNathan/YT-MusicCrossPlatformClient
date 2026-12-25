@@ -162,7 +162,7 @@
   "@legalPrivacyDeviceHeading": {
     "description": "Privacy policy: heading of the list of data the app keeps on the device."
   },
-  "legalPrivacyDeviceBody": "For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added to them.\n\nThis database can't be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.",
+  "legalPrivacyDeviceBody": "For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added, removed or moved in them.\n\nThis database can't be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.",
   "@legalPrivacyDeviceBody": {
     "description": "Privacy policy: list of the data kept on the device, per account (encrypted space) and for the whole device. Keep the quoted label identical to the sign-out checkbox."
   },
@@ -641,11 +641,11 @@
   },
   "queueMoveUp": "Move up",
   "@queueMoveUp": {
-    "description": "Queue action that moves a track one place earlier."
+    "description": "Queue or playlist action that moves a track one place earlier."
   },
   "queueMoveDown": "Move down",
   "@queueMoveDown": {
-    "description": "Queue action that moves a track one place later."
+    "description": "Queue or playlist action that moves a track one place later."
   },
   "queueRemove": "Remove from queue",
   "@queueRemove": {
@@ -1361,6 +1361,74 @@
   "pendingChangeAddToPlaylist": "Add “{track}” to “{playlist}”",
   "@pendingChangeAddToPlaylist": {
     "description": "A change waiting to be sent: a track added to a playlist on this device.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Get Lucky"
+      },
+      "playlist": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "playlistRemoveTrack": "Remove from the playlist",
+  "@playlistRemoveTrack": {
+    "description": "Track action on a playlist page: takes the track out of the playlist."
+  },
+  "playlistTrackRemoved": "“{track}” removed from “{playlist}”.",
+  "@playlistTrackRemoved": {
+    "description": "Message shown once a track is taken out of a playlist on this device.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Get Lucky"
+      },
+      "playlist": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "playlistTrackMoved": "“{track}” is now number {position} of {total}.",
+  "@playlistTrackMoved": {
+    "description": "Announced to screen readers once a track is moved in a playlist.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Get Lucky"
+      },
+      "position": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "playlistDuplicatesHint": "Remove the duplicates to change the order of the tracks.",
+  "@playlistDuplicatesHint": {
+    "description": "Shown on a playlist page when a track is in it more than once: its tracks cannot be moved."
+  },
+  "pendingChangeRemoveFromPlaylist": "Remove “{track}” from “{playlist}”",
+  "@pendingChangeRemoveFromPlaylist": {
+    "description": "A change waiting to be sent: a track taken out of a playlist on this device.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Get Lucky"
+      },
+      "playlist": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "pendingChangeMoveInPlaylist": "Move “{track}” in “{playlist}”",
+  "@pendingChangeMoveInPlaylist": {
+    "description": "A change waiting to be sent: a track moved in a playlist on this device.",
     "placeholders": {
       "track": {
         "type": "String",

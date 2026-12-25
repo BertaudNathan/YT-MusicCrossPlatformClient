@@ -34,3 +34,31 @@ final class AddToPlaylist {
   Future<bool> call(LibraryPlaylist playlist, PlaylistTrack track) =>
       _edits.add(playlist, track);
 }
+
+/// Retire un titre d'une playlist du compte (US-PLAYLIST-03), de la même
+/// façon ; `keep` copies restent, pour ne retirer qu'un doublon.
+final class RemoveFromPlaylist {
+  const new(this._edits);
+
+  final PlaylistEdits _edits;
+
+  Future<void> call(
+    LibraryPlaylist playlist,
+    PlaylistTrack track, {
+    int keep = 0,
+  }) => _edits.remove(playlist, track, keep: keep);
+}
+
+/// Place un titre d'une playlist du compte juste après un autre, ou au début
+/// (US-PLAYLIST-03), de la même façon.
+final class MoveInPlaylist {
+  const new(this._edits);
+
+  final PlaylistEdits _edits;
+
+  Future<void> call(
+    LibraryPlaylist playlist,
+    PlaylistTrack track, {
+    required LibraryId? after,
+  }) => _edits.move(playlist, track, after: after);
+}

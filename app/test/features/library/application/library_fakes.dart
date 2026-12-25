@@ -130,6 +130,8 @@ final class FakePlaylistEdits implements PlaylistEdits {
   final updated = <(LibraryId, PlaylistDraft)>[];
   final deleted = <LibraryPlaylist>[];
   final added = <(LibraryId, PlaylistTrack)>[];
+  final removed = <(LibraryId, LibraryId, int)>[];
+  final moved = <(LibraryId, LibraryId, LibraryId?)>[];
 
   /// Le titre est déjà dans la playlist choisie.
   bool alreadyThere = false;
@@ -140,6 +142,20 @@ final class FakePlaylistEdits implements PlaylistEdits {
     added.add((playlist.id, track));
     return true;
   }
+
+  @override
+  Future<void> remove(
+    LibraryPlaylist playlist,
+    PlaylistTrack track, {
+    int keep = 0,
+  }) async => removed.add((playlist.id, track.id, keep));
+
+  @override
+  Future<void> move(
+    LibraryPlaylist playlist,
+    PlaylistTrack track, {
+    required LibraryId? after,
+  }) async => moved.add((playlist.id, track.id, after));
 
   @override
   Future<void> update(LibraryId id, PlaylistDraft draft) async =>

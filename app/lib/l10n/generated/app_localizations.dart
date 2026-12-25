@@ -302,7 +302,7 @@ abstract class AppLocalizations {
   /// Privacy policy: list of the data kept on the device, per account (encrypted space) and for the whole device. Keep the quoted label identical to the sign-out checkbox.
   ///
   /// In en, this message translates to:
-  /// **'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added to them.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.'**
+  /// **'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added, removed or moved in them.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.'**
   String get legalPrivacyDeviceBody;
 
   /// Privacy policy: heading of the section about the project's relay server.
@@ -887,13 +887,13 @@ abstract class AppLocalizations {
   /// **'More actions for {title}'**
   String queueTrackActions(String title);
 
-  /// Queue action that moves a track one place earlier.
+  /// Queue or playlist action that moves a track one place earlier.
   ///
   /// In en, this message translates to:
   /// **'Move up'**
   String get queueMoveUp;
 
-  /// Queue action that moves a track one place later.
+  /// Queue or playlist action that moves a track one place later.
   ///
   /// In en, this message translates to:
   /// **'Move down'**
@@ -1720,6 +1720,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add “{track}” to “{playlist}”'**
   String pendingChangeAddToPlaylist(String track, String playlist);
+
+  /// Track action on a playlist page: takes the track out of the playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the playlist'**
+  String get playlistRemoveTrack;
+
+  /// Message shown once a track is taken out of a playlist on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'“{track}” removed from “{playlist}”.'**
+  String playlistTrackRemoved(String track, String playlist);
+
+  /// Announced to screen readers once a track is moved in a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'“{track}” is now number {position} of {total}.'**
+  String playlistTrackMoved(String track, int position, int total);
+
+  /// Shown on a playlist page when a track is in it more than once: its tracks cannot be moved.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the duplicates to change the order of the tracks.'**
+  String get playlistDuplicatesHint;
+
+  /// A change waiting to be sent: a track taken out of a playlist on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{track}” from “{playlist}”'**
+  String pendingChangeRemoveFromPlaylist(String track, String playlist);
+
+  /// A change waiting to be sent: a track moved in a playlist on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Move “{track}” in “{playlist}”'**
+  String pendingChangeMoveInPlaylist(String track, String playlist);
 }
 
 class _AppLocalizationsDelegate

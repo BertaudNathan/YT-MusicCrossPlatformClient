@@ -101,4 +101,35 @@ void main() {
       (Icons.playlist_add, 'Ajouter « Never » à « Soirée »'),
     );
   });
+
+  for (final (operation, detail, icon, text) in [
+    (
+      'playlist.remove',
+      '"keep":0',
+      Icons.remove_circle_outline,
+      'Retirer « Never » de « Soirée »',
+    ),
+    (
+      'playlist.move',
+      '"after":null',
+      Icons.swap_vert,
+      'Déplacer « Never » dans « Soirée »',
+    ),
+  ]) {
+    test('should describe $operation with its playlist', () {
+      final change = PendingChange(
+        id: 'x',
+        operation: operation,
+        target: 'PLparty/dQw4w9WgXcQ',
+        payload:
+            '{"playlist":"Soirée", '
+            '"track":{"videoId":"dQw4w9WgXcQ","title":"Never"}, $detail}',
+        createdAt: DateTime.utc(2026, 12, 25),
+      );
+
+      final label = pendingChangeLabelOf(fr, change);
+
+      expect((label.icon, label.text), (icon, text));
+    });
+  }
 }

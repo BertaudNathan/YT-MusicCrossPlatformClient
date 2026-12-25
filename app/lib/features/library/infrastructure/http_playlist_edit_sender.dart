@@ -7,8 +7,8 @@ import 'package:ytmusic_client/features/library/infrastructure/outbox_playlist_e
 import 'package:ytmusic_client/features/library/infrastructure/playlist_draft_payload.dart';
 
 /// Envoie une playlist modifiée (`PUT /v1/playlists/{id}`, puis sa nouvelle
-/// image) ou supprimée (`DELETE`), ou un titre ajouté
-/// (`PUT /v1/playlists/{id}/tracks/{videoId}`). Les rejouer ne change rien.
+/// image) ou supprimée (`DELETE`), ou un titre ajouté, retiré (`PUT` et
+/// `DELETE /v1/playlists/{id}/tracks/{videoId}`) ou déplacé (`…/position`). Les rejouer ne change rien.
 final class HttpPlaylistEditSender implements ChangeSender {
   const new(this._dio);
 
@@ -20,6 +20,8 @@ final class HttpPlaylistEditSender implements ChangeSender {
         final PlaylistUpdate update => await _update(update),
         final PlaylistDeletion deletion => await _delete(deletion),
         final PlaylistAddition addition => await _add(addition),
+        final PlaylistRemoval removal => await _remove(removal),
+        final PlaylistMove move => await _move(move),
         null => SendOutcome.rejected,
       };
 
@@ -38,16 +40,42 @@ final class HttpPlaylistEditSender implements ChangeSender {
   }
 
   Future<SendOutcome> _add(PlaylistAddition addition) async {
-    final playlist = addition.id.value;
+    try {
+      await _dio.put<void>(_pathOf(addition));
+    } on DioException catch (error) {
+      return sendOutcomeOf(error);
+    }
+    return SendOutcome.sent;
+  }
+
+  Future<SendOutcome> _remove(PlaylistRemoval removal) async {
+    try {
+      await _dio.delete<void>(
+        _pathOf(removal),
+        queryParameters: {if (removal.keep > 0) 'keep': removal.keep},
+      );
+    } on DioException catch (error) {
+      // Le titre ou la playlist n'existe plus : rien de plus à retirer.
+      if (error.response?.statusCode == 404) return SendOutcome.sent;
+      return sendOutcomeOf(error);
+    }
+    return SendOutcome.sent;
+  }
+
+  Future<SendOutcome> _move(PlaylistMove move) async {
     try {
       await _dio.put<void>(
-        '/v1/playlists/$playlist/tracks/${addition.track.id.value}',
+        '${_pathOf(move)}/position',
+        data: {'after': move.after?.value},
       );
     } on DioException catch (error) {
       return sendOutcomeOf(error);
     }
     return SendOutcome.sent;
   }
+
+  static String _pathOf(PlaylistTrackEdit edit) =>
+      '/v1/playlists/${edit.id.value}/tracks/${edit.track.id.value}';
 
   Future<SendOutcome> _delete(PlaylistDeletion deletion) async {
     try {

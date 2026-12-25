@@ -35,8 +35,7 @@ class PlaylistActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final owned = ref.watch(libraryProvider).value?.playlists ?? const [];
-    final editable = owned.any((p) => p.id == details.playlist.id);
+    final editable = watchEditable(ref, details.playlist.id);
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: AppSizes.spaceSm),
       child: Wrap(

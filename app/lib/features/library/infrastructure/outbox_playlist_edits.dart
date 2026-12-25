@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:ytmusic_client/core/domain/clock.dart';
 import 'package:ytmusic_client/core/domain/pending_change.dart';
+import 'package:ytmusic_client/features/library/domain/edited_playlists.dart';
 import 'package:ytmusic_client/features/library/domain/kept_library.dart';
 import 'package:ytmusic_client/features/library/domain/kept_playlist_images.dart';
 import 'package:ytmusic_client/features/library/domain/kept_playlists.dart';
@@ -11,8 +12,8 @@ import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_draft.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_edits.dart';
 import 'package:ytmusic_client/features/library/infrastructure/account_track_rows.dart';
-import 'package:ytmusic_client/features/library/infrastructure/playlist_addition_payload.dart';
 import 'package:ytmusic_client/features/library/infrastructure/playlist_draft_payload.dart';
+import 'package:ytmusic_client/features/library/infrastructure/playlist_track_payload.dart';
 
 /// Ce que l'appareil garde des playlists du compte.
 typedef KeptPlaylistStores = ({
@@ -61,35 +62,105 @@ final class OutboxPlaylistEdits implements PlaylistEdits {
   @override
   Future<bool> add(LibraryPlaylist playlist, PlaylistTrack track) async {
     final id = playlist.id;
-    // Le titre distingue les ajouts à une même playlist.
-    final target = '${id.value}/${track.id.value}';
-    final last = await _lastAddition(target);
+    final last = (await _changesOf(
+      id,
+      track.id,
+    )).where((change) => change.operation != playlistMoveOperation).lastOrNull;
     final shown = await _isShown(id, track);
+    final added = last?.operation == playlistAdditionOperation;
     // Refusé, le titre est encore montré ici, mais pas sur le compte.
-    final refused = last?.failed ?? false;
-    if (!refused && (shown || last != null)) return false;
-    await _outbox.put(
-      operation: playlistAdditionOperation,
-      target: target,
-      payload: additionPayload(playlist.title, track),
-      at: _clock.now(),
+    final refused = added && (last?.failed ?? false);
+    if (!refused && (shown || added)) return false;
+    final addition = PlaylistAddition(
+      id: id,
+      title: playlist.title,
+      track: track,
     );
-    if (!shown) {
-      await _apply(
-        PlaylistAddition(id: id, title: playlist.title, track: track),
-      );
-    }
+    await _queue(addition);
+    if (!shown) await _apply(addition);
     return true;
   }
 
-  /// Ajout pas encore envoyé, ou refusé.
-  Future<PendingChange?> _lastAddition(String target) async {
-    final changes = await _outbox.watch().first;
-    return changes
-        .where((change) => change.operation == playlistAdditionOperation)
-        .where((change) => change.target == target)
-        .firstOrNull;
+  @override
+  Future<void> remove(
+    LibraryPlaylist playlist,
+    PlaylistTrack track, {
+    int keep = 0,
+  }) async {
+    final removal = PlaylistRemoval(
+      id: playlist.id,
+      title: playlist.title,
+      track: track,
+      keep: keep,
+    );
+    await _queue(removal);
+    await _apply(removal);
   }
+
+  @override
+  Future<void> move(
+    LibraryPlaylist playlist,
+    PlaylistTrack track, {
+    required LibraryId? after,
+  }) async {
+    final move = PlaylistMove(
+      id: playlist.id,
+      title: playlist.title,
+      track: track,
+      after: after,
+    );
+    await _dropLastMoveOf(playlist.id, track.id);
+    await _queue(move);
+    await _apply(move);
+  }
+
+  /// Chaque modification d'un titre compte, dans l'ordre : contrairement à
+  /// celles d'une playlist, elle n'en remplace pas une autre en attente. Les
+  /// refusées du même titre sont oubliées : réessayées, elles l'annuleraient.
+  Future<void> _queue(PlaylistTrackEdit edit) async {
+    final base = '${edit.id.value}/${edit.track.id.value}';
+    final waiting = <String>{};
+    for (final change in await _changesOf(edit.id, edit.track.id)) {
+      if (change.failed) {
+        await _outbox.remove(change.id);
+      } else {
+        waiting.add(change.target);
+      }
+    }
+    var target = base;
+    for (var n = 2; waiting.contains(target); n++) {
+      target = '$base/$n';
+    }
+    await _outbox.put(
+      operation: playlistTrackOperation(edit),
+      target: target,
+      payload: playlistTrackPayload(edit),
+      at: _clock.now(),
+    );
+  }
+
+  /// Déplacer deux fois de suite le même titre : seule la dernière place
+  /// compte. Après une autre modification, qui a pu s'appuyer sur la
+  /// première, les deux sont envoyées.
+  Future<void> _dropLastMoveOf(LibraryId id, LibraryId track) async {
+    final last = (await _outbox.pending())
+        .where((change) => playlistEditOf(change)?.id == id)
+        .lastOrNull;
+    if (last == null) return;
+    if (playlistEditOf(last) case PlaylistMove(track: final moved)
+        when moved.id == track) {
+      await _outbox.remove(last.id);
+    }
+  }
+
+  /// Modifications du titre [track] de la playlist [id], refusées comprises.
+  Future<List<PendingChange>> _changesOf(LibraryId id, LibraryId track) async =>
+      [
+        for (final change in await _outbox.watch().first)
+          if (playlistEditOf(change) case final PlaylistTrackEdit edit
+              when edit.id == id && edit.track.id == track)
+            change,
+      ];
 
   /// Vrai si la playlist gardée sur l'appareil contient [track].
   Future<bool> _isShown(LibraryId id, PlaylistTrack track) async {
@@ -149,10 +220,8 @@ PlaylistEdit? playlistEditOf(PendingChange change) {
     case playlistDeletionOperation:
       final title = _titleOf(change.payload);
       return title == null ? null : PlaylistDeletion(id: id, title: title);
-    case playlistAdditionOperation:
-      return playlistAdditionOf(id, change.payload);
   }
-  return null;
+  return playlistTrackEditOf(id, change.operation, change.payload);
 }
 
 String? _titleOf(String payload) {
