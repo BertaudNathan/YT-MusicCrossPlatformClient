@@ -294,8 +294,10 @@ Critères d'acceptation :
   annoncé au lecteur d'écran : synchronisation en cours, date de la dernière réussie, ou
   bibliothèque gardée depuis telle date faute de réseau. Une playlist touchée ouvre sa
   page avec US-PLAYLIST-06 ; les albums et artistes enregistrés ont leurs onglets
-  (US-LIBRARY-03). Recette :
-  [REC-LIBRARY-005 et 006](recette/library.md).
+  (US-LIBRARY-03). Les titres aimés et ceux des playlists ouvrent leur album et leurs
+  artistes comme ailleurs (US-LIBRARY-05) dès que YouTube Music les donne au serveur,
+  au fil des synchronisations (ADR 0027). Recette :
+  [REC-LIBRARY-005, 006 et 023](recette/library.md).
 - **US-LIBRARY-02** : appliqué immédiatement, même hors-ligne, puis envoyé au compte via
   l'outbox ; visible sur music.youtube.com une fois synchronisé. « J'aime » dans le lecteur
   plein écran, annoncé sélectionné quand le titre est aimé ; « Retirer des titres aimés »
@@ -312,6 +314,16 @@ Critères d'acceptation :
   compte seulement, sans synchronisation avec le compte ni avec un autre appareil. Une
   playlist d'un autre compte ne s'enregistre pas encore : l'API ne le permet pas. Recette :
   [REC-LIBRARY-019 et 020](recette/library.md).
+- **US-LIBRARY-04** : sous l'état de la synchronisation, « Filtrer la bibliothèque » ne garde,
+  dans chaque onglet, que ce dont le titre ou l'artiste contient chacun des mots tapés, sans
+  tenir compte des majuscules ni des accents ; le filtre vaut pour tous les onglets, et un
+  onglet qu'il vide le dit (« Rien ne correspond à « … ». »). Le bouton « Trier », qui
+  annonce l'ordre en cours, range chaque onglet à part : plus récents d'abord (par défaut),
+  titre de A à Z, ou, pour les albums et les titres aimés, artiste de A à Z ; à titre égal,
+  le plus récent d'abord. Les playlists créées sur l'appareil et pas encore envoyées restent
+  en tête. « Lire » lit les titres aimés montrés, dans l'ordre montré. Tri et filtre sont
+  gardés le temps de la session et oubliés au changement de compte. Recette :
+  [REC-LIBRARY-021 et 022](recette/library.md).
 - **US-LIBRARY-05** : un album ou un artiste des résultats de recherche ouvre sa page
   (`GET /v1/albums/{albumId}`, `GET /v1/artists/{artistId}`, sans compte, ADR 0010), dans la
   langue de l'app. Album : pochette, titre, artistes (chacun ouvre sa page), année et titres
@@ -325,7 +337,9 @@ Critères d'acceptation :
   Partout où un titre apparaît (résultats, pages, file, mini-lecteur, lecteur plein écran),
   ses artistes et son album ouvrent leur page d'un clic sur leur nom ; le menu « ⋮ » d'un
   titre propose « Voir l'album » et « Voir l'artiste », que les lecteurs d'écran ont aussi en
-  actions dans les lecteurs. Les 10 dernières pages ouvertes sont gardées dans l'espace du
+  actions dans les lecteurs. Quand plusieurs artistes ont une page, une seule entrée
+  « Voir les artistes » ouvre une fenêtre qui les liste, une ligne chacun avec sa photo
+  ronde et son nom ; toucher une ligne ouvre sa page. Les 10 dernières pages ouvertes sont gardées dans l'espace du
   compte (ADR 0017) : affichées tout de suite, redemandées après une heure et remplacées
   seulement si elles ont changé, affichées aussi sans réseau. Sans page gardée ni réseau, un
   message clair et « Réessayer » ; une page inconnue de YouTube Music ou une adresse invalide
@@ -398,7 +412,12 @@ Critères d'acceptation :
   envoyés au compte ; une synchronisation ne les annule pas en attendant (ADR 0023). Recette :
   [REC-LIBRARY-013 et 014](recette/library.md).
 - **US-PLAYLIST-05** : synchronisation par opérations (ajout, retrait, déplacement) ; en cas
-  de conflit l'utilisateur est prévenu, jamais de perte silencieuse (`REC-OFFLINE-002`).
+  de conflit l'utilisateur est prévenu, jamais de perte silencieuse. Création, nom,
+  description, visibilité, image, suppression, ajout, retrait et déplacement de titres
+  s'appliquent tout de suite sur l'appareil et attendent le réseau dans la file d'envoi, dans
+  l'ordre (ADR 0019, 0022 à 0025) ; une modification refusée est montrée en échec dans
+  « Modifications à synchroniser » (US-OFFLINE-06). Recette :
+  [REC-OFFLINE-002](recette/offline.md).
 
 ### HOME — Découverte
 

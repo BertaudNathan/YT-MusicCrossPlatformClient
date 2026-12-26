@@ -587,3 +587,86 @@ Résultat attendu :
 - Étape 3 : aucun album ni artiste du compte A.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-021 — Filtrer la bibliothèque
+
+Priorité : moyenne | Plateformes : toutes | Test auto : app/test/features/library/presentation/library_arrangement_page_test.dart, app/test/features/library/domain/library_arrangement_test.dart
+
+Préconditions : bibliothèque synchronisée avec plusieurs playlists et titres aimés ; un album
+enregistré.
+
+Étapes :
+
+1. Dans « Filtrer la bibliothèque », taper le nom d'une playlist en majuscules et sans ses
+   accents.
+2. Ouvrir « Titres aimés », puis toucher « Lire ».
+3. Taper le nom d'un artiste d'un titre aimé.
+4. Ouvrir « Albums » avec un texte qui ne correspond à aucun album.
+5. Toucher « Effacer le texte ».
+
+Résultat attendu :
+
+- Étape 1 : seule cette playlist reste dans « Playlists ».
+- Étape 2 : seuls les titres aimés qui correspondent sont listés ; « Lire » ne lit qu'eux.
+- Étape 3 : les titres de cet artiste restent.
+- Étape 4 : « Rien ne correspond à « … ». », sans erreur.
+- Étape 5 : tous les éléments reviennent, dans chaque onglet.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-022 — Trier chaque onglet de la bibliothèque
+
+Priorité : moyenne | Plateformes : toutes | Test auto : app/test/features/library/presentation/library_arrangement_page_test.dart, app/test/features/library/domain/library_arrangement_test.dart
+
+Préconditions : deux albums enregistrés, le plus récent n'étant pas le premier de A à Z.
+
+Étapes :
+
+1. Ouvrir « Albums », toucher « Trier : Plus récents » et choisir « Titre, de A à Z ».
+2. Choisir « Artiste, de A à Z ».
+3. Ouvrir « Playlists » et toucher le bouton de tri.
+4. Avec TalkBack ou VoiceOver, se placer sur le bouton de tri.
+
+Résultat attendu :
+
+- Étape 1 : les albums sont rangés par titre, sans tenir compte des majuscules ni des accents.
+- Étape 2 : ils sont rangés par artiste.
+- Étape 3 : « Plus récents » est coché ; « Artiste, de A à Z » n'est pas proposé.
+- Étape 4 : le lecteur d'écran annonce « Trier : » et l'ordre en cours.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-023 — Ouvrir l'album et l'artiste d'un titre aimé ou d'une playlist
+
+Priorité : moyenne | Plateformes : toutes | Test auto : app/test/features/library/presentation/library_liked_links_test.dart, app/test/features/library/presentation/playlist_track_links_test.dart, app/test/features/library/infrastructure/account_track_rows_test.dart, app/test/core/routing/catalog_links_test.dart, server/tests/application/test_credit_tracks.py, server/tests/application/test_kept_lookup.py, server/tests/infrastructure/test_ytmusic_portraits.py, server/tests/infrastructure/test_ytmusic_credits.py
+
+Préconditions : un titre audio aimé (pas un clip), un titre aimé à plusieurs artistes (ex.
+« Get Lucky »), un clip aimé, une playlist du compte contenant le titre audio.
+
+Étapes :
+
+1. Synchroniser la bibliothèque deux fois, à quelques secondes d'écart.
+2. Dans « Titres aimés », ouvrir le menu « ⋮ » du titre audio et toucher « Voir l'album ».
+3. Revenir, rouvrir le menu et toucher « Voir l'artiste » ; revenir et toucher le nom de
+   l'artiste sous le titre.
+4. Ouvrir le menu du titre à plusieurs artistes, toucher « Voir les artistes », puis l'un
+   d'eux ; revenir, rouvrir la fenêtre et toucher « Fermer ».
+5. Ouvrir le menu du clip.
+6. Ouvrir la playlist, puis le menu du titre audio.
+7. Passer en mode avion, relancer l'app, rouvrir le menu du titre audio puis la fenêtre
+   « Voir les artistes » du titre à plusieurs artistes.
+
+Résultat attendu :
+
+- Étape 2 : la page de l'album s'ouvre.
+- Étape 3 : la page de l'artiste s'ouvre, dans les deux cas.
+- Étape 4 : une seule entrée « Voir les artistes » ; la fenêtre « Artistes » liste chaque
+  artiste qui a une page, avec sa photo ronde (ou un pictogramme) et son nom ; toucher une
+  ligne ouvre sa page ; « Fermer » ferme la fenêtre sans rien ouvrir. Le lecteur d'écran
+  annonce chaque nom.
+- Étape 5 : « Voir l'artiste » est proposé, pas « Voir l'album ».
+- Étape 6 : « Voir l'album » et « Voir l'artiste » sont proposés.
+- Étape 7 : les entrées et la fenêtre sont toujours là, photos comprises si elles ont déjà
+  été affichées ; une page jamais ouverte affiche le message hors connexion, sans plantage.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
