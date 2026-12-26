@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
+import 'package:ytmusic_client/core/ui/components/artwork_images.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 
@@ -120,5 +121,26 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('album')), findsNothing);
     expect(find.byType(ExcludeSemantics), findsWidgets);
     handle.dispose();
+  });
+
+  testWidgets('should load the picture from the images of the app', (
+    tester,
+  ) async {
+    final asked = <Uri>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: ArtworkImages(
+          imageOf: (uri) {
+            asked.add(uri);
+            return NetworkImage('$uri');
+          },
+          child: Center(child: _picture(AppSizes.artworkSm)),
+        ),
+      ),
+    );
+
+    expect(asked, [Uri.parse('https://i.ytimg.com/vi/x/hq.jpg')]);
+    expect(_decodedHeight(tester), isNotNull, reason: 'still resized');
   });
 }

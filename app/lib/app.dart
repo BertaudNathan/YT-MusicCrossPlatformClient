@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/routing/app_router.dart';
+import 'package:ytmusic_client/core/ui/components/artwork_images.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
+import 'package:ytmusic_client/features/auth/presentation/artwork_cache_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/settings/presentation/display_settings_controller.dart';
 import 'package:ytmusic_client/features/settings/presentation/display_theme.dart';
@@ -18,7 +20,10 @@ class YtMusicApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Garde ouvert l'espace du compte connecté et le verrouille à la
     // déconnexion (US-AUTH-07), sans reconstruire l'app.
-    ref.listen(openSpaceProvider, (_, _) {});
+    ref
+      ..listen(openSpaceProvider, (_, _) {})
+      // Oublie les pochettes d'un compte déconnecté ou remplacé.
+      ..listen(artworkCacheGuardProvider, (_, _) {});
     final settings = ref.watch(displaySettingsProvider);
     final language = settings.language;
     final themes = DisplayTheme.of(settings.theme);
@@ -36,11 +41,26 @@ class YtMusicApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       localeListResolutionCallback: resolveSystemLocale,
-      builder: (context, child) => ReducedMotion(
-        chosen: settings.reduceMotion,
-        child: child ?? const SizedBox.shrink(),
-      ),
+      builder: (context, child) =>
+          _AppFrame(reduceMotion: settings.reduceMotion, child: child),
       routerConfig: ref.watch(appRouterProvider),
     );
   }
+}
+
+/// Autour de chaque page : les pochettes de l'app et les animations réduites.
+class _AppFrame extends ConsumerWidget {
+  const new({required this.reduceMotion, required this.child});
+
+  final bool reduceMotion;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ArtworkImages(
+    imageOf: ref.watch(artworkCacheProvider).imageOf,
+    child: ReducedMotion(
+      chosen: reduceMotion,
+      child: child ?? const SizedBox.shrink(),
+    ),
+  );
 }

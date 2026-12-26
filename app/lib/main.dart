@@ -1,7 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ytmusic_client/app.dart';
+import 'package:ytmusic_client/core/infrastructure/artwork_cache.dart';
+import 'package:ytmusic_client/features/auth/presentation/artwork_cache_providers.dart';
 import 'package:ytmusic_client/features/player/infrastructure/platform_playback.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
 import 'package:ytmusic_client/features/player/presentation/system_control_texts.dart';
@@ -28,6 +31,8 @@ Future<void> main() async {
         settingsStoreProvider.overrideWithValue(settingsStore),
         initialDisplaySettingsProvider.overrideWithValue(settings),
         initialAudioQualityProvider.overrideWithValue(audioQuality),
+        // Le navigateur garde déjà les images du web.
+        if (!kIsWeb) artworkCacheProvider.overrideWithValue(DiskArtworkCache()),
       ],
       child: const YtMusicApp(),
     ),
