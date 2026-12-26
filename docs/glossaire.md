@@ -40,6 +40,7 @@ ajouté ici dans la PR qui l'introduit ([CLAUDE.md](../CLAUDE.md) §4).
 | **StatsKey** | Clé aléatoire de 256 bits qui chiffre le coffre de statistiques ; ne transite jamais par le serveur. |
 | **SyncState** | État de synchronisation des données locales avec le serveur (à jour, en attente, en échec). |
 | **Track** | Titre musical, identifié par un `TrackId`. Peut avoir un clip vidéo. |
+| **SavedItem** | Album ou artiste enregistré dans la `Library`, gardé dans l'`AccountSpace` seulement, sans synchronisation avec le compte (US-LIBRARY-03, ADR 0018). |
 | **TrackRating** | Titre aimé, ou plus aimé, sur l'appareil : appliqué tout de suite à la `Library` gardée, envoyé au compte par un `PendingChange` (US-LIBRARY-02). |
 | **VaultId** | Identifiant aléatoire du coffre de statistiques chiffré, sans lien avec le compte Google. |
 | **YearlyStats** | Statistiques d'une année civile, dans le fuseau local de chaque écoute. |

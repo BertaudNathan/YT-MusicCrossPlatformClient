@@ -51,6 +51,10 @@ de YouTube Music refuse les jetons OAuth depuis août 2025 ; l'ADR 0010 a laiss�
   playlist ouverte est gardée dans l'espace du compte (schéma 6 : tables `kept_playlists`
   et `playlist_tracks`, un titre pouvant y figurer deux fois) ; une playlist introuvable,
   ou absente de la bibliothèque à sa synchronisation suivante, est oubliée.
+- Les albums et artistes enregistrés (US-LIBRARY-03, ajouté le 18/12/2026) sont gardés dans
+  l'espace du compte (schéma 8 : table `saved_items`), du dernier enregistré au premier,
+  sans route serveur ni file d'envoi : rien n'est envoyé au compte. Ils ne suivent donc pas
+  l'utilisateur sur un autre appareil ni sur music.youtube.com.
 - `PUT` et `DELETE /v1/library/liked-tracks/{videoId}` (US-LIBRARY-02, ajoutés le
   15/12/2026) aiment un titre ou ne l'aiment plus avec `videos.rate` (`like` ou `none`),
   50 unités chacun. Idempotents : l'app les rejoue depuis sa file d'envoi (ADR 0019). Une

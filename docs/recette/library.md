@@ -539,3 +539,51 @@ Résultat attendu :
   sélectionnés est annoncé quand il change.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-019 — Enregistrer un album et un artiste
+
+Priorité : haute | Plateformes : toutes (web : en mémoire le temps de la session) | Test auto : app/test/features/search/presentation/save_catalog_page_test.dart, app/test/features/library/presentation/library_saved_list_test.dart, app/test/features/library/infrastructure/drift_saved_items_test.dart
+
+Préconditions : utilisateur connecté, bibliothèque synchronisée une fois ; lecteur d'écran actif
+pour l'étape 2 ; un téléphone, puis une fenêtre large.
+
+Étapes :
+
+1. Rechercher « random access memories », ouvrir l'album et toucher « Enregistrer dans la
+   bibliothèque », à côté de « Lire ».
+2. Avec le lecteur d'écran, se placer sur ce bouton.
+3. Ouvrir la page de Daft Punk et toucher « Enregistrer dans la bibliothèque », à côté du nom.
+4. Ouvrir la bibliothèque, onglet « Albums », puis onglet « Artistes ».
+5. Toucher l'album, revenir, puis dans son menu « ⋮ » choisir « Retirer de la bibliothèque ».
+
+Résultat attendu :
+
+- Étape 1 : le bouton devient aussitôt « Retirer de la bibliothèque », coché ; il montre son
+  texte dans la fenêtre large, son pictogramme seul sur le téléphone, comme « Lire ».
+- Étape 2 : « Retirer de la bibliothèque, bouton ».
+- Étape 4 : l'album, avec sa pochette et « Daft Punk » ; l'artiste, avec sa photo ronde ; le
+  dernier enregistré en tête.
+- Étape 5 : la page de l'album s'ouvre ; une fois retiré, il disparaît de l'onglet et sa
+  page propose à nouveau « Enregistrer dans la bibliothèque ».
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-020 — Albums et artistes enregistrés sans réseau, propres au compte
+
+Priorité : moyenne | Plateformes : Android, iOS, Windows, macOS, Linux | Test auto : app/test/features/library/infrastructure/drift_saved_items_test.dart, app/test/core/infrastructure/database/space_database_migration_test.dart
+
+Préconditions : un album enregistré avec le compte A ; un compte B connu de l'appareil.
+
+Étapes :
+
+1. Passer en mode avion, ouvrir une page artiste déjà vue et l'enregistrer.
+2. Fermer l'app, la relancer en mode avion et ouvrir l'onglet « Artistes ».
+3. Changer pour le compte B et ouvrir les onglets « Albums » et « Artistes ».
+
+Résultat attendu :
+
+- Étape 1 : l'artiste est enregistré, sans message d'erreur.
+- Étape 2 : il y figure.
+- Étape 3 : aucun album ni artiste du compte A.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
