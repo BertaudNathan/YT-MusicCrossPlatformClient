@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/core/routing/app_routes.dart';
 import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
+import 'package:ytmusic_client/core/ui/components/artists_dialog.dart';
 import 'package:ytmusic_client/core/ui/components/credits_text.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 
@@ -42,23 +43,50 @@ List<List<CreditLink>> trackCredits(
   ];
 }
 
-/// Entrées de menu « Voir l'artiste » et « Voir l'album » d'un titre.
+/// Entrées de menu d'un titre : « Voir l'artiste », ou « Voir les artistes »
+/// qui les liste avec leur photo quand plusieurs ont une page, puis
+/// « Voir l'album ».
 List<MenuAction> trackPageActions(
   BuildContext context, {
   required List<Credit> artists,
   Credit? album,
-}) => [
-  for (final link in _pageLinks(context, artists, album))
-    if ((link.credit.onOpen, link.credit.openLabel) case (
-      final open?,
-      final label?,
+}) {
+  final linked = [
+    for (final artist in artists)
+      if (artist.pageId != null) artist,
+  ];
+  return [
+    if (linked.length > 1) _artistsAction(context, linked),
+    for (final link in _pageLinks(
+      context,
+      linked.length > 1 ? [] : artists,
+      album,
     ))
-      MenuAction(
-        label: label,
-        icon: link.album ? Icons.album : Icons.person,
-        onSelected: open,
+      if ((link.credit.onOpen, link.credit.openLabel) case (
+        final open?,
+        final label?,
+      ))
+        MenuAction(
+          label: label,
+          icon: link.album ? Icons.album : Icons.person,
+          onSelected: open,
+        ),
+  ];
+}
+
+/// « Voir les artistes » : la liste de [linked], avec leur photo.
+MenuAction _artistsAction(BuildContext context, List<Credit> linked) =>
+    MenuAction(
+      label: context.l10n.trackGoToArtists,
+      icon: Icons.people,
+      onSelected: () => unawaited(
+        showArtistsDialog(
+          context,
+          artists: linked,
+          onOpen: (id) => openArtistPage(context, id),
+        ),
       ),
-];
+    );
 
 typedef _PageLink = ({CreditLink credit, bool album});
 

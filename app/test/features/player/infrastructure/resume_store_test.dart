@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ytmusic_client/core/domain/artwork_url.dart';
 import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/core/infrastructure/database/space_database.dart';
 import 'package:ytmusic_client/features/player/domain/playback_queue.dart';
@@ -18,9 +19,13 @@ import '../player_fakes.dart';
 final QueuedTrack _full = QueuedTrack(
   id: trackOf('full').id,
   title: 'Get Lucky',
-  artists: const [
-    Credit('Daft Punk', pageId: 'UCRr1xG_2WIDs18a6cIiCxeA'),
-    Credit('Pharrell Williams'),
+  artists: [
+    Credit(
+      'Daft Punk',
+      pageId: 'UCRr1xG_2WIDs18a6cIiCxeA',
+      artwork: ArtworkUrl.parse('https://lh3.googleusercontent.com/daft=w1080'),
+    ),
+    const Credit('Pharrell Williams'),
   ],
   album: const Credit('Random Access Memories', pageId: 'MPREb_K8qWMWVqXGi'),
   artwork: Uri.parse('https://i.ytimg.com/vi/x/hq.jpg'),

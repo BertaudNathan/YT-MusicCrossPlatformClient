@@ -66,8 +66,9 @@ de YouTube Music refuse les jetons OAuth depuis août 2025 ; l'ADR 0010 a laiss�
   `playlistItems.insert` / `delete` / `update`) passeront par la même API, 50 unités chacune.
   L'outbox devra regrouper et espacer les envois pour rester dans le quota, et traiter
   `quotaExceeded` (502 `oauth_unavailable`) comme une erreur temporaire.
-- Un titre aimé est présenté comme un titre, même si c'est un clip, et n'ouvre ni album ni
-  page d'artiste ; la recherche et les pages du catalogue restent anonymes (ADR 0010).
+- Un titre aimé est présenté comme un titre, même si c'est un clip ; son album et ses
+  artistes, que l'API ne donne pas, viennent de YouTube Music depuis l'ADR 0027. La recherche
+  et les pages du catalogue restent anonymes (ADR 0010).
 - L'envoi des écoutes à l'historique YouTube (US-STATS-01) reste impossible par cette voie :
   aucune API officielle ne l'écrit. Les statistiques s'appuient sur l'historique gardé sur
   l'appareil ([stats.md](../conventions/stats.md)) ; US-STATS-01 est à revoir au jalon 0.6.

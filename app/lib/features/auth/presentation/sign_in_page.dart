@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
@@ -25,6 +26,9 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     // Ouvre la page Google dès qu'un nouveau code est affiché (auth.md).
     ref.listenManual(signInControllerProvider, (previous, next) {
       if (next is SignInWaiting && previous is! SignInWaiting) {
+        unawaited(
+          Clipboard.setData(ClipboardData(text: next.authorization.userCode)),
+        );
         unawaited(
           ref.read(urlOpenerProvider)(next.authorization.verificationUri),
         );

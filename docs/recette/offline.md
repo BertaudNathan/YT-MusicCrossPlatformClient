@@ -1,8 +1,39 @@
 # Cahier de recette — Hors connexion
 
-Scénarios de US-OFFLINE-05 et US-OFFLINE-06 ([cahier des charges](../cahier-des-charges.md)), exécutés sur
+Scénarios de US-OFFLINE-05 et US-OFFLINE-06, et de US-PLAYLIST-05 ([cahier des charges](../cahier-des-charges.md)), exécutés sur
 appareil réel ([offline.md](../conventions/offline.md)). Format :
 [tests.md](../conventions/tests.md).
+
+## REC-OFFLINE-002 — Modifier une playlist hors-ligne, puis synchroniser
+
+Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux | Test auto : app/test/features/library/infrastructure/outbox_playlist_edits_test.dart, app/test/features/library/infrastructure/outbox_playlist_arrangement_test.dart, app/test/features/library/infrastructure/outbox_playlist_creations_test.dart, app/test/core/infrastructure/outbox/drift_outbox_test.dart
+
+Préconditions : utilisateur connecté, une playlist du compte d'au moins trois titres, ouverte
+une fois en ligne.
+
+Étapes :
+
+1. Passer en mode avion. Renommer la playlist, y ajouter un titre depuis les titres aimés,
+   retirer un autre titre et monter le dernier en tête.
+2. Créer une nouvelle playlist.
+3. Fermer l'app et la relancer, toujours en mode avion, et rouvrir la playlist.
+4. Quitter le mode avion et attendre que « Modifications à synchroniser » se vide.
+5. Ouvrir la playlist sur music.youtube.com.
+6. Refaire un déplacement hors-ligne, supprimer sur music.youtube.com le titre déplacé, puis
+   quitter le mode avion.
+
+Résultat attendu :
+
+- Étapes 1 et 2 : chaque modification s'affiche tout de suite ; l'indicateur compte les
+  modifications en attente.
+- Étape 3 : la playlist est telle que modifiée, la nouvelle playlist est en tête de la
+  bibliothèque.
+- Étape 4 : tout est envoyé dans l'ordre ; « Tout est synchronisé. ».
+- Étape 5 : nom, titres et ordre sont ceux de l'appareil ; la nouvelle playlist existe.
+- Étape 6 : le déplacement est « Refusé par votre compte : non synchronisé », avec
+  « Réessayer » et « Oublier » ; rien n'est perdu sans être montré.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
 
 ## REC-OFFLINE-004 — Bandeau hors connexion annoncé au lecteur d'écran
 

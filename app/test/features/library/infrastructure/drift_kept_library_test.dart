@@ -31,7 +31,9 @@ void main() {
     test('should keep the artist pages of a liked track', () async {
       final db = _open();
       await db.customStatement('''
-        INSERT INTO liked_tracks VALUES ('5NV6Rdv1a3I', 0, 'Get Lucky',
+        INSERT INTO liked_tracks
+          (video_id, position, title, artists, duration_seconds, artwork)
+          VALUES ('5NV6Rdv1a3I', 0, 'Get Lucky',
           '[{"name":"Daft Punk","pageId":"UCRr1xG_2WIDs18a6cIiCxeA"},
             {"name":"","pageId":null},{"name":"Pharrell","pageId":7}]',
           NULL, NULL)
@@ -58,7 +60,9 @@ void main() {
         "('PLnegative', 11, 'Z', -1, 'public', NULL)",
       );
       await db.customStatement(
-        "INSERT INTO liked_tracks VALUES ('short', 9, 'X', '[]', NULL, NULL), "
+        'INSERT INTO liked_tracks '
+        '(video_id, position, title, artists, duration_seconds, artwork) '
+        "VALUES ('short', 9, 'X', '[]', NULL, NULL), "
         "('aaaaaaaaaaa', 10, 'Y', 'not json', -5, 'http://evil.example/a')",
       );
 

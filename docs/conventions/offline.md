@@ -19,6 +19,15 @@ les données.
 | Historique d'écoute | Enregistré localement, envoyé au retour du réseau |
 | Indisponible | Recherche catalogue, radio, streaming non téléchargé, sync temps réel |
 
+**Crédits des titres gardés**
+
+- Tout titre gardé sur l'appareil (bibliothèque, playlists ouvertes, file de lecture, file
+  d'envoi, et plus tard les téléchargements) garde avec lui ses artistes (nom, identifiant,
+  photo) et son album (nom, identifiant), au format de `Credit`, revalidés à la relecture.
+  Afficher ses artistes, la fenêtre « Voir les artistes » ou ouvrir une page gardée ne
+  demande **aucune requête** au serveur, et marche sans réseau (ADR 0027).
+- Les images (pochettes, photos d'artistes) suivent le cache disque des pochettes (ADR 0026).
+
 **Écritures hors-ligne (pattern outbox)**
 
 - Toute modification produit un `PendingChange` persistant (opération, cible, horodatage,
@@ -41,6 +50,8 @@ les données.
 - Les téléchargements appartiennent à l'espace local du compte ([auth.md](auth.md)) : **conservés à la
   déconnexion**, de nouveau lisibles à la reconnexion du même compte, invisibles des autres.
 - Vérification d'intégrité (tag GCM) à la lecture ; fichier corrompu → re-téléchargement.
+- Un téléchargement garde les crédits de son titre (artistes avec photo, album) et sa
+  pochette, comme tout titre gardé ci-dessus : rien n'est redemandé pour l'afficher.
 
 **Connectivité**
 

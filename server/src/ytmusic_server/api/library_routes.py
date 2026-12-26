@@ -15,6 +15,7 @@ from ytmusic_server.application.rate_track import RateTrack
 from ytmusic_server.domain.account import TokenRejected
 from ytmusic_server.domain.catalog import ArtistCredit, Artwork, CatalogItemNotFound
 from ytmusic_server.domain.library import LibraryPlaylist, Visibility
+from ytmusic_server.domain.track_credits import TrackCredits
 
 router = APIRouter(prefix="/v1", tags=["library"])
 _PLAYLIST_ID: Final = r"^[A-Za-z0-9_-]{2,64}$"
@@ -29,10 +30,18 @@ class LibraryPlaylistBody(CamelModel):
     artwork: str | None
 
 
+class AccountArtistBody(CreditBody):
+    """Artiste d'un titre du compte, avec sa photo quand YouTube Music la donne (ADR 0027)."""
+
+    artwork: str | None
+
+
 class LikedTrackBody(CamelModel):
     video_id: str
     title: str
-    artists: list[CreditBody]
+    artists: list[AccountArtistBody]
+    album_title: str | None
+    album_id: str | None
     duration_seconds: int | None
     artwork: str | None
 
@@ -158,14 +167,27 @@ class _AccountTrack(Protocol):
     def duration_seconds(self) -> int | None: ...
     @property
     def artwork(self) -> Artwork | None: ...
+    @property
+    def credits(self) -> TrackCredits | None: ...
 
 
 def _liked(track: _AccountTrack) -> LikedTrackBody:
-    artists = [] if track.artist is None else [CreditBody(name=track.artist.name, artist_id=None)]
+    """Les artistes de YouTube Music, qui ouvrent leur page, plutôt que le nom de la chaîne."""
+    credited = track.credits or TrackCredits()
+    artists = [
+        AccountArtistBody(name=a.name, artist_id=a.artist_id, artwork=url_of(a.artwork))
+        for a in credited.artists
+    ] or (
+        []
+        if track.artist is None
+        else [AccountArtistBody(name=track.artist.name, artist_id=None, artwork=None)]
+    )
     return LikedTrackBody(
         video_id=track.video_id,
         title=track.title,
         artists=artists,
+        album_title=credited.album_title,
+        album_id=credited.album_id,
         duration_seconds=track.duration_seconds,
         artwork=url_of(track.artwork),
     )

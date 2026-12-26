@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
+import 'package:ytmusic_client/core/ui/components/clear_text_button.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/search/domain/search_query.dart';
@@ -39,39 +39,11 @@ class SearchField extends StatelessWidget {
         decoration: InputDecoration(
           labelText: context.l10n.searchFieldLabel,
           prefixIcon: const ExcludeSemantics(child: Icon(Icons.search)),
-          suffixIcon: _ClearButton(text: controller, onCleared: onChanged),
+          suffixIcon: ClearTextButton(text: controller, onCleared: onChanged),
           counterText: '',
           border: const OutlineInputBorder(),
         ),
       ),
-    );
-  }
-}
-
-/// Bouton « effacer le texte », visible seulement quand le champ en contient.
-class _ClearButton extends StatelessWidget {
-  const new({required this.text, required this.onCleared});
-
-  final TextEditingController text;
-
-  /// Vider le champ par programme ne déclenche pas `onChanged` : on le
-  /// signale nous-mêmes.
-  final ValueChanged<String> onCleared;
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: text,
-      builder: (context, value, _) => value.text.isEmpty
-          ? const SizedBox.shrink()
-          : AppIconButton(
-              icon: Icons.clear,
-              label: context.l10n.searchClearFieldButton,
-              onPressed: () {
-                text.clear();
-                onCleared('');
-              },
-            ),
     );
   }
 }

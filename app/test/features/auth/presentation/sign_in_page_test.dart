@@ -118,15 +118,15 @@ void main() {
 
     testWidgets('should copy the code and confirm it', (tester) async {
       final page = _Page();
+      page.copied.clear();
       await page.pump(tester, _waiting);
 
       await tester.tap(find.text('Copy the code'));
       await tester.pump();
 
-      expect(page.copied, ['ABCD-EFGH']);
+      expect(page.copied, ['ABCD-EFGH', 'ABCD-EFGH']);
       expect(find.text('Code copied'), findsOneWidget);
     });
-
     testWidgets('should request a new code on demand', (tester) async {
       final page = _Page();
       await page.pump(tester, _waiting);

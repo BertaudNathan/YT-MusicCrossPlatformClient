@@ -45,7 +45,9 @@ void main() {
       final db = _open();
       await DriftKeptPlaylists(db).keep(samplePlaylist);
       await db.customStatement(
-        "INSERT INTO playlist_tracks VALUES ('PLGfGJFH5ltY8', 9, 'short', "
+        'INSERT INTO playlist_tracks (playlist_id, position, video_id, title, '
+        'artists, duration_seconds, artwork, item_id) '
+        "VALUES ('PLGfGJFH5ltY8', 9, 'short', "
         "'X', '[]', NULL, NULL, NULL), ('PLGfGJFH5ltY8', 10, 'aaaaaaaaaaa', "
         "'Y', 'not json', -5, 'http://evil.example/a', 'a b')",
       );

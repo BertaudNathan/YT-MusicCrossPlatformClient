@@ -7,7 +7,7 @@ cookies de visiteur, qui ne doivent pas passer d'un utilisateur à l'autre. Le t
 n'apparaît dans aucune erreur."""
 
 import re
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import AbstractContextManager, contextmanager
 from functools import partial
 from typing import Any, Final, Literal, Protocol
@@ -60,6 +60,8 @@ class YTMusicClient(Protocol):
 
     def get_artist(self, channelId: str) -> dict[str, Any]: ...  # noqa: N803
 
+    def get_watch_playlist(self, *, videoId: str, limit: int) -> Mapping[str, object]: ...  # noqa: N803
+
 
 type ClientFactory = Callable[[str], AbstractContextManager[YTMusicClient]]
 
@@ -81,13 +83,13 @@ class YTMusicCatalog:
         self, query: SearchQuery, search_filter: SearchFilter, language: str
     ) -> SearchResults:
         api_filter = _API_FILTERS[search_filter]
-        with _unavailable_on_error(), self._open(language) as client:
+        with unavailable_on_error(), self._open(language) as client:
             raw = client.search(query.text, filter=api_filter, limit=RESULT_LIMIT)
         return SearchResults(parse_results(raw))
 
     def suggest(self, query: SearchQuery, language: str) -> SearchSuggestions:
         """Seules les suggestions en texte simple sont gardées (entrée externe)."""
-        with _unavailable_on_error(), self._open(language) as client:
+        with unavailable_on_error(), self._open(language) as client:
             raw = client.get_search_suggestions(query.text)
         return SearchSuggestions.of(text for text in raw if isinstance(text, str))
 
@@ -103,7 +105,7 @@ class YTMusicCatalog:
         self, language: str, fetch: Callable[[YTMusicClient], object]
     ) -> object | CatalogItemNotFound:
         """ytmusicapi lève `KeyError` quand YouTube Music ne connaît pas la page."""
-        with _unavailable_on_error(), self._open(language) as client:
+        with unavailable_on_error(), self._open(language) as client:
             try:
                 return fetch(client)
             except KeyError:
@@ -120,7 +122,7 @@ def _readable[P](raw: object, parse: Callable[[object], P | None]) -> P | Catalo
 
 
 @contextmanager
-def _unavailable_on_error() -> Iterator[None]:
+def unavailable_on_error() -> Iterator[None]:
     """Toute panne de YouTube Music devient `OAuthUnavailableError`, sans le texte saisi."""
     try:
         yield

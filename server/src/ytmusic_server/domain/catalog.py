@@ -68,10 +68,13 @@ def _is_google(host: str) -> bool:
 
 @dataclass(frozen=True, slots=True)
 class ArtistCredit:
-    """Artiste crédité ; sans identifiant quand YouTube Music n'en donne pas."""
+    """Artiste crédité ; sans identifiant quand YouTube Music n'en donne pas.
+
+    Sa photo n'est connue que pour les titres du compte (ADR 0027)."""
 
     name: str
     artist_id: str | None = None
+    artwork: Artwork | None = None
 
 
 @dataclass(frozen=True, slots=True)

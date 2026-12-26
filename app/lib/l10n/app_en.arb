@@ -853,6 +853,14 @@
   "@trackGoToArtist": {
     "description": "Menu action and screen reader action that opens the only artist of a track."
   },
+  "trackGoToArtists": "Go to artists",
+  "@trackGoToArtists": {
+    "description": "Menu action that lists the artists of a track, to open the page of one of them."
+  },
+  "trackArtistsTitle": "Artists",
+  "@trackArtistsTitle": {
+    "description": "Title of the dialog listing the artists of a track, one row each with their photo."
+  },
   "trackGoToArtistNamed": "Go to artist {name}",
   "@trackGoToArtistNamed": {
     "description": "Menu action and screen reader action that opens one of the artists of a track.",
@@ -918,6 +926,36 @@
   "libraryRemoveSaved": "Remove from library",
   "@libraryRemoveSaved": {
     "description": "Menu entry of a saved album or artist in the library that removes it from the library."
+  },
+  "libraryFilterLabel": "Filter the library",
+  "@libraryFilterLabel": {
+    "description": "Label of the text field above the library tabs that keeps only the items whose title or artist contain its words."
+  },
+  "librarySortButton": "Sort: {order}",
+  "@librarySortButton": {
+    "description": "Tooltip of the button that opens the sort menu of the current library tab, with the current order.",
+    "placeholders": {
+      "order": {"type": "String", "example": "Most recent"}
+    }
+  },
+  "librarySortRecent": "Most recent",
+  "@librarySortRecent": {
+    "description": "Library sort order: latest added or saved first."
+  },
+  "librarySortTitle": "Title, A to Z",
+  "@librarySortTitle": {
+    "description": "Library sort order: alphabetical by title."
+  },
+  "librarySortCreator": "Artist, A to Z",
+  "@librarySortCreator": {
+    "description": "Library sort order: alphabetical by artist, then by title."
+  },
+  "libraryNoMatch": "Nothing matches “{query}”.",
+  "@libraryNoMatch": {
+    "description": "Shown in a library tab when the filter hides every item.",
+    "placeholders": {
+      "query": {"type": "String", "example": "daft"}
+    }
   },
   "libraryPlaylistsTab": "Playlists",
   "@libraryPlaylistsTab": {

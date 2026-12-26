@@ -49,7 +49,7 @@ class SpaceDatabase extends _$SpaceDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -96,6 +96,18 @@ class SpaceDatabase extends _$SpaceDatabase {
     }
     // Version 11 : albums et artistes enregistrés (US-LIBRARY-03).
     if (from < 11) await m.createTable(savedItemEntries);
+    await _creditAlbums(m, from);
+  }
+
+  /// Version 12 : album des titres aimés et des titres de playlist (ADR 0027) ;
+  /// les tables créées par les versions 5 et 6 ci-dessus l'ont déjà.
+  Future<void> _creditAlbums(Migrator m, int from) async {
+    if (from >= 5 && from < 12) {
+      await m.addColumn(likedTrackEntries, likedTrackEntries.album);
+    }
+    if (from >= 6 && from < 12) {
+      await m.addColumn(playlistTrackEntries, playlistTrackEntries.album);
+    }
   }
 
   Future<void>? _closing;

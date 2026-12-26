@@ -1,11 +1,12 @@
 """Doubles partagés par les tests de l'API et du contrat."""
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 
 from ytmusic_server.domain.account import AccountLookup, TokenAccepted, TokenCheck, TokenRejected
 from ytmusic_server.domain.catalog import (
     AlbumPage,
     ArtistPage,
+    Artwork,
     CatalogItemNotFound,
     SearchFilter,
     SearchQuery,
@@ -37,6 +38,7 @@ from ytmusic_server.domain.streams import (
     VideoId,
     YouTubeUnavailableError,
 )
+from ytmusic_server.domain.track_credits import TrackCredits
 
 AUTHORIZATION = DeviceAuthorization(
     device_code="AH-device",
@@ -282,3 +284,27 @@ class FakePlaylistWriter:
         if self._image is None:
             raise OAuthUnavailableError("YouTube unreachable")
         return self._image
+
+
+class FakePortraits:
+    """Photos d'artistes factices : celles de `known`, aucune pour les autres, sans réseau."""
+
+    def __init__(self, known: Mapping[str, Artwork | None] | None = None) -> None:
+        self._known = dict(known or {})
+        self.asked: list[str] = []
+
+    def portrait(self, artist_id: str) -> Artwork | None:
+        self.asked.append(artist_id)
+        return self._known.get(artist_id)
+
+
+class FakeCredits:
+    """Crédits factices : ceux de `known`, aucun pour les autres titres, sans réseau."""
+
+    def __init__(self, known: Mapping[str, TrackCredits] | None = None) -> None:
+        self._known = dict(known or {})
+        self.asked: list[str] = []
+
+    def credits(self, video_id: str) -> TrackCredits:
+        self.asked.append(video_id)
+        return self._known.get(video_id, TrackCredits())

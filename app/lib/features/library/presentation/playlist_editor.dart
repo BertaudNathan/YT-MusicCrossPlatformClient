@@ -173,6 +173,7 @@ class _PlaylistEditorState extends ConsumerState<PlaylistEditor> {
           id: track.id,
           title: track.title,
           artists: track.artists,
+          album: track.album,
           duration: track.duration,
           artwork: track.artwork,
         ),

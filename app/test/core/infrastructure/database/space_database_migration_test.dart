@@ -15,6 +15,12 @@ const _keptPlaylistsV6 =
     'title TEXT NOT NULL, track_count INTEGER NOT NULL, '
     'visibility TEXT NOT NULL, artwork TEXT, synced_at TEXT NOT NULL)';
 
+/// Table des titres aimés, telle que créée de la version 5 à la 11.
+const _likedTracksV5 =
+    'CREATE TABLE liked_tracks (video_id TEXT NOT NULL PRIMARY KEY, '
+    'position INTEGER NOT NULL, title TEXT NOT NULL, artists TEXT NOT NULL, '
+    'duration_seconds INTEGER, artwork TEXT)';
+
 void main() {
   test('should add the recent searches to a version 1 space', () async {
     final executor = NativeDatabase.memory(
@@ -40,7 +46,7 @@ void main() {
 
     expect(await db.select(db.recentSearchEntries).get(), hasLength(1));
     expect(await db.lastOpenedAt(), DateTime.utc(2026, 12));
-    expect(Variable.withInt(db.schemaVersion).value, 11);
+    expect(Variable.withInt(db.schemaVersion).value, 12);
   });
 
   test('should add the kept search results to a version 2 space', () async {
@@ -150,6 +156,7 @@ void main() {
           'CREATE TABLE space_settings (name TEXT NOT NULL PRIMARY KEY, '
           'value TEXT NOT NULL)',
         )
+        ..execute(_likedTracksV5)
         ..execute('PRAGMA user_version = 5'),
     );
     final db = SpaceDatabase(executor);
@@ -191,6 +198,7 @@ void main() {
         )
         ..execute(_keptPlaylistsV6)
         ..execute(_playlistTracksV6)
+        ..execute(_likedTracksV5)
         ..execute('PRAGMA user_version = 6'),
     );
     final db = SpaceDatabase(executor);
@@ -222,6 +230,7 @@ void main() {
         )
         ..execute(_keptPlaylistsV6)
         ..execute(_playlistTracksV6)
+        ..execute(_likedTracksV5)
         ..execute('PRAGMA user_version = 7'),
     );
     final db = SpaceDatabase(executor);
@@ -248,6 +257,7 @@ void main() {
           "INSERT INTO kept_playlists VALUES ('PLGfGJFH5ltY8', 'Pour courir', "
           "42, 'private', NULL, '2026-12-14T09:30:00.000Z')",
         )
+        ..execute(_likedTracksV5)
         ..execute('PRAGMA user_version = 8'),
     );
     final db = SpaceDatabase(executor);
@@ -267,6 +277,7 @@ void main() {
           "INSERT INTO playlist_tracks VALUES ('PLGfGJFH5ltY8', 0, "
           "'5NV6Rdv1a3I', 'Get Lucky', '[]', NULL, NULL)",
         )
+        ..execute(_likedTracksV5)
         ..execute('PRAGMA user_version = 9'),
     );
     final db = SpaceDatabase(executor);

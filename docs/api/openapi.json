@@ -5,7 +5,7 @@
     "title": "YT Music Cross-Platform API",
     "summary": "API du serveur du client YouTube Music multiplateforme.",
     "description": "Contrat entre l'app Flutter et le serveur FastAPI, écrit d'abord : c'est la source de vérité de l'API (ADR 0007). Le serveur relaie la connexion Google par code sans état (ADR 0003) et n'enregistre ni jeton ni identifiant de compte.\n\nToutes les erreurs sont des `application/problem+json` (RFC 9457) avec un `code` stable ; voir docs/api/erreurs.md. Toutes les réponses portent `Cache-Control: no-store` et les en-têtes de sécurité `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` et `Referrer-Policy: no-referrer`.",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "servers": [
     {
@@ -2612,6 +2612,32 @@
         },
         "additionalProperties": false
       },
+      "AccountArtistCredit": {
+        "type": "object",
+        "description": "Artiste d'un titre du compte, avec sa photo quand YouTube Music la donne (ADR 0027).",
+        "required": [
+          "name",
+          "artistId",
+          "artwork"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "artistId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^UC[A-Za-z0-9_-]{22}$",
+            "description": "Chaîne de l'artiste, `null` si YouTube Music n'en donne pas."
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          }
+        },
+        "additionalProperties": false
+      },
       "DisplayText": {
         "type": "string",
         "minLength": 1,
@@ -3104,11 +3130,13 @@
       },
       "LikedTrack": {
         "type": "object",
-        "description": "Titre aimé, lisible par son `videoId`. L'API YouTube Data ne donne ni album ni identifiant d'artiste : l'artiste est le nom de la chaîne, sans le suffixe « - Topic ».",
+        "description": "Titre aimé, lisible par son `videoId`. L'API YouTube Data ne donne ni album ni identifiant d'artiste : le serveur les lit dans YouTube Music quand il les connaît (ADR 0027).",
         "required": [
           "videoId",
           "title",
           "artists",
+          "albumTitle",
+          "albumId",
           "durationSeconds",
           "artwork"
         ],
@@ -3121,10 +3149,31 @@
           },
           "artists": {
             "type": "array",
-            "maxItems": 1,
             "items": {
-              "$ref": "#/components/schemas/ArtistCredit"
-            }
+              "$ref": "#/components/schemas/AccountArtistCredit"
+            },
+            "description": "Artistes de YouTube Music, qui ouvrent leur page, avec leur photo (ADR 0027) ; à défaut, le nom de la chaîne, sans le suffixe « - Topic », sans identifiant ni photo."
+          },
+          "albumTitle": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DisplayText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "albumId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AlbumId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Album à ouvrir ; `null` pour un clip, ou si YouTube Music ne le connaît pas encore (ADR 0027)."
           },
           "durationSeconds": {
             "type": [
@@ -3166,12 +3215,14 @@
       },
       "PlaylistTrack": {
         "type": "object",
-        "description": "Titre d'une playlist, lisible par son `videoId`. Comme pour un titre aimé, l'API YouTube Data ne donne ni album ni identifiant d'artiste : l'artiste est le nom de la chaîne, sans le suffixe « - Topic ».",
+        "description": "Titre d'une playlist, lisible par son `videoId`. Comme pour un titre aimé, album et identifiants d'artiste viennent de YouTube Music quand il les connaît (ADR 0027).",
         "required": [
           "videoId",
           "itemId",
           "title",
           "artists",
+          "albumTitle",
+          "albumId",
           "durationSeconds",
           "artwork"
         ],
@@ -3187,10 +3238,31 @@
           },
           "artists": {
             "type": "array",
-            "maxItems": 1,
             "items": {
-              "$ref": "#/components/schemas/ArtistCredit"
-            }
+              "$ref": "#/components/schemas/AccountArtistCredit"
+            },
+            "description": "Artistes de YouTube Music, qui ouvrent leur page, avec leur photo (ADR 0027) ; à défaut, le nom de la chaîne, sans le suffixe « - Topic », sans identifiant ni photo."
+          },
+          "albumTitle": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DisplayText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "albumId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AlbumId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Album à ouvrir ; `null` pour un clip, ou si YouTube Music ne le connaît pas encore (ADR 0027)."
           },
           "durationSeconds": {
             "type": [
@@ -3700,9 +3772,12 @@
               "artists": [
                 {
                   "name": "Daft Punk",
-                  "artistId": null
+                  "artistId": "UCRr1xG_2WIDs18a6cIiCxeA",
+                  "artwork": "https://lh3.googleusercontent.com/daft-punk=w1080-h1080"
                 }
               ],
+              "albumTitle": "Random Access Memories",
+              "albumId": "MPREb_K8qWMWVqXGi",
               "durationSeconds": 248,
               "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg"
             }
@@ -3724,9 +3799,12 @@
               "artists": [
                 {
                   "name": "Daft Punk",
-                  "artistId": null
+                  "artistId": null,
+                  "artwork": null
                 }
               ],
+              "albumTitle": null,
+              "albumId": null,
               "durationSeconds": 248,
               "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg",
               "itemId": "UExsuY2t5"

@@ -212,6 +212,7 @@ TrackResult? trackResultOf(PlaylistTrack track) =>
         title: track.title,
         isVideo: false,
         artists: track.artists,
+        album: track.album,
         duration: track.duration,
         artwork: track.artwork,
       ),

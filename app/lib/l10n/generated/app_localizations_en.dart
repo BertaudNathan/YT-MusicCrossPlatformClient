@@ -638,6 +638,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackGoToArtist => 'Go to artist';
 
   @override
+  String get trackGoToArtists => 'Go to artists';
+
+  @override
+  String get trackArtistsTitle => 'Artists';
+
+  @override
   String trackGoToArtistNamed(String name) {
     return 'Go to artist $name';
   }
@@ -684,6 +690,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryRemoveSaved => 'Remove from library';
+
+  @override
+  String get libraryFilterLabel => 'Filter the library';
+
+  @override
+  String librarySortButton(String order) {
+    return 'Sort: $order';
+  }
+
+  @override
+  String get librarySortRecent => 'Most recent';
+
+  @override
+  String get librarySortTitle => 'Title, A to Z';
+
+  @override
+  String get librarySortCreator => 'Artist, A to Z';
+
+  @override
+  String libraryNoMatch(String query) {
+    return 'Nothing matches “$query”.';
+  }
 
   @override
   String get libraryPlaylistsTab => 'Playlists';

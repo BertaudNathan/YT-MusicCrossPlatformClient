@@ -1738,6 +1738,15 @@ class $LikedTrackEntriesTable extends LikedTrackEntries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _albumMeta = const VerificationMeta('album');
+  @override
+  late final GeneratedColumn<String> album = GeneratedColumn<String>(
+    'album',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _durationSecondsMeta = const VerificationMeta(
     'durationSeconds',
   );
@@ -1766,6 +1775,7 @@ class $LikedTrackEntriesTable extends LikedTrackEntries
     position,
     title,
     artists,
+    album,
     durationSeconds,
     artwork,
   ];
@@ -1813,6 +1823,12 @@ class $LikedTrackEntriesTable extends LikedTrackEntries
     } else if (isInserting) {
       context.missing(_artistsMeta);
     }
+    if (data.containsKey('album')) {
+      context.handle(
+        _albumMeta,
+        album.isAcceptableOrUnknown(data['album']!, _albumMeta),
+      );
+    }
     if (data.containsKey('duration_seconds')) {
       context.handle(
         _durationSecondsMeta,
@@ -1853,6 +1869,10 @@ class $LikedTrackEntriesTable extends LikedTrackEntries
         DriftSqlType.string,
         data['${effectivePrefix}artists'],
       )!,
+      album: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}album'],
+      ),
       durationSeconds: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}duration_seconds'],
@@ -1879,6 +1899,10 @@ class LikedTrackRow extends DataClass implements Insertable<LikedTrackRow> {
 
   /// Artistes crédités, en JSON : `[{"name": …, "pageId": …}]`.
   final String artists;
+
+  /// Album, en JSON comme un artiste ; absent pour un clip, ou tant que
+  /// YouTube Music ne le connaît pas (ADR 0027).
+  final String? album;
   final int? durationSeconds;
   final String? artwork;
   const LikedTrackRow({
@@ -1886,6 +1910,7 @@ class LikedTrackRow extends DataClass implements Insertable<LikedTrackRow> {
     required this.position,
     required this.title,
     required this.artists,
+    this.album,
     this.durationSeconds,
     this.artwork,
   });
@@ -1896,6 +1921,9 @@ class LikedTrackRow extends DataClass implements Insertable<LikedTrackRow> {
     map['position'] = Variable<int>(position);
     map['title'] = Variable<String>(title);
     map['artists'] = Variable<String>(artists);
+    if (!nullToAbsent || album != null) {
+      map['album'] = Variable<String>(album);
+    }
     if (!nullToAbsent || durationSeconds != null) {
       map['duration_seconds'] = Variable<int>(durationSeconds);
     }
@@ -1911,6 +1939,9 @@ class LikedTrackRow extends DataClass implements Insertable<LikedTrackRow> {
       position: Value(position),
       title: Value(title),
       artists: Value(artists),
+      album: album == null && nullToAbsent
+          ? const Value.absent()
+          : Value(album),
       durationSeconds: durationSeconds == null && nullToAbsent
           ? const Value.absent()
           : Value(durationSeconds),
@@ -1930,6 +1961,7 @@ class LikedTrackRow extends DataClass implements Insertable<LikedTrackRow> {
       position: serializer.fromJson<int>(json['position']),
       title: serializer.fromJson<String>(json['title']),
       artists: serializer.fromJson<String>(json['artists']),
+      album: serializer.fromJson<String?>(json['album']),
       durationSeconds: serializer.fromJson<int?>(json['durationSeconds']),
       artwork: serializer.fromJson<String?>(json['artwork']),
     );
@@ -1942,6 +1974,7 @@ class LikedTrackRow extends DataClass implements Insertable<LikedTrackRow> {
       'position': serializer.toJson<int>(position),
       'title': serializer.toJson<String>(title),
       'artists': serializer.toJson<String>(artists),
+      'album': serializer.toJson<String?>(album),
       'durationSeconds': serializer.toJson<int?>(durationSeconds),
       'artwork': serializer.toJson<String?>(artwork),
     };
@@ -1952,6 +1985,7 @@ class LikedTrackRow extends DataClass implements Insertable<LikedTrackRow> {
     int? position,
     String? title,
     String? artists,
+    Value<String?> album = const Value.absent(),
     Value<int?> durationSeconds = const Value.absent(),
     Value<String?> artwork = const Value.absent(),
   }) => LikedTrackRow(
@@ -1959,6 +1993,7 @@ class LikedTrackRow extends DataClass implements Insertable<LikedTrackRow> {
     position: position ?? this.position,
     title: title ?? this.title,
     artists: artists ?? this.artists,
+    album: album.present ? album.value : this.album,
     durationSeconds: durationSeconds.present
         ? durationSeconds.value
         : this.durationSeconds,
@@ -1970,6 +2005,7 @@ class LikedTrackRow extends DataClass implements Insertable<LikedTrackRow> {
       position: data.position.present ? data.position.value : this.position,
       title: data.title.present ? data.title.value : this.title,
       artists: data.artists.present ? data.artists.value : this.artists,
+      album: data.album.present ? data.album.value : this.album,
       durationSeconds: data.durationSeconds.present
           ? data.durationSeconds.value
           : this.durationSeconds,
@@ -1984,6 +2020,7 @@ class LikedTrackRow extends DataClass implements Insertable<LikedTrackRow> {
           ..write('position: $position, ')
           ..write('title: $title, ')
           ..write('artists: $artists, ')
+          ..write('album: $album, ')
           ..write('durationSeconds: $durationSeconds, ')
           ..write('artwork: $artwork')
           ..write(')'))
@@ -1991,8 +2028,15 @@ class LikedTrackRow extends DataClass implements Insertable<LikedTrackRow> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(videoId, position, title, artists, durationSeconds, artwork);
+  int get hashCode => Object.hash(
+    videoId,
+    position,
+    title,
+    artists,
+    album,
+    durationSeconds,
+    artwork,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2001,6 +2045,7 @@ class LikedTrackRow extends DataClass implements Insertable<LikedTrackRow> {
           other.position == this.position &&
           other.title == this.title &&
           other.artists == this.artists &&
+          other.album == this.album &&
           other.durationSeconds == this.durationSeconds &&
           other.artwork == this.artwork);
 }
@@ -2010,6 +2055,7 @@ class LikedTrackEntriesCompanion extends UpdateCompanion<LikedTrackRow> {
   final Value<int> position;
   final Value<String> title;
   final Value<String> artists;
+  final Value<String?> album;
   final Value<int?> durationSeconds;
   final Value<String?> artwork;
   final Value<int> rowid;
@@ -2018,6 +2064,7 @@ class LikedTrackEntriesCompanion extends UpdateCompanion<LikedTrackRow> {
     this.position = const Value.absent(),
     this.title = const Value.absent(),
     this.artists = const Value.absent(),
+    this.album = const Value.absent(),
     this.durationSeconds = const Value.absent(),
     this.artwork = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2027,6 +2074,7 @@ class LikedTrackEntriesCompanion extends UpdateCompanion<LikedTrackRow> {
     required int position,
     required String title,
     required String artists,
+    this.album = const Value.absent(),
     this.durationSeconds = const Value.absent(),
     this.artwork = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2039,6 +2087,7 @@ class LikedTrackEntriesCompanion extends UpdateCompanion<LikedTrackRow> {
     Expression<int>? position,
     Expression<String>? title,
     Expression<String>? artists,
+    Expression<String>? album,
     Expression<int>? durationSeconds,
     Expression<String>? artwork,
     Expression<int>? rowid,
@@ -2048,6 +2097,7 @@ class LikedTrackEntriesCompanion extends UpdateCompanion<LikedTrackRow> {
       if (position != null) 'position': position,
       if (title != null) 'title': title,
       if (artists != null) 'artists': artists,
+      if (album != null) 'album': album,
       if (durationSeconds != null) 'duration_seconds': durationSeconds,
       if (artwork != null) 'artwork': artwork,
       if (rowid != null) 'rowid': rowid,
@@ -2059,6 +2109,7 @@ class LikedTrackEntriesCompanion extends UpdateCompanion<LikedTrackRow> {
     Value<int>? position,
     Value<String>? title,
     Value<String>? artists,
+    Value<String?>? album,
     Value<int?>? durationSeconds,
     Value<String?>? artwork,
     Value<int>? rowid,
@@ -2068,6 +2119,7 @@ class LikedTrackEntriesCompanion extends UpdateCompanion<LikedTrackRow> {
       position: position ?? this.position,
       title: title ?? this.title,
       artists: artists ?? this.artists,
+      album: album ?? this.album,
       durationSeconds: durationSeconds ?? this.durationSeconds,
       artwork: artwork ?? this.artwork,
       rowid: rowid ?? this.rowid,
@@ -2089,6 +2141,9 @@ class LikedTrackEntriesCompanion extends UpdateCompanion<LikedTrackRow> {
     if (artists.present) {
       map['artists'] = Variable<String>(artists.value);
     }
+    if (album.present) {
+      map['album'] = Variable<String>(album.value);
+    }
     if (durationSeconds.present) {
       map['duration_seconds'] = Variable<int>(durationSeconds.value);
     }
@@ -2108,6 +2163,7 @@ class LikedTrackEntriesCompanion extends UpdateCompanion<LikedTrackRow> {
           ..write('position: $position, ')
           ..write('title: $title, ')
           ..write('artists: $artists, ')
+          ..write('album: $album, ')
           ..write('durationSeconds: $durationSeconds, ')
           ..write('artwork: $artwork, ')
           ..write('rowid: $rowid')
@@ -2661,6 +2717,15 @@ class $PlaylistTrackEntriesTable extends PlaylistTrackEntries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _albumMeta = const VerificationMeta('album');
+  @override
+  late final GeneratedColumn<String> album = GeneratedColumn<String>(
+    'album',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _durationSecondsMeta = const VerificationMeta(
     'durationSeconds',
   );
@@ -2699,6 +2764,7 @@ class $PlaylistTrackEntriesTable extends PlaylistTrackEntries
     videoId,
     title,
     artists,
+    album,
     durationSeconds,
     artwork,
     itemId,
@@ -2755,6 +2821,12 @@ class $PlaylistTrackEntriesTable extends PlaylistTrackEntries
     } else if (isInserting) {
       context.missing(_artistsMeta);
     }
+    if (data.containsKey('album')) {
+      context.handle(
+        _albumMeta,
+        album.isAcceptableOrUnknown(data['album']!, _albumMeta),
+      );
+    }
     if (data.containsKey('duration_seconds')) {
       context.handle(
         _durationSecondsMeta,
@@ -2805,6 +2877,10 @@ class $PlaylistTrackEntriesTable extends PlaylistTrackEntries
         DriftSqlType.string,
         data['${effectivePrefix}artists'],
       )!,
+      album: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}album'],
+      ),
       durationSeconds: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}duration_seconds'],
@@ -2837,6 +2913,10 @@ class PlaylistTrackRow extends DataClass
 
   /// Artistes crédités, en JSON : `[{"name": …, "pageId": …}]`.
   final String artists;
+
+  /// Album, en JSON comme un artiste ; absent pour un clip, ou tant que
+  /// YouTube Music ne le connaît pas (ADR 0027).
+  final String? album;
   final int? durationSeconds;
   final String? artwork;
 
@@ -2849,6 +2929,7 @@ class PlaylistTrackRow extends DataClass
     required this.videoId,
     required this.title,
     required this.artists,
+    this.album,
     this.durationSeconds,
     this.artwork,
     this.itemId,
@@ -2861,6 +2942,9 @@ class PlaylistTrackRow extends DataClass
     map['video_id'] = Variable<String>(videoId);
     map['title'] = Variable<String>(title);
     map['artists'] = Variable<String>(artists);
+    if (!nullToAbsent || album != null) {
+      map['album'] = Variable<String>(album);
+    }
     if (!nullToAbsent || durationSeconds != null) {
       map['duration_seconds'] = Variable<int>(durationSeconds);
     }
@@ -2880,6 +2964,9 @@ class PlaylistTrackRow extends DataClass
       videoId: Value(videoId),
       title: Value(title),
       artists: Value(artists),
+      album: album == null && nullToAbsent
+          ? const Value.absent()
+          : Value(album),
       durationSeconds: durationSeconds == null && nullToAbsent
           ? const Value.absent()
           : Value(durationSeconds),
@@ -2903,6 +2990,7 @@ class PlaylistTrackRow extends DataClass
       videoId: serializer.fromJson<String>(json['videoId']),
       title: serializer.fromJson<String>(json['title']),
       artists: serializer.fromJson<String>(json['artists']),
+      album: serializer.fromJson<String?>(json['album']),
       durationSeconds: serializer.fromJson<int?>(json['durationSeconds']),
       artwork: serializer.fromJson<String?>(json['artwork']),
       itemId: serializer.fromJson<String?>(json['itemId']),
@@ -2917,6 +3005,7 @@ class PlaylistTrackRow extends DataClass
       'videoId': serializer.toJson<String>(videoId),
       'title': serializer.toJson<String>(title),
       'artists': serializer.toJson<String>(artists),
+      'album': serializer.toJson<String?>(album),
       'durationSeconds': serializer.toJson<int?>(durationSeconds),
       'artwork': serializer.toJson<String?>(artwork),
       'itemId': serializer.toJson<String?>(itemId),
@@ -2929,6 +3018,7 @@ class PlaylistTrackRow extends DataClass
     String? videoId,
     String? title,
     String? artists,
+    Value<String?> album = const Value.absent(),
     Value<int?> durationSeconds = const Value.absent(),
     Value<String?> artwork = const Value.absent(),
     Value<String?> itemId = const Value.absent(),
@@ -2938,6 +3028,7 @@ class PlaylistTrackRow extends DataClass
     videoId: videoId ?? this.videoId,
     title: title ?? this.title,
     artists: artists ?? this.artists,
+    album: album.present ? album.value : this.album,
     durationSeconds: durationSeconds.present
         ? durationSeconds.value
         : this.durationSeconds,
@@ -2953,6 +3044,7 @@ class PlaylistTrackRow extends DataClass
       videoId: data.videoId.present ? data.videoId.value : this.videoId,
       title: data.title.present ? data.title.value : this.title,
       artists: data.artists.present ? data.artists.value : this.artists,
+      album: data.album.present ? data.album.value : this.album,
       durationSeconds: data.durationSeconds.present
           ? data.durationSeconds.value
           : this.durationSeconds,
@@ -2969,6 +3061,7 @@ class PlaylistTrackRow extends DataClass
           ..write('videoId: $videoId, ')
           ..write('title: $title, ')
           ..write('artists: $artists, ')
+          ..write('album: $album, ')
           ..write('durationSeconds: $durationSeconds, ')
           ..write('artwork: $artwork, ')
           ..write('itemId: $itemId')
@@ -2983,6 +3076,7 @@ class PlaylistTrackRow extends DataClass
     videoId,
     title,
     artists,
+    album,
     durationSeconds,
     artwork,
     itemId,
@@ -2996,6 +3090,7 @@ class PlaylistTrackRow extends DataClass
           other.videoId == this.videoId &&
           other.title == this.title &&
           other.artists == this.artists &&
+          other.album == this.album &&
           other.durationSeconds == this.durationSeconds &&
           other.artwork == this.artwork &&
           other.itemId == this.itemId);
@@ -3007,6 +3102,7 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
   final Value<String> videoId;
   final Value<String> title;
   final Value<String> artists;
+  final Value<String?> album;
   final Value<int?> durationSeconds;
   final Value<String?> artwork;
   final Value<String?> itemId;
@@ -3017,6 +3113,7 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
     this.videoId = const Value.absent(),
     this.title = const Value.absent(),
     this.artists = const Value.absent(),
+    this.album = const Value.absent(),
     this.durationSeconds = const Value.absent(),
     this.artwork = const Value.absent(),
     this.itemId = const Value.absent(),
@@ -3028,6 +3125,7 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
     required String videoId,
     required String title,
     required String artists,
+    this.album = const Value.absent(),
     this.durationSeconds = const Value.absent(),
     this.artwork = const Value.absent(),
     this.itemId = const Value.absent(),
@@ -3043,6 +3141,7 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
     Expression<String>? videoId,
     Expression<String>? title,
     Expression<String>? artists,
+    Expression<String>? album,
     Expression<int>? durationSeconds,
     Expression<String>? artwork,
     Expression<String>? itemId,
@@ -3054,6 +3153,7 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
       if (videoId != null) 'video_id': videoId,
       if (title != null) 'title': title,
       if (artists != null) 'artists': artists,
+      if (album != null) 'album': album,
       if (durationSeconds != null) 'duration_seconds': durationSeconds,
       if (artwork != null) 'artwork': artwork,
       if (itemId != null) 'item_id': itemId,
@@ -3067,6 +3167,7 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
     Value<String>? videoId,
     Value<String>? title,
     Value<String>? artists,
+    Value<String?>? album,
     Value<int?>? durationSeconds,
     Value<String?>? artwork,
     Value<String?>? itemId,
@@ -3078,6 +3179,7 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
       videoId: videoId ?? this.videoId,
       title: title ?? this.title,
       artists: artists ?? this.artists,
+      album: album ?? this.album,
       durationSeconds: durationSeconds ?? this.durationSeconds,
       artwork: artwork ?? this.artwork,
       itemId: itemId ?? this.itemId,
@@ -3103,6 +3205,9 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
     if (artists.present) {
       map['artists'] = Variable<String>(artists.value);
     }
+    if (album.present) {
+      map['album'] = Variable<String>(album.value);
+    }
     if (durationSeconds.present) {
       map['duration_seconds'] = Variable<int>(durationSeconds.value);
     }
@@ -3126,6 +3231,7 @@ class PlaylistTrackEntriesCompanion extends UpdateCompanion<PlaylistTrackRow> {
           ..write('videoId: $videoId, ')
           ..write('title: $title, ')
           ..write('artists: $artists, ')
+          ..write('album: $album, ')
           ..write('durationSeconds: $durationSeconds, ')
           ..write('artwork: $artwork, ')
           ..write('itemId: $itemId, ')
@@ -5415,6 +5521,7 @@ typedef $$LikedTrackEntriesTableCreateCompanionBuilder =
       required int position,
       required String title,
       required String artists,
+      Value<String?> album,
       Value<int?> durationSeconds,
       Value<String?> artwork,
       Value<int> rowid,
@@ -5425,6 +5532,7 @@ typedef $$LikedTrackEntriesTableUpdateCompanionBuilder =
       Value<int> position,
       Value<String> title,
       Value<String> artists,
+      Value<String?> album,
       Value<int?> durationSeconds,
       Value<String?> artwork,
       Value<int> rowid,
@@ -5456,6 +5564,11 @@ class $$LikedTrackEntriesTableFilterComposer
 
   ColumnFilters<String> get artists => $composableBuilder(
     column: $table.artists,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get album => $composableBuilder(
+    column: $table.album,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5499,6 +5612,11 @@ class $$LikedTrackEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get album => $composableBuilder(
+    column: $table.album,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get durationSeconds => $composableBuilder(
     column: $table.durationSeconds,
     builder: (column) => ColumnOrderings(column),
@@ -5530,6 +5648,9 @@ class $$LikedTrackEntriesTableAnnotationComposer
 
   GeneratedColumn<String> get artists =>
       $composableBuilder(column: $table.artists, builder: (column) => column);
+
+  GeneratedColumn<String> get album =>
+      $composableBuilder(column: $table.album, builder: (column) => column);
 
   GeneratedColumn<int> get durationSeconds => $composableBuilder(
     column: $table.durationSeconds,
@@ -5584,6 +5705,7 @@ class $$LikedTrackEntriesTableTableManager
                 Value<int> position = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String> artists = const Value.absent(),
+                Value<String?> album = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
                 Value<String?> artwork = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -5592,6 +5714,7 @@ class $$LikedTrackEntriesTableTableManager
                 position: position,
                 title: title,
                 artists: artists,
+                album: album,
                 durationSeconds: durationSeconds,
                 artwork: artwork,
                 rowid: rowid,
@@ -5602,6 +5725,7 @@ class $$LikedTrackEntriesTableTableManager
                 required int position,
                 required String title,
                 required String artists,
+                Value<String?> album = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
                 Value<String?> artwork = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -5610,6 +5734,7 @@ class $$LikedTrackEntriesTableTableManager
                 position: position,
                 title: title,
                 artists: artists,
+                album: album,
                 durationSeconds: durationSeconds,
                 artwork: artwork,
                 rowid: rowid,
@@ -5928,6 +6053,7 @@ typedef $$PlaylistTrackEntriesTableCreateCompanionBuilder =
       required String videoId,
       required String title,
       required String artists,
+      Value<String?> album,
       Value<int?> durationSeconds,
       Value<String?> artwork,
       Value<String?> itemId,
@@ -5940,6 +6066,7 @@ typedef $$PlaylistTrackEntriesTableUpdateCompanionBuilder =
       Value<String> videoId,
       Value<String> title,
       Value<String> artists,
+      Value<String?> album,
       Value<int?> durationSeconds,
       Value<String?> artwork,
       Value<String?> itemId,
@@ -5977,6 +6104,11 @@ class $$PlaylistTrackEntriesTableFilterComposer
 
   ColumnFilters<String> get artists => $composableBuilder(
     column: $table.artists,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get album => $composableBuilder(
+    column: $table.album,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6030,6 +6162,11 @@ class $$PlaylistTrackEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get album => $composableBuilder(
+    column: $table.album,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get durationSeconds => $composableBuilder(
     column: $table.durationSeconds,
     builder: (column) => ColumnOrderings(column),
@@ -6071,6 +6208,9 @@ class $$PlaylistTrackEntriesTableAnnotationComposer
 
   GeneratedColumn<String> get artists =>
       $composableBuilder(column: $table.artists, builder: (column) => column);
+
+  GeneratedColumn<String> get album =>
+      $composableBuilder(column: $table.album, builder: (column) => column);
 
   GeneratedColumn<int> get durationSeconds => $composableBuilder(
     column: $table.durationSeconds,
@@ -6132,6 +6272,7 @@ class $$PlaylistTrackEntriesTableTableManager
                 Value<String> videoId = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String> artists = const Value.absent(),
+                Value<String?> album = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
                 Value<String?> artwork = const Value.absent(),
                 Value<String?> itemId = const Value.absent(),
@@ -6142,6 +6283,7 @@ class $$PlaylistTrackEntriesTableTableManager
                 videoId: videoId,
                 title: title,
                 artists: artists,
+                album: album,
                 durationSeconds: durationSeconds,
                 artwork: artwork,
                 itemId: itemId,
@@ -6154,6 +6296,7 @@ class $$PlaylistTrackEntriesTableTableManager
                 required String videoId,
                 required String title,
                 required String artists,
+                Value<String?> album = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
                 Value<String?> artwork = const Value.absent(),
                 Value<String?> itemId = const Value.absent(),
@@ -6164,6 +6307,7 @@ class $$PlaylistTrackEntriesTableTableManager
                 videoId: videoId,
                 title: title,
                 artists: artists,
+                album: album,
                 durationSeconds: durationSeconds,
                 artwork: artwork,
                 itemId: itemId,

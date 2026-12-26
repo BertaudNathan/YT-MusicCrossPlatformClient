@@ -4,6 +4,8 @@ import 'package:ytmusic_client/core/domain/artwork_url.dart';
 import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
+import 'package:ytmusic_client/features/search/domain/catalog_id.dart';
+import 'package:ytmusic_client/features/search/infrastructure/search_result_mapper.dart';
 
 // Champs communs d'un titre du compte (aimé ou d'une playlist) et d'une
 // playlist, au format du contrat d'API ou de la base locale, revalidés à
@@ -14,6 +16,7 @@ typedef AccountTrackFields = ({
   LibraryId id,
   String title,
   List<Credit> artists,
+  Credit? album,
   Duration? duration,
   ArtworkUrl? artwork,
 });
@@ -27,12 +30,8 @@ AccountTrackFields? accountTrackFrom(Object? raw) {
     return (
       id: id,
       title: title,
-      artists: [
-        if (raw['artists'] case final List<Object?> credits)
-          for (final credit in credits)
-            if (credit case {'name': final String name} when name.isNotEmpty)
-              Credit(name),
-      ],
+      artists: creditsFrom(raw['artists']),
+      album: albumCreditFrom(raw),
       duration: durationOf(raw['durationSeconds']),
       artwork: artworkOf(raw['artwork']),
     );
@@ -45,8 +44,15 @@ Map<String, Object?> accountTrackJson(AccountTrackFields track) => {
   'videoId': track.id.value,
   'title': track.title,
   'artists': [
-    for (final artist in track.artists) {'name': artist.name},
+    for (final artist in track.artists)
+      {
+        'name': artist.name,
+        'artistId': ?artist.pageId,
+        'artwork': ?artist.artwork?.uri.toString(),
+      },
   ],
+  'albumTitle': ?track.album?.name,
+  'albumId': ?track.album?.pageId,
   'durationSeconds': track.duration?.inSeconds,
   'artwork': track.artwork?.uri.toString(),
 };
@@ -114,11 +120,26 @@ ArtworkUrl? artworkOf(Object? url) => switch (url) {
 
 /// Artistes crédités, en JSON pour la base locale.
 String creditsJson(List<Credit> artists) => jsonEncode([
-  for (final artist in artists) {'name': artist.name, 'pageId': artist.pageId},
+  for (final artist in artists)
+    {
+      'name': artist.name,
+      'pageId': artist.pageId,
+      'artwork': ?artist.artwork?.uri.toString(),
+    },
 ]);
 
-/// Artistes crédités relus depuis la base locale.
-List<Credit> creditsOf(String raw) {
+/// Artistes crédités relus depuis la base locale ; une page à l'identifiant
+/// invalide est oubliée.
+List<Credit> artistsOf(String raw) => _creditsOf(raw, CatalogKind.artist);
+
+/// Album d'un titre, en JSON pour la base locale.
+String? albumJson(Credit? album) => album == null ? null : creditsJson([album]);
+
+/// Album d'un titre relu depuis la base locale.
+Credit? albumOf(String? raw) =>
+    raw == null ? null : _creditsOf(raw, CatalogKind.album).firstOrNull;
+
+List<Credit> _creditsOf(String raw, CatalogKind kind) {
   final Object? decoded;
   try {
     decoded = jsonDecode(raw);
@@ -132,9 +153,10 @@ List<Credit> creditsOf(String raw) {
           Credit(
             name,
             pageId: switch (credit['pageId']) {
-              final String id => id,
+              final String id => idFrom(kind, id)?.value,
               _ => null,
             },
+            artwork: ArtworkUrl.parse(textFrom(credit['artwork'])),
           ),
   ];
 }
