@@ -1,12 +1,14 @@
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/artwork_images.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 
 /// Pochette carrée (ou ronde pour un artiste), décorative : le titre voisin
 /// porte l'information, l'image est donc ignorée des lecteurs d'écran.
 /// L'image gardée sur l'appareil ([bytes]) passe avant celle de [uri]. Sans
-/// image ou si elle ne charge pas, un pictogramme la remplace.
+/// image ou si elle ne charge pas, un pictogramme la remplace. L'image de
+/// [uri] vient des [ArtworkImages] de l'app.
 class ArtworkImage extends StatelessWidget {
   const new({
     required this.uri,
@@ -34,6 +36,7 @@ class ArtworkImage extends StatelessWidget {
     final image = _picture(
       fallback,
       _decodedSide(size * MediaQuery.devicePixelRatioOf(context)),
+      ArtworkImages.of(context),
     );
     return ExcludeSemantics(
       child: round
@@ -50,7 +53,7 @@ class ArtworkImage extends StatelessWidget {
   /// de vignettes ne remplit pas la mémoire. Par la hauteur : le petit côté
   /// des images vidéo (4:3), que `cover` remplit. Pendant un nouveau
   /// décodage, l'ancienne image reste affichée.
-  Widget _picture(Widget fallback, int decoded) {
+  Widget _picture(Widget fallback, int decoded, ArtworkImageOf imageOf) {
     final bytes = this.bytes;
     final uri = this.uri;
     if (bytes != null) {
@@ -66,12 +69,12 @@ class ArtworkImage extends StatelessWidget {
       );
     }
     if (uri == null) return fallback;
-    return Image.network(
-      uri.toString(),
+    return Image(
+      // Gardée sur le disque par l'app : visible hors-ligne.
+      image: ResizeImage.resizeIfNeeded(null, decoded, imageOf(uri)),
       width: size,
       height: size,
       fit: BoxFit.cover,
-      cacheHeight: decoded,
       gaplessPlayback: true,
       excludeFromSemantics: true,
       errorBuilder: (_, _, _) => fallback,

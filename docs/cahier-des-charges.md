@@ -284,8 +284,8 @@ Critères d'acceptation :
 
 Critères d'acceptation :
 
-- **US-LIBRARY-01** : la page « Bibliothèque », ouverte depuis l'accueil, montre en deux
-  onglets les playlists du compte (pochette, titre, nombre de titres, visibilité) et ses
+- **US-LIBRARY-01** : la page « Bibliothèque », ouverte depuis l'accueil, montre en onglets
+  les playlists du compte (pochette, titre, nombre de titres, visibilité) et ses
   titres aimés de la catégorie Musique, du plus récent au plus ancien, lus par l'API
   YouTube Data v3 (`GET /v1/library`, ADR 0018). « Lire » lit les titres aimés depuis le
   plus récent ; un titre touché les lit depuis lui ; chacun peut être lu ensuite ou ajouté
@@ -293,14 +293,25 @@ Critères d'acceptation :
   et le geste « tirer pour actualiser » aussi. Sous les onglets, l'état est affiché et
   annoncé au lecteur d'écran : synchronisation en cours, date de la dernière réussie, ou
   bibliothèque gardée depuis telle date faute de réseau. Une playlist touchée ouvre sa
-  page avec US-PLAYLIST-06 ; les albums et artistes enregistrés viendront avec US-LIBRARY-03,
-  gardés sur l'appareil seulement (l'API ne les expose pas). Recette :
+  page avec US-PLAYLIST-06 ; les albums et artistes enregistrés ont leurs onglets
+  (US-LIBRARY-03). Recette :
   [REC-LIBRARY-005 et 006](recette/library.md).
 - **US-LIBRARY-02** : appliqué immédiatement, même hors-ligne, puis envoyé au compte via
   l'outbox ; visible sur music.youtube.com une fois synchronisé. « J'aime » dans le lecteur
   plein écran, annoncé sélectionné quand le titre est aimé ; « Retirer des titres aimés »
   dans le menu de chaque titre aimé. Une synchronisation de la bibliothèque garde les notes
   pas encore envoyées. Recette : [REC-LIBRARY-009 et 010](recette/library.md).
+- **US-LIBRARY-03** : « Enregistrer dans la bibliothèque », à côté de « Lire » sur la page
+  d'un album et à côté du nom sur celle d'un artiste, l'enregistre tout de suite, même
+  hors-ligne ; il devient alors « Retirer de la bibliothèque ». Comme les autres actions
+  de page, il montre son texte quand l'écran a la place, son pictogramme seul sinon. Les onglets
+  « Albums » et « Artistes » de la bibliothèque les listent du dernier enregistré au premier
+  (pochette ou photo, titre, artistes d'un album) ; en toucher un ouvre sa page, son menu
+  « ⋮ » propose « Retirer de la bibliothèque ». L'API YouTube Data n'exposant pas les albums
+  et artistes enregistrés dans YouTube Music (ADR 0018), ils sont gardés dans l'espace du
+  compte seulement, sans synchronisation avec le compte ni avec un autre appareil. Une
+  playlist d'un autre compte ne s'enregistre pas encore : l'API ne le permet pas. Recette :
+  [REC-LIBRARY-019 et 020](recette/library.md).
 - **US-LIBRARY-05** : un album ou un artiste des résultats de recherche ouvre sa page
   (`GET /v1/albums/{albumId}`, `GET /v1/artists/{artistId}`, sans compte, ADR 0010), dans la
   langue de l'app. Album : pochette, titre, artistes (chacun ouvre sa page), année et titres
@@ -443,7 +454,9 @@ Critères d'acceptation :
   échec ne change rien. Sans réseau, elle reste affichée avec la date de sa dernière
   synchronisation ; jamais synchronisée sur cet appareil, un message clair et
   « Réessayer » (`REC-LIBRARY-006`). Contenu des playlists : gardé à l'ouverture de leur
-  page (US-PLAYLIST-06).
+  page (US-PLAYLIST-06). Les pochettes déjà affichées sur l'appareil restent visibles
+  sans réseau, app relancée comprise ; elles sont effacées à la déconnexion et au
+  changement de compte (ADR 0026, `REC-OFFLINE-007`).
 - **US-OFFLINE-02** : téléchargement uniquement en ligne, avec reprise après coupure ; fichiers
   chiffrés, lisibles uniquement par l'app, exclus des sauvegardes cloud ; aucune URL de flux
   conservée ; non disponible sur le web, ce que l'interface explique (`REC-OFFLINE-001`).

@@ -4,12 +4,14 @@ import 'package:ytmusic_client/core/infrastructure/database/kept_search_results_
 import 'package:ytmusic_client/core/infrastructure/database/library_tables.dart';
 import 'package:ytmusic_client/core/infrastructure/database/pending_changes_table.dart';
 import 'package:ytmusic_client/core/infrastructure/database/recent_searches_table.dart';
+import 'package:ytmusic_client/core/infrastructure/database/saved_items_table.dart';
 
 export 'package:ytmusic_client/core/infrastructure/database/kept_catalog_pages_table.dart';
 export 'package:ytmusic_client/core/infrastructure/database/kept_search_results_table.dart';
 export 'package:ytmusic_client/core/infrastructure/database/library_tables.dart';
 export 'package:ytmusic_client/core/infrastructure/database/pending_changes_table.dart';
 export 'package:ytmusic_client/core/infrastructure/database/recent_searches_table.dart';
+export 'package:ytmusic_client/core/infrastructure/database/saved_items_table.dart';
 
 part 'space_database.g.dart';
 
@@ -39,6 +41,7 @@ class SpaceSettings extends Table {
     PlaylistTrackEntries,
     PendingChangeEntries,
     PlaylistImageEntries,
+    SavedItemEntries,
   ],
 )
 class SpaceDatabase extends _$SpaceDatabase {
@@ -46,7 +49,7 @@ class SpaceDatabase extends _$SpaceDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -91,6 +94,8 @@ class SpaceDatabase extends _$SpaceDatabase {
     if (from >= 6 && from < 10) {
       await m.addColumn(playlistTrackEntries, playlistTrackEntries.itemId);
     }
+    // Version 11 : albums et artistes enregistrés (US-LIBRARY-03).
+    if (from < 11) await m.createTable(savedItemEntries);
   }
 
   Future<void>? _closing;

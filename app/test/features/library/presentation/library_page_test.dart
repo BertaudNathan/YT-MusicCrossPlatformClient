@@ -17,10 +17,13 @@ FakeLibraryRepository _kept({
   Result<Library, LibraryFailure> next = const Err(LibraryFailure.offline),
 }) => FakeLibraryRepository(kept: sampleLibrary, next: next);
 
-Future<void> _openLikedTab(WidgetTester tester) async {
-  await tester.tap(find.text('Liked songs'));
+Future<void> _openTab(WidgetTester tester, String tab) async {
+  await tester.tap(find.widgetWithText(Tab, tab));
   await tester.pumpAndSettle();
 }
+
+Future<void> _openLikedTab(WidgetTester tester) =>
+    _openTab(tester, 'Liked songs');
 
 void main() {
   group('LibraryPage', () {
@@ -163,19 +166,32 @@ void main() {
       await LibraryPageHarness(empty).pump(tester);
 
       expect(find.text('No playlists yet.'), findsOneWidget);
+      await _openTab(tester, 'Albums');
+      expect(
+        find.text('No saved albums yet. Save one from its page.'),
+        findsOneWidget,
+      );
+      await _openTab(tester, 'Artists');
+      expect(
+        find.text('No saved artists yet. Save one from their page.'),
+        findsOneWidget,
+      );
       await _openLikedTab(tester);
       expect(find.text('No liked songs yet.'), findsOneWidget);
     });
 
-    testWidgets('should be accessible on both tabs, in both themes', (
+    testWidgets('should be accessible on every tab, in both themes', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
       for (final theme in [AppTheme.light(), AppTheme.dark()]) {
-        await LibraryPageHarness(_kept()).pump(tester, theme: theme);
+        await LibraryPageHarness(_kept())
+            .pump(tester, theme: theme, saving: [savedAlbum, savedArtist]);
         await expectAccessible(tester);
-        await _openLikedTab(tester);
-        await expectAccessible(tester);
+        for (final tab in ['Albums', 'Artists', 'Liked songs']) {
+          await _openTab(tester, tab);
+          await expectAccessible(tester);
+        }
       }
       handle.dispose();
     });

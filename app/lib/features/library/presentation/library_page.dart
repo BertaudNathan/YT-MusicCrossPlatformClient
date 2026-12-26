@@ -3,16 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
+import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/presentation/create_playlist_button.dart';
 import 'package:ytmusic_client/features/library/presentation/library_liked_list.dart';
 import 'package:ytmusic_client/features/library/presentation/library_playlist_list.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
+import 'package:ytmusic_client/features/library/presentation/library_saved_list.dart';
 import 'package:ytmusic_client/features/library/presentation/library_sync_controller.dart';
 import 'package:ytmusic_client/features/library/presentation/library_sync_status.dart';
 import 'package:ytmusic_client/features/library/presentation/no_kept_library.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_creation_providers.dart';
 
-/// Bibliothèque du compte (US-LIBRARY-01) : playlists et titres aimés,
+/// Bibliothèque du compte (US-LIBRARY-01) : playlists, albums et artistes
+/// enregistrés sur l'appareil (US-LIBRARY-03) et titres aimés,
 /// toujours lus sur l'appareil (US-OFFLINE-01). Ouvrir la page la
 /// synchronise ; un échec laisse la bibliothèque gardée affichée.
 class LibraryPage extends ConsumerWidget {
@@ -25,7 +28,7 @@ class LibraryPage extends ConsumerWidget {
     final onSync = ref.read(librarySyncProvider.notifier).sync;
     final l10n = context.l10n;
     return DefaultTabController(
-      length: 2,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.libraryTitle),
@@ -57,8 +60,13 @@ class _LibraryTabs extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) => TabBar(
+    // Quatre onglets : ils défilent plutôt que de couper leur libellé.
+    isScrollable: true,
+    tabAlignment: TabAlignment.start,
     tabs: [
       Tab(text: context.l10n.libraryPlaylistsTab),
+      Tab(text: context.l10n.libraryAlbumsTab),
+      Tab(text: context.l10n.libraryArtistsTab),
       Tab(text: context.l10n.libraryLikedTab),
     ],
   );
@@ -78,6 +86,8 @@ class _LibraryView extends StatelessWidget {
     onSync: onSync,
     children: [
       _PlaylistsTab(playlists: library.playlists),
+      const LibrarySavedList(kind: LibraryItemKind.album),
+      const LibrarySavedList(kind: LibraryItemKind.artist),
       LibraryLikedList(tracks: library.likedTracks),
     ],
   );

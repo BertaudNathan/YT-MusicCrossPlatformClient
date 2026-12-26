@@ -3880,6 +3880,418 @@ class PlaylistImageEntriesCompanion extends UpdateCompanion<PlaylistImageRow> {
   }
 }
 
+class $SavedItemEntriesTable extends SavedItemEntries
+    with TableInfo<$SavedItemEntriesTable, SavedItemRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SavedItemEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _subtitleMeta = const VerificationMeta(
+    'subtitle',
+  );
+  @override
+  late final GeneratedColumn<String> subtitle = GeneratedColumn<String>(
+    'subtitle',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _artworkMeta = const VerificationMeta(
+    'artwork',
+  );
+  @override
+  late final GeneratedColumn<String> artwork = GeneratedColumn<String>(
+    'artwork',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _savedAtMeta = const VerificationMeta(
+    'savedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> savedAt = GeneratedColumn<DateTime>(
+    'saved_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    kind,
+    itemId,
+    title,
+    subtitle,
+    artwork,
+    savedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'saved_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SavedItemRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('subtitle')) {
+      context.handle(
+        _subtitleMeta,
+        subtitle.isAcceptableOrUnknown(data['subtitle']!, _subtitleMeta),
+      );
+    }
+    if (data.containsKey('artwork')) {
+      context.handle(
+        _artworkMeta,
+        artwork.isAcceptableOrUnknown(data['artwork']!, _artworkMeta),
+      );
+    }
+    if (data.containsKey('saved_at')) {
+      context.handle(
+        _savedAtMeta,
+        savedAt.isAcceptableOrUnknown(data['saved_at']!, _savedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_savedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {kind, itemId};
+  @override
+  SavedItemRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SavedItemRow(
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      subtitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subtitle'],
+      ),
+      artwork: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}artwork'],
+      ),
+      savedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}saved_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SavedItemEntriesTable createAlias(String alias) {
+    return $SavedItemEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class SavedItemRow extends DataClass implements Insertable<SavedItemRow> {
+  /// `album` ou `artist`.
+  final String kind;
+  final String itemId;
+  final String title;
+  final String? subtitle;
+  final String? artwork;
+  final DateTime savedAt;
+  const SavedItemRow({
+    required this.kind,
+    required this.itemId,
+    required this.title,
+    this.subtitle,
+    this.artwork,
+    required this.savedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['kind'] = Variable<String>(kind);
+    map['item_id'] = Variable<String>(itemId);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || subtitle != null) {
+      map['subtitle'] = Variable<String>(subtitle);
+    }
+    if (!nullToAbsent || artwork != null) {
+      map['artwork'] = Variable<String>(artwork);
+    }
+    map['saved_at'] = Variable<DateTime>(savedAt);
+    return map;
+  }
+
+  SavedItemEntriesCompanion toCompanion(bool nullToAbsent) {
+    return SavedItemEntriesCompanion(
+      kind: Value(kind),
+      itemId: Value(itemId),
+      title: Value(title),
+      subtitle: subtitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subtitle),
+      artwork: artwork == null && nullToAbsent
+          ? const Value.absent()
+          : Value(artwork),
+      savedAt: Value(savedAt),
+    );
+  }
+
+  factory SavedItemRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SavedItemRow(
+      kind: serializer.fromJson<String>(json['kind']),
+      itemId: serializer.fromJson<String>(json['itemId']),
+      title: serializer.fromJson<String>(json['title']),
+      subtitle: serializer.fromJson<String?>(json['subtitle']),
+      artwork: serializer.fromJson<String?>(json['artwork']),
+      savedAt: serializer.fromJson<DateTime>(json['savedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'kind': serializer.toJson<String>(kind),
+      'itemId': serializer.toJson<String>(itemId),
+      'title': serializer.toJson<String>(title),
+      'subtitle': serializer.toJson<String?>(subtitle),
+      'artwork': serializer.toJson<String?>(artwork),
+      'savedAt': serializer.toJson<DateTime>(savedAt),
+    };
+  }
+
+  SavedItemRow copyWith({
+    String? kind,
+    String? itemId,
+    String? title,
+    Value<String?> subtitle = const Value.absent(),
+    Value<String?> artwork = const Value.absent(),
+    DateTime? savedAt,
+  }) => SavedItemRow(
+    kind: kind ?? this.kind,
+    itemId: itemId ?? this.itemId,
+    title: title ?? this.title,
+    subtitle: subtitle.present ? subtitle.value : this.subtitle,
+    artwork: artwork.present ? artwork.value : this.artwork,
+    savedAt: savedAt ?? this.savedAt,
+  );
+  SavedItemRow copyWithCompanion(SavedItemEntriesCompanion data) {
+    return SavedItemRow(
+      kind: data.kind.present ? data.kind.value : this.kind,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      title: data.title.present ? data.title.value : this.title,
+      subtitle: data.subtitle.present ? data.subtitle.value : this.subtitle,
+      artwork: data.artwork.present ? data.artwork.value : this.artwork,
+      savedAt: data.savedAt.present ? data.savedAt.value : this.savedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedItemRow(')
+          ..write('kind: $kind, ')
+          ..write('itemId: $itemId, ')
+          ..write('title: $title, ')
+          ..write('subtitle: $subtitle, ')
+          ..write('artwork: $artwork, ')
+          ..write('savedAt: $savedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(kind, itemId, title, subtitle, artwork, savedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SavedItemRow &&
+          other.kind == this.kind &&
+          other.itemId == this.itemId &&
+          other.title == this.title &&
+          other.subtitle == this.subtitle &&
+          other.artwork == this.artwork &&
+          other.savedAt == this.savedAt);
+}
+
+class SavedItemEntriesCompanion extends UpdateCompanion<SavedItemRow> {
+  final Value<String> kind;
+  final Value<String> itemId;
+  final Value<String> title;
+  final Value<String?> subtitle;
+  final Value<String?> artwork;
+  final Value<DateTime> savedAt;
+  final Value<int> rowid;
+  const SavedItemEntriesCompanion({
+    this.kind = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.subtitle = const Value.absent(),
+    this.artwork = const Value.absent(),
+    this.savedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SavedItemEntriesCompanion.insert({
+    required String kind,
+    required String itemId,
+    required String title,
+    this.subtitle = const Value.absent(),
+    this.artwork = const Value.absent(),
+    required DateTime savedAt,
+    this.rowid = const Value.absent(),
+  }) : kind = Value(kind),
+       itemId = Value(itemId),
+       title = Value(title),
+       savedAt = Value(savedAt);
+  static Insertable<SavedItemRow> custom({
+    Expression<String>? kind,
+    Expression<String>? itemId,
+    Expression<String>? title,
+    Expression<String>? subtitle,
+    Expression<String>? artwork,
+    Expression<DateTime>? savedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (kind != null) 'kind': kind,
+      if (itemId != null) 'item_id': itemId,
+      if (title != null) 'title': title,
+      if (subtitle != null) 'subtitle': subtitle,
+      if (artwork != null) 'artwork': artwork,
+      if (savedAt != null) 'saved_at': savedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SavedItemEntriesCompanion copyWith({
+    Value<String>? kind,
+    Value<String>? itemId,
+    Value<String>? title,
+    Value<String?>? subtitle,
+    Value<String?>? artwork,
+    Value<DateTime>? savedAt,
+    Value<int>? rowid,
+  }) {
+    return SavedItemEntriesCompanion(
+      kind: kind ?? this.kind,
+      itemId: itemId ?? this.itemId,
+      title: title ?? this.title,
+      subtitle: subtitle ?? this.subtitle,
+      artwork: artwork ?? this.artwork,
+      savedAt: savedAt ?? this.savedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (subtitle.present) {
+      map['subtitle'] = Variable<String>(subtitle.value);
+    }
+    if (artwork.present) {
+      map['artwork'] = Variable<String>(artwork.value);
+    }
+    if (savedAt.present) {
+      map['saved_at'] = Variable<DateTime>(savedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedItemEntriesCompanion(')
+          ..write('kind: $kind, ')
+          ..write('itemId: $itemId, ')
+          ..write('title: $title, ')
+          ..write('subtitle: $subtitle, ')
+          ..write('artwork: $artwork, ')
+          ..write('savedAt: $savedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SpaceDatabase extends GeneratedDatabase {
   _$SpaceDatabase(QueryExecutor e) : super(e);
   $SpaceDatabaseManager get managers => $SpaceDatabaseManager(this);
@@ -3902,6 +4314,9 @@ abstract class _$SpaceDatabase extends GeneratedDatabase {
       $PendingChangeEntriesTable(this);
   late final $PlaylistImageEntriesTable playlistImageEntries =
       $PlaylistImageEntriesTable(this);
+  late final $SavedItemEntriesTable savedItemEntries = $SavedItemEntriesTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3917,6 +4332,7 @@ abstract class _$SpaceDatabase extends GeneratedDatabase {
     playlistTrackEntries,
     pendingChangeEntries,
     playlistImageEntries,
+    savedItemEntries,
   ];
 }
 
@@ -6251,6 +6667,240 @@ typedef $$PlaylistImageEntriesTableProcessedTableManager =
       PlaylistImageRow,
       PrefetchHooks Function()
     >;
+typedef $$SavedItemEntriesTableCreateCompanionBuilder =
+    SavedItemEntriesCompanion Function({
+      required String kind,
+      required String itemId,
+      required String title,
+      Value<String?> subtitle,
+      Value<String?> artwork,
+      required DateTime savedAt,
+      Value<int> rowid,
+    });
+typedef $$SavedItemEntriesTableUpdateCompanionBuilder =
+    SavedItemEntriesCompanion Function({
+      Value<String> kind,
+      Value<String> itemId,
+      Value<String> title,
+      Value<String?> subtitle,
+      Value<String?> artwork,
+      Value<DateTime> savedAt,
+      Value<int> rowid,
+    });
+
+class $$SavedItemEntriesTableFilterComposer
+    extends Composer<_$SpaceDatabase, $SavedItemEntriesTable> {
+  $$SavedItemEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subtitle => $composableBuilder(
+    column: $table.subtitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get artwork => $composableBuilder(
+    column: $table.artwork,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get savedAt => $composableBuilder(
+    column: $table.savedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SavedItemEntriesTableOrderingComposer
+    extends Composer<_$SpaceDatabase, $SavedItemEntriesTable> {
+  $$SavedItemEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subtitle => $composableBuilder(
+    column: $table.subtitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get artwork => $composableBuilder(
+    column: $table.artwork,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get savedAt => $composableBuilder(
+    column: $table.savedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SavedItemEntriesTableAnnotationComposer
+    extends Composer<_$SpaceDatabase, $SavedItemEntriesTable> {
+  $$SavedItemEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get subtitle =>
+      $composableBuilder(column: $table.subtitle, builder: (column) => column);
+
+  GeneratedColumn<String> get artwork =>
+      $composableBuilder(column: $table.artwork, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get savedAt =>
+      $composableBuilder(column: $table.savedAt, builder: (column) => column);
+}
+
+class $$SavedItemEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$SpaceDatabase,
+          $SavedItemEntriesTable,
+          SavedItemRow,
+          $$SavedItemEntriesTableFilterComposer,
+          $$SavedItemEntriesTableOrderingComposer,
+          $$SavedItemEntriesTableAnnotationComposer,
+          $$SavedItemEntriesTableCreateCompanionBuilder,
+          $$SavedItemEntriesTableUpdateCompanionBuilder,
+          (
+            SavedItemRow,
+            BaseReferences<
+              _$SpaceDatabase,
+              $SavedItemEntriesTable,
+              SavedItemRow
+            >,
+          ),
+          SavedItemRow,
+          PrefetchHooks Function()
+        > {
+  $$SavedItemEntriesTableTableManager(
+    _$SpaceDatabase db,
+    $SavedItemEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SavedItemEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SavedItemEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SavedItemEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> kind = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> subtitle = const Value.absent(),
+                Value<String?> artwork = const Value.absent(),
+                Value<DateTime> savedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SavedItemEntriesCompanion(
+                kind: kind,
+                itemId: itemId,
+                title: title,
+                subtitle: subtitle,
+                artwork: artwork,
+                savedAt: savedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String kind,
+                required String itemId,
+                required String title,
+                Value<String?> subtitle = const Value.absent(),
+                Value<String?> artwork = const Value.absent(),
+                required DateTime savedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SavedItemEntriesCompanion.insert(
+                kind: kind,
+                itemId: itemId,
+                title: title,
+                subtitle: subtitle,
+                artwork: artwork,
+                savedAt: savedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SavedItemEntriesTable, SavedItemRow>(table),
+                  BaseReferences<
+                    _$SpaceDatabase,
+                    $SavedItemEntriesTable,
+                    SavedItemRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SavedItemEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SpaceDatabase,
+      $SavedItemEntriesTable,
+      SavedItemRow,
+      $$SavedItemEntriesTableFilterComposer,
+      $$SavedItemEntriesTableOrderingComposer,
+      $$SavedItemEntriesTableAnnotationComposer,
+      $$SavedItemEntriesTableCreateCompanionBuilder,
+      $$SavedItemEntriesTableUpdateCompanionBuilder,
+      (
+        SavedItemRow,
+        BaseReferences<_$SpaceDatabase, $SavedItemEntriesTable, SavedItemRow>,
+      ),
+      SavedItemRow,
+      PrefetchHooks Function()
+    >;
 
 class $SpaceDatabaseManager {
   final _$SpaceDatabase _db;
@@ -6284,4 +6934,6 @@ class $SpaceDatabaseManager {
       $$PendingChangeEntriesTableTableManager(_db, _db.pendingChangeEntries);
   $$PlaylistImageEntriesTableTableManager get playlistImageEntries =>
       $$PlaylistImageEntriesTableTableManager(_db, _db.playlistImageEntries);
+  $$SavedItemEntriesTableTableManager get savedItemEntries =>
+      $$SavedItemEntriesTableTableManager(_db, _db.savedItemEntries);
 }

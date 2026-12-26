@@ -61,3 +61,28 @@ Résultat attendu :
   oubliée. Votre compte garde sa version. » et la bibliothèque reprend la version du compte.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-OFFLINE-007 — Pochettes visibles sans réseau, oubliées à la déconnexion
+
+Priorité : haute | Plateformes : Android, iOS, Windows, macOS, Linux | Test auto : app/test/core/infrastructure/artwork_cache_test.dart, app/test/features/auth/presentation/artwork_cache_guard_test.dart, app/test/core/ui/components/artwork_image_test.dart, app/test/app_test.dart
+
+Préconditions : utilisateur connecté, bibliothèque synchronisée ; un album et un artiste
+enregistrés ; une playlist ouverte une fois.
+
+Étapes :
+
+1. Parcourir les onglets de la bibliothèque, ouvrir l'album, l'artiste et la playlist.
+2. Fermer l'app, passer en mode avion et la relancer.
+3. Ouvrir les mêmes onglets et pages.
+4. Faire défiler les titres aimés jusqu'à des titres jamais affichés.
+5. Quitter le mode avion, se déconnecter en gardant les données et se reconnecter au même
+   compte ; passer en mode avion avant d'ouvrir la bibliothèque, puis l'ouvrir.
+
+Résultat attendu :
+
+- Étape 3 : pochettes et photos s'affichent comme en ligne.
+- Étape 4 : ces titres montrent le pictogramme à la place de leur pochette, sans erreur.
+- Étape 5 : la bibliothèque est là, mais sans ses pochettes : elles ont été oubliées à la
+  déconnexion. Elles reviennent au retour du réseau.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur

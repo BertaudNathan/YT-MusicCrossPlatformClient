@@ -895,6 +895,30 @@
   "@librarySyncButton": {
     "description": "Tooltip and screen reader label of the library page button that syncs the library with the account now."
   },
+  "librarySaveButton": "Save to library",
+  "@librarySaveButton": {
+    "description": "Tooltip and screen reader label of the album and artist page button that saves the album or artist to the library; announced as selected once saved."
+  },
+  "libraryAlbumsTab": "Albums",
+  "@libraryAlbumsTab": {
+    "description": "Library page tab listing the albums saved on this device."
+  },
+  "libraryArtistsTab": "Artists",
+  "@libraryArtistsTab": {
+    "description": "Library page tab listing the artists saved on this device."
+  },
+  "libraryNoAlbums": "No saved albums yet. Save one from its page.",
+  "@libraryNoAlbums": {
+    "description": "Shown in the library Albums tab when no album is saved."
+  },
+  "libraryNoArtists": "No saved artists yet. Save one from their page.",
+  "@libraryNoArtists": {
+    "description": "Shown in the library Artists tab when no artist is saved."
+  },
+  "libraryRemoveSaved": "Remove from library",
+  "@libraryRemoveSaved": {
+    "description": "Menu entry of a saved album or artist in the library that removes it from the library."
+  },
   "libraryPlaylistsTab": "Playlists",
   "@libraryPlaylistsTab": {
     "description": "Library tab listing the account playlists."

@@ -2,7 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/app.dart';
+import 'package:ytmusic_client/core/infrastructure/artwork_cache.dart';
+import 'package:ytmusic_client/core/ui/components/artwork_images.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_palette.dart';
+import 'package:ytmusic_client/features/auth/presentation/artwork_cache_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/settings/domain/app_locale.dart';
 import 'package:ytmusic_client/features/settings/domain/display_settings.dart';
@@ -14,6 +17,7 @@ Future<void> _pumpApp(
   WidgetTester tester,
   List<Locale> systemLocales, {
   DisplaySettings settings = const DisplaySettings(),
+  ArtworkCache artwork = const NetworkArtwork(),
 }) async {
   tester.platformDispatcher.localesTestValue = systemLocales;
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -23,6 +27,7 @@ Future<void> _pumpApp(
       overrides: [
         sessionStoreProvider.overrideWithValue(FakeSessionStore()),
         initialDisplaySettingsProvider.overrideWithValue(settings),
+        artworkCacheProvider.overrideWithValue(artwork),
       ],
       child: const YtMusicApp(),
     ),
@@ -35,6 +40,17 @@ BuildContext _page(WidgetTester tester) =>
 
 void main() {
   group('YtMusicApp', () {
+    testWidgets('should show the pictures kept by the app', (tester) async {
+      final artwork = _CountingArtwork();
+      await _pumpApp(tester, const [Locale('en')], artwork: artwork);
+
+      ArtworkImages.of(_page(tester))(Uri.parse('https://i.ytimg.com/x.jpg'));
+
+      expect(artwork.asked, 1);
+      // Personne n'est connecté : rien ne doit rester d'un autre compte.
+      expect(artwork.cleared, 1);
+    });
+
     testWidgets('should display French texts when system language is fr_CA', (
       tester,
     ) async {
@@ -112,4 +128,18 @@ void main() {
       handle.dispose();
     });
   });
+}
+
+final class _CountingArtwork implements ArtworkCache {
+  int asked = 0;
+  int cleared = 0;
+
+  @override
+  ImageProvider imageOf(Uri uri) {
+    asked++;
+    return NetworkImage('$uri');
+  }
+
+  @override
+  Future<void> clear() async => cleared++;
 }
