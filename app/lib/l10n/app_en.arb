@@ -919,6 +919,36 @@
   "@libraryRemoveSaved": {
     "description": "Menu entry of a saved album or artist in the library that removes it from the library."
   },
+  "libraryFilterLabel": "Filter the library",
+  "@libraryFilterLabel": {
+    "description": "Label of the text field above the library tabs that keeps only the items whose title or artist contain its words."
+  },
+  "librarySortButton": "Sort: {order}",
+  "@librarySortButton": {
+    "description": "Tooltip of the button that opens the sort menu of the current library tab, with the current order.",
+    "placeholders": {
+      "order": {"type": "String", "example": "Most recent"}
+    }
+  },
+  "librarySortRecent": "Most recent",
+  "@librarySortRecent": {
+    "description": "Library sort order: latest added or saved first."
+  },
+  "librarySortTitle": "Title, A to Z",
+  "@librarySortTitle": {
+    "description": "Library sort order: alphabetical by title."
+  },
+  "librarySortCreator": "Artist, A to Z",
+  "@librarySortCreator": {
+    "description": "Library sort order: alphabetical by artist, then by title."
+  },
+  "libraryNoMatch": "Nothing matches “{query}”.",
+  "@libraryNoMatch": {
+    "description": "Shown in a library tab when the filter hides every item.",
+    "placeholders": {
+      "query": {"type": "String", "example": "daft"}
+    }
+  },
   "libraryPlaylistsTab": "Playlists",
   "@libraryPlaylistsTab": {
     "description": "Library tab listing the account playlists."

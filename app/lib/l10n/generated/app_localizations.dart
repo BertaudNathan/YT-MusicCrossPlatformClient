@@ -1247,6 +1247,42 @@ abstract class AppLocalizations {
   /// **'Remove from library'**
   String get libraryRemoveSaved;
 
+  /// Label of the text field above the library tabs that keeps only the items whose title or artist contain its words.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter the library'**
+  String get libraryFilterLabel;
+
+  /// Tooltip of the button that opens the sort menu of the current library tab, with the current order.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: {order}'**
+  String librarySortButton(String order);
+
+  /// Library sort order: latest added or saved first.
+  ///
+  /// In en, this message translates to:
+  /// **'Most recent'**
+  String get librarySortRecent;
+
+  /// Library sort order: alphabetical by title.
+  ///
+  /// In en, this message translates to:
+  /// **'Title, A to Z'**
+  String get librarySortTitle;
+
+  /// Library sort order: alphabetical by artist, then by title.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist, A to Z'**
+  String get librarySortCreator;
+
+  /// Shown in a library tab when the filter hides every item.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches “{query}”.'**
+  String libraryNoMatch(String query);
+
   /// Library tab listing the account playlists.
   ///
   /// In en, this message translates to:

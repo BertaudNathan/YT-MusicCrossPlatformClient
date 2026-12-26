@@ -686,6 +686,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryRemoveSaved => 'Remove from library';
 
   @override
+  String get libraryFilterLabel => 'Filter the library';
+
+  @override
+  String librarySortButton(String order) {
+    return 'Sort: $order';
+  }
+
+  @override
+  String get librarySortRecent => 'Most recent';
+
+  @override
+  String get librarySortTitle => 'Title, A to Z';
+
+  @override
+  String get librarySortCreator => 'Artist, A to Z';
+
+  @override
+  String libraryNoMatch(String query) {
+    return 'Nothing matches “$query”.';
+  }
+
+  @override
   String get libraryPlaylistsTab => 'Playlists';
 
   @override

@@ -7,11 +7,14 @@ import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/domain/saved_items.dart';
+import 'package:ytmusic_client/features/library/presentation/library_arrangement_providers.dart';
+import 'package:ytmusic_client/features/library/presentation/library_toolbar.dart';
 import 'package:ytmusic_client/features/library/presentation/saved_items_providers.dart';
 import 'package:ytmusic_client/features/search/presentation/catalog_page_frame.dart';
 
 /// Albums ou artistes enregistrés sur l'appareil (US-LIBRARY-03), du
-/// dernier au premier ; toucher l'un ouvre sa page.
+/// dernier au premier ou dans l'ordre choisi (US-LIBRARY-04) ; toucher
+/// l'un ouvre sa page.
 class LibrarySavedList extends ConsumerWidget {
   const new({required this.kind, super.key});
 
@@ -26,21 +29,42 @@ class LibrarySavedList extends ConsumerWidget {
         if (item.id.kind == kind) item,
     ];
     final artist = kind == LibraryItemKind.artist;
-    if (items.isEmpty) {
-      return StateMessage(
-        icon: artist ? Icons.person : Icons.album,
-        message: artist
-            ? context.l10n.libraryNoArtists
-            : context.l10n.libraryNoAlbums,
-      );
+    final arrangement = ref.watch(
+      libraryArrangementProvider(
+        artist ? LibraryTab.artists : LibraryTab.albums,
+      ),
+    );
+    final shown = arrangement.apply(
+      items,
+      title: (item) => item.title,
+      creator: (item) => item.subtitle,
+    );
+    if (items.isNotEmpty && shown.isEmpty) {
+      return LibraryNoMatch(arrangement: arrangement);
     }
+    if (items.isEmpty) return _NothingSaved(artist: artist);
     return readableWidth(
       ListView.builder(
-        itemCount: items.length,
-        itemBuilder: (context, index) => _SavedTile(item: items[index]),
+        itemCount: shown.length,
+        itemBuilder: (context, index) => _SavedTile(item: shown[index]),
       ),
     );
   }
+}
+
+/// Aucun album, ou aucun artiste, enregistré.
+class _NothingSaved extends StatelessWidget {
+  const new({required this.artist});
+
+  final bool artist;
+
+  @override
+  Widget build(BuildContext context) => StateMessage(
+    icon: artist ? Icons.person : Icons.album,
+    message: artist
+        ? context.l10n.libraryNoArtists
+        : context.l10n.libraryNoAlbums,
+  );
 }
 
 /// Un album ou un artiste, lu d'un seul tenant par les lecteurs d'écran ;
