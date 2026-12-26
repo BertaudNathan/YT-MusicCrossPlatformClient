@@ -1211,6 +1211,42 @@ abstract class AppLocalizations {
   /// **'Sync library'**
   String get librarySyncButton;
 
+  /// Tooltip and screen reader label of the album and artist page button that saves the album or artist to the library; announced as selected once saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to library'**
+  String get librarySaveButton;
+
+  /// Library page tab listing the albums saved on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get libraryAlbumsTab;
+
+  /// Library page tab listing the artists saved on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Artists'**
+  String get libraryArtistsTab;
+
+  /// Shown in the library Albums tab when no album is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved albums yet. Save one from its page.'**
+  String get libraryNoAlbums;
+
+  /// Shown in the library Artists tab when no artist is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved artists yet. Save one from their page.'**
+  String get libraryNoArtists;
+
+  /// Menu entry of a saved album or artist in the library that removes it from the library.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from library'**
+  String get libraryRemoveSaved;
+
   /// Library tab listing the account playlists.
   ///
   /// In en, this message translates to:

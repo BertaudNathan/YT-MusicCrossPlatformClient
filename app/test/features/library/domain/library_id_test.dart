@@ -10,6 +10,8 @@ void main() {
   for (final (kind, valid, invalid) in [
     (LibraryItemKind.track, '5NV6Rdv1a3I', '5NV6Rdv1a3'),
     (LibraryItemKind.playlist, 'PLGfGJFH5ltY8', 'P'),
+    (LibraryItemKind.album, 'MPREb_bHfHGoy7vuv', 'OLAK5uy_x'),
+    (LibraryItemKind.artist, 'UC_kRDKYrUlrbtrSiyu5Tflg', 'UCshort'),
   ]) {
     test('should accept a well-formed ${kind.name} id', () {
       expect(_accepts(kind, valid), isTrue);

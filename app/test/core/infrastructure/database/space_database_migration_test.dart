@@ -40,7 +40,7 @@ void main() {
 
     expect(await db.select(db.recentSearchEntries).get(), hasLength(1));
     expect(await db.lastOpenedAt(), DateTime.utc(2026, 12));
-    expect(Variable.withInt(db.schemaVersion).value, 10);
+    expect(Variable.withInt(db.schemaVersion).value, 11);
   });
 
   test('should add the kept search results to a version 2 space', () async {

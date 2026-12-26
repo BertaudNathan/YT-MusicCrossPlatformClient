@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/core/routing/catalog_links.dart';
+import 'package:ytmusic_client/core/ui/components/adaptive_action_button.dart';
 import 'package:ytmusic_client/core/ui/components/app_button.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
+import 'package:ytmusic_client/features/library/presentation/save_to_library_button.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_id.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_pages.dart';
 import 'package:ytmusic_client/features/search/presentation/catalog_page_frame.dart';
@@ -47,14 +49,10 @@ class _AlbumView extends ConsumerWidget {
       ListView(
         children: [
           _AlbumHeader(album: album),
-          if (tracks.isNotEmpty)
-            Center(
-              child: AppButton(
-                icon: Icons.play_arrow,
-                label: context.l10n.albumPlayButton,
-                onPressed: () => actions.play(tracks.first),
-              ),
-            ),
+          _AlbumActions(
+            album: album,
+            onPlay: tracks.isEmpty ? null : () => actions.play(tracks.first),
+          ),
           for (final entry in album.tracks)
             trackTileOf(
               context,
@@ -67,6 +65,42 @@ class _AlbumView extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// « Lire » l'album depuis le début, et « Enregistrer dans la
+/// bibliothèque » (US-LIBRARY-03).
+class _AlbumActions extends StatelessWidget {
+  const new({required this.album, required this.onPlay});
+
+  final AlbumDetails album;
+
+  /// `null` : l'album n'a aucun titre lisible.
+  final VoidCallback? onPlay;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(bottom: AppSizes.spaceSm),
+    child: Wrap(
+      alignment: WrapAlignment.center,
+      spacing: AppSizes.spaceSm,
+      runSpacing: AppSizes.spaceSm,
+      children: [
+        if (onPlay != null)
+          AdaptiveActionButton(
+            icon: Icons.play_arrow,
+            label: context.l10n.albumPlayButton,
+            onPressed: onPlay,
+            variant: AppButtonVariant.primary,
+          ),
+        SaveToLibraryButton.album(
+          id: album.id.value,
+          title: album.title,
+          artists: [for (final artist in album.artists) artist.name].join(', '),
+          artwork: album.artwork,
+        ),
+      ],
+    ),
+  );
 }
 
 class _AlbumHeader extends StatelessWidget {

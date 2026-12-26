@@ -3,6 +3,7 @@ import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
+import 'package:ytmusic_client/features/library/domain/saved_items.dart';
 
 /// Données de test fictives partagées par les tests de la feature library.
 final DateTime syncedAt = DateTime.utc(2026, 12, 14, 9, 30);
@@ -112,3 +113,19 @@ String describePlaylist(PlaylistDetails? details) => details == null
         for (final t in details.tracks)
           (t.id, t.rowId, t.title, t.artists, t.duration, t.artwork?.uri),
       ].join('\n');
+
+/// Album enregistré dans la bibliothèque (US-LIBRARY-03).
+final SavedItem savedAlbum = SavedItem(
+  id: libraryIdOf(LibraryItemKind.album, 'MPREb_bHfHGoy7vuv'),
+  title: 'Random Access Memories',
+  subtitle: 'Daft Punk',
+  artwork: art,
+  savedAt: syncedAt,
+);
+
+/// Artiste enregistré dans la bibliothèque (US-LIBRARY-03).
+final SavedItem savedArtist = SavedItem(
+  id: libraryIdOf(LibraryItemKind.artist, 'UC_kRDKYrUlrbtrSiyu5Tflg'),
+  title: 'Daft Punk',
+  savedAt: syncedAt.add(const Duration(minutes: 1)),
+);

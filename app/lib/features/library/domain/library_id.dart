@@ -6,6 +6,8 @@ import 'package:ytmusic_client/features/library/domain/library_failure.dart';
 enum LibraryItemKind {
   track,
   playlist,
+  album,
+  artist,
 
   /// Ligne d'une playlist : distingue les copies d'un même titre.
   playlistRow;
@@ -15,12 +17,15 @@ enum LibraryItemKind {
     track => RegExp(r'^[A-Za-z0-9_-]{11}$'),
     playlist => RegExp(r'^[A-Za-z0-9_-]{2,64}$'),
     playlistRow => RegExp(r'^[A-Za-z0-9_.=-]{1,200}$'),
+    album => RegExp(r'^MPREb_[A-Za-z0-9_-]{1,64}$'),
+    artist => RegExp(r'^UC[A-Za-z0-9_-]{22}$'),
   };
 }
 
-/// Identifiant d'un titre aimé, d'une playlist ou d'une de ses lignes, validé
-/// à la frontière (réponse du serveur ou base locale) : il servira à lire le
-/// titre et à ouvrir la playlist.
+/// Identifiant d'un élément de la bibliothèque (titre aimé, playlist ou une de
+/// ses lignes, album ou artiste enregistré), validé à la frontière (réponse
+/// du serveur ou base locale) : il servira à lire le titre ou à ouvrir la
+/// page.
 @immutable
 final class LibraryId {
   const new _(this.kind, this.value);

@@ -9,6 +9,7 @@ import 'package:ytmusic_client/core/ui/components/section_header.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
+import 'package:ytmusic_client/features/library/presentation/save_to_library_button.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_id.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_pages.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
@@ -82,7 +83,8 @@ class _ArtistView extends ConsumerWidget {
   );
 }
 
-/// Nom à gauche, annoncé comme titre de la page ; photo ronde à droite.
+/// Photo ronde, nom annoncé comme titre de la page, puis « Enregistrer dans
+/// la bibliothèque ».
 class _ArtistHeader extends StatelessWidget {
   const new({required this.artist});
 
@@ -108,6 +110,11 @@ class _ArtistHeader extends StatelessWidget {
               style: Theme.of(context).textTheme.headlineMedium,
             ),
           ),
+        ),
+        SaveToLibraryButton.artist(
+          id: artist.id.value,
+          name: artist.name,
+          photo: artist.artwork,
         ),
       ],
     ),

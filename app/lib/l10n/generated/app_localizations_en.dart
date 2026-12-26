@@ -667,6 +667,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get librarySyncButton => 'Sync library';
 
   @override
+  String get librarySaveButton => 'Save to library';
+
+  @override
+  String get libraryAlbumsTab => 'Albums';
+
+  @override
+  String get libraryArtistsTab => 'Artists';
+
+  @override
+  String get libraryNoAlbums => 'No saved albums yet. Save one from its page.';
+
+  @override
+  String get libraryNoArtists =>
+      'No saved artists yet. Save one from their page.';
+
+  @override
+  String get libraryRemoveSaved => 'Remove from library';
+
+  @override
   String get libraryPlaylistsTab => 'Playlists';
 
   @override

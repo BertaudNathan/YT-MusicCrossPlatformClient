@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
+import 'package:ytmusic_client/features/library/domain/saved_items.dart';
+import 'package:ytmusic_client/features/library/infrastructure/memory_saved_items.dart';
+import 'package:ytmusic_client/features/library/presentation/saved_items_providers.dart';
 import 'package:ytmusic_client/features/player/application/playback_state.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 import 'package:ytmusic_client/features/search/presentation/catalog_page_providers.dart';
@@ -19,6 +22,9 @@ final class CatalogPageHarness {
   final pages = FakeCatalogPages();
   final player = PlayerDoubles();
 
+  /// Albums et artistes enregistrés dans la bibliothèque.
+  final saved = MemorySavedItems();
+
   /// Liens externes ouverts.
   final links = <Uri>[];
   late final GoRouter router;
@@ -29,12 +35,15 @@ final class CatalogPageHarness {
     Locale locale = const Locale('en'),
     ThemeData? theme,
     bool settle = true,
+    bool spaceOpen = true,
   }) async {
     router = GoRouter(initialLocation: location, routes: catalogPageRoutes);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           catalogPagesProvider.overrideWithValue(pages),
+          savedItemsStoreProvider.overrideWithValue(saved),
+          savedItemsWritableProvider.overrideWithValue(spaceOpen),
           urlOpenerProvider.overrideWithValue((uri) async {
             links.add(uri);
             return true;
@@ -52,6 +61,10 @@ final class CatalogPageHarness {
     );
     if (settle) await tester.pumpAndSettle();
   }
+
+  /// Albums et artistes enregistrés, du dernier au premier.
+  Future<List<SavedItem>> savedItems(WidgetTester tester) async =>
+      await tester.runAsync(() => saved.watch().first) ?? const [];
 
   /// Chemin affiché.
   String get path =>
