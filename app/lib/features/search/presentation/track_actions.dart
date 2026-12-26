@@ -60,6 +60,7 @@ PlaylistTrack? _playlistTrackOf(TrackResult result) =>
         id: id,
         title: result.title,
         artists: result.artists,
+        album: result.album,
         duration: result.duration,
         artwork: result.artwork,
       ),

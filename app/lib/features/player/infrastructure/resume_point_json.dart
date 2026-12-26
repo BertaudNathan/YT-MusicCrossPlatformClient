@@ -101,8 +101,13 @@ QueueEntry? _entryOf(Map<String, Object?> raw) {
 TrackId? _trackIdOf(Object? raw) =>
     raw is String ? TrackId.create(raw).fold((id) => id, (_) => null) : null;
 
-Map<String, Object?>? _creditToJson(Credit? credit) =>
-    credit == null ? null : {'name': credit.name, 'pageId': ?credit.pageId};
+Map<String, Object?>? _creditToJson(Credit? credit) => credit == null
+    ? null
+    : {
+        'name': credit.name,
+        'pageId': ?credit.pageId,
+        'artwork': ?credit.artwork?.uri.toString(),
+      };
 
 /// Artistes relus ; les points d'avant les liens vers les pages n'ont que
 /// leurs noms.
@@ -116,13 +121,20 @@ List<Credit>? _creditsOf(Object? raw) {
   return List.unmodifiable(credits.cast<Credit>());
 }
 
-/// Identifiant de page gardé tel quel : la route qui l'ouvre le revalide.
+/// Identifiant de page gardé tel quel : la route qui l'ouvre le revalide ; la
+/// photo est revalidée.
 Credit? _creditOf(Object? raw) => switch (raw) {
-  {'name': final String name, 'pageId': final String id} => Credit(
+  {'name': final String name} => Credit(
     name,
-    pageId: id,
+    pageId: switch (raw['pageId']) {
+      final String id => id,
+      _ => null,
+    },
+    artwork: switch (raw['artwork']) {
+      final String url => ArtworkUrl.parse(url),
+      _ => null,
+    },
   ),
-  {'name': final String name} => Credit(name),
   _ => null,
 };
 

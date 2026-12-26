@@ -638,6 +638,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackGoToArtist => 'Go to artist';
 
   @override
+  String get trackGoToArtists => 'Go to artists';
+
+  @override
+  String get trackArtistsTitle => 'Artists';
+
+  @override
   String trackGoToArtistNamed(String name) {
     return 'Go to artist $name';
   }

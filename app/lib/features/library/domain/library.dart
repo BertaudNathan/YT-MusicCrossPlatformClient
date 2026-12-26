@@ -27,14 +27,15 @@ final class LibraryPlaylist {
   final ArtworkUrl? artwork;
 }
 
-/// Titre aimé, lisible ; YouTube ne donne ni son album ni la page de son
-/// artiste.
+/// Titre aimé, lisible. Ses artistes et son album ouvrent leur page quand
+/// YouTube Music les connaît (ADR 0027).
 @immutable
 final class LikedTrack {
   const new({
     required this.id,
     required this.title,
     this.artists = const [],
+    this.album,
     this.duration,
     this.artwork,
   });
@@ -42,6 +43,9 @@ final class LikedTrack {
   final LibraryId id;
   final String title;
   final List<Credit> artists;
+
+  /// `null` pour un clip, ou tant que YouTube Music ne le connaît pas.
+  final Credit? album;
   final Duration? duration;
   final ArtworkUrl? artwork;
 }

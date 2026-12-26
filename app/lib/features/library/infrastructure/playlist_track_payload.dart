@@ -15,6 +15,7 @@ String playlistTrackPayload(PlaylistTrackEdit edit) => jsonEncode({
       id: edit.track.id,
       title: edit.track.title,
       artists: edit.track.artists,
+      album: edit.track.album,
       duration: edit.track.duration,
       artwork: edit.track.artwork,
     )),

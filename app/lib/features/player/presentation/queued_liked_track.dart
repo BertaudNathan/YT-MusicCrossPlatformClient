@@ -12,6 +12,7 @@ LikedTrack? likedTrackOf(QueuedTrack track) =>
         id: id,
         title: track.title,
         artists: track.artists,
+        album: track.album,
         duration: track.duration,
         artwork: ArtworkUrl.parse(track.artwork?.toString()),
       ),
@@ -28,6 +29,7 @@ PlaylistTrack? playlistTrackOf(QueuedTrack track) {
           id: fields.id,
           title: fields.title,
           artists: fields.artists,
+          album: fields.album,
           duration: fields.duration,
           artwork: fields.artwork,
         );

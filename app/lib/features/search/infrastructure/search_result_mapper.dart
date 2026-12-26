@@ -48,7 +48,7 @@ TrackResult? _track(Map<String, Object?> json, CatalogId? id, String title) {
     title: title,
     isVideo: json['type'] == 'video',
     artists: creditsFrom(json['artists']),
-    album: _albumOf(json),
+    album: albumCreditFrom(json),
     duration: seconds is int && seconds >= 0
         ? Duration(seconds: seconds)
         : null,
@@ -88,8 +88,9 @@ PlaylistResult? _playlist(
         artwork: artworkFrom(json),
       );
 
-/// Album d'un titre : son titre, et sa page si son identifiant est valide.
-Credit? _albumOf(Map<String, Object?> json) {
+/// Album d'un titre (`albumTitle`, `albumId`) : son titre, et sa page si son
+/// identifiant est valide.
+Credit? albumCreditFrom(Map<Object?, Object?> json) {
   final title = textFrom(json['albumTitle']);
   if (title == null) return null;
   final id = json['albumId'];
@@ -105,7 +106,11 @@ List<Credit> creditsFrom(Object? raw) => [
   if (raw is List<Object?>)
     for (final credit in raw)
       if (credit case {'name': final String name} when name.isNotEmpty)
-        Credit(name, pageId: _artistIdOf(credit['artistId'])),
+        Credit(
+          name,
+          pageId: _artistIdOf(credit['artistId']),
+          artwork: ArtworkUrl.parse(textFrom(credit['artwork'])),
+        ),
 ];
 
 String? _artistIdOf(Object? raw) =>

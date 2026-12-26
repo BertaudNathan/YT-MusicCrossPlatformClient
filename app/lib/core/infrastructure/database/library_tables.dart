@@ -41,6 +41,10 @@ class LikedTrackEntries extends Table {
   /// Artistes crédités, en JSON : `[{"name": …, "pageId": …}]`.
   TextColumn get artists => text()();
 
+  /// Album, en JSON comme un artiste ; absent pour un clip, ou tant que
+  /// YouTube Music ne le connaît pas (ADR 0027).
+  TextColumn get album => text().nullable()();
+
   IntColumn get durationSeconds => integer().nullable()();
 
   TextColumn get artwork => text().nullable()();
@@ -95,6 +99,10 @@ class PlaylistTrackEntries extends Table {
 
   /// Artistes crédités, en JSON : `[{"name": …, "pageId": …}]`.
   TextColumn get artists => text()();
+
+  /// Album, en JSON comme un artiste ; absent pour un clip, ou tant que
+  /// YouTube Music ne le connaît pas (ADR 0027).
+  TextColumn get album => text().nullable()();
 
   IntColumn get durationSeconds => integer().nullable()();
 

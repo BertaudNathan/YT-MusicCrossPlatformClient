@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/core/infrastructure/outbox/memory_outbox.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/track_rating.dart';
@@ -61,7 +60,8 @@ void main() {
     expect([for (final r in pending) r.liked], [true, false]);
     final lucky = pending.first.track;
     expect((lucky.id, lucky.title), (getLucky.id, 'Get Lucky'));
-    expect(lucky.artists, const [Credit('Daft Punk')]);
+    expect(lucky.artists, getLucky.artists);
+    expect(lucky.album, randomAccessMemories);
     expect((lucky.duration, lucky.artwork), (getLucky.duration, art));
     expect((await setup.ratings.watchPending().first).length, 2);
   });

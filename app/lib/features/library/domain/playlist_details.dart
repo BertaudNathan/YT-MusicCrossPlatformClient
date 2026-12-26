@@ -12,14 +12,15 @@ typedef PlaylistRow = ({LibraryId track, LibraryId? id});
 bool sameRow(PlaylistRow a, PlaylistRow b) =>
     a.track == b.track && (a.id == null || b.id == null || a.id == b.id);
 
-/// Titre d'une playlist, lisible ; comme un titre aimé, YouTube ne donne ni
-/// son album ni la page de son artiste.
+/// Titre d'une playlist, lisible ; comme pour un titre aimé, ses artistes et
+/// son album ouvrent leur page quand YouTube Music les connaît (ADR 0027).
 @immutable
 final class PlaylistTrack {
   const new({
     required this.id,
     required this.title,
     this.artists = const [],
+    this.album,
     this.duration,
     this.artwork,
     this.rowId,
@@ -32,6 +33,9 @@ final class PlaylistTrack {
   final LibraryId? rowId;
   final String title;
   final List<Credit> artists;
+
+  /// `null` pour un clip, ou tant que YouTube Music ne le connaît pas.
+  final Credit? album;
   final Duration? duration;
   final ArtworkUrl? artwork;
 
@@ -42,6 +46,7 @@ final class PlaylistTrack {
     id: id,
     title: title,
     artists: artists,
+    album: album,
     duration: duration,
     artwork: artwork,
     rowId: rowId,

@@ -177,6 +177,8 @@
   "artistSinglesTitle": "Singles et EP",
   "trackGoToAlbum": "Voir l'album",
   "trackGoToArtist": "Voir l'artiste",
+  "trackGoToArtists": "Voir les artistes",
+  "trackArtistsTitle": "Artistes",
   "trackGoToArtistNamed": "Voir l'artiste {name}",
   "catalogShowMore": "Tout afficher",
   "catalogShowLess": "Afficher moins",

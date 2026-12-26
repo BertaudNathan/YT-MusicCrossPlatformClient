@@ -96,6 +96,12 @@ final class PlaylistPageHarness {
         path: AppRoutes.library,
         builder: (context, state) => const Scaffold(body: Text('Library page')),
       ),
+      // Pages album et artiste : leur identifiant seulement.
+      for (final page in ['/albums/:id', '/artists/:id'])
+        GoRoute(
+          path: page,
+          builder: (_, state) => Text(state.pathParameters['id'] ?? ''),
+        ),
     ],
   );
 

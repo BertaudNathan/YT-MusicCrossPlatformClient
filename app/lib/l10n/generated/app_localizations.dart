@@ -1157,6 +1157,18 @@ abstract class AppLocalizations {
   /// **'Go to artist'**
   String get trackGoToArtist;
 
+  /// Menu action that lists the artists of a track, to open the page of one of them.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to artists'**
+  String get trackGoToArtists;
+
+  /// Title of the dialog listing the artists of a track, one row each with their photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Artists'**
+  String get trackArtistsTitle;
+
   /// Menu action and screen reader action that opens one of the artists of a track.
   ///
   /// In en, this message translates to:

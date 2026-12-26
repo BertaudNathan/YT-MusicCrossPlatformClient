@@ -112,6 +112,7 @@ final class DriftKeptLibrary implements KeptLibrary {
         position: position,
         title: track.title,
         artists: creditsJson(track.artists),
+        album: Value(albumJson(track.album)),
         durationSeconds: Value(track.duration?.inSeconds),
         artwork: Value(track.artwork?.uri.toString()),
       );
@@ -131,7 +132,8 @@ final class DriftKeptLibrary implements KeptLibrary {
     return LikedTrack(
       id: id,
       title: row.title,
-      artists: creditsOf(row.artists),
+      artists: artistsOf(row.artists),
+      album: albumOf(row.album),
       duration: durationOf(row.durationSeconds),
       artwork: artworkOf(row.artwork),
     );

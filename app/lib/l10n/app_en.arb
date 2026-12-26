@@ -853,6 +853,14 @@
   "@trackGoToArtist": {
     "description": "Menu action and screen reader action that opens the only artist of a track."
   },
+  "trackGoToArtists": "Go to artists",
+  "@trackGoToArtists": {
+    "description": "Menu action that lists the artists of a track, to open the page of one of them."
+  },
+  "trackArtistsTitle": "Artists",
+  "@trackArtistsTitle": {
+    "description": "Title of the dialog listing the artists of a track, one row each with their photo."
+  },
   "trackGoToArtistNamed": "Go to artist {name}",
   "@trackGoToArtistNamed": {
     "description": "Menu action and screen reader action that opens one of the artists of a track.",

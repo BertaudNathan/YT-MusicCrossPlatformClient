@@ -32,10 +32,28 @@ final LibraryPlaylist party = LibraryPlaylist(
   visibility: PlaylistVisibility.public,
 );
 
+/// Artiste et album de Get Lucky, tels que YouTube Music les donne.
+final Credit daftPunk = Credit(
+  'Daft Punk',
+  pageId: 'UCRr1xG_2WIDs18a6cIiCxeA',
+  artwork: ArtworkUrl.parse('https://lh3.googleusercontent.com/daft=w1080'),
+);
+
+/// Second artiste de Get Lucky, sans photo connue.
+const Credit pharrell = Credit(
+  'Pharrell Williams',
+  pageId: 'UCQrGy1Ho1XUYpWpNlOz2xXQ',
+);
+const Credit randomAccessMemories = Credit(
+  'Random Access Memories',
+  pageId: 'MPREb_K8qWMWVqXGi',
+);
+
 final LikedTrack getLucky = LikedTrack(
   id: libraryIdOf(LibraryItemKind.track, '5NV6Rdv1a3I'),
   title: 'Get Lucky',
-  artists: const [Credit('Daft Punk')],
+  artists: [daftPunk, pharrell],
+  album: randomAccessMemories,
   duration: const Duration(minutes: 4, seconds: 8),
   artwork: art,
 );
@@ -61,13 +79,14 @@ String describe(Library? library) => library == null
         for (final p in library.playlists)
           (p.id, p.title, p.trackCount, p.visibility, p.artwork?.uri),
         for (final t in library.likedTracks)
-          (t.id, t.title, t.artists, t.duration, t.artwork?.uri),
+          (t.id, t.title, t.artists, t.album, t.duration, t.artwork?.uri),
       ].join('\n');
 
 final PlaylistTrack luckyInPlaylist = PlaylistTrack(
   id: libraryIdOf(LibraryItemKind.track, '5NV6Rdv1a3I'),
   title: 'Get Lucky',
-  artists: const [Credit('Daft Punk')],
+  artists: [daftPunk, pharrell],
+  album: randomAccessMemories,
   duration: const Duration(minutes: 4, seconds: 8),
   artwork: art,
 );
@@ -111,7 +130,15 @@ String describePlaylist(PlaylistDetails? details) => details == null
           details.playlist.artwork?.uri,
         ),
         for (final t in details.tracks)
-          (t.id, t.rowId, t.title, t.artists, t.duration, t.artwork?.uri),
+          (
+            t.id,
+            t.rowId,
+            t.title,
+            t.artists,
+            t.album,
+            t.duration,
+            t.artwork?.uri,
+          ),
       ].join('\n');
 
 /// Album enregistré dans la bibliothèque (US-LIBRARY-03).

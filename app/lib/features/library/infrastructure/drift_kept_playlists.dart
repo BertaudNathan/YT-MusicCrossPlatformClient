@@ -92,6 +92,7 @@ final class DriftKeptPlaylists implements KeptPlaylists {
     videoId: track.id.value,
     title: track.title,
     artists: creditsJson(track.artists),
+    album: Value(albumJson(track.album)),
     durationSeconds: Value(track.duration?.inSeconds),
     artwork: Value(track.artwork?.uri.toString()),
     itemId: Value(track.rowId?.value),
@@ -103,7 +104,8 @@ final class DriftKeptPlaylists implements KeptPlaylists {
     return PlaylistTrack(
       id: id,
       title: row.title,
-      artists: creditsOf(row.artists),
+      artists: artistsOf(row.artists),
+      album: albumOf(row.album),
       duration: durationOf(row.durationSeconds),
       artwork: artworkOf(row.artwork),
       rowId: playlistRowIdOf(row.itemId),
