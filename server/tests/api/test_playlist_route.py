@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from tests.fakes import FakePlaylists
+from tests.fakes import FakeCredits, FakePlaylists, FakePortraits
 from ytmusic_server.api.main import create_app
 from ytmusic_server.domain.account import TokenRejected
 from ytmusic_server.domain.catalog import ArtistCredit, Artwork, CatalogItemNotFound
@@ -40,7 +40,14 @@ def _get(
     outcome: PlaylistOutcome | None, playlist_id: str = "PLGfGJFH5ltY8"
 ) -> tuple[int, dict[str, object], FakePlaylists]:
     playlists = FakePlaylists(outcome)
-    client = TestClient(create_app(account_playlists=playlists, env={}))
+    client = TestClient(
+        create_app(
+            account_playlists=playlists,
+            track_credits=FakeCredits(),
+            artist_portraits=FakePortraits(),
+            env={},
+        )
+    )
     response = client.get(
         f"/v1/playlists/{playlist_id}", headers={"Authorization": "Bearer ya29.a"}
     )
@@ -63,7 +70,9 @@ def test_should_return_the_playlist_and_its_tracks() -> None:
                 "videoId": "5NV6Rdv1a3I",
                 "itemId": "row-5NV6Rdv1a3I",
                 "title": "Get Lucky",
-                "artists": [{"name": "Daft Punk", "artistId": None}],
+                "artists": [{"name": "Daft Punk", "artistId": None, "artwork": None}],
+                "albumTitle": None,
+                "albumId": None,
                 "durationSeconds": 248,
                 "artwork": _ART.url,
             },
@@ -72,6 +81,8 @@ def test_should_return_the_playlist_and_its_tracks() -> None:
                 "itemId": "row-IluRBvnYMoY",
                 "title": "Give Life Back",
                 "artists": [],
+                "albumTitle": None,
+                "albumId": None,
                 "durationSeconds": None,
                 "artwork": None,
             },

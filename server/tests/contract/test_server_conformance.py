@@ -15,11 +15,13 @@ from tests.fakes import (
     AUDIO,
     GRANT,
     FakeCatalog,
+    FakeCredits,
     FakeDirectory,
     FakeGateway,
     FakeLibrary,
     FakePlaylists,
     FakePlaylistWriter,
+    FakePortraits,
     FakeRatings,
     FakeStreamFetcher,
     FakeStreamResolver,
@@ -96,11 +98,21 @@ def _directory(outcome: object) -> Callable[[], FastAPI]:
 
 
 def _library(outcome: object) -> Callable[[], FastAPI]:
-    return lambda: create_app(account_library=FakeLibrary(outcome), env={})  # type: ignore[arg-type]
+    return lambda: create_app(
+        account_library=FakeLibrary(outcome),  # type: ignore[arg-type]
+        track_credits=FakeCredits(),
+        artist_portraits=FakePortraits(),
+        env={},
+    )
 
 
 def _playlists(outcome: object) -> Callable[[], FastAPI]:
-    return lambda: create_app(account_playlists=FakePlaylists(outcome), env={})  # type: ignore[arg-type]
+    return lambda: create_app(
+        account_playlists=FakePlaylists(outcome),  # type: ignore[arg-type]
+        track_credits=FakeCredits(),
+        artist_portraits=FakePortraits(),
+        env={},
+    )
 
 
 def _writer(

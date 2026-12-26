@@ -59,6 +59,10 @@ class FakeClient:
         self.pages.append(channelId)
         return cast("dict[str, Any]", self._answer())
 
+    def get_watch_playlist(self, videoId: str, limit: int) -> dict[str, Any]:  # noqa: N803
+        self.pages.append(videoId)
+        return cast("dict[str, Any]", self._answer())
+
     def _answer(self) -> object:
         if isinstance(self._outcome, Exception):
             raise self._outcome

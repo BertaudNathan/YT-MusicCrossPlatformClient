@@ -4,6 +4,7 @@ import logging
 import os
 import time
 from collections.abc import Mapping
+from concurrent.futures import ThreadPoolExecutor
 from typing import Final
 
 import httpx2
@@ -37,10 +38,12 @@ from ytmusic_server.application.arrange_playlist import (
     RemovePlaylistTrack,
 )
 from ytmusic_server.application.create_playlist import CreatePlaylist
+from ytmusic_server.application.credit_tracks import CreditTracks
 from ytmusic_server.application.edit_playlist import DeletePlaylist, UpdatePlaylist
 from ytmusic_server.application.get_current_account import GetCurrentAccount
 from ytmusic_server.application.get_library import GetLibrary
 from ytmusic_server.application.get_service_info import GetServiceInfo
+from ytmusic_server.application.kept_lookup import KeptLookup
 from ytmusic_server.application.open_catalog_pages import OpenAlbum, OpenArtist
 from ytmusic_server.application.open_playlist import OpenPlaylist
 from ytmusic_server.application.rate_track import RateTrack
@@ -55,6 +58,7 @@ from ytmusic_server.domain.oauth import OAuthGateway, OAuthUnavailableError
 from ytmusic_server.domain.playlist_edits import PlaylistTracks, PlaylistWriter
 from ytmusic_server.domain.service_info import VersionProvider
 from ytmusic_server.domain.streams import StreamFetcher, StreamResolver, YouTubeUnavailableError
+from ytmusic_server.domain.track_credits import ArtistPortraitSource, TrackCreditsSource
 from ytmusic_server.infrastructure.cached_stream_resolver import CachedStreamResolver
 from ytmusic_server.infrastructure.google_oauth_gateway import (
     GoogleOAuthGateway,
@@ -71,6 +75,8 @@ from ytmusic_server.infrastructure.youtube_playlists import YouTubePlaylists
 from ytmusic_server.infrastructure.youtube_ratings import YouTubeRatings
 from ytmusic_server.infrastructure.ytdlp_stream_resolver import YtDlpStreamResolver
 from ytmusic_server.infrastructure.ytmusic_catalog import YTMusicCatalog
+from ytmusic_server.infrastructure.ytmusic_credits import YTMusicCredits
+from ytmusic_server.infrastructure.ytmusic_portraits import YTMusicPortraits
 
 logger = logging.getLogger(__name__)
 
@@ -86,6 +92,8 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     playlist_writer: PlaylistWriter | None = None,
     playlist_tracks: PlaylistTracks | None = None,
     catalog: Catalog | None = None,
+    track_credits: TrackCreditsSource | None = None,
+    artist_portraits: ArtistPortraitSource | None = None,
     token_verifier: TokenVerifier | None = None,
     stream_resolver: StreamResolver | None = None,
     stream_fetcher: StreamFetcher | None = None,
@@ -113,8 +121,9 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     app.state.get_current_account = GetCurrentAccount(
         account_directory or YouTubeAccountDirectory(http)
     )
-    app.state.get_library = GetLibrary(account_library or YouTubeLibrary(http))
-    app.state.open_playlist = OpenPlaylist(account_playlists or YouTubePlaylists(http))
+    credit = _crediting(track_credits or YTMusicCredits(), artist_portraits or YTMusicPortraits())
+    app.state.get_library = GetLibrary(account_library or YouTubeLibrary(http), credit)
+    app.state.open_playlist = OpenPlaylist(account_playlists or YouTubePlaylists(http), credit)
     app.state.rate_track = RateTrack(account_ratings or YouTubeRatings(http))
     writer = playlist_writer or YouTubePlaylistWriter(http)
     app.state.create_playlist = CreatePlaylist(writer, time.monotonic)
@@ -141,6 +150,33 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     ):
         app.include_router(routes)
     return app
+
+
+def _crediting(tracks: TrackCreditsSource, artists: ArtistPortraitSource) -> CreditTracks:
+    """Huit requêtes à la fois à YouTube Music ; une réponse attend 5 secondes au plus pour les
+    crédits, puis 5 pour les photos, bien moins que les 20 secondes de l'app pour la
+    bibliothèque : la suite est gardée pour la fois suivante. Gardés une semaine : 20 000
+    titres, 5 000 artistes au plus (ADR 0027)."""
+    pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="credits")
+    week = 7 * 86400
+    return CreditTracks(
+        KeptLookup(
+            tracks.credits,
+            time.monotonic,
+            executor=pool,
+            budget=5.0,
+            lifetime=week,
+            capacity=20_000,
+        ),
+        KeptLookup(
+            artists.portrait,
+            time.monotonic,
+            executor=pool,
+            budget=5.0,
+            lifetime=week,
+            capacity=5_000,
+        ),
+    )
 
 
 def _add_track_use_cases(app: FastAPI, tracks: PlaylistTracks) -> None:

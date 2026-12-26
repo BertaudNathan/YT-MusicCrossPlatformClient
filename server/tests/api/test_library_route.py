@@ -1,11 +1,12 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from tests.fakes import FakeLibrary
+from tests.fakes import FakeCredits, FakeLibrary, FakePortraits
 from ytmusic_server.api.main import create_app
 from ytmusic_server.domain.account import TokenRejected
 from ytmusic_server.domain.catalog import ArtistCredit, Artwork
 from ytmusic_server.domain.library import Library, LibraryPlaylist, LikedTrack
+from ytmusic_server.domain.track_credits import TrackCredits
 
 _ART = Artwork("https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg")
 _LIBRARY = Library.of(
@@ -32,7 +33,14 @@ _LIBRARY = Library.of(
 
 
 def _get(library: FakeLibrary, headers: dict[str, str] | None = None) -> tuple[int, object]:
-    client = TestClient(create_app(account_library=library, env={}))
+    client = TestClient(
+        create_app(
+            account_library=library,
+            track_credits=FakeCredits(),
+            artist_portraits=FakePortraits(),
+            env={},
+        )
+    )
     response = client.get("/v1/library", headers=headers or {"Authorization": "Bearer ya29.a"})
     return response.status_code, response.json()
 
@@ -57,7 +65,9 @@ def test_should_return_the_playlists_and_liked_tracks_of_the_account() -> None:
             {
                 "videoId": "5NV6Rdv1a3I",
                 "title": "Get Lucky",
-                "artists": [{"name": "Daft Punk", "artistId": None}],
+                "artists": [{"name": "Daft Punk", "artistId": None, "artwork": None}],
+                "albumTitle": None,
+                "albumId": None,
                 "durationSeconds": 248,
                 "artwork": _ART.url,
             },
@@ -65,6 +75,8 @@ def test_should_return_the_playlists_and_liked_tracks_of_the_account() -> None:
                 "videoId": "IluRBvnYMoY",
                 "title": "Give Life Back",
                 "artists": [],
+                "albumTitle": None,
+                "albumId": None,
                 "durationSeconds": None,
                 "artwork": None,
             },
@@ -95,3 +107,34 @@ def test_should_answer_401_without_calling_google_when_the_token_is_missing(
 
     assert (status, body["code"]) == (401, "missing_token")  # type: ignore[index]
     assert library.tokens == []
+
+
+def test_should_give_the_artists_and_album_known_to_youtube_music() -> None:
+    credits_source = FakeCredits(
+        {
+            "5NV6Rdv1a3I": TrackCredits(
+                artists=(ArtistCredit("Daft Punk", "UCRr1xG_2WIDs18a6cIiCxeA"),),
+                album_title="Random Access Memories",
+                album_id="MPREb_K8qWMWVqXGi",
+            )
+        }
+    )
+    portrait = "https://lh3.googleusercontent.com/daft=w1080-h1080"
+    app = create_app(
+        account_library=FakeLibrary(_LIBRARY),
+        track_credits=credits_source,
+        artist_portraits=FakePortraits({"UCRr1xG_2WIDs18a6cIiCxeA": Artwork.of(portrait)}),
+        env={},
+    )
+
+    body = TestClient(app).get("/v1/library", headers={"Authorization": "Bearer ya29.a"}).json()
+
+    lucky, give = body["likedTracks"]
+    assert lucky["artists"] == [
+        {"name": "Daft Punk", "artistId": "UCRr1xG_2WIDs18a6cIiCxeA", "artwork": portrait}
+    ]
+    assert (lucky["albumTitle"], lucky["albumId"]) == (
+        "Random Access Memories",
+        "MPREb_K8qWMWVqXGi",
+    )
+    assert (give["artists"], give["albumId"]) == ([], None)

@@ -13,6 +13,7 @@ from typing import Final, Literal, Protocol
 
 from ytmusic_server.domain.account import TokenRejected
 from ytmusic_server.domain.catalog import ArtistCredit, Artwork, CatalogItemNotFound
+from ytmusic_server.domain.track_credits import TrackCredits
 
 MAX_PLAYLISTS: Final = 500
 MAX_LIKED_TRACKS: Final = 1000
@@ -37,13 +38,15 @@ class LibraryPlaylist:
 
 @dataclass(frozen=True, slots=True)
 class LikedTrack:
-    """Titre aimé ; l'API YouTube Data ne donne ni album ni identifiant d'artiste."""
+    """Titre aimé ; l'API YouTube Data ne donne ni album ni identifiant d'artiste : ils
+    viennent de YouTube Music (`credits`), quand il les connaît (ADR 0027)."""
 
     video_id: str = field(repr=False)
     title: str = field(repr=False)
     artist: ArtistCredit | None = field(default=None, repr=False)
     duration_seconds: int | None = None
     artwork: Artwork | None = field(default=None, repr=False)
+    credits: TrackCredits | None = field(default=None, repr=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,8 +74,9 @@ class AccountLibrary(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class PlaylistTrack:
-    """Titre d'une playlist ; comme un titre aimé, sans album ni identifiant d'artiste.
-    `item_id` désigne sa ligne : un titre peut y figurer plusieurs fois."""
+    """Titre d'une playlist ; comme un titre aimé, album et identifiants d'artiste viennent de
+    YouTube Music (`credits`). `item_id` désigne sa ligne : un titre peut y figurer plusieurs
+    fois."""
 
     video_id: str = field(repr=False)
     item_id: str = field(repr=False)
@@ -80,6 +84,7 @@ class PlaylistTrack:
     artist: ArtistCredit | None = field(default=None, repr=False)
     duration_seconds: int | None = None
     artwork: Artwork | None = field(default=None, repr=False)
+    credits: TrackCredits | None = field(default=None, repr=False)
 
 
 @dataclass(frozen=True, slots=True)
