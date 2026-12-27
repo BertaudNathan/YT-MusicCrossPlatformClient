@@ -720,9 +720,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get libraryPlaylistsTab => 'Playlists';
 
   @override
-  String get libraryLikedTab => 'Titres aimés';
-
-  @override
   String get librarySyncing => 'Synchronisation de votre bibliothèque…';
 
   @override
@@ -753,9 +750,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get libraryNoLikedTracks => 'Aucun titre aimé pour l\'instant.';
-
-  @override
-  String get libraryPlayLikedButton => 'Lire';
 
   @override
   String libraryTrackCount(int count) {
@@ -1343,4 +1337,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get searchLocalNoResultHint =>
       'Tout le catalogue sera parcouru au retour de la connexion.';
+
+  @override
+  String get likedPlaylistTitle => 'Titres aimés';
+
+  @override
+  String get likedPlaylistKind => 'Playlist automatique';
 }

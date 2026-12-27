@@ -717,9 +717,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryPlaylistsTab => 'Playlists';
 
   @override
-  String get libraryLikedTab => 'Liked songs';
-
-  @override
   String get librarySyncing => 'Syncing your library…';
 
   @override
@@ -750,9 +747,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryNoLikedTracks => 'No liked songs yet.';
-
-  @override
-  String get libraryPlayLikedButton => 'Play';
 
   @override
   String libraryTrackCount(int count) {
@@ -1338,4 +1332,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get searchLocalNoResultHint =>
       'The whole catalogue will be searched once you are back online.';
+
+  @override
+  String get likedPlaylistTitle => 'Liked songs';
+
+  @override
+  String get likedPlaylistKind => 'Automatic playlist';
 }

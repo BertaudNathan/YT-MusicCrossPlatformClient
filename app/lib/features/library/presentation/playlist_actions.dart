@@ -16,6 +16,58 @@ import 'package:ytmusic_client/features/library/presentation/library_providers.d
 import 'package:ytmusic_client/features/library/presentation/playlist_dialog.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_edit_providers.dart';
 
+/// Écouter une liste de titres, côte à côte : la lire, dans l'ordre ou
+/// mélangée, et la télécharger ; [more] suit.
+class ListenActions extends StatelessWidget {
+  const new({
+    required this.title,
+    required this.onPlay,
+    required this.onShuffle,
+    this.downloads = const [],
+    this.more = const [],
+    super.key,
+  });
+
+  /// Nom de la liste, repris par le téléchargement.
+  final String title;
+
+  /// `null` s'il n'y a rien à lire : l'action n'est pas proposée.
+  final VoidCallback? onPlay;
+  final VoidCallback? onShuffle;
+  final List<DownloadTrack> downloads;
+  final List<Widget> more;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: AppSizes.spaceSm),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: AppSizes.spaceSm,
+        runSpacing: AppSizes.spaceSm,
+        children: [
+          if (onPlay != null)
+            AdaptiveActionButton(
+              icon: Icons.play_arrow,
+              label: l10n.playlistPlayButton,
+              onPressed: onPlay,
+              variant: AppButtonVariant.primary,
+            ),
+          if (onShuffle != null)
+            AdaptiveActionButton(
+              icon: Icons.shuffle,
+              label: l10n.playlistShuffleButton,
+              onPressed: onShuffle,
+            ),
+          DownloadAllButton(title: title, tracks: downloads),
+          ...more,
+        ],
+      ),
+    );
+  }
+}
+
 /// Actions d'une playlist, côte à côte : la lire, dans l'ordre ou mélangée,
 /// la télécharger,
 /// et, si elle est au compte, la modifier ou la supprimer après confirmation
@@ -44,35 +96,16 @@ class PlaylistActions extends ConsumerWidget {
   final List<DownloadTrack> downloads;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final editable = watchEditable(ref, details.playlist.id);
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: AppSizes.spaceSm),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        spacing: AppSizes.spaceSm,
-        runSpacing: AppSizes.spaceSm,
-        children: [
-          if (onPlay != null)
-            AdaptiveActionButton(
-              icon: Icons.play_arrow,
-              label: l10n.playlistPlayButton,
-              onPressed: onPlay,
-              variant: AppButtonVariant.primary,
-            ),
-          if (onShuffle != null)
-            AdaptiveActionButton(
-              icon: Icons.shuffle,
-              label: l10n.playlistShuffleButton,
-              onPressed: onShuffle,
-            ),
-          DownloadAllButton(title: details.playlist.title, tracks: downloads),
-          if (editable) ..._editButtons(context, ref),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) => ListenActions(
+    title: details.playlist.title,
+    onPlay: onPlay,
+    onShuffle: onShuffle,
+    downloads: downloads,
+    more: [
+      if (watchEditable(ref, details.playlist.id))
+        ..._editButtons(context, ref),
+    ],
+  );
 
   List<Widget> _editButtons(BuildContext context, WidgetRef ref) {
     final description = details.description;
