@@ -8,12 +8,13 @@ enum LibraryTab {
   playlists,
   albums,
   artists,
-  liked;
+  liked,
+  downloads;
 
   /// Ordres proposés : les playlists et les artistes n'ont pas d'artiste.
   List<LibraryOrder> get orders => switch (this) {
     playlists || artists => const [LibraryOrder.recent, LibraryOrder.title],
-    albums || liked => LibraryOrder.values,
+    albums || liked || downloads => LibraryOrder.values,
   };
 }
 

@@ -3,6 +3,8 @@ import 'package:ytmusic_client/core/domain/access_token_source.dart';
 import 'package:ytmusic_client/core/domain/audio_quality.dart';
 import 'package:ytmusic_client/core/domain/clock.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
+import 'package:ytmusic_client/core/infrastructure/stream_address.dart';
+import 'package:ytmusic_client/features/auth/domain/session_failure.dart';
 import 'package:ytmusic_client/features/player/domain/playback_failure.dart';
 import 'package:ytmusic_client/features/player/domain/stream_resolver.dart';
 import 'package:ytmusic_client/features/player/domain/track_id.dart';
@@ -45,22 +47,34 @@ final class RelayStreamResolver implements StreamResolver {
   Future<Result<StreamSource, PlaybackFailure>> resolve(TrackId track) async {
     return switch (await _preparations.ready(track)) {
       Success() => switch (await _authorization()) {
-        final headers? => Success(
+        Success(value: final headers) => Success(
           StreamSource(uri: _streamUri(track), headers: headers),
         ),
-        null => const Err(PlaybackFailure.unexpected),
+        Err(:final failure) => Err(failure),
       },
       Err(:final failure) => Err(failure),
     };
   }
 
   @override
+  bool isKept(TrackId track) => false;
+
+  // L'échec, lui, dira pourquoi.
+  @override
+  bool canPlay(TrackId track) => true;
+
+  @override
   void keepReady(List<TrackId> tracks) => _preparations.keep(tracks);
 
   Future<Result<void, PlaybackFailure>> _prepare(TrackId track) async {
     // Sans session valide, le routeur ramène déjà à la connexion.
-    final headers = await _authorization();
-    if (headers == null) return const Err(PlaybackFailure.unexpected);
+    final Map<String, String> headers;
+    switch (await _authorization()) {
+      case Success(:final value):
+        headers = value;
+      case Err(:final failure):
+        return Err(failure);
+    }
     try {
       await _dio.headUri<void>(
         _streamUri(track),
@@ -72,29 +86,24 @@ final class RelayStreamResolver implements StreamResolver {
     }
   }
 
-  Future<Map<String, String>?> _authorization() async =>
+  Future<Result<Map<String, String>, PlaybackFailure>> _authorization() async =>
       switch (await _tokens.accessToken()) {
-        Success(value: final token) => {'Authorization': 'Bearer $token'},
-        Err() => null,
+        Success(value: final token) => Success({
+          'Authorization': 'Bearer $token',
+        }),
+        // Jeton périmé, à renouveler sans réseau.
+        Err(failure: SessionFailure.network) => const Err(
+          PlaybackFailure.offline,
+        ),
+        Err() => const Err(PlaybackFailure.unexpected),
       };
 
-  Uri _streamUri(TrackId track) {
-    final base = Uri.parse(_dio.options.baseUrl);
-    // Chemin de l'adresse du serveur, sans `/` final (`https://hote/api/`).
-    final path = base.path.endsWith('/')
-        ? base.path.substring(0, base.path.length - 1)
-        : base.path;
-    final quality = _quality();
-    final query = {
-      if (_mp4Only) 'container': 'mp4',
-      // `high` est la valeur par défaut du serveur : adresse inchangée.
-      if (quality != AudioQuality.high) 'quality': quality.name,
-    };
-    return base.replace(
-      path: '$path/v1/streams/${track.value}',
-      queryParameters: query.isEmpty ? null : query,
-    );
-  }
+  Uri _streamUri(TrackId track) => streamAddress(
+    _dio.options.baseUrl,
+    track.value,
+    mp4Only: _mp4Only,
+    quality: _quality(),
+  );
 }
 
 AudioQuality _best() => AudioQuality.high;

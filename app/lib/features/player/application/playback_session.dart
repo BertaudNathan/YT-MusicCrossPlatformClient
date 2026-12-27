@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ytmusic_client/core/domain/result.dart';
+import 'package:ytmusic_client/features/player/application/playable_tracks.dart';
 import 'package:ytmusic_client/features/player/application/playback_state.dart';
 import 'package:ytmusic_client/features/player/domain/audio_engine.dart';
 import 'package:ytmusic_client/features/player/domain/playback_failure.dart';
@@ -19,7 +20,7 @@ final class PlaybackSession {
       _engine.playing.listen(_onPlaying),
       _engine.position.listen((p) => _emit(_state.copyWith(position: p))),
       _engine.completed.listen((_) => unawaited(_onCompleted())),
-      _engine.failures.listen((f) => unawaited(_fail(f))),
+      _engine.failures.listen(_onBroken),
     ];
   }
 
@@ -36,11 +37,20 @@ final class PlaybackSession {
   // Position où reprendre le titre restauré, pas encore chargé.
   Duration? _resumeAt;
 
+  // Un seul message pour une suite de titres illisibles.
+  bool _told = false;
+
   PlaybackState get state => _state;
 
   Stream<PlaybackState> get states => _states.stream;
 
   Stream<PlaybackEvent> get events => _events.stream;
+
+  /// File au titre suivant à lire, ou `null` à la fin.
+  PlaybackQueue? get nextQueue => _resolver.nextIn(_state.queue);
+
+  /// File au titre précédent à lire, ou `null` au début.
+  PlaybackQueue? get previousQueue => _resolver.previousIn(_state.queue);
 
   /// Lit [queue] depuis son titre en cours.
   Future<void> start(PlaybackQueue queue) => _open(queue);
@@ -51,13 +61,7 @@ final class PlaybackSession {
   void restore(ResumePoint point) {
     if (_state.queue != null) return;
     _resumeAt = point.position;
-    _emit(
-      PlaybackState(
-        queue: point.queue,
-        status: PlaybackStatus.paused,
-        position: point.position,
-      ),
-    );
+    _emit(PlaybackState.restored(point));
   }
 
   /// Met en pause ou reprend.
@@ -85,12 +89,6 @@ final class PlaybackSession {
     _resumeAt = position;
     _emit(_state.copyWith(position: position));
     return Future.value();
-  }
-
-  /// Titre suivant, s'il y en a un.
-  Future<void> next() async {
-    final next = _state.queue?.next();
-    if (next != null) await _open(next);
   }
 
   /// Lit le titre [position] de la file.
@@ -121,18 +119,16 @@ final class PlaybackSession {
     unawaited(_events.close());
   }
 
-  Future<void> _open(PlaybackQueue queue, {Duration from = .zero}) async {
+  Future<void> _open(
+    PlaybackQueue queue, {
+    Duration from = .zero,
+    bool skipping = false,
+  }) async {
     final request = ++_request;
+    _told = _told && skipping;
     _resumeAt = null;
     final track = queue.current;
-    _emit(
-      PlaybackState(
-        queue: queue,
-        status: PlaybackStatus.loading,
-        position: from,
-        duration: track.duration,
-      ),
-    );
+    _emit(PlaybackState.loading(queue, from: from));
     final loaded = await _load(queue);
     if (request != _request) return;
     switch (loaded) {
@@ -159,19 +155,26 @@ final class PlaybackSession {
     };
   }
 
-  /// Le titre en cours est illisible : le signaler et passer au suivant.
+  /// Flux coupé pendant la lecture. Pendant un chargement, le moteur annonce
+  /// aussi l'échec que [AudioEngine.load] rend déjà : le compter deux fois
+  /// sauterait un titre.
+  void _onBroken(PlaybackFailure failure) {
+    final track = _state.track;
+    if (track == null || _state.status == PlaybackStatus.loading) return;
+    final reachable = _resolver.canPlay(track.id);
+    unawaited(_fail(reachable ? failure : PlaybackFailure.offline));
+  }
+
+  /// Le titre en cours est illisible : le signaler et passer au suivant ;
+  /// hors connexion, au suivant gardé sur l'appareil.
   Future<void> _fail(PlaybackFailure failure) async {
     final queue = _state.queue;
     if (queue == null) return;
-    _events.add(TrackFailed(queue.current, failure));
-    // Sans lecture sur la plateforme, les titres suivants échoueraient aussi ;
-    // après le dernier, on ne recommence pas : tous pourraient échouer.
-    final last = queue.index == queue.entries.length - 1;
-    final next = failure == PlaybackFailure.unsupported || last
-        ? null
-        : queue.next();
+    if (!_told) _events.add(TrackFailed(queue.current, failure));
+    _told = true;
+    final next = _resolver.replacementIn(queue, failure);
     if (next != null) {
-      await _open(next);
+      await _open(next, skipping: true);
       return;
     }
     _request++;
@@ -185,7 +188,7 @@ final class PlaybackSession {
       await _engine.play();
       return;
     }
-    final next = _state.queue?.next();
+    final next = nextQueue;
     if (next != null) {
       await _open(next);
       return;

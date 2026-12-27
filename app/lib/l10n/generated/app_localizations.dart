@@ -1960,6 +1960,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard'**
   String get playlistDiscardConfirm;
+
+  /// Action of a track menu that keeps its audio on the device to play it offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get trackDownload;
+
+  /// Action of a track menu that stops its download, not finished yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel download'**
+  String get trackDownloadCancel;
+
+  /// Action of a track menu that deletes its audio from the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove download'**
+  String get trackDownloadRemove;
+
+  /// Confirms that tracks were added to the downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 track to download} other{{count} tracks to download}}'**
+  String downloadsStarted(int count);
+
+  /// Confirms that downloaded tracks were deleted from the device, or their download canceled.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 download removed} other{{count} downloads removed}}'**
+  String downloadsRemoved(int count);
+
+  /// Shown when downloading is asked for without a connection.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline: downloading needs a connection.'**
+  String get downloadOffline;
+
+  /// Explains on the web why tracks cannot be downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads are not available in the browser. Use the app on a phone or computer to listen offline.'**
+  String get downloadUnsupported;
+
+  /// Shown when downloading is asked for before the encrypted space of the account is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account’s space on this device is not open. Try again in a moment.'**
+  String get downloadUnavailable;
+
+  /// Read by screen readers for the icon of a track kept on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded'**
+  String get downloadStatusDone;
+
+  /// Read by screen readers for the icon of a track whose download has not started.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to download'**
+  String get downloadStatusWaiting;
+
+  /// Read by screen readers for the progress ring of a track being downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading, {percent}%'**
+  String downloadStatusProgress(int percent);
+
+  /// Read by screen readers for the icon of a track that could not be downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed'**
+  String get downloadStatusFailed;
+
+  /// Button that downloads every track of an album or a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get downloadAllButton;
+
+  /// Button that stops the download of an album or a playlist, with the number of tracks already downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel download ({done}/{total})'**
+  String downloadAllCancel(int done, int total);
+
+  /// Button that deletes the downloaded tracks of an album or a playlist from the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove downloads'**
+  String get downloadAllRemove;
+
+  /// Asks to confirm deleting the downloaded tracks of an album or a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 track} other{{count} tracks}} of “{title}” will no longer play offline.'**
+  String downloadAllRemoveMessage(int count, String title);
+
+  /// Library tab listing the tracks kept on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get libraryDownloadsTab;
+
+  /// Shown in the downloads tab when nothing is downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'No downloads yet. Choose “Download” in the menu of a track, or on an album or playlist page.'**
+  String get libraryNoDownloads;
 }
 
 class _AppLocalizationsDelegate

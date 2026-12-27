@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ytmusic_client/core/infrastructure/artwork_cache.dart';
@@ -11,6 +13,9 @@ final class _FakeArtworkCache implements ArtworkCache {
 
   @override
   ImageProvider imageOf(Uri uri) => NetworkImage('$uri');
+
+  @override
+  Future<Uint8List?> bytesOf(Uri uri) async => null;
 
   /// Vidages qui échouent avant le premier réussi.
   int failures = 0;

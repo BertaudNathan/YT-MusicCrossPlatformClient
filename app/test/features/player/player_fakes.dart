@@ -26,6 +26,7 @@ final class FakeEngine implements AudioEngine {
   final failureEvents = StreamController<PlaybackFailure>.broadcast(sync: true);
 
   final loaded = <Uri>[];
+  final loadedLocal = <LocalAudio>[];
   final loadedHeaders = <Map<String, String>>[];
   final calls = <String>[];
   Result<Duration?, PlaybackFailure> loadOutcome = const Success(
@@ -45,9 +46,14 @@ final class FakeEngine implements AudioEngine {
   Stream<PlaybackFailure> get failures => failureEvents.stream;
 
   @override
-  Future<Result<Duration?, PlaybackFailure>> load(StreamSource source) async {
-    loaded.add(source.uri);
-    loadedHeaders.add(source.headers);
+  Future<Result<Duration?, PlaybackFailure>> load(PlayableAudio source) async {
+    switch (source) {
+      case StreamSource(:final uri, :final headers):
+        loaded.add(uri);
+        loadedHeaders.add(headers);
+      case LocalAudio():
+        loadedLocal.add(source);
+    }
     return loadOutcome;
   }
 
@@ -94,6 +100,19 @@ final class FakeResolver implements StreamResolver {
   final failing = <String, PlaybackFailure>{};
   final asked = <String>[];
   final kept = <List<TrackId>>[];
+
+  /// Titres hors d'atteinte sans réseau.
+  final unreachable = <String>{};
+
+  /// Titres gardés sur l'appareil.
+  final onDevice = <String>{};
+
+  @override
+  bool isKept(TrackId track) => onDevice.contains(track.value);
+
+  @override
+  bool canPlay(TrackId track) =>
+      isKept(track) || !unreachable.contains(track.value);
 
   @override
   void keepReady(List<TrackId> tracks) => kept.add(tracks);

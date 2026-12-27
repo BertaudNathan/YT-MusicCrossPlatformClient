@@ -6,6 +6,7 @@ import 'package:ytmusic_client/features/player/domain/queued_track.dart';
 import 'package:ytmusic_client/features/player/domain/track_id.dart';
 
 export 'package:ytmusic_client/features/player/domain/queue_entry.dart';
+export 'package:ytmusic_client/features/player/domain/queue_skips.dart';
 
 /// File de lecture : des titres, celui en cours, l'aléatoire et la
 /// répétition. Immuable ; chaque changement donne une nouvelle file.

@@ -4398,6 +4398,753 @@ class SavedItemEntriesCompanion extends UpdateCompanion<SavedItemRow> {
   }
 }
 
+class $DownloadEntriesTable extends DownloadEntries
+    with TableInfo<$DownloadEntriesTable, DownloadRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DownloadEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _videoIdMeta = const VerificationMeta(
+    'videoId',
+  );
+  @override
+  late final GeneratedColumn<String> videoId = GeneratedColumn<String>(
+    'video_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _artistsMeta = const VerificationMeta(
+    'artists',
+  );
+  @override
+  late final GeneratedColumn<String> artists = GeneratedColumn<String>(
+    'artists',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _albumMeta = const VerificationMeta('album');
+  @override
+  late final GeneratedColumn<String> album = GeneratedColumn<String>(
+    'album',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _durationSecondsMeta = const VerificationMeta(
+    'durationSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> durationSeconds = GeneratedColumn<int>(
+    'duration_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _artworkMeta = const VerificationMeta(
+    'artwork',
+  );
+  @override
+  late final GeneratedColumn<String> artwork = GeneratedColumn<String>(
+    'artwork',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _requestedAtMeta = const VerificationMeta(
+    'requestedAt',
+  );
+  @override
+  late final GeneratedColumn<String> requestedAt = GeneratedColumn<String>(
+    'requested_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    videoId,
+    title,
+    artists,
+    album,
+    durationSeconds,
+    artwork,
+    status,
+    requestedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'downloads';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DownloadRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('video_id')) {
+      context.handle(
+        _videoIdMeta,
+        videoId.isAcceptableOrUnknown(data['video_id']!, _videoIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_videoIdMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('artists')) {
+      context.handle(
+        _artistsMeta,
+        artists.isAcceptableOrUnknown(data['artists']!, _artistsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_artistsMeta);
+    }
+    if (data.containsKey('album')) {
+      context.handle(
+        _albumMeta,
+        album.isAcceptableOrUnknown(data['album']!, _albumMeta),
+      );
+    }
+    if (data.containsKey('duration_seconds')) {
+      context.handle(
+        _durationSecondsMeta,
+        durationSeconds.isAcceptableOrUnknown(
+          data['duration_seconds']!,
+          _durationSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('artwork')) {
+      context.handle(
+        _artworkMeta,
+        artwork.isAcceptableOrUnknown(data['artwork']!, _artworkMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('requested_at')) {
+      context.handle(
+        _requestedAtMeta,
+        requestedAt.isAcceptableOrUnknown(
+          data['requested_at']!,
+          _requestedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_requestedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {videoId};
+  @override
+  DownloadRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DownloadRow(
+      videoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}video_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      artists: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}artists'],
+      )!,
+      album: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}album'],
+      ),
+      durationSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_seconds'],
+      ),
+      artwork: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}artwork'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      requestedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}requested_at'],
+      )!,
+    );
+  }
+
+  @override
+  $DownloadEntriesTable createAlias(String alias) {
+    return $DownloadEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class DownloadRow extends DataClass implements Insertable<DownloadRow> {
+  final String videoId;
+  final String title;
+
+  /// Artistes crédités, en JSON : `[{"name": …, "pageId": …}]`.
+  final String artists;
+
+  /// Album, en JSON comme un artiste.
+  final String? album;
+  final int? durationSeconds;
+  final String? artwork;
+
+  /// `waiting`, `done` ou `failed`.
+  final String status;
+
+  /// Demande de téléchargement, ISO 8601 en UTC.
+  final String requestedAt;
+  const DownloadRow({
+    required this.videoId,
+    required this.title,
+    required this.artists,
+    this.album,
+    this.durationSeconds,
+    this.artwork,
+    required this.status,
+    required this.requestedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['video_id'] = Variable<String>(videoId);
+    map['title'] = Variable<String>(title);
+    map['artists'] = Variable<String>(artists);
+    if (!nullToAbsent || album != null) {
+      map['album'] = Variable<String>(album);
+    }
+    if (!nullToAbsent || durationSeconds != null) {
+      map['duration_seconds'] = Variable<int>(durationSeconds);
+    }
+    if (!nullToAbsent || artwork != null) {
+      map['artwork'] = Variable<String>(artwork);
+    }
+    map['status'] = Variable<String>(status);
+    map['requested_at'] = Variable<String>(requestedAt);
+    return map;
+  }
+
+  DownloadEntriesCompanion toCompanion(bool nullToAbsent) {
+    return DownloadEntriesCompanion(
+      videoId: Value(videoId),
+      title: Value(title),
+      artists: Value(artists),
+      album: album == null && nullToAbsent
+          ? const Value.absent()
+          : Value(album),
+      durationSeconds: durationSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(durationSeconds),
+      artwork: artwork == null && nullToAbsent
+          ? const Value.absent()
+          : Value(artwork),
+      status: Value(status),
+      requestedAt: Value(requestedAt),
+    );
+  }
+
+  factory DownloadRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DownloadRow(
+      videoId: serializer.fromJson<String>(json['videoId']),
+      title: serializer.fromJson<String>(json['title']),
+      artists: serializer.fromJson<String>(json['artists']),
+      album: serializer.fromJson<String?>(json['album']),
+      durationSeconds: serializer.fromJson<int?>(json['durationSeconds']),
+      artwork: serializer.fromJson<String?>(json['artwork']),
+      status: serializer.fromJson<String>(json['status']),
+      requestedAt: serializer.fromJson<String>(json['requestedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'videoId': serializer.toJson<String>(videoId),
+      'title': serializer.toJson<String>(title),
+      'artists': serializer.toJson<String>(artists),
+      'album': serializer.toJson<String?>(album),
+      'durationSeconds': serializer.toJson<int?>(durationSeconds),
+      'artwork': serializer.toJson<String?>(artwork),
+      'status': serializer.toJson<String>(status),
+      'requestedAt': serializer.toJson<String>(requestedAt),
+    };
+  }
+
+  DownloadRow copyWith({
+    String? videoId,
+    String? title,
+    String? artists,
+    Value<String?> album = const Value.absent(),
+    Value<int?> durationSeconds = const Value.absent(),
+    Value<String?> artwork = const Value.absent(),
+    String? status,
+    String? requestedAt,
+  }) => DownloadRow(
+    videoId: videoId ?? this.videoId,
+    title: title ?? this.title,
+    artists: artists ?? this.artists,
+    album: album.present ? album.value : this.album,
+    durationSeconds: durationSeconds.present
+        ? durationSeconds.value
+        : this.durationSeconds,
+    artwork: artwork.present ? artwork.value : this.artwork,
+    status: status ?? this.status,
+    requestedAt: requestedAt ?? this.requestedAt,
+  );
+  DownloadRow copyWithCompanion(DownloadEntriesCompanion data) {
+    return DownloadRow(
+      videoId: data.videoId.present ? data.videoId.value : this.videoId,
+      title: data.title.present ? data.title.value : this.title,
+      artists: data.artists.present ? data.artists.value : this.artists,
+      album: data.album.present ? data.album.value : this.album,
+      durationSeconds: data.durationSeconds.present
+          ? data.durationSeconds.value
+          : this.durationSeconds,
+      artwork: data.artwork.present ? data.artwork.value : this.artwork,
+      status: data.status.present ? data.status.value : this.status,
+      requestedAt: data.requestedAt.present
+          ? data.requestedAt.value
+          : this.requestedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DownloadRow(')
+          ..write('videoId: $videoId, ')
+          ..write('title: $title, ')
+          ..write('artists: $artists, ')
+          ..write('album: $album, ')
+          ..write('durationSeconds: $durationSeconds, ')
+          ..write('artwork: $artwork, ')
+          ..write('status: $status, ')
+          ..write('requestedAt: $requestedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    videoId,
+    title,
+    artists,
+    album,
+    durationSeconds,
+    artwork,
+    status,
+    requestedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DownloadRow &&
+          other.videoId == this.videoId &&
+          other.title == this.title &&
+          other.artists == this.artists &&
+          other.album == this.album &&
+          other.durationSeconds == this.durationSeconds &&
+          other.artwork == this.artwork &&
+          other.status == this.status &&
+          other.requestedAt == this.requestedAt);
+}
+
+class DownloadEntriesCompanion extends UpdateCompanion<DownloadRow> {
+  final Value<String> videoId;
+  final Value<String> title;
+  final Value<String> artists;
+  final Value<String?> album;
+  final Value<int?> durationSeconds;
+  final Value<String?> artwork;
+  final Value<String> status;
+  final Value<String> requestedAt;
+  final Value<int> rowid;
+  const DownloadEntriesCompanion({
+    this.videoId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.artists = const Value.absent(),
+    this.album = const Value.absent(),
+    this.durationSeconds = const Value.absent(),
+    this.artwork = const Value.absent(),
+    this.status = const Value.absent(),
+    this.requestedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DownloadEntriesCompanion.insert({
+    required String videoId,
+    required String title,
+    required String artists,
+    this.album = const Value.absent(),
+    this.durationSeconds = const Value.absent(),
+    this.artwork = const Value.absent(),
+    required String status,
+    required String requestedAt,
+    this.rowid = const Value.absent(),
+  }) : videoId = Value(videoId),
+       title = Value(title),
+       artists = Value(artists),
+       status = Value(status),
+       requestedAt = Value(requestedAt);
+  static Insertable<DownloadRow> custom({
+    Expression<String>? videoId,
+    Expression<String>? title,
+    Expression<String>? artists,
+    Expression<String>? album,
+    Expression<int>? durationSeconds,
+    Expression<String>? artwork,
+    Expression<String>? status,
+    Expression<String>? requestedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (videoId != null) 'video_id': videoId,
+      if (title != null) 'title': title,
+      if (artists != null) 'artists': artists,
+      if (album != null) 'album': album,
+      if (durationSeconds != null) 'duration_seconds': durationSeconds,
+      if (artwork != null) 'artwork': artwork,
+      if (status != null) 'status': status,
+      if (requestedAt != null) 'requested_at': requestedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DownloadEntriesCompanion copyWith({
+    Value<String>? videoId,
+    Value<String>? title,
+    Value<String>? artists,
+    Value<String?>? album,
+    Value<int?>? durationSeconds,
+    Value<String?>? artwork,
+    Value<String>? status,
+    Value<String>? requestedAt,
+    Value<int>? rowid,
+  }) {
+    return DownloadEntriesCompanion(
+      videoId: videoId ?? this.videoId,
+      title: title ?? this.title,
+      artists: artists ?? this.artists,
+      album: album ?? this.album,
+      durationSeconds: durationSeconds ?? this.durationSeconds,
+      artwork: artwork ?? this.artwork,
+      status: status ?? this.status,
+      requestedAt: requestedAt ?? this.requestedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (videoId.present) {
+      map['video_id'] = Variable<String>(videoId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (artists.present) {
+      map['artists'] = Variable<String>(artists.value);
+    }
+    if (album.present) {
+      map['album'] = Variable<String>(album.value);
+    }
+    if (durationSeconds.present) {
+      map['duration_seconds'] = Variable<int>(durationSeconds.value);
+    }
+    if (artwork.present) {
+      map['artwork'] = Variable<String>(artwork.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (requestedAt.present) {
+      map['requested_at'] = Variable<String>(requestedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DownloadEntriesCompanion(')
+          ..write('videoId: $videoId, ')
+          ..write('title: $title, ')
+          ..write('artists: $artists, ')
+          ..write('album: $album, ')
+          ..write('durationSeconds: $durationSeconds, ')
+          ..write('artwork: $artwork, ')
+          ..write('status: $status, ')
+          ..write('requestedAt: $requestedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DownloadArtworkEntriesTable extends DownloadArtworkEntries
+    with TableInfo<$DownloadArtworkEntriesTable, DownloadArtworkRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DownloadArtworkEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _uriMeta = const VerificationMeta('uri');
+  @override
+  late final GeneratedColumn<String> uri = GeneratedColumn<String>(
+    'uri',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _imageMeta = const VerificationMeta('image');
+  @override
+  late final GeneratedColumn<Uint8List> image = GeneratedColumn<Uint8List>(
+    'image',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [uri, image];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'download_artworks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DownloadArtworkRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('uri')) {
+      context.handle(
+        _uriMeta,
+        uri.isAcceptableOrUnknown(data['uri']!, _uriMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_uriMeta);
+    }
+    if (data.containsKey('image')) {
+      context.handle(
+        _imageMeta,
+        image.isAcceptableOrUnknown(data['image']!, _imageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_imageMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {uri};
+  @override
+  DownloadArtworkRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DownloadArtworkRow(
+      uri: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}uri'],
+      )!,
+      image: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}image'],
+      )!,
+    );
+  }
+
+  @override
+  $DownloadArtworkEntriesTable createAlias(String alias) {
+    return $DownloadArtworkEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class DownloadArtworkRow extends DataClass
+    implements Insertable<DownloadArtworkRow> {
+  final String uri;
+  final Uint8List image;
+  const DownloadArtworkRow({required this.uri, required this.image});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['uri'] = Variable<String>(uri);
+    map['image'] = Variable<Uint8List>(image);
+    return map;
+  }
+
+  DownloadArtworkEntriesCompanion toCompanion(bool nullToAbsent) {
+    return DownloadArtworkEntriesCompanion(
+      uri: Value(uri),
+      image: Value(image),
+    );
+  }
+
+  factory DownloadArtworkRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DownloadArtworkRow(
+      uri: serializer.fromJson<String>(json['uri']),
+      image: serializer.fromJson<Uint8List>(json['image']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'uri': serializer.toJson<String>(uri),
+      'image': serializer.toJson<Uint8List>(image),
+    };
+  }
+
+  DownloadArtworkRow copyWith({String? uri, Uint8List? image}) =>
+      DownloadArtworkRow(uri: uri ?? this.uri, image: image ?? this.image);
+  DownloadArtworkRow copyWithCompanion(DownloadArtworkEntriesCompanion data) {
+    return DownloadArtworkRow(
+      uri: data.uri.present ? data.uri.value : this.uri,
+      image: data.image.present ? data.image.value : this.image,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DownloadArtworkRow(')
+          ..write('uri: $uri, ')
+          ..write('image: $image')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(uri, $driftBlobEquality.hash(image));
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DownloadArtworkRow &&
+          other.uri == this.uri &&
+          $driftBlobEquality.equals(other.image, this.image));
+}
+
+class DownloadArtworkEntriesCompanion
+    extends UpdateCompanion<DownloadArtworkRow> {
+  final Value<String> uri;
+  final Value<Uint8List> image;
+  final Value<int> rowid;
+  const DownloadArtworkEntriesCompanion({
+    this.uri = const Value.absent(),
+    this.image = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DownloadArtworkEntriesCompanion.insert({
+    required String uri,
+    required Uint8List image,
+    this.rowid = const Value.absent(),
+  }) : uri = Value(uri),
+       image = Value(image);
+  static Insertable<DownloadArtworkRow> custom({
+    Expression<String>? uri,
+    Expression<Uint8List>? image,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (uri != null) 'uri': uri,
+      if (image != null) 'image': image,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DownloadArtworkEntriesCompanion copyWith({
+    Value<String>? uri,
+    Value<Uint8List>? image,
+    Value<int>? rowid,
+  }) {
+    return DownloadArtworkEntriesCompanion(
+      uri: uri ?? this.uri,
+      image: image ?? this.image,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (uri.present) {
+      map['uri'] = Variable<String>(uri.value);
+    }
+    if (image.present) {
+      map['image'] = Variable<Uint8List>(image.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DownloadArtworkEntriesCompanion(')
+          ..write('uri: $uri, ')
+          ..write('image: $image, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SpaceDatabase extends GeneratedDatabase {
   _$SpaceDatabase(QueryExecutor e) : super(e);
   $SpaceDatabaseManager get managers => $SpaceDatabaseManager(this);
@@ -4423,6 +5170,11 @@ abstract class _$SpaceDatabase extends GeneratedDatabase {
   late final $SavedItemEntriesTable savedItemEntries = $SavedItemEntriesTable(
     this,
   );
+  late final $DownloadEntriesTable downloadEntries = $DownloadEntriesTable(
+    this,
+  );
+  late final $DownloadArtworkEntriesTable downloadArtworkEntries =
+      $DownloadArtworkEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4439,6 +5191,8 @@ abstract class _$SpaceDatabase extends GeneratedDatabase {
     pendingChangeEntries,
     playlistImageEntries,
     savedItemEntries,
+    downloadEntries,
+    downloadArtworkEntries,
   ];
 }
 
@@ -7045,6 +7799,451 @@ typedef $$SavedItemEntriesTableProcessedTableManager =
       SavedItemRow,
       PrefetchHooks Function()
     >;
+typedef $$DownloadEntriesTableCreateCompanionBuilder =
+    DownloadEntriesCompanion Function({
+      required String videoId,
+      required String title,
+      required String artists,
+      Value<String?> album,
+      Value<int?> durationSeconds,
+      Value<String?> artwork,
+      required String status,
+      required String requestedAt,
+      Value<int> rowid,
+    });
+typedef $$DownloadEntriesTableUpdateCompanionBuilder =
+    DownloadEntriesCompanion Function({
+      Value<String> videoId,
+      Value<String> title,
+      Value<String> artists,
+      Value<String?> album,
+      Value<int?> durationSeconds,
+      Value<String?> artwork,
+      Value<String> status,
+      Value<String> requestedAt,
+      Value<int> rowid,
+    });
+
+class $$DownloadEntriesTableFilterComposer
+    extends Composer<_$SpaceDatabase, $DownloadEntriesTable> {
+  $$DownloadEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get videoId => $composableBuilder(
+    column: $table.videoId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get artists => $composableBuilder(
+    column: $table.artists,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get album => $composableBuilder(
+    column: $table.album,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get artwork => $composableBuilder(
+    column: $table.artwork,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get requestedAt => $composableBuilder(
+    column: $table.requestedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DownloadEntriesTableOrderingComposer
+    extends Composer<_$SpaceDatabase, $DownloadEntriesTable> {
+  $$DownloadEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get videoId => $composableBuilder(
+    column: $table.videoId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get artists => $composableBuilder(
+    column: $table.artists,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get album => $composableBuilder(
+    column: $table.album,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get artwork => $composableBuilder(
+    column: $table.artwork,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get requestedAt => $composableBuilder(
+    column: $table.requestedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DownloadEntriesTableAnnotationComposer
+    extends Composer<_$SpaceDatabase, $DownloadEntriesTable> {
+  $$DownloadEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get videoId =>
+      $composableBuilder(column: $table.videoId, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get artists =>
+      $composableBuilder(column: $table.artists, builder: (column) => column);
+
+  GeneratedColumn<String> get album =>
+      $composableBuilder(column: $table.album, builder: (column) => column);
+
+  GeneratedColumn<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get artwork =>
+      $composableBuilder(column: $table.artwork, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get requestedAt => $composableBuilder(
+    column: $table.requestedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$DownloadEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$SpaceDatabase,
+          $DownloadEntriesTable,
+          DownloadRow,
+          $$DownloadEntriesTableFilterComposer,
+          $$DownloadEntriesTableOrderingComposer,
+          $$DownloadEntriesTableAnnotationComposer,
+          $$DownloadEntriesTableCreateCompanionBuilder,
+          $$DownloadEntriesTableUpdateCompanionBuilder,
+          (
+            DownloadRow,
+            BaseReferences<_$SpaceDatabase, $DownloadEntriesTable, DownloadRow>,
+          ),
+          DownloadRow,
+          PrefetchHooks Function()
+        > {
+  $$DownloadEntriesTableTableManager(
+    _$SpaceDatabase db,
+    $DownloadEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DownloadEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DownloadEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DownloadEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> videoId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> artists = const Value.absent(),
+                Value<String?> album = const Value.absent(),
+                Value<int?> durationSeconds = const Value.absent(),
+                Value<String?> artwork = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String> requestedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DownloadEntriesCompanion(
+                videoId: videoId,
+                title: title,
+                artists: artists,
+                album: album,
+                durationSeconds: durationSeconds,
+                artwork: artwork,
+                status: status,
+                requestedAt: requestedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String videoId,
+                required String title,
+                required String artists,
+                Value<String?> album = const Value.absent(),
+                Value<int?> durationSeconds = const Value.absent(),
+                Value<String?> artwork = const Value.absent(),
+                required String status,
+                required String requestedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => DownloadEntriesCompanion.insert(
+                videoId: videoId,
+                title: title,
+                artists: artists,
+                album: album,
+                durationSeconds: durationSeconds,
+                artwork: artwork,
+                status: status,
+                requestedAt: requestedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DownloadEntriesTable, DownloadRow>(table),
+                  BaseReferences<
+                    _$SpaceDatabase,
+                    $DownloadEntriesTable,
+                    DownloadRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DownloadEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SpaceDatabase,
+      $DownloadEntriesTable,
+      DownloadRow,
+      $$DownloadEntriesTableFilterComposer,
+      $$DownloadEntriesTableOrderingComposer,
+      $$DownloadEntriesTableAnnotationComposer,
+      $$DownloadEntriesTableCreateCompanionBuilder,
+      $$DownloadEntriesTableUpdateCompanionBuilder,
+      (
+        DownloadRow,
+        BaseReferences<_$SpaceDatabase, $DownloadEntriesTable, DownloadRow>,
+      ),
+      DownloadRow,
+      PrefetchHooks Function()
+    >;
+typedef $$DownloadArtworkEntriesTableCreateCompanionBuilder =
+    DownloadArtworkEntriesCompanion Function({
+      required String uri,
+      required Uint8List image,
+      Value<int> rowid,
+    });
+typedef $$DownloadArtworkEntriesTableUpdateCompanionBuilder =
+    DownloadArtworkEntriesCompanion Function({
+      Value<String> uri,
+      Value<Uint8List> image,
+      Value<int> rowid,
+    });
+
+class $$DownloadArtworkEntriesTableFilterComposer
+    extends Composer<_$SpaceDatabase, $DownloadArtworkEntriesTable> {
+  $$DownloadArtworkEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get uri => $composableBuilder(
+    column: $table.uri,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get image => $composableBuilder(
+    column: $table.image,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DownloadArtworkEntriesTableOrderingComposer
+    extends Composer<_$SpaceDatabase, $DownloadArtworkEntriesTable> {
+  $$DownloadArtworkEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get uri => $composableBuilder(
+    column: $table.uri,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get image => $composableBuilder(
+    column: $table.image,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DownloadArtworkEntriesTableAnnotationComposer
+    extends Composer<_$SpaceDatabase, $DownloadArtworkEntriesTable> {
+  $$DownloadArtworkEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get uri =>
+      $composableBuilder(column: $table.uri, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get image =>
+      $composableBuilder(column: $table.image, builder: (column) => column);
+}
+
+class $$DownloadArtworkEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$SpaceDatabase,
+          $DownloadArtworkEntriesTable,
+          DownloadArtworkRow,
+          $$DownloadArtworkEntriesTableFilterComposer,
+          $$DownloadArtworkEntriesTableOrderingComposer,
+          $$DownloadArtworkEntriesTableAnnotationComposer,
+          $$DownloadArtworkEntriesTableCreateCompanionBuilder,
+          $$DownloadArtworkEntriesTableUpdateCompanionBuilder,
+          (
+            DownloadArtworkRow,
+            BaseReferences<
+              _$SpaceDatabase,
+              $DownloadArtworkEntriesTable,
+              DownloadArtworkRow
+            >,
+          ),
+          DownloadArtworkRow,
+          PrefetchHooks Function()
+        > {
+  $$DownloadArtworkEntriesTableTableManager(
+    _$SpaceDatabase db,
+    $DownloadArtworkEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DownloadArtworkEntriesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$DownloadArtworkEntriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$DownloadArtworkEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> uri = const Value.absent(),
+                Value<Uint8List> image = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DownloadArtworkEntriesCompanion(
+                uri: uri,
+                image: image,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String uri,
+                required Uint8List image,
+                Value<int> rowid = const Value.absent(),
+              }) => DownloadArtworkEntriesCompanion.insert(
+                uri: uri,
+                image: image,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DownloadArtworkEntriesTable, DownloadArtworkRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$SpaceDatabase,
+                    $DownloadArtworkEntriesTable,
+                    DownloadArtworkRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DownloadArtworkEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SpaceDatabase,
+      $DownloadArtworkEntriesTable,
+      DownloadArtworkRow,
+      $$DownloadArtworkEntriesTableFilterComposer,
+      $$DownloadArtworkEntriesTableOrderingComposer,
+      $$DownloadArtworkEntriesTableAnnotationComposer,
+      $$DownloadArtworkEntriesTableCreateCompanionBuilder,
+      $$DownloadArtworkEntriesTableUpdateCompanionBuilder,
+      (
+        DownloadArtworkRow,
+        BaseReferences<
+          _$SpaceDatabase,
+          $DownloadArtworkEntriesTable,
+          DownloadArtworkRow
+        >,
+      ),
+      DownloadArtworkRow,
+      PrefetchHooks Function()
+    >;
 
 class $SpaceDatabaseManager {
   final _$SpaceDatabase _db;
@@ -7080,4 +8279,11 @@ class $SpaceDatabaseManager {
       $$PlaylistImageEntriesTableTableManager(_db, _db.playlistImageEntries);
   $$SavedItemEntriesTableTableManager get savedItemEntries =>
       $$SavedItemEntriesTableTableManager(_db, _db.savedItemEntries);
+  $$DownloadEntriesTableTableManager get downloadEntries =>
+      $$DownloadEntriesTableTableManager(_db, _db.downloadEntries);
+  $$DownloadArtworkEntriesTableTableManager get downloadArtworkEntries =>
+      $$DownloadArtworkEntriesTableTableManager(
+        _db,
+        _db.downloadArtworkEntries,
+      );
 }

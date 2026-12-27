@@ -1,13 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ytmusic_client/core/domain/connectivity.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
+import 'package:ytmusic_client/features/downloads/presentation/downloaded_tracks.dart';
+import 'package:ytmusic_client/features/offline/presentation/connectivity_providers.dart';
 import 'package:ytmusic_client/features/player/application/playback_session.dart';
 import 'package:ytmusic_client/features/player/application/system_controls_link.dart';
 import 'package:ytmusic_client/features/player/domain/playback_opener.dart';
 import 'package:ytmusic_client/features/player/domain/system_media_controls.dart';
+import 'package:ytmusic_client/features/player/infrastructure/local_first_resolver.dart';
 import 'package:ytmusic_client/features/player/infrastructure/no_system_media_controls.dart';
 import 'package:ytmusic_client/features/player/infrastructure/platform_playback.dart';
 import 'package:ytmusic_client/features/settings/presentation/audio_quality_controller.dart';
@@ -31,7 +35,17 @@ final playbackSessionProvider = Provider<PlaybackSession>((ref) {
     // Relue à chaque flux : suit le réseau sans recréer la session.
     () => ref.read(currentAudioQualityProvider),
   );
-  final session = PlaybackSession(playback.resolver, playback.engine);
+  final session = PlaybackSession(
+    // Un titre téléchargé se lit sur l'appareil, réseau ou non.
+    LocalFirstResolver(
+      ref.watch(localTracksProvider),
+      playback.resolver,
+      offline: () =>
+          ref.read(connectivityStatusProvider).value ==
+          ConnectivityStatus.offline,
+    ),
+    playback.engine,
+  );
   ref.onDispose(session.close);
   return session;
 });

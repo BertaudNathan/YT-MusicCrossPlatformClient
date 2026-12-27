@@ -8,6 +8,7 @@ import 'package:ytmusic_client/features/library/domain/library_failure.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_form.dart';
 
+import '../../downloads/presentation/download_doubles.dart';
 import '../../search/presentation/search_page_harness.dart'
     show expectAccessible;
 import '../application/library_fakes.dart';
@@ -42,6 +43,19 @@ const List<(String, IconData)> _actions = [
 ];
 
 void main() {
+  testWidgets('should download the whole playlist', (tester) async {
+    final downloads = DownloadDoubles();
+    await _harness().pump(tester, downloads: downloads);
+
+    await _choose(tester, 'Download');
+
+    expect(
+      downloads.transfers.asked.map((id) => id.value),
+      samplePlaylist.tracks.map((track) => track.id.value),
+    );
+    expect(find.text('Cancel download (0/2)'), findsOneWidget);
+  });
+
   group('The actions of a playlist', () {
     testWidgets('should have icons and words, with room', (tester) async {
       _onScreen(tester, 1200);

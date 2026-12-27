@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:ytmusic_client/core/infrastructure/database/download_tables.dart';
 import 'package:ytmusic_client/core/infrastructure/database/kept_catalog_pages_table.dart';
 import 'package:ytmusic_client/core/infrastructure/database/kept_search_results_table.dart';
 import 'package:ytmusic_client/core/infrastructure/database/library_tables.dart';
@@ -6,6 +7,7 @@ import 'package:ytmusic_client/core/infrastructure/database/pending_changes_tabl
 import 'package:ytmusic_client/core/infrastructure/database/recent_searches_table.dart';
 import 'package:ytmusic_client/core/infrastructure/database/saved_items_table.dart';
 
+export 'package:ytmusic_client/core/infrastructure/database/download_tables.dart';
 export 'package:ytmusic_client/core/infrastructure/database/kept_catalog_pages_table.dart';
 export 'package:ytmusic_client/core/infrastructure/database/kept_search_results_table.dart';
 export 'package:ytmusic_client/core/infrastructure/database/library_tables.dart';
@@ -42,6 +44,8 @@ class SpaceSettings extends Table {
     PendingChangeEntries,
     PlaylistImageEntries,
     SavedItemEntries,
+    DownloadEntries,
+    DownloadArtworkEntries,
   ],
 )
 class SpaceDatabase extends _$SpaceDatabase {
@@ -49,7 +53,7 @@ class SpaceDatabase extends _$SpaceDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -97,6 +101,11 @@ class SpaceDatabase extends _$SpaceDatabase {
     // Version 11 : albums et artistes enregistrés (US-LIBRARY-03).
     if (from < 11) await m.createTable(savedItemEntries);
     await _creditAlbums(m, from);
+    // Version 13 : téléchargements (US-OFFLINE-02).
+    if (from < 13) {
+      await m.createTable(downloadEntries);
+      await m.createTable(downloadArtworkEntries);
+    }
   }
 
   /// Version 12 : album des titres aimés et des titres de playlist (ADR 0027) ;

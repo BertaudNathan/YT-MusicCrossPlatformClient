@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -139,6 +141,9 @@ final class _CountingArtwork implements ArtworkCache {
     asked++;
     return NetworkImage('$uri');
   }
+
+  @override
+  Future<Uint8List?> bytesOf(Uri uri) async => null;
 
   @override
   Future<void> clear() async => cleared++;

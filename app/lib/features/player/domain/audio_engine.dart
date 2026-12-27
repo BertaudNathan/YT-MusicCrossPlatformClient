@@ -16,8 +16,8 @@ abstract interface class AudioEngine {
   /// Erreurs survenues pendant la lecture (réseau perdu, flux illisible).
   Stream<PlaybackFailure> get failures;
 
-  /// Charge le flux [source] ; donne sa durée si elle est connue.
-  Future<Result<Duration?, PlaybackFailure>> load(StreamSource source);
+  /// Charge l'audio [source] ; donne sa durée si elle est connue.
+  Future<Result<Duration?, PlaybackFailure>> load(PlayableAudio source);
 
   Future<void> play();
 

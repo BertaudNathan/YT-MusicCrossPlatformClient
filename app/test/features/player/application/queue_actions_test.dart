@@ -171,7 +171,7 @@ void main() {
     () async {
       final s = _Session();
       for (final track in _tracks) {
-        s.resolver.failing[track.id.value] = PlaybackFailure.offline;
+        s.resolver.failing[track.id.value] = PlaybackFailure.unavailable;
       }
 
       await s.session.start(

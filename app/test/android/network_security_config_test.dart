@@ -24,12 +24,12 @@ void main() {
     );
   });
 
-  test('should forbid cleartext traffic in release builds', () {
+  test('should allow cleartext only on the device itself in release', () {
     final xml = _read('$_main/$_config');
 
-    expect(xml, contains('cleartextTrafficPermitted="false"'));
-    expect(xml, isNot(contains('cleartextTrafficPermitted="true"')));
-    expect(_domains(xml), isEmpty);
+    expect(xml, contains('<base-config cleartextTrafficPermitted="false"'));
+    // Serveur local de just_audio, pour les titres téléchargés (ADR 0028).
+    expect(_domains(xml), ['127.0.0.1']);
   });
 
   test('should allow cleartext only to this machine in debug builds', () {

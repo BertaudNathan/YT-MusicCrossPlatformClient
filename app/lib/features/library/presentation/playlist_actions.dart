@@ -9,12 +9,15 @@ import 'package:ytmusic_client/core/ui/components/app_button.dart';
 import 'package:ytmusic_client/core/ui/components/confirm_dialog.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
+import 'package:ytmusic_client/features/downloads/domain/download.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_all_button.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_dialog.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_edit_providers.dart';
 
 /// Actions d'une playlist, côte à côte : la lire, dans l'ordre ou mélangée,
+/// la télécharger,
 /// et, si elle est au compte, la modifier ou la supprimer après confirmation
 /// (US-PLAYLIST-04). Une playlist que la bibliothèque n'a pas ne peut pas
 /// être écrite.
@@ -24,6 +27,7 @@ class PlaylistActions extends ConsumerWidget {
     required this.onPlay,
     required this.onShuffle,
     required this.onArrange,
+    this.downloads = const [],
     super.key,
   });
 
@@ -35,6 +39,9 @@ class PlaylistActions extends ConsumerWidget {
 
   /// Ouvre le mode édition des titres ; `null` s'il n'y en a pas.
   final VoidCallback? onArrange;
+
+  /// Titres que « Télécharger » garde sur l'appareil (US-OFFLINE-02).
+  final List<DownloadTrack> downloads;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,6 +67,7 @@ class PlaylistActions extends ConsumerWidget {
               label: l10n.playlistShuffleButton,
               onPressed: onShuffle,
             ),
+          DownloadAllButton(title: details.playlist.title, tracks: downloads),
           if (editable) ..._editButtons(context, ref),
         ],
       ),
