@@ -16,7 +16,7 @@ from ytmusic_server.domain.catalog import ArtistCredit, Artwork, CatalogItemNotF
 from ytmusic_server.domain.track_credits import TrackCredits
 
 MAX_PLAYLISTS: Final = 500
-MAX_LIKED_TRACKS: Final = 1000
+MAX_LIKED_TRACKS: Final = 5000
 MAX_PLAYLIST_TRACKS: Final = 5000
 ITEM_ID: Final = r"^[A-Za-z0-9_.=-]{1,200}$"
 _DURATION: Final = re.compile(r"^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$")

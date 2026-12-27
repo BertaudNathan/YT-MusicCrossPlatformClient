@@ -3,6 +3,8 @@ from typing import Any
 import httpx2
 import pytest
 
+from tests.infrastructure.youtube_data_fake import FakeGoogle as _Google
+from tests.infrastructure.youtube_data_fake import Pages
 from ytmusic_server.domain.account import TokenRejected
 from ytmusic_server.domain.catalog import ArtistCredit, Artwork
 from ytmusic_server.domain.library import Library, LibraryPlaylist, LikedTrack
@@ -37,28 +39,6 @@ _VLOG: dict[str, Any] = {
     "snippet": {"title": "Vlog", "channelTitle": "Léa", "categoryId": "22"},
     "contentDetails": {"duration": "PT10M"},
 }
-
-type Pages = dict[str, list[dict[str, Any]]]
-
-
-class _Google:
-    """Faux Google : sert les pages de chaque ressource, dans l'ordre, et note les requêtes."""
-
-    def __init__(self, pages: Pages, status: int = 200) -> None:
-        self._pages = pages
-        self._status = status
-        self.sent: list[httpx2.Request] = []
-
-    def handle(self, request: httpx2.Request) -> httpx2.Response:
-        self.sent.append(request)
-        resource = request.url.path.rsplit("/", 1)[-1]
-        token = request.url.params.get("pageToken")
-        index = int(token) if token else 0
-        page = self._pages.get(resource, [{}])[index]
-        return httpx2.Response(self._status, json=page)
-
-    def library(self) -> YouTubeLibrary:
-        return YouTubeLibrary(httpx2.Client(transport=httpx2.MockTransport(self.handle)))
 
 
 def _one_page(playlists: list[Any], videos: list[Any]) -> Pages:
@@ -97,7 +77,13 @@ def test_should_ask_youtube_data_for_the_account_with_its_token() -> None:
 
     google.library().library("ya29.access")
 
-    playlists, videos = google.sent
+    playlists, liked_songs, videos = google.sent
+    assert liked_songs.url.path == "/youtube/v3/playlistItems"
+    assert dict(liked_songs.url.params) == {
+        "part": "snippet,contentDetails",
+        "playlistId": "LM",
+        "maxResults": "50",
+    }
     assert playlists.url.path == "/youtube/v3/playlists"
     assert dict(playlists.url.params) == {
         "part": "snippet,contentDetails,status",
@@ -133,12 +119,13 @@ def test_should_follow_the_next_pages() -> None:
 
 
 def test_should_stop_after_the_last_page_it_may_read() -> None:
-    endless = [{"items": [_VLOG], "nextPageToken": str(index + 1)} for index in range(30)]
+    endless = [{"items": [_VLOG], "nextPageToken": str(index + 1)} for index in range(120)]
     google = _Google({"playlists": [{"items": []}], "videos": endless})
 
     google.library().library("ya29.access")
 
-    assert len(google.sent) == 1 + 20
+    # 5 000 titres aimés au plus, en pages de 50.
+    assert len(google.asked("videos", myRating="like")) == 100
 
 
 def test_should_keep_only_the_liked_music() -> None:

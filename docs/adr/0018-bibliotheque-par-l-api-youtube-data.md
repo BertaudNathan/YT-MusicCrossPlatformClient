@@ -26,11 +26,12 @@ de YouTube Music refuse les jetons OAuth depuis août 2025 ; l'ADR 0010 a laiss�
   - les **playlists** du compte (`playlists.list`, `mine=true`) : identifiant, titre, nombre
     de titres, visibilité, pochette ; 500 au plus (10 pages de 50) ;
   - les **titres aimés** (`videos.list`, `myRating=like`) de la catégorie Musique (`10`),
-    du plus récent au plus ancien ; 1 000 au plus (20 pages de 50, titres hors musique
-    compris). L'artiste est le nom de la chaîne, sans le suffixe « - Topic » des chaînes
-    générées par YouTube Music.
+    du plus récent au plus ancien. Depuis le 27/12/2026, ils sont lus dans la playlist
+    `LM` de YouTube Music, cette lecture n'étant plus qu'un repli :
+    [ADR 0031](0031-titres-aimes-par-la-playlist-lm.md). L'artiste est le nom de la chaîne,
+    sans le suffixe « - Topic » des chaînes générées par YouTube Music.
   - Un élément mal formé est écarté ; une pochette hors des domaines d'images de Google
-    aussi. Coût : 2 à 30 unités de quota par synchronisation.
+    aussi. Coût : voir l'ADR 0031.
 - Les **albums et artistes enregistrés** ne sont pas exposés par l'API : ils seront gardés
   dans l'espace local du compte quand l'utilisateur les ajoutera (US-LIBRARY-03), sans
   synchronisation avec YouTube Music.

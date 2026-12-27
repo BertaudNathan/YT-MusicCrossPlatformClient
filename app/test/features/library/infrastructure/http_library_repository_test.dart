@@ -61,6 +61,14 @@ void main() {
     expect(server.requests.single.path, '/v1/library');
   });
 
+  test('should wait for the hundred pages of 5,000 liked tracks', () async {
+    final server = FakeServer(200, _fixture);
+
+    await _on(server).repository.sync();
+
+    expect(server.requests.single.receiveTimeout, const Duration(minutes: 2));
+  });
+
   test('should read the valid playlists and liked tracks in order', () async {
     final library = _value(
       await _on(FakeServer(200, _fixture)).repository.sync(),

@@ -154,7 +154,7 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
 
 def _crediting(tracks: TrackCreditsSource, artists: ArtistPortraitSource) -> CreditTracks:
     """Huit requêtes à la fois à YouTube Music ; une réponse attend 5 secondes au plus pour les
-    crédits, puis 5 pour les photos, bien moins que les 20 secondes de l'app pour la
+    crédits, puis 5 pour les photos, bien moins que les 2 minutes de l'app pour la
     bibliothèque : la suite est gardée pour la fois suivante. Gardés une semaine : 20 000
     titres, 5 000 artistes au plus (ADR 0027)."""
     pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="credits")

@@ -343,7 +343,7 @@
           "library"
         ],
         "summary": "Lire la bibliothèque du compte",
-        "description": "Playlists du compte et titres aimés (US-LIBRARY-01), lus avec l'API YouTube Data v3 et le jeton présenté (ADR 0018) : `playlists.list` et `videos.list` (`myRating=like`), une unité de quota par page de 50. Seuls les titres aimés de la catégorie Musique sont gardés, du plus récent au plus ancien. Les éléments mal formés sont écartés. Rien n'est conservé par le serveur.",
+        "description": "Playlists du compte et titres aimés (US-LIBRARY-01), lus avec l'API YouTube Data v3 et le jeton présenté (ADR 0018) : `playlists.list`, puis les titres de la playlist « J'aime » de YouTube Music (`LM`, ADR 0031) avec leurs durées ; sans elle, les vidéos aimées de la catégorie Musique (`videos.list`, `myRating=like`). Une unité de quota par page de 50. Titres aimés du plus récent au plus ancien. Les éléments mal formés sont écartés. Rien n'est conservé par le serveur.",
         "security": [
           {
             "bearerAuth": []
@@ -3190,7 +3190,7 @@
       },
       "Library": {
         "type": "object",
-        "description": "Bibliothèque du compte : 500 playlists et 1 000 titres aimés au plus.",
+        "description": "Bibliothèque du compte : 500 playlists et 5 000 titres aimés au plus.",
         "required": [
           "playlists",
           "likedTracks"
@@ -3205,7 +3205,7 @@
           },
           "likedTracks": {
             "type": "array",
-            "maxItems": 1000,
+            "maxItems": 5000,
             "items": {
               "$ref": "#/components/schemas/LikedTrack"
             }
