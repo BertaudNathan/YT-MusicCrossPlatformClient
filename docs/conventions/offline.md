@@ -50,7 +50,8 @@ les données.
 - Transferts par `background_downloader`, en arrière-plan : l'audio attend en clair dans un
   dossier privé de l'app, le moins longtemps possible, avant d'être chiffré ; déconnexion et
   changement de compte arrêtent les transferts et effacent ce dossier (ADR 0028).
-- Options : qualité, Wi-Fi uniquement, quota de stockage avec éviction LRU, suppression
+- Options : qualité propre aux téléchargements et Wi-Fi uniquement (par défaut ; exigé par
+  le système sur Android et iOS, ADR 0029), quota de stockage avec éviction LRU, suppression
   par titre/playlist, espace occupé affiché.
 - Les téléchargements appartiennent à l'espace local du compte ([auth.md](auth.md)) : **conservés à la
   déconnexion**, de nouveau lisibles à la reconnexion du même compte, invisibles des autres.

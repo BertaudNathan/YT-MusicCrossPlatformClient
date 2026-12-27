@@ -200,3 +200,32 @@ Résultat attendu :
   déconnexion. Elles reviennent au retour du réseau.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-OFFLINE-008 — Télécharger en Wi-Fi uniquement, dans la qualité choisie
+
+Priorité : haute | Plateformes : Android, iOS (qualité seule : Windows, macOS, Linux) | Test auto : app/test/features/downloads/presentation/download_settings_section_test.dart, app/test/features/downloads/presentation/download_providers_test.dart, app/test/features/downloads/infrastructure/background_transfers_test.dart
+
+Préconditions : connecté ; Wi-Fi et données mobiles disponibles ; aucun téléchargement.
+
+Étapes :
+
+1. Ouvrir les réglages, section « Téléchargements ».
+2. Couper le Wi-Fi, garder les données mobiles, et télécharger une playlist.
+3. Fermer l'app, puis rallumer le Wi-Fi et patienter quelques minutes.
+4. Rouvrir l'app et l'onglet « Téléchargements ».
+5. Désactiver « Télécharger en Wi-Fi uniquement », choisir la qualité « Basse », couper le
+   Wi-Fi et télécharger un autre titre.
+6. Sur Windows, ouvrir la même section.
+7. Avec TalkBack ou VoiceOver, parcourir la section.
+
+Résultat attendu :
+
+- Étape 1 : « Télécharger en Wi-Fi uniquement » est activé, la qualité est « Haute ».
+- Étape 2 : les titres restent « en attente » ; aucune donnée mobile n'est consommée par
+  l'app pour eux (réglages de consommation du téléphone).
+- Étape 4 : les titres sont téléchargés.
+- Étape 5 : le titre se télécharge en données mobiles, en qualité basse.
+- Étape 6 : seule la qualité est proposée.
+- Étape 7 : l'interrupteur est annoncé avec son état, chaque qualité avec son libellé.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur

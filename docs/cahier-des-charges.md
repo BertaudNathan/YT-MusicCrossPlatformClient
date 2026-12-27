@@ -495,6 +495,13 @@ Critères d'acceptation :
   L'onglet « Téléchargements » de la bibliothèque les réunit, avec tri et filtre. Un titre
   téléchargé se lit toujours depuis l'appareil. Les téléchargements survivent à la
   déconnexion, invisibles des autres comptes (ADR 0028, `REC-OFFLINE-005`).
+- **US-OFFLINE-03** : section « Téléchargements » des réglages, pour tout l'appareil.
+  « Télécharger en Wi-Fi uniquement », activé par défaut sur Android et iOS : en données
+  mobiles, les téléchargements, en cours compris, attendent le Wi-Fi et reprennent seuls à
+  son retour, app fermée comprise ; le choix n'est pas proposé sur desktop, où le système ne
+  distingue pas les réseaux. « Qualité des téléchargements » (basse, normale, haute ; haute
+  par défaut) vaut sur tout réseau, pour les téléchargements suivants. Section absente sur
+  le web (ADR 0029, `REC-OFFLINE-008`).
 - **US-OFFLINE-05** : bandeau persistant icône + texte, annoncé au lecteur d'écran à chaque
   changement ; contenu indisponible désactivé **et** expliqué (`REC-OFFLINE-004`). Hors
   connexion = pas de réseau, ou serveur qui ne répond pas à sa sonde (ADR 0020). Le bandeau
