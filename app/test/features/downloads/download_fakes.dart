@@ -86,6 +86,9 @@ final class FakeTransfers implements DownloadTransfers {
   final received = <DownloadId, String>{};
   final canceled = <DownloadId>[];
 
+  /// Dernier choix du réseau, `null` avant tout choix.
+  bool? wifiOnly;
+
   /// Envoyés dès [start] : ce qui s'est passé app fermée.
   final missed = <TransferEvent>[];
   bool closed = false;
@@ -106,6 +109,9 @@ final class FakeTransfers implements DownloadTransfers {
     asked.addAll(ids);
     running.addAll(ids);
   }
+
+  @override
+  Future<void> useWifiOnly({required bool only}) async => wifiOnly = only;
 
   @override
   Future<Set<DownloadId>> active() async => {...running};

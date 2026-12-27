@@ -2068,6 +2068,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No downloads yet. Choose “Download” in the menu of a track, or on an album or playlist page.'**
   String get libraryNoDownloads;
+
+  /// Settings section on how tracks are downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get settingsDownloadsTitle;
+
+  /// Switch: downloads wait for a network that does not count against the data plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Download on Wi-Fi only'**
+  String get settingsDownloadWifiOnly;
+
+  /// Detail under the Wi-Fi only switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads wait for Wi-Fi or Ethernet, to spare your mobile data.'**
+  String get settingsDownloadWifiOnlyDetail;
+
+  /// Title of the quality choices for downloaded tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Download quality'**
+  String get settingsDownloadQuality;
+
+  /// Detail under the download quality title.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to the next downloads, on any network.'**
+  String get settingsDownloadQualityDetail;
 }
 
 class _AppLocalizationsDelegate

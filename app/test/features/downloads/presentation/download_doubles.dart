@@ -20,6 +20,9 @@ final class FakeDownloadPlatform implements DownloadPlatform {
   final opened = <({FakeTransfers transfers, FakeVault vault})>[];
   int sweeps = 0;
 
+  /// Qualité que relit chaque titre demandé, une fois ouverts.
+  AudioQuality Function()? quality;
+
   /// Attente de chaque ménage.
   Future<void> Function() sweeping = () async {};
 
@@ -27,11 +30,15 @@ final class FakeDownloadPlatform implements DownloadPlatform {
   bool get supported => true;
 
   @override
+  bool waitsForWifi = true;
+
+  @override
   Future<OpenedDownloads?> open(
     AccountSpace space,
     AccessTokenSource tokens,
     AudioQuality Function() quality,
   ) async {
+    this.quality = quality;
     final downloads = (transfers: FakeTransfers(), vault: FakeVault());
     opened.add(downloads);
     return downloads;

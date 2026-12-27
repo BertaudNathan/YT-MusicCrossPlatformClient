@@ -14,6 +14,7 @@ import 'package:ytmusic_client/features/settings/domain/display_settings.dart';
 import 'package:ytmusic_client/features/settings/infrastructure/preferences_settings_store.dart';
 import 'package:ytmusic_client/features/settings/presentation/audio_quality_controller.dart';
 import 'package:ytmusic_client/features/settings/presentation/display_settings_controller.dart';
+import 'package:ytmusic_client/features/settings/presentation/download_settings_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,6 +24,7 @@ Future<void> main() async {
   final settingsStore = PreferencesSettingsStore(SharedPreferencesAsync());
   final settings = await settingsStore.load();
   final audioQuality = await settingsStore.loadAudioQuality();
+  final downloadSettings = await settingsStore.loadDownloadSettings();
   final controls = await openSystemControls(
     systemControlTextsFor(_preferredLocales(settings)),
   );
@@ -33,6 +35,7 @@ Future<void> main() async {
         settingsStoreProvider.overrideWithValue(settingsStore),
         initialDisplaySettingsProvider.overrideWithValue(settings),
         initialAudioQualityProvider.overrideWithValue(audioQuality),
+        initialDownloadSettingsProvider.overrideWithValue(downloadSettings),
         downloadPlatformProvider.overrideWithValue(platformDownloads()),
         // Le navigateur garde déjà les images du web.
         if (!kIsWeb) artworkCacheProvider.overrideWithValue(DiskArtworkCache()),

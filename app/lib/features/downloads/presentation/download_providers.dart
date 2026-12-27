@@ -12,12 +12,13 @@ import 'package:ytmusic_client/features/downloads/application/download_manager.d
 import 'package:ytmusic_client/features/downloads/domain/download.dart';
 import 'package:ytmusic_client/features/downloads/domain/download_id.dart';
 import 'package:ytmusic_client/features/downloads/domain/download_store.dart';
+import 'package:ytmusic_client/features/downloads/domain/download_transfers.dart';
 import 'package:ytmusic_client/features/downloads/infrastructure/download_platform.dart';
 import 'package:ytmusic_client/features/downloads/infrastructure/drift_download_artworks.dart';
 import 'package:ytmusic_client/features/downloads/infrastructure/drift_download_credits.dart';
 import 'package:ytmusic_client/features/downloads/infrastructure/drift_download_store.dart';
 import 'package:ytmusic_client/features/offline/presentation/connectivity_providers.dart';
-import 'package:ytmusic_client/features/settings/presentation/audio_quality_controller.dart';
+import 'package:ytmusic_client/features/settings/presentation/download_settings_controller.dart';
 
 /// Téléchargements de la plateforme ; aucun sans le choix de `main.dart`
 /// (web, tests).
@@ -97,16 +98,16 @@ final downloadManagerProvider = FutureProvider<DownloadManager?>((ref) async {
   final space = await ref.read(accountSpacesProvider).spaceOf(account);
   await sweep.done;
   if (!ref.mounted) return null;
-  final tokens = ref.read(sessionKeeperProvider);
   final opened = await space.fold(
     (space) => platform.open(
       space,
-      tokens,
-      () => ref.read(currentAudioQualityProvider),
+      ref.read(sessionKeeperProvider),
+      () => ref.read(downloadSettingsProvider).quality,
     ),
     (_) async => null,
   );
   if (opened == null || !ref.mounted) return null;
+  _followWifiChoice(ref, opened.transfers);
   final manager = DownloadManager(
     store: store,
     artworks: artworks,
@@ -119,6 +120,14 @@ final downloadManagerProvider = FutureProvider<DownloadManager?>((ref) async {
   await manager.open();
   return manager;
 });
+
+/// Fait suivre aux transferts le choix « Wi-Fi uniquement », dès leur
+/// ouverture puis à chaque changement (US-OFFLINE-03).
+void _followWifiChoice(Ref ref, DownloadTransfers transfers) => ref.listen(
+  downloadSettingsProvider.select((settings) => settings.wifiOnly),
+  (_, only) => unawaited(transfers.useWifiOnly(only: only)),
+  fireImmediately: true,
+);
 
 /// Donne aux téléchargements les pages d'artistes et d'album que la
 /// bibliothèque apprend après coup.

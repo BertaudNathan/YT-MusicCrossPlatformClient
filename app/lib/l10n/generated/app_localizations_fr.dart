@@ -1246,4 +1246,21 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get libraryNoDownloads =>
       'Aucun téléchargement. Choisissez « Télécharger » dans le menu d’un titre, ou sur la page d’un album ou d’une playlist.';
+
+  @override
+  String get settingsDownloadsTitle => 'Téléchargements';
+
+  @override
+  String get settingsDownloadWifiOnly => 'Télécharger en Wi-Fi uniquement';
+
+  @override
+  String get settingsDownloadWifiOnlyDetail =>
+      'Les téléchargements attendent le Wi-Fi ou l\'Ethernet, pour épargner votre forfait.';
+
+  @override
+  String get settingsDownloadQuality => 'Qualité des téléchargements';
+
+  @override
+  String get settingsDownloadQualityDetail =>
+      'S\'applique aux prochains téléchargements, sur tout réseau.';
 }

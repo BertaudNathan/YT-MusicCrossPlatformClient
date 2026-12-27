@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:ytmusic_client/core/domain/audio_quality.dart';
+import 'package:ytmusic_client/core/domain/download_settings.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/settings/domain/app_locale.dart';
 import 'package:ytmusic_client/features/settings/domain/display_settings.dart';
@@ -101,6 +102,37 @@ void main() {
       });
 
       expect(await store.loadAudioQuality(), const AudioQualityChoices());
+    });
+  });
+
+  group('downloads', () {
+    test('should give the defaults when nothing is saved', () async {
+      expect(
+        await _storeWith().loadDownloadSettings(),
+        const DownloadSettings(),
+      );
+    });
+
+    test('should read back the saved choices', () async {
+      final store = _storeWith();
+      const settings = DownloadSettings(
+        wifiOnly: false,
+        quality: AudioQuality.normal,
+      );
+
+      final saved = await store.saveDownloadSettings(settings);
+
+      expect(saved, isA<Success<void, SettingsNotSavedFailure>>());
+      expect(await store.loadDownloadSettings(), settings);
+    });
+
+    test('should give the default for an unreadable choice', () async {
+      final store = _storeWith({
+        'downloads.wifiOnly': 'yes',
+        'downloads.quality': 'lossless',
+      });
+
+      expect(await store.loadDownloadSettings(), const DownloadSettings());
     });
   });
 }

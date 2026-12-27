@@ -1241,4 +1241,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get libraryNoDownloads =>
       'No downloads yet. Choose “Download” in the menu of a track, or on an album or playlist page.';
+
+  @override
+  String get settingsDownloadsTitle => 'Downloads';
+
+  @override
+  String get settingsDownloadWifiOnly => 'Download on Wi-Fi only';
+
+  @override
+  String get settingsDownloadWifiOnlyDetail =>
+      'Downloads wait for Wi-Fi or Ethernet, to spare your mobile data.';
+
+  @override
+  String get settingsDownloadQuality => 'Download quality';
+
+  @override
+  String get settingsDownloadQualityDetail =>
+      'Applies to the next downloads, on any network.';
 }

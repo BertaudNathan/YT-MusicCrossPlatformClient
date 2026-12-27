@@ -1726,5 +1726,25 @@
   "libraryNoDownloads": "No downloads yet. Choose “Download” in the menu of a track, or on an album or playlist page.",
   "@libraryNoDownloads": {
     "description": "Shown in the downloads tab when nothing is downloaded."
+  },
+  "settingsDownloadsTitle": "Downloads",
+  "@settingsDownloadsTitle": {
+    "description": "Settings section on how tracks are downloaded."
+  },
+  "settingsDownloadWifiOnly": "Download on Wi-Fi only",
+  "@settingsDownloadWifiOnly": {
+    "description": "Switch: downloads wait for a network that does not count against the data plan."
+  },
+  "settingsDownloadWifiOnlyDetail": "Downloads wait for Wi-Fi or Ethernet, to spare your mobile data.",
+  "@settingsDownloadWifiOnlyDetail": {
+    "description": "Detail under the Wi-Fi only switch."
+  },
+  "settingsDownloadQuality": "Download quality",
+  "@settingsDownloadQuality": {
+    "description": "Title of the quality choices for downloaded tracks."
+  },
+  "settingsDownloadQualityDetail": "Applies to the next downloads, on any network.",
+  "@settingsDownloadQualityDetail": {
+    "description": "Detail under the download quality title."
   }
 }

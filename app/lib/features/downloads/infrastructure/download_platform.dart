@@ -13,6 +13,10 @@ abstract interface class DownloadPlatform {
   /// (offline.md).
   bool get supported;
 
+  /// Vrai si le système sait faire attendre le Wi-Fi aux transferts :
+  /// Android et iOS seulement (US-OFFLINE-03).
+  bool get waitsForWifi;
+
   /// Ouvre les téléchargements du compte de [space] ; `quality` est relue à
   /// chaque titre. `null` s'ils sont impossibles.
   Future<OpenedDownloads?> open(
@@ -31,6 +35,9 @@ final class NoDownloads implements DownloadPlatform {
 
   @override
   bool get supported => false;
+
+  @override
+  bool get waitsForWifi => false;
 
   @override
   Future<OpenedDownloads?> open(

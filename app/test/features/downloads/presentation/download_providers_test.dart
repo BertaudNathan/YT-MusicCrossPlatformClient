@@ -4,8 +4,10 @@ import 'dart:typed_data';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ytmusic_client/core/domain/audio_quality.dart';
 import 'package:ytmusic_client/core/domain/connectivity.dart';
 import 'package:ytmusic_client/core/domain/credit.dart';
+import 'package:ytmusic_client/core/domain/download_settings.dart';
 import 'package:ytmusic_client/core/infrastructure/artwork_cache.dart';
 import 'package:ytmusic_client/core/infrastructure/database/space_database.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
@@ -20,10 +22,13 @@ import 'package:ytmusic_client/features/downloads/presentation/downloaded_tracks
 import 'package:ytmusic_client/features/library/infrastructure/account_track_rows.dart';
 import 'package:ytmusic_client/features/offline/presentation/connectivity_providers.dart';
 import 'package:ytmusic_client/features/player/domain/track_id.dart';
+import 'package:ytmusic_client/features/settings/presentation/display_settings_controller.dart';
+import 'package:ytmusic_client/features/settings/presentation/download_settings_controller.dart';
 
 import '../../auth/application/auth_fakes.dart';
 import '../../auth/application/space_fakes.dart';
 import '../../auth/presentation/space_switch_harness.dart';
+import '../../settings/settings_fakes.dart';
 import '../download_samples.dart';
 import 'download_doubles.dart';
 
@@ -45,8 +50,15 @@ final class _Harness {
       artworkCacheProvider.overrideWithValue(const NetworkArtwork()),
       downloadPlatformProvider.overrideWithValue(_on ?? platform),
       connectivityStatusProvider.overrideWith((ref) => statuses.stream),
+      settingsStoreProvider.overrideWithValue(FakeSettingsStore()),
+      initialDownloadSettingsProvider.overrideWithValue(
+        const DownloadSettings(quality: AudioQuality.low),
+      ),
     ],
   );
+
+  DownloadSettingsController get settings =>
+      container.read(downloadSettingsProvider.notifier);
 
   /// Branche tout comme l'app le fait.
   Future<void> open() async {
@@ -74,6 +86,25 @@ TrackId get _track =>
         .fold((id) => id, (f) => throw StateError(f.code));
 
 void main() {
+  test('should download in the quality chosen for downloads', () async {
+    final harness = _Harness();
+    await harness.open();
+
+    expect(harness.platform.quality!(), AudioQuality.low);
+    await harness.settings.chooseQuality(AudioQuality.normal);
+    expect(harness.platform.quality!(), AudioQuality.normal);
+  });
+
+  test('should hold the transfers until Wi-Fi, as chosen', () async {
+    final harness = _Harness();
+    await harness.open();
+    final transfers = harness.platform.opened.single.transfers;
+
+    expect(transfers.wifiOnly, isTrue);
+    await harness.settings.chooseWifiOnly(only: false);
+    expect(transfers.wifiOnly, isFalse);
+  });
+
   test('should offer a received track to the player', () async {
     final harness = _Harness();
     await harness.open();

@@ -328,5 +328,10 @@
   "downloadAllRemove": "Supprimer les téléchargements",
   "downloadAllRemoveMessage": "{count, plural, =1{1 titre de « {title} » ne se lira} other{{count} titres de « {title} » ne se liront}} plus hors connexion.",
   "libraryDownloadsTab": "Téléchargements",
-  "libraryNoDownloads": "Aucun téléchargement. Choisissez « Télécharger » dans le menu d’un titre, ou sur la page d’un album ou d’une playlist."
+  "libraryNoDownloads": "Aucun téléchargement. Choisissez « Télécharger » dans le menu d’un titre, ou sur la page d’un album ou d’une playlist.",
+  "settingsDownloadsTitle": "Téléchargements",
+  "settingsDownloadWifiOnly": "Télécharger en Wi-Fi uniquement",
+  "settingsDownloadWifiOnlyDetail": "Les téléchargements attendent le Wi-Fi ou l'Ethernet, pour épargner votre forfait.",
+  "settingsDownloadQuality": "Qualité des téléchargements",
+  "settingsDownloadQualityDetail": "S'applique aux prochains téléchargements, sur tout réseau."
 }

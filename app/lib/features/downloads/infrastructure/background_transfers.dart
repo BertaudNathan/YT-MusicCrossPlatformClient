@@ -189,6 +189,14 @@ final class BackgroundTransfers implements DownloadTransfers {
   }
 
   @override
+  Future<void> useWifiOnly({required bool only}) =>
+      // Réglage global du paquet, gardé par le système : seule l'app y a des
+      // tâches. Android et iOS l'appliquent, le desktop l'ignore.
+      _downloader.requireWiFi(
+        only ? RequireWiFi.forAllTasks : RequireWiFi.forNoTasks,
+      );
+
+  @override
   Future<Set<DownloadId>> active() async => {
     for (final task in await _downloader.allTasks(group: _group)) ?_idOf(task),
   };
