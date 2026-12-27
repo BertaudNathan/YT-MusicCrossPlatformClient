@@ -23,7 +23,7 @@ void main() {
     );
   });
 
-  test('should ask only the permissions background playback needs', () {
+  test('should ask only the permissions playback and downloads need', () {
     final manifest = _read('$_main/AndroidManifest.xml');
     final permissions = RegExp(
       'uses-permission android:name="android.permission.([A-Z_]+)"',
@@ -34,6 +34,8 @@ void main() {
       'WAKE_LOCK',
       'FOREGROUND_SERVICE',
       'FOREGROUND_SERVICE_MEDIA_PLAYBACK',
+      // Notification d'avancement des téléchargements (ADR 0030).
+      'POST_NOTIFICATIONS',
     });
   });
 
@@ -43,6 +45,17 @@ void main() {
     );
 
     expect(activity, contains('class MainActivity : AudioServiceActivity()'));
+  });
+
+  test('should ship the download notification icon, kept in release', () {
+    expect(
+      File('$_main/res/drawable/notification_download.xml').existsSync(),
+      isTrue,
+    );
+    expect(
+      _read('$_main/res/raw/keep.xml'),
+      contains('@drawable/notification_download'),
+    );
   });
 
   test('should ship the like and shuffle icons of the media controls', () {

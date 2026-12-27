@@ -333,5 +333,14 @@
   "settingsDownloadWifiOnly": "Télécharger en Wi-Fi uniquement",
   "settingsDownloadWifiOnlyDetail": "Les téléchargements attendent le Wi-Fi ou l'Ethernet, pour épargner votre forfait.",
   "settingsDownloadQuality": "Qualité des téléchargements",
-  "settingsDownloadQualityDetail": "S'applique aux prochains téléchargements, sur tout réseau."
+  "settingsDownloadQualityDetail": "S'applique aux prochains téléchargements, sur tout réseau.",
+  "downloadsSectionActive": "En cours ({count})",
+  "downloadsSectionFailed": "En échec ({count})",
+  "downloadsSectionDone": "Téléchargés ({count})",
+  "downloadNoticeChannel": "Téléchargements",
+  "downloadNoticeRunning": "{count, plural, =1{Téléchargement d’1 titre} other{Téléchargement de {count} titres}}",
+  "downloadNoticeProgress": "{done} sur {total} · {percent} %",
+  "downloadNoticeDone": "{count, plural, =0{Aucun titre téléchargé} =1{1 titre téléchargé} other{{count} titres téléchargés}}",
+  "downloadNoticeReady": "Prêts à écouter hors connexion.",
+  "downloadNoticeFailed": "{count, plural, =1{1 en échec : touchez pour le voir.} other{{count} en échec : touchez pour les voir.}}"
 }

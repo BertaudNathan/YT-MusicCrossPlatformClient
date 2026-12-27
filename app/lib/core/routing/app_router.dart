@@ -9,6 +9,7 @@ import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
 import 'package:ytmusic_client/features/auth/presentation/sign_in_page.dart';
 import 'package:ytmusic_client/features/auth/presentation/starting_page.dart';
 import 'package:ytmusic_client/features/auth/presentation/welcome_page.dart';
+import 'package:ytmusic_client/features/downloads/presentation/downloads_page.dart';
 import 'package:ytmusic_client/features/home/presentation/home_page.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_document.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_links.dart';
@@ -101,10 +102,7 @@ ShellRoute _accountShell(
       builder: (context, state) => const LibraryPage(),
     ),
     playlistRoute,
-    GoRoute(
-      path: AppRoutes.pendingChanges,
-      builder: (context, state) => const PendingChangesPage(),
-    ),
+    ..._offlineRoutes,
     GoRoute(
       path: AppRoutes.queue,
       builder: (context, state) => const QueuePage(),
@@ -116,6 +114,18 @@ ShellRoute _accountShell(
     ...catalogPageRoutes,
   ],
 );
+
+/// Ce qui attend le réseau : modifications à envoyer, téléchargements.
+final List<GoRoute> _offlineRoutes = [
+  GoRoute(
+    path: AppRoutes.pendingChanges,
+    builder: (context, state) => const PendingChangesPage(),
+  ),
+  GoRoute(
+    path: AppRoutes.downloads,
+    builder: (context, state) => const DownloadsPage(),
+  ),
+];
 
 GoRoute _homeRoute(
   ValueListenable<AuthState> authState,

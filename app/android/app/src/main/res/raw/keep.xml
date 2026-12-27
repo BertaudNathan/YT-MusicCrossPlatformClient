@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icônes des contrôles média, nommées seulement depuis Dart (audio_service) :
-     sans cela, le réducteur de ressources des builds de release les supprime. -->
+<!-- Icônes des contrôles média (audio_service) et de la notification des
+     téléchargements, nommées seulement depuis Dart : sans cela, le réducteur de
+     ressources des builds de release les supprime. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/media_*" />
+    tools:keep="@drawable/media_*,@drawable/notification_download" />

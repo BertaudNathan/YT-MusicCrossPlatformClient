@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:ytmusic_client/features/downloads/domain/download.dart';
 import 'package:ytmusic_client/features/downloads/domain/download_id.dart';
+import 'package:ytmusic_client/features/downloads/domain/download_notifications.dart';
 import 'package:ytmusic_client/features/downloads/domain/download_store.dart';
 import 'package:ytmusic_client/features/downloads/domain/download_transfers.dart';
 import 'package:ytmusic_client/features/downloads/domain/download_vault.dart';
@@ -175,4 +176,19 @@ final class FakeVault implements DownloadVault {
   @override
   Future<void> delete(Iterable<DownloadId> ids) async =>
       ids.forEach(sealed.remove);
+}
+
+/// Notifications retenues dans l'ordre ; `null` pour un retrait.
+final class FakeNotifications implements DownloadNotifications {
+  final shown = <ProgressNotice?>[];
+  final taps = StreamController<void>.broadcast();
+
+  @override
+  Future<void> show(ProgressNotice notice) async => shown.add(notice);
+
+  @override
+  Future<void> clear() async => shown.add(null);
+
+  @override
+  Stream<void> get opened => taps.stream;
 }

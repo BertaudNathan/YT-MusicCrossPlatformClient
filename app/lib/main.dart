@@ -6,6 +6,8 @@ import 'package:ytmusic_client/app.dart';
 import 'package:ytmusic_client/core/infrastructure/artwork_cache.dart';
 import 'package:ytmusic_client/features/auth/presentation/artwork_cache_providers.dart';
 import 'package:ytmusic_client/features/downloads/infrastructure/platform_downloads.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_notice_platform.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_notice_providers.dart';
 import 'package:ytmusic_client/features/downloads/presentation/download_providers.dart';
 import 'package:ytmusic_client/features/player/infrastructure/platform_playback.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
@@ -25,9 +27,8 @@ Future<void> main() async {
   final settings = await settingsStore.load();
   final audioQuality = await settingsStore.loadAudioQuality();
   final downloadSettings = await settingsStore.loadDownloadSettings();
-  final controls = await openSystemControls(
-    systemControlTextsFor(_preferredLocales(settings)),
-  );
+  final locales = _preferredLocales(settings);
+  final controls = await openSystemControls(systemControlTextsFor(locales));
   runApp(
     ProviderScope(
       overrides: [
@@ -37,6 +38,9 @@ Future<void> main() async {
         initialAudioQualityProvider.overrideWithValue(audioQuality),
         initialDownloadSettingsProvider.overrideWithValue(downloadSettings),
         downloadPlatformProvider.overrideWithValue(platformDownloads()),
+        downloadNotificationsProvider.overrideWithValue(
+          downloadNotificationsFor(locales),
+        ),
         // Le navigateur garde déjà les images du web.
         if (!kIsWeb) artworkCacheProvider.overrideWithValue(DiskArtworkCache()),
       ],

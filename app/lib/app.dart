@@ -6,6 +6,7 @@ import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/auth/presentation/artwork_cache_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/downloads/presentation/download_artwork.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_notice_providers.dart';
 import 'package:ytmusic_client/features/downloads/presentation/download_providers.dart';
 import 'package:ytmusic_client/features/settings/presentation/display_settings_controller.dart';
 import 'package:ytmusic_client/features/settings/presentation/display_theme.dart';
@@ -20,14 +21,7 @@ class YtMusicApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Garde ouvert l'espace du compte connecté et le verrouille à la
-    // déconnexion (US-AUTH-07), sans reconstruire l'app.
-    ref
-      ..listen(openSpaceProvider, (_, _) {})
-      // Oublie les pochettes d'un compte déconnecté ou remplacé.
-      ..listen(artworkCacheGuardProvider, (_, _) {})
-      // Arrête les téléchargements d'un compte déconnecté.
-      ..listen(downloadSweepProvider, (_, _) {});
+    _keepAppServices(ref);
     final settings = ref.watch(displaySettingsProvider);
     final language = settings.language;
     final themes = DisplayTheme.of(settings.theme);
@@ -51,6 +45,16 @@ class YtMusicApp extends ConsumerWidget {
     );
   }
 }
+
+/// Garde ouverts les services de toute l'app, sans la reconstruire : l'espace
+/// du compte connecté, verrouillé à la déconnexion (US-AUTH-07), le ménage
+/// des pochettes et des téléchargements, et l'ouverture de leur page par la
+/// notification.
+void _keepAppServices(WidgetRef ref) => ref
+  ..listen(openSpaceProvider, (_, _) {})
+  ..listen(artworkCacheGuardProvider, (_, _) {})
+  ..listen(downloadSweepProvider, (_, _) {})
+  ..listen(downloadNoticeTapsProvider, (_, _) {});
 
 /// Autour de chaque page : les pochettes de l'app et les animations réduites.
 class _AppFrame extends ConsumerWidget {

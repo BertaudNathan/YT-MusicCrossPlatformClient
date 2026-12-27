@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import UserNotifications
 import background_downloader
 
 @main
@@ -9,6 +10,9 @@ import background_downloader
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     excludeAccountSpacesFromBackup()
+    // Notification d'avancement des téléchargements, touchée app ouverte ou
+    // fermée (ADR 0030).
+    UNUserNotificationCenter.current().delegate = self as UNUserNotificationCenterDelegate
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
