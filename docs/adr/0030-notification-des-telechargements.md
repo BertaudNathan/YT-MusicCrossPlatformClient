@@ -39,7 +39,8 @@ l'ouverture de la page.
 
 ## Conséquences
 
-- Android : `POST_NOTIFICATIONS` dans le manifeste, *core library desugaring* activé
+- Android : compilé contre l'API 37 (exigence du paquet, `targetSdk` inchangé),
+  `POST_NOTIFICATIONS` dans le manifeste, *core library desugaring* activé
   (exigence du paquet) et une icône monochrome gardée par le réducteur de ressources.
 - iOS : l'`AppDelegate` devient le délégué de `UNUserNotificationCenter`. Non vérifiable
   depuis Windows : à confirmer au premier build iOS.
