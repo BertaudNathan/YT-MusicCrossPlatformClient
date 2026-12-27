@@ -30,6 +30,10 @@ final class HttpLibraryRepository implements LibraryRepository {
   final TrackRatings _ratings;
   final PlaylistEdits _edits;
 
+  /// 5 000 titres aimés demandent une centaine de pages au serveur, lues
+  /// l'une après l'autre (ADR 0018).
+  static const _timeout = Duration(minutes: 2);
+
   @override
   Stream<Library?> watch() => _kept.watch();
 
@@ -37,7 +41,10 @@ final class HttpLibraryRepository implements LibraryRepository {
   Future<Result<Library, LibraryFailure>> sync() async {
     final Response<Object?> response;
     try {
-      response = await _dio.get<Object?>('/v1/library');
+      response = await _dio.get<Object?>(
+        '/v1/library',
+        options: Options(receiveTimeout: _timeout),
+      );
     } on DioException catch (error) {
       return Err(libraryFailureOf(error));
     }
