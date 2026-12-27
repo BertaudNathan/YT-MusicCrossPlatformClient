@@ -295,8 +295,8 @@ Critères d'acceptation :
 
 - **US-LIBRARY-01** : la page « Bibliothèque », ouverte depuis l'accueil, montre en onglets
   les playlists du compte (pochette, titre, nombre de titres, visibilité) et ses
-  titres aimés de la catégorie Musique, du plus récent au plus ancien, lus par l'API
-  YouTube Data v3 (`GET /v1/library`, ADR 0018). « Lire » lit les titres aimés depuis le
+  titres aimés sur YouTube Music, du plus récent au plus ancien, lus par l'API
+  YouTube Data v3 (`GET /v1/library`, ADR 0018 et 0031). « Lire » lit les titres aimés depuis le
   plus récent ; un titre touché les lit depuis lui ; chacun peut être lu ensuite ou ajouté
   à la file. Ouvrir la page synchronise la bibliothèque ; « Synchroniser la bibliothèque »
   et le geste « tirer pour actualiser » aussi. Sous les onglets, l'état est affiché et
