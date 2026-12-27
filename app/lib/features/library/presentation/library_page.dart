@@ -7,6 +7,7 @@ import 'package:ytmusic_client/features/library/domain/library_arrangement.dart'
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/presentation/create_playlist_button.dart';
 import 'package:ytmusic_client/features/library/presentation/library_arrangement_providers.dart';
+import 'package:ytmusic_client/features/library/presentation/library_download_list.dart';
 import 'package:ytmusic_client/features/library/presentation/library_liked_list.dart';
 import 'package:ytmusic_client/features/library/presentation/library_playlist_list.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
@@ -18,10 +19,10 @@ import 'package:ytmusic_client/features/library/presentation/no_kept_library.dar
 import 'package:ytmusic_client/features/library/presentation/playlist_creation_providers.dart';
 
 /// Bibliothèque du compte (US-LIBRARY-01) : playlists, albums et artistes
-/// enregistrés sur l'appareil (US-LIBRARY-03) et titres aimés, triés et
-/// filtrés (US-LIBRARY-04), toujours lus sur l'appareil (US-OFFLINE-01).
-/// Ouvrir la page la synchronise ; un échec laisse la bibliothèque gardée
-/// affichée.
+/// enregistrés sur l'appareil (US-LIBRARY-03), titres aimés et téléchargés
+/// (US-OFFLINE-02), triés et filtrés (US-LIBRARY-04), toujours lus sur
+/// l'appareil (US-OFFLINE-01). Ouvrir la page la synchronise ; un échec laisse
+/// la bibliothèque gardée affichée.
 class LibraryPage extends ConsumerWidget {
   const new({super.key});
 
@@ -32,7 +33,7 @@ class LibraryPage extends ConsumerWidget {
     final onSync = ref.read(librarySyncProvider.notifier).sync;
     final l10n = context.l10n;
     return DefaultTabController(
-      length: 4,
+      length: LibraryTab.values.length,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.libraryTitle),
@@ -64,7 +65,7 @@ class _LibraryTabs extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) => TabBar(
-    // Quatre onglets : ils défilent plutôt que de couper leur libellé.
+    // Cinq onglets : ils défilent plutôt que de couper leur libellé.
     isScrollable: true,
     tabAlignment: TabAlignment.start,
     tabs: [
@@ -72,6 +73,7 @@ class _LibraryTabs extends StatelessWidget implements PreferredSizeWidget {
       Tab(text: context.l10n.libraryAlbumsTab),
       Tab(text: context.l10n.libraryArtistsTab),
       Tab(text: context.l10n.libraryLikedTab),
+      Tab(text: context.l10n.libraryDownloadsTab),
     ],
   );
 }
@@ -93,6 +95,7 @@ class _LibraryView extends StatelessWidget {
       const LibrarySavedList(kind: LibraryItemKind.album),
       const LibrarySavedList(kind: LibraryItemKind.artist),
       _LikedTab(tracks: library.likedTracks),
+      const LibraryDownloadList(),
     ],
   );
 }

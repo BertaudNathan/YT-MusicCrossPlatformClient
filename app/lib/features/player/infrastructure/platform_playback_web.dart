@@ -43,7 +43,7 @@ final class SilentEngine implements AudioEngine {
   Stream<PlaybackFailure> get failures => const Stream.empty();
 
   @override
-  Future<Result<Duration?, PlaybackFailure>> load(StreamSource source) async =>
+  Future<Result<Duration?, PlaybackFailure>> load(PlayableAudio source) async =>
       const Err(PlaybackFailure.unsupported);
 
   @override

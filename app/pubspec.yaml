@@ -15,6 +15,7 @@ dependencies:
   audio_service: ^0.18.19
   audio_service_mpris: ^0.2.1
   audio_service_win: ^0.1.0
+  background_downloader: ^9.8.1
   cached_network_image: ^4.1.2
   connectivity_plus: ^7.3.1
   cryptography: ^2.9.0

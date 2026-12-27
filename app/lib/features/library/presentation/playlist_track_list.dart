@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_track_of.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_rearrangement.dart';
 import 'package:ytmusic_client/features/library/presentation/library_playlist_list.dart';
@@ -96,6 +97,7 @@ class _PlaylistTrackListState extends ConsumerState<PlaylistTrackList> {
             details: widget.details,
             onPlay: results.isEmpty ? null : () => actions.play(results.first),
             onShuffle: results.isEmpty ? null : () => _shuffle(ref, results),
+            downloads: [for (final result in results) ?downloadTrackOf(result)],
             onArrange: _tracks.isEmpty
                 ? null
                 : () => setState(() => _editing = true),

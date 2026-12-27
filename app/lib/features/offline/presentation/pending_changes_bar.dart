@@ -26,14 +26,18 @@ class PendingChangesBar extends ConsumerWidget {
     if (text == null) return const SizedBox.shrink();
     return Semantics(
       liveRegion: true,
-      child: ListTile(
-        dense: true,
-        leading: const Icon(Icons.sync_problem),
-        title: Text(text),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => context.push(AppRoutes.pendingChanges),
-        contentPadding: const EdgeInsetsDirectional.symmetric(
-          horizontal: AppSizes.spaceMd,
+      // Hors de toute page (`PlayerShell`) : pas de `Scaffold` pour en fournir.
+      child: Material(
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        child: ListTile(
+          dense: true,
+          leading: const Icon(Icons.sync_problem),
+          title: Text(text),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(AppRoutes.pendingChanges),
+          contentPadding: const EdgeInsetsDirectional.symmetric(
+            horizontal: AppSizes.spaceMd,
+          ),
         ),
       ),
     );

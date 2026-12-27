@@ -3,8 +3,10 @@ import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/components/credits_text.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
+import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
 import 'package:ytmusic_client/features/search/presentation/search_result_details.dart';
+import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
 /// Un résultat de recherche : pochette, titre, détails et mention
 /// « explicite ». Lu d'un seul tenant par les lecteurs d'écran ; le menu
@@ -16,6 +18,7 @@ class SearchResultTile extends StatelessWidget {
     this.actions = const [],
     this.leading,
     this.showAlbum = true,
+    this.badge,
     super.key,
   });
 
@@ -32,6 +35,9 @@ class SearchResultTile extends StatelessWidget {
 
   /// Faux sur la page de l'album : il y serait répété.
   final bool showAlbum;
+
+  /// État du téléchargement, après la mention « explicite ».
+  final Widget? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -71,10 +77,22 @@ class SearchResultTile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
         },
-        trailing: _isExplicit(result)
-            ? Icon(Icons.explicit, semanticLabel: l10n.searchExplicitLabel)
-            : null,
+        trailing: _trailing(l10n),
       ),
+    );
+  }
+
+  Widget? _trailing(AppLocalizations l10n) {
+    final marks = [
+      if (_isExplicit(result))
+        Icon(Icons.explicit, semanticLabel: l10n.searchExplicitLabel),
+      ?badge,
+    ];
+    if (marks.isEmpty) return null;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: AppSizes.spaceXs,
+      children: marks,
     );
   }
 

@@ -5,6 +5,8 @@ import 'package:ytmusic_client/core/ui/components/artwork_images.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/auth/presentation/artwork_cache_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_artwork.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_providers.dart';
 import 'package:ytmusic_client/features/settings/presentation/display_settings_controller.dart';
 import 'package:ytmusic_client/features/settings/presentation/display_theme.dart';
 import 'package:ytmusic_client/features/settings/presentation/reduced_motion.dart';
@@ -23,7 +25,9 @@ class YtMusicApp extends ConsumerWidget {
     ref
       ..listen(openSpaceProvider, (_, _) {})
       // Oublie les pochettes d'un compte déconnecté ou remplacé.
-      ..listen(artworkCacheGuardProvider, (_, _) {});
+      ..listen(artworkCacheGuardProvider, (_, _) {})
+      // Arrête les téléchargements d'un compte déconnecté.
+      ..listen(downloadSweepProvider, (_, _) {});
     final settings = ref.watch(displaySettingsProvider);
     final language = settings.language;
     final themes = DisplayTheme.of(settings.theme);
@@ -57,7 +61,7 @@ class _AppFrame extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ArtworkImages(
-    imageOf: ref.watch(artworkCacheProvider).imageOf,
+    imageOf: ref.watch(artworkImageOfProvider),
     child: ReducedMotion(
       chosen: reduceMotion,
       child: child ?? const SizedBox.shrink(),

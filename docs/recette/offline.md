@@ -1,8 +1,42 @@
 # Cahier de recette — Hors connexion
 
-Scénarios de US-OFFLINE-05 et US-OFFLINE-06, et de US-PLAYLIST-05 ([cahier des charges](../cahier-des-charges.md)), exécutés sur
+Scénarios de US-OFFLINE-02, 05 et 06, et de US-PLAYLIST-05 ([cahier des charges](../cahier-des-charges.md)), exécutés sur
 appareil réel ([offline.md](../conventions/offline.md)). Format :
 [tests.md](../conventions/tests.md).
+
+## REC-OFFLINE-001 — Écouter une playlist téléchargée en mode avion
+
+Priorité : critique | Plateformes : Android, iOS, Windows, macOS, Linux (web : étape 9) | Test auto : app/test/features/downloads/presentation/download_actions_test.dart, app/test/features/downloads/presentation/download_providers_test.dart, app/test/features/downloads/application/download_manager_test.dart, app/test/features/downloads/infrastructure/background_transfers_test.dart, app/test/features/downloads/infrastructure/file_download_vault_test.dart, app/test/features/library/presentation/library_download_list_test.dart, app/test/features/player/infrastructure/local_first_resolver_test.dart
+
+Préconditions : utilisateur connecté, une playlist d'une dizaine de titres, rien de téléchargé.
+
+Étapes :
+
+1. Ouvrir la playlist et toucher « Télécharger ».
+2. Pendant le téléchargement, passer en mode avion une minute, puis le quitter.
+3. Mettre l'app en arrière-plan, la fermer, attendre une minute et la rouvrir.
+4. Une fois tout téléchargé, passer en mode avion, relancer l'app et ouvrir la bibliothèque,
+   onglet « Téléchargements ».
+5. Lire un titre, avancer dans le morceau, passer au suivant, verrouiller l'écran.
+6. Ouvrir le menu d'un titre non téléchargé et choisir « Télécharger ».
+7. Dans le menu d'un titre téléchargé, choisir « Supprimer le téléchargement ».
+8. Sur la page de la playlist, supprimer les téléchargements et confirmer.
+9. Sur le web, choisir « Télécharger » dans le menu d'un titre.
+
+Résultat attendu :
+
+- Étape 1 : « N titres à télécharger » ; chaque titre montre son état, puis « Téléchargé » ; le
+  bouton devient « Annuler le téléchargement (x/N) ».
+- Étapes 2 et 3 : le téléchargement reprend sans action, sans recommencer les titres finis.
+- Étape 4 : tous les titres sont là, avec pochette, artistes et album ; leur menu propose
+  « Voir l'artiste » et « Voir l'album » dès que la bibliothèque les connaît (ADR 0027).
+- Étape 5 : la lecture démarre en moins d'une seconde ; tout marche comme en ligne.
+- Étape 6 : « Vous êtes hors connexion : télécharger demande du réseau. »
+- Étape 7 : le titre quitte l'onglet « Téléchargements ».
+- Étape 8 : après confirmation seulement, plus aucun titre de la playlist n'est téléchargé.
+- Étape 9 : un message explique que le navigateur ne permet pas de télécharger.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
 
 ## REC-OFFLINE-002 — Modifier une playlist hors-ligne, puis synchroniser
 
@@ -35,6 +69,32 @@ Résultat attendu :
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
 
+## REC-OFFLINE-003 — Perdre le réseau pendant la lecture
+
+Priorité : critique | Plateformes : Android, iOS, Windows, macOS, Linux | Test auto : app/test/features/player/application/playback_session_offline_test.dart, app/test/features/player/infrastructure/local_first_resolver_test.dart, app/test/features/offline/presentation/pending_changes_bar_test.dart
+
+Préconditions : utilisateur connecté, une longue playlist dont deux titres seulement sont
+téléchargés, ni le premier ni le dernier.
+
+Étapes :
+
+1. Lire la playlist depuis un titre non téléchargé, puis passer en mode avion et attendre la fin
+   du titre.
+2. Toucher « Titre suivant », puis « Titre précédent ».
+3. Lire une liste dont aucun titre n'est téléchargé.
+4. Aimer un titre.
+
+Résultat attendu :
+
+- Étape 1 : si la lecture est interrompue, « Vous êtes hors connexion. Ce titre nécessite une
+  connexion. » s'affiche une seule fois ; la lecture passe au prochain titre téléchargé.
+- Étape 2 : seuls les titres téléchargés sont proposés, sans message.
+- Étape 3 : le même message, une seule fois, puis le lecteur s'arrête.
+- Étape 4 : le titre est aimé tout de suite ; « 1 modification en attente » s'affiche au-dessus du
+  mini-lecteur, sans écran d'erreur.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
 ## REC-OFFLINE-004 — Bandeau hors connexion annoncé au lecteur d'écran
 
 Priorité : critique | Plateformes : toutes | Test auto : app/test/features/offline/presentation/offline_banner_test.dart, app/test/core/routing/offline_banner_route_test.dart, app/test/core/domain/connectivity_test.dart, app/test/core/infrastructure/server_probe_test.dart
@@ -60,6 +120,29 @@ Résultat attendu :
 - Étape 4 : le bandeau apparaît en 5 secondes au plus après le prochain changement de
   réseau, ou au lancement de l'app.
 - Étape 5 : le bandeau disparaît en 30 secondes au plus.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-OFFLINE-005 — Retrouver ses téléchargements après une déconnexion
+
+Priorité : critique | Plateformes : Android, iOS, Windows, macOS, Linux | Test auto : app/test/features/downloads/presentation/download_providers_test.dart, app/test/features/downloads/infrastructure/background_transfers_test.dart, app/test/android/backup_config_test.dart, app/test/ios/downloads_config_test.dart
+
+Préconditions : deux comptes A et B ; connecté à A, trois titres téléchargés.
+
+Étapes :
+
+1. Lancer le téléchargement d'une playlist et se déconnecter aussitôt, en gardant les données.
+2. Se connecter à B et ouvrir l'onglet « Téléchargements ».
+3. Se déconnecter de B et se reconnecter à A.
+4. Passer en mode avion et lire les trois titres.
+5. Se déconnecter en effaçant les données de l'appareil, puis se reconnecter à A.
+
+Résultat attendu :
+
+- Étape 2 : aucun téléchargement de A n'est visible ni lisible.
+- Étape 3 : les trois titres sont là, avec leurs images ; la playlist interrompue reprend.
+- Étape 4 : les trois titres se lisent.
+- Étape 5 : l'onglet « Téléchargements » est vide.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
 

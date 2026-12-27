@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/outbox_providers.dart';
 import 'package:ytmusic_client/features/offline/presentation/offline_banner.dart';
 import 'package:ytmusic_client/features/offline/presentation/pending_changes_bar.dart';
@@ -39,7 +40,9 @@ class PlayerShell extends ConsumerWidget {
       // Lu dès l'accueil : le plein écran s'ouvre avec son panneau tel quel.
       ..listen(queuePanelOpenProvider, (_, _) {})
       // Les modifications en attente partent dès que le serveur répond.
-      ..listen(outboxReplayProvider, (_, _) {});
+      ..listen(outboxReplayProvider, (_, _) {})
+      // Et les téléchargements reprennent.
+      ..listen(downloadResumeProvider, (_, _) {});
     return PlayerShortcuts(
       child: Column(
         children: [

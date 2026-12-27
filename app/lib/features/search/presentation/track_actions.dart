@@ -5,6 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/routing/catalog_links.dart';
 import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
+import 'package:ytmusic_client/features/downloads/domain/download.dart';
+import 'package:ytmusic_client/features/downloads/domain/download_id.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_actions.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_badge.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_providers.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_track_of.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/presentation/add_to_playlist.dart';
@@ -21,6 +27,12 @@ typedef TrackResultActions = ({
   ValueChanged<TrackResult> playNext,
   ValueChanged<TrackResult> addToQueue,
   ValueChanged<TrackResult> addToPlaylist,
+
+  /// Télécharger, annuler ou supprimer le téléchargement du titre.
+  MenuAction? Function(TrackResult) download,
+
+  /// État de son téléchargement, s'il en a un.
+  Widget? Function(TrackResult) downloadBadge,
 });
 
 /// Choisir un résultat ferme le clavier tactile : il cachait la moitié de
@@ -31,6 +43,7 @@ TrackResultActions trackActionsOn(
   List<SearchResult> results,
 ) {
   void closeKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
+  final downloads = ref.watch(downloadStatusesProvider);
   return (
     play: (chosen) {
       closeKeyboard();
@@ -49,8 +62,28 @@ TrackResultActions trackActionsOn(
       final track = _playlistTrackOf(chosen);
       if (track != null) unawaited(addToPlaylist(context, ref, track));
     },
+    download: (chosen) => _downloadAction(context, ref, chosen, downloads),
+    downloadBadge: (chosen) => _downloadBadge(chosen, downloads),
   );
 }
+
+MenuAction? _downloadAction(
+  BuildContext context,
+  WidgetRef ref,
+  TrackResult chosen,
+  Map<DownloadId, DownloadStatus> downloads,
+) => switch (downloadTrackOf(chosen)) {
+  final track? => downloadActionOf(context, ref, track, downloads[track.id]),
+  null => null,
+};
+
+Widget? _downloadBadge(
+  TrackResult chosen,
+  Map<DownloadId, DownloadStatus> downloads,
+) => switch (downloadTrackOf(chosen)?.id) {
+  final id? when downloads.containsKey(id) => DownloadBadge(id: id),
+  _ => null,
+};
 
 /// Titre tel qu'une playlist du compte le garde ; `null` si son identifiant
 /// n'est pas celui d'une vidéo YouTube.
@@ -99,7 +132,8 @@ void _play(WidgetRef ref, List<SearchResult> results, TrackResult chosen) {
 }
 
 /// Menu d'un titre : lire ensuite, ajouter à la file ou à une playlist,
-/// voir son album et ses artistes, puis les actions [more] propres à la liste.
+/// télécharger (US-OFFLINE-02), voir son album et ses artistes, puis les
+/// actions [more] propres à la liste.
 List<MenuAction> trackMenuOf(
   BuildContext context,
   TrackResultActions actions,
@@ -122,6 +156,7 @@ List<MenuAction> trackMenuOf(
     icon: Icons.playlist_add,
     onSelected: () => actions.addToPlaylist(result),
   ),
+  ?actions.download(result),
   ...trackPageActions(
     context,
     artists: result.artists,
@@ -144,6 +179,7 @@ SearchResultTile trackTileOf(
   result: track,
   leading: leading,
   showAlbum: showAlbum,
+  badge: actions.downloadBadge(track),
   onTap: () => actions.play(track),
   actions: trackMenuOf(
     context,

@@ -6,6 +6,8 @@ import 'package:ytmusic_client/core/ui/components/adaptive_action_button.dart';
 import 'package:ytmusic_client/core/ui/components/app_button.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_all_button.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_track_of.dart';
 import 'package:ytmusic_client/features/library/presentation/save_to_library_button.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_id.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_pages.dart';
@@ -67,8 +69,8 @@ class _AlbumView extends ConsumerWidget {
   }
 }
 
-/// « Lire » l'album depuis le début, et « Enregistrer dans la
-/// bibliothèque » (US-LIBRARY-03).
+/// « Lire » l'album depuis le début, « Enregistrer dans la bibliothèque »
+/// (US-LIBRARY-03) et « Télécharger » (US-OFFLINE-02).
 class _AlbumActions extends StatelessWidget {
   const new({required this.album, required this.onPlay});
 
@@ -97,6 +99,12 @@ class _AlbumActions extends StatelessWidget {
           title: album.title,
           artists: [for (final artist in album.artists) artist.name].join(', '),
           artwork: album.artwork,
+        ),
+        DownloadAllButton(
+          title: album.title,
+          tracks: [
+            for (final entry in album.tracks) ?downloadTrackOf(entry.track),
+          ],
         ),
       ],
     ),

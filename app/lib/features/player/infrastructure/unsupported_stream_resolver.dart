@@ -13,5 +13,12 @@ final class UnsupportedStreamResolver implements StreamResolver {
       const Err(PlaybackFailure.unsupported);
 
   @override
+  bool isKept(TrackId track) => false;
+
+  // L'échec, lui, dira pourquoi.
+  @override
+  bool canPlay(TrackId track) => true;
+
+  @override
   void keepReady(List<TrackId> tracks) {}
 }

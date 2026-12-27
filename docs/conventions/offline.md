@@ -22,11 +22,13 @@ les données.
 **Crédits des titres gardés**
 
 - Tout titre gardé sur l'appareil (bibliothèque, playlists ouvertes, file de lecture, file
-  d'envoi, et plus tard les téléchargements) garde avec lui ses artistes (nom, identifiant,
+  d'envoi, téléchargements) garde avec lui ses artistes (nom, identifiant,
   photo) et son album (nom, identifiant), au format de `Credit`, revalidés à la relecture.
   Afficher ses artistes, la fenêtre « Voir les artistes » ou ouvrir une page gardée ne
   demande **aucune requête** au serveur, et marche sans réseau (ADR 0027).
-- Les images (pochettes, photos d'artistes) suivent le cache disque des pochettes (ADR 0026).
+- Les images (pochettes, photos d'artistes) suivent le cache disque des pochettes (ADR 0026) ;
+  celles des titres téléchargés sont gardées dans la base de l'espace et survivent à la
+  déconnexion (ADR 0028).
 
 **Écritures hors-ligne (pattern outbox)**
 
@@ -45,13 +47,20 @@ les données.
   une URL de flux**, seulement le fichier.
 - Fichiers chiffrés AES-256-GCM, clé dans `flutter_secure_storage`, stockés dans le dossier
   privé de l'app (exclu des sauvegardes cloud). Lisibles uniquement par l'app.
+- Transferts par `background_downloader`, en arrière-plan : l'audio attend en clair dans un
+  dossier privé de l'app, le moins longtemps possible, avant d'être chiffré ; déconnexion et
+  changement de compte arrêtent les transferts et effacent ce dossier (ADR 0028).
 - Options : qualité, Wi-Fi uniquement, quota de stockage avec éviction LRU, suppression
   par titre/playlist, espace occupé affiché.
 - Les téléchargements appartiennent à l'espace local du compte ([auth.md](auth.md)) : **conservés à la
   déconnexion**, de nouveau lisibles à la reconnexion du même compte, invisibles des autres.
 - Vérification d'intégrité (tag GCM) à la lecture ; fichier corrompu → re-téléchargement.
 - Un téléchargement garde les crédits de son titre (artistes avec photo, album) et sa
-  pochette, comme tout titre gardé ci-dessus : rien n'est redemandé pour l'afficher.
+  pochette, comme tout titre gardé ci-dessus : rien n'est redemandé pour l'afficher. S'il a été
+  demandé avant que le serveur ne connaisse ces crédits, il les reprend de la bibliothèque à
+  la synchronisation suivante, dans la base locale.
+- Hors connexion, la lecture passe d'un titre téléchargé au suivant ; un titre hors d'atteinte
+  donne un seul message, jamais un par titre de la file.
 
 **Connectivité**
 

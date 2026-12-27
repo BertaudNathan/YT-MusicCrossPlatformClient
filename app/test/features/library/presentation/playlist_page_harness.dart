@@ -19,6 +19,7 @@ import 'package:ytmusic_client/features/player/application/playback_state.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
+import '../../downloads/presentation/download_doubles.dart';
 import '../../player/presentation/player_harness.dart';
 import '../application/library_fakes.dart';
 import '../library_samples.dart';
@@ -42,6 +43,7 @@ final class PlaylistPageHarness {
     double textScale = 1,
     bool settle = true,
     bool overLibrary = false,
+    DownloadDoubles? downloads,
   }) async {
     final router = _router(id ?? running.id);
     addTearDown(router.dispose);
@@ -57,9 +59,12 @@ final class PlaylistPageHarness {
           // Rejeu de la file après une modification : rien à envoyer ici.
           outboxProvider.overrideWithValue(MemoryOutbox()),
           changeSendersProvider.overrideWithValue({}),
-          connectivityStatusProvider.overrideWith(
-            (ref) => const Stream.empty(),
-          ),
+          if (downloads != null)
+            ...downloads.overrides
+          else
+            connectivityStatusProvider.overrideWith(
+              (ref) => const Stream.empty(),
+            ),
           ...player.overrides,
         ],
         child: MaterialApp.router(
@@ -81,6 +86,7 @@ final class PlaylistPageHarness {
       unawaited(router.push(_pagePath));
     }
     if (settle) await tester.pumpAndSettle();
+    await downloads?.start(tester);
   }
 
   static const _pagePath = '/playlist';

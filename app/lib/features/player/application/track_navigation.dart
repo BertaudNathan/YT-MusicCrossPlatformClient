@@ -16,10 +16,17 @@ extension TrackNavigation on PlaybackSession {
     await seek(target);
   }
 
+  /// Titre suivant, s'il y en a un ; hors connexion, le suivant gardé sur
+  /// l'appareil.
+  Future<void> next() async {
+    final next = nextQueue;
+    if (next != null) await jumpTo(next.index);
+  }
+
   /// Titre précédent, ou début du titre en cours passé ses premières
   /// secondes (ou au premier titre).
   Future<void> previous() async {
-    final previous = state.queue?.previous();
+    final previous = previousQueue;
     if (previous == null || state.position > restartAfter) {
       await seek(Duration.zero);
       return;

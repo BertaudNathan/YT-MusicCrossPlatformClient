@@ -31,6 +31,20 @@ void main() {
     expect(find.text('2 changes waiting to sync'), findsOneWidget);
   });
 
+  testWidgets('should show outside of a page, above the mini player', (
+    tester,
+  ) async {
+    final bar = PendingChangesHarness();
+    await bar.add('Get Lucky');
+    // Comme dans `PlayerShell` : aucun `Scaffold` autour.
+    await bar.pump(tester, const Column(children: [PendingChangesBar()]));
+
+    await bar.tell(tester, ConnectivityStatus.offline);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('1 change waiting to sync'), findsOneWidget);
+  });
+
   testWidgets('should count the changes waiting after a failed try', (
     tester,
   ) async {

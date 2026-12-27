@@ -1160,4 +1160,90 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get playlistDiscardConfirm => 'Abandonner';
+
+  @override
+  String get trackDownload => 'Télécharger';
+
+  @override
+  String get trackDownloadCancel => 'Annuler le téléchargement';
+
+  @override
+  String get trackDownloadRemove => 'Supprimer le téléchargement';
+
+  @override
+  String downloadsStarted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres à télécharger',
+      one: '1 titre à télécharger',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String downloadsRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count téléchargements supprimés',
+      one: '1 téléchargement supprimé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get downloadOffline =>
+      'Vous êtes hors connexion : télécharger demande du réseau.';
+
+  @override
+  String get downloadUnsupported =>
+      'Les téléchargements ne sont pas disponibles dans le navigateur. Utilisez l’application sur un téléphone ou un ordinateur pour écouter hors connexion.';
+
+  @override
+  String get downloadUnavailable =>
+      'L’espace de votre compte sur cet appareil n’est pas ouvert. Réessayez dans un instant.';
+
+  @override
+  String get downloadStatusDone => 'Téléchargé';
+
+  @override
+  String get downloadStatusWaiting => 'En attente de téléchargement';
+
+  @override
+  String downloadStatusProgress(int percent) {
+    return 'Téléchargement, $percent %';
+  }
+
+  @override
+  String get downloadStatusFailed => 'Échec du téléchargement';
+
+  @override
+  String get downloadAllButton => 'Télécharger';
+
+  @override
+  String downloadAllCancel(int done, int total) {
+    return 'Annuler le téléchargement ($done/$total)';
+  }
+
+  @override
+  String get downloadAllRemove => 'Supprimer les téléchargements';
+
+  @override
+  String downloadAllRemoveMessage(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres de « $title » ne se liront',
+      one: '1 titre de « $title » ne se lira',
+    );
+    return '$_temp0 plus hors connexion.';
+  }
+
+  @override
+  String get libraryDownloadsTab => 'Téléchargements';
+
+  @override
+  String get libraryNoDownloads =>
+      'Aucun téléchargement. Choisissez « Télécharger » dans le menu d’un titre, ou sur la page d’un album ou d’une playlist.';
 }

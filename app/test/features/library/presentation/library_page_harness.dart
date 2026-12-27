@@ -18,6 +18,7 @@ import 'package:ytmusic_client/features/player/application/playback_state.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
+import '../../downloads/presentation/download_doubles.dart';
 import '../../player/presentation/player_harness.dart';
 import '../application/library_fakes.dart';
 
@@ -42,6 +43,7 @@ final class LibraryPageHarness {
     ThemeData? theme,
     bool settle = true,
     List<SavedItem> saving = const [],
+    DownloadDoubles? downloads,
   }) async {
     await tester.runAsync(() async {
       for (final item in saving) {
@@ -58,9 +60,12 @@ final class LibraryPageHarness {
           // Rejeu de la file après une création : rien à envoyer ici.
           outboxProvider.overrideWithValue(MemoryOutbox()),
           changeSendersProvider.overrideWithValue({}),
-          connectivityStatusProvider.overrideWith(
-            (ref) => const Stream.empty(),
-          ),
+          if (downloads != null)
+            ...downloads.overrides
+          else
+            connectivityStatusProvider.overrideWith(
+              (ref) => const Stream.empty(),
+            ),
           keptPlaylistImagesProvider.overrideWithValue(images),
           savedItemsStoreProvider.overrideWithValue(saved),
           ...player.overrides,
@@ -75,6 +80,7 @@ final class LibraryPageHarness {
       ),
     );
     if (settle) await tester.pumpAndSettle();
+    await downloads?.start(tester);
   }
 
   /// Chemin affiché.

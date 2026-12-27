@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ytmusic_client/app.dart';
 import 'package:ytmusic_client/core/infrastructure/artwork_cache.dart';
 import 'package:ytmusic_client/features/auth/presentation/artwork_cache_providers.dart';
+import 'package:ytmusic_client/features/downloads/infrastructure/platform_downloads.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_providers.dart';
 import 'package:ytmusic_client/features/player/infrastructure/platform_playback.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
 import 'package:ytmusic_client/features/player/presentation/system_control_texts.dart';
@@ -31,6 +33,7 @@ Future<void> main() async {
         settingsStoreProvider.overrideWithValue(settingsStore),
         initialDisplaySettingsProvider.overrideWithValue(settings),
         initialAudioQualityProvider.overrideWithValue(audioQuality),
+        downloadPlatformProvider.overrideWithValue(platformDownloads()),
         // Le navigateur garde déjà les images du web.
         if (!kIsWeb) artworkCacheProvider.overrideWithValue(DiskArtworkCache()),
       ],

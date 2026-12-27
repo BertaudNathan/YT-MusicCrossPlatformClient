@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/painting.dart';
@@ -10,6 +11,10 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 abstract interface class ArtworkCache {
   /// Image de la pochette [uri], déjà validée (`ArtworkUrl`).
   ImageProvider imageOf(Uri uri);
+
+  /// Fichier de la pochette [uri], pour le garder ailleurs, ou `null` si elle
+  /// n'est ni gardée ni joignable.
+  Future<Uint8List?> bytesOf(Uri uri);
 
   /// Oublie toutes les pochettes gardées : elles disent ce qui a été vu.
   Future<void> clear();
@@ -22,6 +27,9 @@ final class NetworkArtwork implements ArtworkCache {
 
   @override
   ImageProvider imageOf(Uri uri) => NetworkImage('$uri');
+
+  @override
+  Future<Uint8List?> bytesOf(Uri uri) async => null;
 
   @override
   Future<void> clear() async {}
@@ -60,6 +68,16 @@ final class DiskArtworkCache implements ArtworkCache {
   @override
   ImageProvider imageOf(Uri uri) =>
       CachedNetworkImageProvider('$uri', cacheManager: _manager);
+
+  @override
+  Future<Uint8List?> bytesOf(Uri uri) async {
+    try {
+      final file = await _manager.getSingleFile('$uri');
+      return await file.readAsBytes();
+    } on Exception {
+      return null;
+    }
+  }
 
   /// Lève si une pochette ou l'index n'ont pas pu être effacés : ce qui
   /// reste l'est au vidage suivant.

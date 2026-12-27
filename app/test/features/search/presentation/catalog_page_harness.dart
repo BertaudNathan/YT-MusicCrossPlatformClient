@@ -13,6 +13,7 @@ import 'package:ytmusic_client/features/search/presentation/catalog_page_provide
 import 'package:ytmusic_client/features/search/presentation/catalog_page_routes.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
+import '../../downloads/presentation/download_doubles.dart';
 import '../../player/presentation/player_harness.dart';
 import '../application/catalog_page_fakes.dart';
 
@@ -36,6 +37,7 @@ final class CatalogPageHarness {
     ThemeData? theme,
     bool settle = true,
     bool spaceOpen = true,
+    DownloadDoubles? downloads,
   }) async {
     router = GoRouter(initialLocation: location, routes: catalogPageRoutes);
     await tester.pumpWidget(
@@ -48,6 +50,7 @@ final class CatalogPageHarness {
             links.add(uri);
             return true;
           }),
+          ...?downloads?.overrides,
           ...player.overrides,
         ],
         child: MaterialApp.router(
@@ -60,6 +63,7 @@ final class CatalogPageHarness {
       ),
     );
     if (settle) await tester.pumpAndSettle();
+    await downloads?.start(tester);
   }
 
   /// Albums et artistes enregistrés, du dernier au premier.

@@ -1155,4 +1155,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playlistDiscardConfirm => 'Discard';
+
+  @override
+  String get trackDownload => 'Download';
+
+  @override
+  String get trackDownloadCancel => 'Cancel download';
+
+  @override
+  String get trackDownloadRemove => 'Remove download';
+
+  @override
+  String downloadsStarted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks to download',
+      one: '1 track to download',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String downloadsRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count downloads removed',
+      one: '1 download removed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get downloadOffline =>
+      'You are offline: downloading needs a connection.';
+
+  @override
+  String get downloadUnsupported =>
+      'Downloads are not available in the browser. Use the app on a phone or computer to listen offline.';
+
+  @override
+  String get downloadUnavailable =>
+      'Your account’s space on this device is not open. Try again in a moment.';
+
+  @override
+  String get downloadStatusDone => 'Downloaded';
+
+  @override
+  String get downloadStatusWaiting => 'Waiting to download';
+
+  @override
+  String downloadStatusProgress(int percent) {
+    return 'Downloading, $percent%';
+  }
+
+  @override
+  String get downloadStatusFailed => 'Download failed';
+
+  @override
+  String get downloadAllButton => 'Download';
+
+  @override
+  String downloadAllCancel(int done, int total) {
+    return 'Cancel download ($done/$total)';
+  }
+
+  @override
+  String get downloadAllRemove => 'Remove downloads';
+
+  @override
+  String downloadAllRemoveMessage(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks',
+      one: '1 track',
+    );
+    return '$_temp0 of “$title” will no longer play offline.';
+  }
+
+  @override
+  String get libraryDownloadsTab => 'Downloads';
+
+  @override
+  String get libraryNoDownloads =>
+      'No downloads yet. Choose “Download” in the menu of a track, or on an album or playlist page.';
 }

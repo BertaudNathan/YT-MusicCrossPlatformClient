@@ -250,6 +250,7 @@ void main() {
 
     test('should move on when the stream breaks while playing', () async {
       final s = _Session();
+      s.resolver.onDevice.add('two________');
       await s.start(0);
 
       s.engine.failureEvents.add(PlaybackFailure.offline);

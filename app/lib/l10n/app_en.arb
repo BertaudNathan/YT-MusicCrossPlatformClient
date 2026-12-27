@@ -935,7 +935,10 @@
   "@librarySortButton": {
     "description": "Tooltip of the button that opens the sort menu of the current library tab, with the current order.",
     "placeholders": {
-      "order": {"type": "String", "example": "Most recent"}
+      "order": {
+        "type": "String",
+        "example": "Most recent"
+      }
     }
   },
   "librarySortRecent": "Most recent",
@@ -954,7 +957,10 @@
   "@libraryNoMatch": {
     "description": "Shown in a library tab when the filter hides every item.",
     "placeholders": {
-      "query": {"type": "String", "example": "daft"}
+      "query": {
+        "type": "String",
+        "example": "daft"
+      }
     }
   },
   "libraryPlaylistsTab": "Playlists",
@@ -1617,5 +1623,108 @@
   "playlistDiscardConfirm": "Discard",
   "@playlistDiscardConfirm": {
     "description": "Button that confirms dropping the unsaved changes to a playlist."
+  },
+  "trackDownload": "Download",
+  "@trackDownload": {
+    "description": "Action of a track menu that keeps its audio on the device to play it offline."
+  },
+  "trackDownloadCancel": "Cancel download",
+  "@trackDownloadCancel": {
+    "description": "Action of a track menu that stops its download, not finished yet."
+  },
+  "trackDownloadRemove": "Remove download",
+  "@trackDownloadRemove": {
+    "description": "Action of a track menu that deletes its audio from the device."
+  },
+  "downloadsStarted": "{count, plural, =1{1 track to download} other{{count} tracks to download}}",
+  "@downloadsStarted": {
+    "description": "Confirms that tracks were added to the downloads.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadsRemoved": "{count, plural, =1{1 download removed} other{{count} downloads removed}}",
+  "@downloadsRemoved": {
+    "description": "Confirms that downloaded tracks were deleted from the device, or their download canceled.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadOffline": "You are offline: downloading needs a connection.",
+  "@downloadOffline": {
+    "description": "Shown when downloading is asked for without a connection."
+  },
+  "downloadUnsupported": "Downloads are not available in the browser. Use the app on a phone or computer to listen offline.",
+  "@downloadUnsupported": {
+    "description": "Explains on the web why tracks cannot be downloaded."
+  },
+  "downloadUnavailable": "Your account’s space on this device is not open. Try again in a moment.",
+  "@downloadUnavailable": {
+    "description": "Shown when downloading is asked for before the encrypted space of the account is open."
+  },
+  "downloadStatusDone": "Downloaded",
+  "@downloadStatusDone": {
+    "description": "Read by screen readers for the icon of a track kept on the device."
+  },
+  "downloadStatusWaiting": "Waiting to download",
+  "@downloadStatusWaiting": {
+    "description": "Read by screen readers for the icon of a track whose download has not started."
+  },
+  "downloadStatusProgress": "Downloading, {percent}%",
+  "@downloadStatusProgress": {
+    "description": "Read by screen readers for the progress ring of a track being downloaded.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadStatusFailed": "Download failed",
+  "@downloadStatusFailed": {
+    "description": "Read by screen readers for the icon of a track that could not be downloaded."
+  },
+  "downloadAllButton": "Download",
+  "@downloadAllButton": {
+    "description": "Button that downloads every track of an album or a playlist."
+  },
+  "downloadAllCancel": "Cancel download ({done}/{total})",
+  "@downloadAllCancel": {
+    "description": "Button that stops the download of an album or a playlist, with the number of tracks already downloaded.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadAllRemove": "Remove downloads",
+  "@downloadAllRemove": {
+    "description": "Button that deletes the downloaded tracks of an album or a playlist from the device."
+  },
+  "downloadAllRemoveMessage": "{count, plural, =1{1 track} other{{count} tracks}} of “{title}” will no longer play offline.",
+  "@downloadAllRemoveMessage": {
+    "description": "Asks to confirm deleting the downloaded tracks of an album or a playlist.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDownloadsTab": "Downloads",
+  "@libraryDownloadsTab": {
+    "description": "Library tab listing the tracks kept on the device."
+  },
+  "libraryNoDownloads": "No downloads yet. Choose “Download” in the menu of a track, or on an album or playlist page.",
+  "@libraryNoDownloads": {
+    "description": "Shown in the downloads tab when nothing is downloaded."
   }
 }
