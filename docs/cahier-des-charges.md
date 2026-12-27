@@ -304,9 +304,9 @@ Critères d'acceptation :
 - **US-LIBRARY-01** : la page « Bibliothèque », ouverte depuis l'accueil, montre en onglets
   les playlists du compte (pochette, titre, nombre de titres, visibilité), albums, artistes
   et téléchargements. En tête des playlists, la playlist automatique « Titres aimés »
-  (nombre de titres, « Playlist automatique ») réunit les titres aimés de la catégorie
-  Musique, du plus récent au plus ancien, lus par l'API YouTube Data v3 (`GET /v1/library`,
-  ADR 0018). Sa page se comporte comme celle d'une playlist : « Lire », « Aléatoire »,
+  (nombre de titres, « Playlist automatique ») réunit les titres aimés sur YouTube
+  Music, du plus récent au plus ancien, lus par l'API YouTube Data v3 (`GET /v1/library`,
+  ADR 0018 et 0031). Sa page se comporte comme celle d'une playlist : « Lire », « Aléatoire »,
   « Télécharger » ; un titre touché les lit depuis lui ; chacun peut être lu ensuite, ajouté
   à la file ou à une playlist, ou retiré des titres aimés. L'app la remplit : elle ne se
   renomme pas, ne se réordonne pas et ne se supprime pas. Ouvrir la page synchronise la bibliothèque ; « Synchroniser la bibliothèque »
