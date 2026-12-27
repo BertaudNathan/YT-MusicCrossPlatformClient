@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' hide SearchController;
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
+import 'package:ytmusic_client/features/search/domain/search_filter.dart';
 import 'package:ytmusic_client/features/search/domain/search_query.dart';
 import 'package:ytmusic_client/features/search/presentation/search_body.dart';
 import 'package:ytmusic_client/features/search/presentation/search_controller.dart';
 import 'package:ytmusic_client/features/search/presentation/search_field.dart';
 import 'package:ytmusic_client/features/search/presentation/search_filter_bar.dart';
+import 'package:ytmusic_client/features/search/presentation/search_results_view.dart';
 import 'package:ytmusic_client/features/search/presentation/search_suggestion_bar.dart';
 import 'package:ytmusic_client/features/search/presentation/search_suggestions_controller.dart';
 
@@ -41,9 +43,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(searchControllerProvider.select((s) => s.status), (_, next) {
-      if (next is SearchLoaded) _announceCount(next.results.length);
-    });
+    ref.listen(
+      searchControllerProvider.select((s) => s.status),
+      _announceCount,
+    );
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.searchTitle)),
       body: SafeArea(
@@ -63,8 +66,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
               selected: ref.watch(
                 searchControllerProvider.select((s) => s.filter),
               ),
-              onSelected: (filter) =>
-                  unawaited(_search.choose(filter, languageCode: _language)),
+              onSelected: _choose,
             ),
             Expanded(child: SearchBody(onPickRecent: _pickRecent)),
           ],
@@ -79,6 +81,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     _suggestions.type(text, languageCode: _language);
   }
 
+  void _choose(SearchFilter filter) =>
+      unawaited(_search.choose(filter, languageCode: _language));
+
   void _submit(String text) {
     _suggestions.clear();
     unawaited(_search.submit(text, languageCode: _language));
@@ -90,11 +95,17 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     _submit(query.text);
   }
 
-  void _announceCount(int count) {
+  /// Annonce le nombre de résultats reçus.
+  void _announceCount(SearchStatus? _, SearchStatus next) {
+    if (next is! SearchLoaded) return;
+    _announce(resultCountOf(next.results.length, context.l10n, next.local));
+  }
+
+  void _announce(String message) {
     unawaited(
       SemanticsService.sendAnnouncement(
         View.of(context),
-        context.l10n.searchResultCount(count),
+        message,
         Directionality.of(context),
       ),
     );

@@ -2152,6 +2152,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 failed: touch to see it.} other{{count} failed: touch to see them.}}'**
   String downloadNoticeFailed(int count);
+
+  /// Number of results of a search made on the device while offline, shown above the list and announced to screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No results on this device} =1{1 result on this device} other{{count} results on this device}}'**
+  String searchLocalResultCount(int count);
+
+  /// Shown above the results of a search made on the device while offline.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline: only your library and downloads are searched.'**
+  String get searchLocalNotice;
+
+  /// Hint shown when a search made on the device while offline finds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole catalogue will be searched once you are back online.'**
+  String get searchLocalNoResultHint;
 }
 
 class _AppLocalizationsDelegate

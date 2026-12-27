@@ -342,5 +342,8 @@
   "downloadNoticeProgress": "{done} sur {total} · {percent} %",
   "downloadNoticeDone": "{count, plural, =0{Aucun titre téléchargé} =1{1 titre téléchargé} other{{count} titres téléchargés}}",
   "downloadNoticeReady": "Prêts à écouter hors connexion.",
-  "downloadNoticeFailed": "{count, plural, =1{1 en échec : touchez pour le voir.} other{{count} en échec : touchez pour les voir.}}"
+  "downloadNoticeFailed": "{count, plural, =1{1 en échec : touchez pour le voir.} other{{count} en échec : touchez pour les voir.}}",
+  "searchLocalResultCount": "{count, plural, =0{Aucun résultat sur cet appareil} =1{1 résultat sur cet appareil} other{{count} résultats sur cet appareil}}",
+  "searchLocalNotice": "Vous êtes hors connexion : seuls votre bibliothèque et vos téléchargements sont parcourus.",
+  "searchLocalNoResultHint": "Tout le catalogue sera parcouru au retour de la connexion."
 }
