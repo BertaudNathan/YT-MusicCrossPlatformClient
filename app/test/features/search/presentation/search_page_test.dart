@@ -195,7 +195,6 @@ void main() {
 
   group('SearchPage failures', () {
     for (final (failure, message) in [
-      (SearchFailure.offline, "You're offline."),
       (SearchFailure.unavailable, "YouTube Music isn't responding."),
       (SearchFailure.signedOut, 'Your session has ended.'),
       (SearchFailure.unexpected, "The search didn't work."),
@@ -212,7 +211,7 @@ void main() {
 
     testWidgets('should search again from the failure', (tester) async {
       final page = SearchPageHarness()
-        ..catalog.outcome = const Err(SearchFailure.offline);
+        ..catalog.outcome = const Err(SearchFailure.unavailable);
       await page.pump(tester);
       await searchFor(tester, 'daft punk');
       page.catalog.outcome = null;

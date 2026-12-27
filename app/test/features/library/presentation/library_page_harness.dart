@@ -9,6 +9,7 @@ import 'package:ytmusic_client/features/library/infrastructure/memory_kept_playl
 import 'package:ytmusic_client/features/library/infrastructure/memory_saved_items.dart';
 import 'package:ytmusic_client/features/library/presentation/library_page.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
+import 'package:ytmusic_client/features/library/presentation/liked_page.dart';
 import 'package:ytmusic_client/features/library/presentation/outbox_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_creation_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/rating_providers.dart';
@@ -87,14 +88,21 @@ final class LibraryPageHarness {
   String get path =>
       _router.routerDelegate.currentConfiguration.last.matchedLocation;
 
-  /// État du lecteur.
+  /// État du lecteur, quelle que soit la page ouverte.
   PlaybackState playerOf(WidgetTester tester) =>
-      ProviderScope.containerOf(tester.element(find.byType(LibraryPage)))
+      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
           .read(playerControllerProvider);
+}
+
+/// Ouvre la playlist des titres aimés, en tête des playlists.
+Future<void> openLikedSongs(WidgetTester tester) async {
+  await tester.tap(find.text('Liked songs'));
+  await tester.pumpAndSettle();
 }
 
 final _routes = <RouteBase>[
   GoRoute(path: '/', builder: (_, _) => const LibraryPage()),
+  likedRoute,
   for (final page in ['/albums/:id', '/artists/:id'])
     GoRoute(
       path: page,

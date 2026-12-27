@@ -720,9 +720,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get libraryPlaylistsTab => 'Playlists';
 
   @override
-  String get libraryLikedTab => 'Titres aimés';
-
-  @override
   String get librarySyncing => 'Synchronisation de votre bibliothèque…';
 
   @override
@@ -753,9 +750,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get libraryNoLikedTracks => 'Aucun titre aimé pour l\'instant.';
-
-  @override
-  String get libraryPlayLikedButton => 'Lire';
 
   @override
   String libraryTrackCount(int count) {
@@ -1323,4 +1317,30 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String searchLocalResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count résultats sur cet appareil',
+      one: '1 résultat sur cet appareil',
+      zero: 'Aucun résultat sur cet appareil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchLocalNotice =>
+      'Vous êtes hors connexion : seuls votre bibliothèque et vos téléchargements sont parcourus.';
+
+  @override
+  String get searchLocalNoResultHint =>
+      'Tout le catalogue sera parcouru au retour de la connexion.';
+
+  @override
+  String get likedPlaylistTitle => 'Titres aimés';
+
+  @override
+  String get likedPlaylistKind => 'Playlist automatique';
 }

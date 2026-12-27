@@ -8,7 +8,6 @@ import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/presentation/create_playlist_button.dart';
 import 'package:ytmusic_client/features/library/presentation/library_arrangement_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/library_download_list.dart';
-import 'package:ytmusic_client/features/library/presentation/library_liked_list.dart';
 import 'package:ytmusic_client/features/library/presentation/library_playlist_list.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/library_saved_list.dart';
@@ -65,14 +64,13 @@ class _LibraryTabs extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) => TabBar(
-    // Cinq onglets : ils défilent plutôt que de couper leur libellé.
+    // Quatre onglets : ils défilent plutôt que de couper leur libellé.
     isScrollable: true,
     tabAlignment: TabAlignment.start,
     tabs: [
       Tab(text: context.l10n.libraryPlaylistsTab),
       Tab(text: context.l10n.libraryAlbumsTab),
       Tab(text: context.l10n.libraryArtistsTab),
-      Tab(text: context.l10n.libraryLikedTab),
       Tab(text: context.l10n.libraryDownloadsTab),
     ],
   );
@@ -91,21 +89,21 @@ class _LibraryView extends StatelessWidget {
     status: LibrarySyncStatus(syncedAt: library.syncedAt, sync: sync),
     onSync: onSync,
     children: [
-      _PlaylistsTab(playlists: library.playlists),
+      _PlaylistsTab(library: library),
       const LibrarySavedList(kind: LibraryItemKind.album),
       const LibrarySavedList(kind: LibraryItemKind.artist),
-      _LikedTab(tracks: library.likedTracks),
       const LibraryDownloadList(),
     ],
   );
 }
 
-/// Playlists du compte, après celles créées sur l'appareil pas encore
-/// envoyées, rangées et filtrées chacune de leur côté.
+/// Playlists du compte : celle des titres aimés en tête, puis celles créées
+/// sur l'appareil pas encore envoyées, rangées et filtrées chacune de leur
+/// côté.
 class _PlaylistsTab extends ConsumerWidget {
-  const new({required this.playlists});
+  const new({required this.library});
 
-  final List<LibraryPlaylist> playlists;
+  final Library library;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -113,43 +111,24 @@ class _PlaylistsTab extends ConsumerWidget {
       libraryArrangementProvider(LibraryTab.playlists),
     );
     final pending = ref.watch(pendingPlaylistsProvider).value ?? const [];
-    final shown = arrangement.apply(playlists, title: (p) => p.title);
+    final shown = arrangement.apply(library.playlists, title: (p) => p.title);
     final shownPending = arrangement.apply(
       pending,
       title: (p) => p.draft.title.value,
     );
-    if (_hidesAll(arrangement, shown.length + shownPending.length)) {
+    final liked = arrangement.apply([
+      context.l10n.likedPlaylistTitle,
+    ], title: (title) => title).isNotEmpty;
+    final count = shown.length + shownPending.length + (liked ? 1 : 0);
+    if (_hidesAll(arrangement, count)) {
       return LibraryNoMatch(arrangement: arrangement);
     }
     return LibraryPlaylistList(
       playlists: shown,
+      likedCount: liked ? library.likedTracks.length : null,
       pending: shownPending,
       images: ref.watch(playlistImagesProvider).value ?? const {},
     );
-  }
-}
-
-/// Titres aimés, rangés et filtrés par titre et artistes ; « Lire » lit
-/// ceux qui sont montrés.
-class _LikedTab extends ConsumerWidget {
-  const new({required this.tracks});
-
-  final List<LikedTrack> tracks;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final arrangement = ref.watch(libraryArrangementProvider(LibraryTab.liked));
-    final shown = arrangement.apply(
-      tracks,
-      title: (track) => track.title,
-      creator: (track) => track.artists.isEmpty
-          ? null
-          : [for (final artist in track.artists) artist.name].join(', '),
-    );
-    if (_hidesAll(arrangement, shown.length)) {
-      return LibraryNoMatch(arrangement: arrangement);
-    }
-    return LibraryLikedList(tracks: shown);
   }
 }
 

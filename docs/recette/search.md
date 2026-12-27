@@ -85,23 +85,35 @@ Résultat attendu :
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
 
-## REC-SEARCH-004 — Recherche sans réseau
+## REC-SEARCH-004 — Recherche sans réseau, dans le contenu de l'appareil
 
-Priorité : haute | Plateformes : toutes | Test auto : app/test/features/search/presentation/search_page_test.dart
+Priorité : haute | Plateformes : toutes | Test auto : app/test/features/search/presentation/search_page_local_test.dart, app/test/features/search/presentation/search_controller_local_test.dart, app/test/features/search/domain/local_search_test.dart
 
-Préconditions : utilisateur connecté, mode avion.
+Préconditions : utilisateur connecté ; bibliothèque synchronisée avec une playlist « Soirée
+été » ; « Get Lucky » de Daft Punk téléchargé ; mode avion ; lecteur d'écran actif pour
+l'étape 6.
 
 Étapes :
 
-1. Ouvrir la recherche et chercher « daft punk ».
-2. Rétablir le réseau, puis activer « Réessayer ».
+1. Ouvrir la recherche et chercher « daft lucky ».
+2. Toucher « Get Lucky ».
+3. Chercher « soiree ete » (sans accent), puis toucher la playlist trouvée.
+4. Chercher « zzz introuvable ».
+5. Chercher de nouveau « daft », puis rétablir le réseau sans rien toucher.
+6. En mode avion, chercher « daft » avec le lecteur d'écran.
 
 Résultat attendu :
 
-- Étape 1 : pas de plantage ni d'attente sans fin : « Vous êtes hors connexion. La recherche
-  dans le catalogue nécessite une connexion. » s'affiche ; « daft punk » rejoint les
-  recherches récentes.
-- Étape 2 : les résultats s'affichent.
+- Étape 1 : pas de plantage ni d'attente sans fin : « N résultats sur cet appareil » et la
+  mention « Vous êtes hors connexion : seuls votre bibliothèque et vos téléchargements sont
+  parcourus. » ; « Get Lucky » est en tête ; « daft lucky » rejoint les recherches récentes.
+- Étape 2 : le titre téléchargé se lit.
+- Étape 3 : « Soirée été » est trouvée ; sa page de la bibliothèque s'ouvre.
+- Étape 4 : « Aucun résultat sur cet appareil » et « Tout le catalogue sera parcouru au retour
+  de la connexion. »
+- Étape 5 : quelques secondes après le retour du serveur, les résultats du catalogue
+  remplacent ceux de l'appareil, sans mention.
+- Étape 6 : « N résultats sur cet appareil » est annoncé.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
 

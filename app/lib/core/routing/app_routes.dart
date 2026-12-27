@@ -33,6 +33,9 @@ abstract final class AppRoutes {
   /// Page d'un artiste (US-LIBRARY-05) ; l'identifiant est validé par la page.
   static const artist = '/artists/:artistId';
 
+  /// Titres aimés du compte, présentés comme une playlist automatique.
+  static const liked = '/liked';
+
   /// Page d'une playlist du compte (US-PLAYLIST-06) ; l'identifiant est
   /// validé par la route.
   static const playlist = '/playlists/:playlistId';
