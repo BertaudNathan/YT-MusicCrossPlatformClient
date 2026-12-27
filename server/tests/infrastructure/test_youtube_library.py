@@ -133,12 +133,13 @@ def test_should_follow_the_next_pages() -> None:
 
 
 def test_should_stop_after_the_last_page_it_may_read() -> None:
-    endless = [{"items": [_VLOG], "nextPageToken": str(index + 1)} for index in range(30)]
+    endless = [{"items": [_VLOG], "nextPageToken": str(index + 1)} for index in range(120)]
     google = _Google({"playlists": [{"items": []}], "videos": endless})
 
     google.library().library("ya29.access")
 
-    assert len(google.sent) == 1 + 20
+    # 5 000 titres aimés au plus, en pages de 50.
+    assert len(google.sent) == 1 + 100
 
 
 def test_should_keep_only_the_liked_music() -> None:
