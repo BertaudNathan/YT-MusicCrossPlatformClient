@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 
 import '../application/library_fakes.dart';
@@ -8,11 +7,6 @@ import 'library_page_harness.dart';
 
 FakeLibraryRepository _kept() =>
     FakeLibraryRepository(kept: sampleLibrary, next: Success(sampleLibrary));
-
-Future<void> _openLiked(WidgetTester tester) async {
-  await tester.tap(find.widgetWithText(Tab, 'Liked songs'));
-  await tester.pumpAndSettle();
-}
 
 Future<void> _choose(WidgetTester tester, String track, String action) async {
   await tester.tap(find.byTooltip('More actions for $track'));
@@ -28,7 +22,7 @@ void main() {
     ) async {
       final page = LibraryPageHarness(_kept());
       await page.pump(tester);
-      await _openLiked(tester);
+      await openLikedSongs(tester);
 
       await _choose(tester, 'Get Lucky', 'Go to album');
 
@@ -40,7 +34,7 @@ void main() {
       (tester) async {
         final page = LibraryPageHarness(_kept());
         await page.pump(tester);
-        await _openLiked(tester);
+        await openLikedSongs(tester);
 
         await _choose(tester, 'Get Lucky', 'Go to artists');
         await tester.tap(find.text('Pharrell Williams'));
@@ -54,7 +48,7 @@ void main() {
       tester,
     ) async {
       await LibraryPageHarness(_kept()).pump(tester);
-      await _openLiked(tester);
+      await openLikedSongs(tester);
 
       await tester.tap(
         find.byTooltip('More actions for Give Life Back to Music'),

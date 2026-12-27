@@ -113,7 +113,7 @@ void main() {
 
   test('should show the failure of a search', () async {
     final harness = SearchHarness(
-      catalog: FakeCatalogSearch(const Err(SearchFailure.offline)),
+      catalog: FakeCatalogSearch(const Err(SearchFailure.unavailable)),
     );
 
     await harness.controller.submit('daft punk', languageCode: 'en');
@@ -123,7 +123,7 @@ void main() {
       isA<SearchFailed>().having(
         (s) => s.failure,
         'failure',
-        SearchFailure.offline,
+        SearchFailure.unavailable,
       ),
     );
   });

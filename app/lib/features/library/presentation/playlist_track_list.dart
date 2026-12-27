@@ -96,7 +96,7 @@ class _PlaylistTrackListState extends ConsumerState<PlaylistTrackList> {
           PlaylistActions(
             details: widget.details,
             onPlay: results.isEmpty ? null : () => actions.play(results.first),
-            onShuffle: results.isEmpty ? null : () => _shuffle(ref, results),
+            onShuffle: results.isEmpty ? null : () => shuffleAll(ref, results),
             downloads: [for (final result in results) ?downloadTrackOf(result)],
             onArrange: _tracks.isEmpty
                 ? null
@@ -194,7 +194,7 @@ class _PlaylistHeader extends ConsumerWidget {
 
 /// Lit toute la playlist dans un ordre mélangé : un titre au hasard d'abord,
 /// puis l'aléatoire du lecteur, qu'on peut désactiver ensuite.
-void _shuffle(WidgetRef ref, List<TrackResult> results) {
+void shuffleAll(WidgetRef ref, List<TrackResult> results) {
   final queue = queueFrom(results, results[Random().nextInt(results.length)]);
   final player = ref.read(playerControllerProvider.notifier);
   unawaited(

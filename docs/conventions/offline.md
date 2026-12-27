@@ -14,7 +14,7 @@ les données.
 | Créer/modifier une playlist, liker, ajouter à la bibliothèque | Appliqué localement tout de suite, mis en file d'envoi |
 | Paroles | Téléchargées avec le titre (synchronisées si disponibles) |
 | Pochettes | Cache disque persistant |
-| Recherche | Dans le contenu local uniquement, avec mention explicite |
+| Recherche | Dans le contenu local uniquement (téléchargements, bibliothèque), avec mention explicite ; relancée vers le catalogue au retour du réseau |
 | Accueil / recommandations | Dernière version en cache, datée |
 | Historique d'écoute | Enregistré localement, envoyé au retour du réseau |
 | Indisponible | Recherche catalogue, radio, streaming non téléchargé, sync temps réel |

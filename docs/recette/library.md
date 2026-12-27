@@ -124,7 +124,7 @@ lecteur d'écran actif pour l'étape 5.
 
 1. Depuis l'accueil, toucher « Bibliothèque ».
 2. Regarder l'onglet « Playlists ».
-3. Ouvrir l'onglet « Titres aimés », toucher le deuxième titre.
+3. Toucher « Titres aimés », en tête des playlists, puis le deuxième titre.
 4. Dans le menu « ⋮ » d'un titre aimé, choisir « Ajouter à la file ».
 5. Toucher « Synchroniser la bibliothèque ».
 
@@ -132,8 +132,9 @@ Résultat attendu :
 
 - Étape 1 : « Synchronisation de votre bibliothèque… » est affiché et annoncé, puis
   « Synchronisée le *date* à *heure* ».
-- Étape 2 : chaque playlist du compte avec sa pochette, son nombre de titres et sa
-  visibilité (« 42 titres · Privée »).
+- Étape 2 : « Titres aimés » en tête (« N titres · Playlist automatique »), puis chaque
+  playlist du compte avec sa pochette, son nombre de titres et sa visibilité
+  (« 42 titres · Privée »).
 - Étape 3 : les titres aimés de musique, du plus récent au plus ancien, sans la vidéo hors
   musique ; la lecture commence au titre touché, les suivants sont dans la file.
 - Étape 4 : le titre est ajouté à la fin de la file, confirmé par un message.
@@ -244,7 +245,7 @@ lecture ; lecteur d'écran actif pour l'étape 2.
 
 1. Ouvrir le lecteur plein écran et toucher « J'aime ».
 2. Passer sur le bouton avec le lecteur d'écran.
-3. Ouvrir la bibliothèque, onglet « Titres aimés ».
+3. Ouvrir la bibliothèque, puis la playlist « Titres aimés ».
 4. Ouvrir music.youtube.com, rubrique des titres aimés.
 5. Dans l'app, ouvrir le menu du titre et choisir « Retirer des titres aimés ».
 
@@ -599,18 +600,16 @@ enregistré.
 
 1. Dans « Filtrer la bibliothèque », taper le nom d'une playlist en majuscules et sans ses
    accents.
-2. Ouvrir « Titres aimés », puis toucher « Lire ».
-3. Taper le nom d'un artiste d'un titre aimé.
-4. Ouvrir « Albums » avec un texte qui ne correspond à aucun album.
-5. Toucher « Effacer le texte ».
+2. Taper « aimés ».
+3. Ouvrir « Albums » avec un texte qui ne correspond à aucun album.
+4. Toucher « Effacer le texte ».
 
 Résultat attendu :
 
-- Étape 1 : seule cette playlist reste dans « Playlists ».
-- Étape 2 : seuls les titres aimés qui correspondent sont listés ; « Lire » ne lit qu'eux.
-- Étape 3 : les titres de cet artiste restent.
-- Étape 4 : « Rien ne correspond à « … ». », sans erreur.
-- Étape 5 : tous les éléments reviennent, dans chaque onglet.
+- Étape 1 : seule cette playlist reste dans « Playlists », sans « Titres aimés ».
+- Étape 2 : seule la playlist « Titres aimés » reste.
+- Étape 3 : « Rien ne correspond à « … ». », sans erreur.
+- Étape 4 : tous les éléments reviennent, dans chaque onglet.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
 
@@ -646,7 +645,7 @@ Préconditions : un titre audio aimé (pas un clip), un titre aimé à plusieurs
 Étapes :
 
 1. Synchroniser la bibliothèque deux fois, à quelques secondes d'écart.
-2. Dans « Titres aimés », ouvrir le menu « ⋮ » du titre audio et toucher « Voir l'album ».
+2. Dans la playlist « Titres aimés », ouvrir le menu « ⋮ » du titre audio et toucher « Voir l'album ».
 3. Revenir, rouvrir le menu et toucher « Voir l'artiste » ; revenir et toucher le nom de
    l'artiste sous le titre.
 4. Ouvrir le menu du titre à plusieurs artistes, toucher « Voir les artistes », puis l'un
@@ -668,5 +667,36 @@ Résultat attendu :
 - Étape 6 : « Voir l'album » et « Voir l'artiste » sont proposés.
 - Étape 7 : les entrées et la fenêtre sont toujours là, photos comprises si elles ont déjà
   été affichées ; une page jamais ouverte affiche le message hors connexion, sans plantage.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-024 — La playlist automatique des titres aimés
+
+Priorité : haute | Plateformes : toutes | Test auto : app/test/features/library/presentation/liked_page_test.dart, app/test/core/routing/liked_route_test.dart
+
+Préconditions : connecté ; bibliothèque synchronisée avec au moins trois titres aimés et une
+playlist du compte ; lecteur d'écran actif pour l'étape 6.
+
+Étapes :
+
+1. Ouvrir la bibliothèque, onglet « Playlists ».
+2. Toucher « Titres aimés ».
+3. Toucher « Aléatoire ».
+4. Toucher « Télécharger ».
+5. Ouvrir le menu « ⋮ » d'un titre, choisir « Ajouter à une playlist » et une playlist.
+6. Parcourir la page avec le lecteur d'écran.
+
+Résultat attendu :
+
+- Étape 1 : « Titres aimés » en tête, avec un cœur, « N titres · Playlist automatique » ;
+  l'onglet « Titres aimés » n'existe plus.
+- Étape 2 : en-tête « Titres aimés », « Lire », « Aléatoire » et « Télécharger » ; ni
+  « Modifier », ni « Modifier les titres », ni « Supprimer ». Le menu d'un titre propose
+  « Retirer des titres aimés » mais ni « Monter », ni « Descendre », ni « Retirer de la
+  playlist ».
+- Étape 3 : tous les titres aimés sont dans la file, en aléatoire.
+- Étape 4 : les titres se téléchargent, avec l'avancement ; ils se lisent hors connexion.
+- Étape 5 : le titre rejoint la playlist choisie et reste dans les titres aimés.
+- Étape 6 : chaque action est nommée ; la ligne de la playlist se lit d'un seul tenant.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur

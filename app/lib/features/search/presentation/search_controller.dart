@@ -2,10 +2,15 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
+import 'package:ytmusic_client/core/domain/connectivity.dart';
+import 'package:ytmusic_client/core/domain/result.dart';
+import 'package:ytmusic_client/features/offline/presentation/connectivity_providers.dart';
+import 'package:ytmusic_client/features/search/domain/local_search.dart';
 import 'package:ytmusic_client/features/search/domain/search_failure.dart';
 import 'package:ytmusic_client/features/search/domain/search_filter.dart';
 import 'package:ytmusic_client/features/search/domain/search_query.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
+import 'package:ytmusic_client/features/search/presentation/local_search_content.dart';
 import 'package:ytmusic_client/features/search/presentation/search_providers.dart';
 
 /// Avancement de la recherche affichée.
@@ -29,9 +34,13 @@ final class SearchLoading extends SearchStatus {
 
 /// Résultats reçus, peut-être aucun.
 final class SearchLoaded extends SearchStatus {
-  const new(this.results);
+  const new(this.results, {this.local = false});
 
   final List<SearchResult> results;
+
+  /// Trouvés sur l'appareil, le catalogue étant hors d'atteinte
+  /// (US-SEARCH-03).
+  final bool local;
 }
 
 /// Recherche échouée ; elle peut être relancée.
@@ -77,9 +86,21 @@ class SearchController extends Notifier<SearchState> {
   // Dernière recherche validée : ses résultats vont au cache.
   SearchQuery? _submitted;
 
+  // Langue de la dernière recherche, pour la relancer d'elle-même.
+  String? _language;
+
   @override
   SearchState build() {
-    ref.onDispose(() => _typing?.cancel());
+    ref
+      ..onDispose(() => _typing?.cancel())
+      // Gardé prêt pendant la recherche ; ce qui arrive sur l'appareil
+      // (téléchargement fini, synchronisation) rejoint les résultats locaux.
+      ..listen(localSearchContentProvider, (_, _) => _searchLocallyAgain())
+      // De retour en ligne, une recherche faite sur l'appareil repart vers
+      // le catalogue.
+      ..listen(connectivityStatusProvider, (_, next) {
+        if (next.value == ConnectivityStatus.online) _searchCatalogAgain();
+      });
     return const SearchState();
   }
 
@@ -152,6 +173,7 @@ class SearchController extends Notifier<SearchState> {
     String languageCode,
   ) async {
     final request = ++_request;
+    _language = languageCode;
     state = SearchState(
       filter: filter,
       query: query,
@@ -167,7 +189,34 @@ class SearchController extends Notifier<SearchState> {
     state = SearchState(
       filter: filter,
       query: query,
-      status: outcome.fold(SearchLoaded.new, SearchFailed.new),
+      status: switch (outcome) {
+        Err(failure: SearchFailure.offline) => _local(query, filter),
+        _ => outcome.fold(SearchLoaded.new, SearchFailed.new),
+      },
+    );
+  }
+
+  SearchLoaded _local(SearchQuery query, SearchFilter filter) => SearchLoaded(
+    findLocally(ref.read(localSearchContentProvider), query, filter),
+    local: true,
+  );
+
+  void _searchCatalogAgain() {
+    final SearchState(:filter, :query, :status) = state;
+    final language = _language;
+    if (query == null || language == null) return;
+    if (status is SearchLoaded && status.local) {
+      unawaited(_run(query, filter, language));
+    }
+  }
+
+  void _searchLocallyAgain() {
+    final SearchState(:filter, :query, :status) = state;
+    if (query == null || status is! SearchLoaded || !status.local) return;
+    state = SearchState(
+      filter: filter,
+      query: query,
+      status: _local(query, filter),
     );
   }
 }

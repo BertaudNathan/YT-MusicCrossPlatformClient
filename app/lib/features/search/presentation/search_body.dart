@@ -35,9 +35,10 @@ class SearchBody extends ConsumerWidget {
         actions: trackActionsOn(context, ref, previous),
       ),
       SearchLoading() => const _Loading(),
-      SearchLoaded(:final results) => SearchResultsView(
+      SearchLoaded(:final results, :final local) => SearchResultsView(
         results: results,
         actions: trackActionsOn(context, ref, results),
+        local: local,
       ),
       SearchFailed(:final failure) => StateMessage(
         icon: failure == SearchFailure.offline
