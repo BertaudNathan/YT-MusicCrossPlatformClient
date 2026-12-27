@@ -177,6 +177,7 @@ Critères d'acceptation :
 | US-PLAYER-08 | En tant qu'auditeur, je veux un enchaînement sans blanc et un fondu entre les titres, afin d'écouter les albums comme prévu | C | M | 1.2 |
 | US-PLAYER-09 | En tant qu'auditeur sur écran tactile, je veux balayer la pochette du lecteur plein écran sur les côtés pour changer de titre, et vers le bas pour le réduire, afin de le piloter d'une main comme dans les applications de musique courantes | S | S | 0.3 |
 | US-PLAYER-10 | En tant qu'auditeur sur écran tactile, je veux balayer le mini-lecteur vers le haut pour ouvrir le plein écran, et sur les côtés pour changer de titre, afin de ne pas viser de petits boutons | S | S | 0.3 |
+| US-PLAYER-11 | En tant que personne qui héberge son propre serveur, je veux qu'il garde l'audio des titres déjà lus, dans une limite de taille que je choisis, afin que ces titres démarrent sans attendre YouTube | S | M | 0.5 |
 
 Critères d'acceptation :
 
@@ -227,6 +228,14 @@ Critères d'acceptation :
   Chaque geste garde son bouton
   (WCAG 2.5.1) : les gestes ne sont pas exposés au lecteur d'écran, qui garde les boutons.
   Recette : [REC-PLAYER-009 et 010](recette/player.md).
+- **US-PLAYER-11** (cache audio du serveur) : désactivé par défaut et réservé à un serveur
+  privé ; dossier et taille maximale réglés dans `server/.env` (0 = pas de cache). Un titre
+  n'est servi depuis le cache qu'une fois complet, par titre, format et qualité, sans appel à
+  YouTube ; il est rempli pendant le relais. Limite atteinte : les titres lus il y a le plus
+  longtemps partent d'abord, et une marge d'espace disque libre est toujours gardée. Cache
+  plein, abîmé ou illisible : le titre est relayé comme sans cache. Aucun lien avec un
+  compte ; jeton toujours vérifié ; rien à changer dans l'app. ADR dédié, qui revient sur
+  « rien n'est conservé » (ADR 0011).
 
 ### QUEUE — File d'attente
 
@@ -479,6 +488,13 @@ Critères d'acceptation :
 - **US-OFFLINE-02** : téléchargement uniquement en ligne, avec reprise après coupure ; fichiers
   chiffrés, lisibles uniquement par l'app, exclus des sauvegardes cloud ; aucune URL de flux
   conservée ; non disponible sur le web, ce que l'interface explique (`REC-OFFLINE-001`).
+  « Télécharger » est dans le menu de chaque titre et sur la page d'un album ou d'une
+  playlist ; il devient « Annuler le téléchargement », avec l'avancement, puis « Supprimer
+  le téléchargement » (confirmé pour un album ou une playlist). Chaque titre montre son
+  état (en attente, part reçue, téléchargé, échec), nommé pour les lecteurs d'écran.
+  L'onglet « Téléchargements » de la bibliothèque les réunit, avec tri et filtre. Un titre
+  téléchargé se lit toujours depuis l'appareil. Les téléchargements survivent à la
+  déconnexion, invisibles des autres comptes (ADR 0028, `REC-OFFLINE-005`).
 - **US-OFFLINE-05** : bandeau persistant icône + texte, annoncé au lecteur d'écran à chaque
   changement ; contenu indisponible désactivé **et** expliqué (`REC-OFFLINE-004`). Hors
   connexion = pas de réseau, ou serveur qui ne répond pas à sa sonde (ADR 0020). Le bandeau
@@ -629,7 +645,7 @@ Socle (0.1) ─► Connexion (0.2) ─► Lecture + recherche (0.3)
 | 0.2 | Connexion | US-AUTH-01 à 07, US-PRIVACY-06 | livrée |
 | 0.3 | Écouter | US-PLAYER-01 à 06, 09 et 10, US-QUEUE-01 à 04 et 06, US-SEARCH-01 et 02, US-SETTINGS-01 à 03 | à faire |
 | 0.4 | Ma bibliothèque | US-LIBRARY-*, US-PLAYLIST-*, US-OFFLINE-01, 05, 06 | à faire |
-| 0.5 | Hors-ligne complet | US-OFFLINE-02 à 04, US-SEARCH-03 | à faire |
+| 0.5 | Hors-ligne complet | US-OFFLINE-02 à 04, US-SEARCH-03, US-PLAYER-11 (**S**) | à faire |
 | 0.6 | Mes statistiques | US-STATS-01 à 04 et 06, US-PRIVACY-01 et 02 | à faire |
 | **1.0** | **MVP** | US-PRIVACY-03 à 05 et 07, audit accessibilité, recette complète sur les 6 plateformes | à faire |
 | 1.1 | Découvrir | US-HOME-*, US-LYRICS-*, US-QUEUE-05, US-STATS-05, US-PLAYER-07 (**S/C**) | à faire |
@@ -642,12 +658,12 @@ Chaque version suit le flux Gitflow `release/X.Y.Z` ([git.md](conventions/git.md
 | Priorité | Stories |
 |---|---|
 | **M** | AUTH 01-03, 05-07 · PLAYER 01-04 · QUEUE 01-04 · SEARCH 01, 03 · LIBRARY 01-03, 05 · PLAYLIST 01-06 · OFFLINE 01-03, 05 · STATS 01-04 · PRIVACY 01-06 · SETTINGS 01-02 · A11Y 01-04 |
-| **S** | AUTH 04 · PLAYER 05-06, 09-10 · QUEUE 05-06 · SEARCH 02 · LIBRARY 04 · HOME 01-02 · LYRICS 01-03 · OFFLINE 04, 06 · STATS 05-06 · PRIVACY 07 · SETTINGS 03 |
+| **S** | AUTH 04 · PLAYER 05-06, 09-11 · QUEUE 05-06 · SEARCH 02 · LIBRARY 04 · HOME 01-02 · LYRICS 01-03 · OFFLINE 04, 06 · STATS 05-06 · PRIVACY 07 · SETTINGS 03 |
 | **C** | PLAYER 07-08 · HOME 03 · VIDEO 01-02 · SYNC 01-03 |
 | **W** | mode invité ; export de fichiers audio ; podcasts ; mise en ligne de musique ; fonctions sociales ; Android Auto, CarPlay, montres ; Chromecast, AirPlay ; égaliseur |
 
 Les stories **S** placées avant 1.0 (AUTH-04, PLAYER-05, 06, 09 et 10, QUEUE-06, SEARCH-02,
-LIBRARY-04, OFFLINE-04 et 06, STATS-06, PRIVACY-07, SETTINGS-03) le sont parce qu'elles sont de petite
+LIBRARY-04, PLAYER-11, OFFLINE-04 et 06, STATS-06, PRIVACY-07, SETTINGS-03) le sont parce qu'elles sont de petite
 taille et touchent un écran développé dans la même version ; elles peuvent glisser en 1.1
 sans bloquer la sortie.
 
@@ -798,7 +814,7 @@ Référentiels : OWASP Top 10, OWASP MASVS L1 / MASTG (mobile), OWASP API Securi
   jeton valide ; espaces locaux cloisonnés et chiffrés par compte.
 - **Données au repos** : jetons en Keychain / Keystore ; base SQLCipher ; téléchargements
   AES-256-GCM, exclus des sauvegardes cloud.
-- **Données en transit** : HTTPS uniquement, aucun trafic en clair autorisé (Android, iOS) ;
+- **Données en transit** : HTTPS uniquement, aucun trafic en clair hors de l'appareil (Android, iOS) ;
   liste blanche des hôtes appelés.
 - **Entrées** : validées à la frontière (value objects côté app, Pydantic côté serveur), y
   compris les liens profonds et les opérations de l'outbox au moment du rejeu.

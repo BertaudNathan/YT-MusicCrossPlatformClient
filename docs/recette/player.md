@@ -77,9 +77,8 @@ Résultat attendu :
 
 - Étape 1 : « Ce titre ne peut pas être lu. » s'affiche et est lu par le lecteur d'écran ;
   le titre suivant démarre. Aucun plantage.
-- Étape 2 : « Ce titre n'a pas pu être lu. », puis le titre suivant ; pas d'attente sans
-  fin ni plantage (`REC-OFFLINE-003`). Le message « hors connexion » viendra avec la sonde de
-  connectivité (`connectivity_plus`).
+- Étape 2 : « Vous êtes hors connexion. Ce titre nécessite une connexion. », une seule fois,
+  puis le prochain titre téléchargé, ou l'arrêt s'il n'y en a pas (`REC-OFFLINE-003`).
 - Étape 3 : « La lecture est disponible dans l'app installée. », une seule fois.
 - Étape 4 : la musique s'arrête et le mini-lecteur disparaît ; un autre compte ne retrouve
   pas la file.
