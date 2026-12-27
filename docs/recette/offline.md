@@ -229,3 +229,36 @@ Résultat attendu :
 - Étape 7 : l'interrupteur est annoncé avec son état, chaque qualité avec son libellé.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-OFFLINE-009 — Notification d'avancement et page des téléchargements
+
+Priorité : haute | Plateformes : Android, iOS, Windows | Test auto : app/test/features/downloads/presentation/download_notice_test.dart, app/test/features/downloads/infrastructure/local_download_notifications_test.dart, app/test/features/downloads/presentation/downloads_page_test.dart, app/test/core/routing/downloads_route_test.dart
+
+Préconditions : connecté, en ligne ; notifications de l'app jamais autorisées ni refusées ;
+aucun téléchargement.
+
+Étapes :
+
+1. Télécharger une playlist d'au moins dix titres.
+2. Mettre l'app en arrière-plan et ouvrir le volet des notifications.
+3. Pendant le lot, télécharger un autre titre.
+4. Attendre la fin du lot, puis toucher la notification.
+5. Relancer un téléchargement, fermer l'app depuis les apps récentes pendant le lot, puis
+   toucher la notification restée affichée.
+6. Se déconnecter pendant un lot.
+7. Avec TalkBack, VoiceOver ou Narrateur, parcourir la page des téléchargements.
+
+Résultat attendu :
+
+- Étape 1 : la permission des notifications est demandée (Android 13+, iOS), une seule fois.
+- Étape 2 : « Téléchargement de N titres », « x sur N · p % », barre de progression sur
+  Android et Windows ; aucun son, aucun nom de titre ni d'artiste.
+- Étape 3 : le titre rejoint le lot (N augmente).
+- Étape 4 : « N titres téléchargés » (avec les échecs s'il y en a) ; la page des
+  téléchargements s'ouvre, sections « En cours », « En échec », « Téléchargés ».
+- Étape 5 : l'app s'ouvre sur la page des téléchargements ; sur Android, une notification
+  laissée sans nouvelle disparaît seule au bout de 10 minutes.
+- Étape 6 : la notification disparaît.
+- Étape 7 : chaque section est annoncée avec son nombre, chaque titre avec son état.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
