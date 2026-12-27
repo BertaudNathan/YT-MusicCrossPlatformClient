@@ -28,12 +28,12 @@ class AudioQualitySection extends ConsumerWidget {
           ),
           child: Text(l10n.settingsAudioQualityDetail),
         ),
-        _QualityChoices(
+        QualityChoices(
           title: l10n.settingsAudioQualityUnmetered,
           chosen: choices.unmetered,
           onChosen: controller.chooseUnmetered,
         ),
-        _QualityChoices(
+        QualityChoices(
           title: l10n.settingsAudioQualityMobile,
           chosen: choices.mobile,
           onChosen: controller.chooseMobile,
@@ -43,12 +43,14 @@ class AudioQualitySection extends ConsumerWidget {
   }
 }
 
-/// Les trois qualités pour un réseau, sous son titre.
-class _QualityChoices extends StatelessWidget {
+/// Les trois qualités, sous leur titre : pour un réseau, ou pour les
+/// téléchargements.
+class QualityChoices extends StatelessWidget {
   const new({
     required this.title,
     required this.chosen,
     required this.onChosen,
+    super.key,
   });
 
   final String title;

@@ -5,15 +5,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/section_header.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_settings_section.dart';
 import 'package:ytmusic_client/features/settings/domain/app_locale.dart';
 import 'package:ytmusic_client/features/settings/domain/display_settings.dart';
 import 'package:ytmusic_client/features/settings/presentation/audio_quality_section.dart';
 import 'package:ytmusic_client/features/settings/presentation/display_settings_controller.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
-/// Réglages de l'appareil : affichage (US-SETTINGS-01 à 03) et qualité audio
-/// (US-PLAYER-05). Chaque choix s'applique tout de suite et vaut pour tous
-/// les comptes de l'appareil.
+/// Réglages de l'appareil : affichage (US-SETTINGS-01 à 03), qualité audio
+/// (US-PLAYER-05) et téléchargements (US-OFFLINE-03). Chaque choix
+/// s'applique tout de suite et vaut pour tous les comptes de l'appareil.
 class SettingsPage extends StatelessWidget {
   const new({super.key});
 
@@ -37,6 +38,7 @@ class SettingsPage extends StatelessWidget {
                 const Divider(),
                 const _MotionSwitch(),
                 const AudioQualitySection(),
+                const DownloadSettingsSection(),
               ],
             ),
           ),

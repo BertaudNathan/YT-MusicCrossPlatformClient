@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/l10n_extension.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_notice_providers.dart';
 import 'package:ytmusic_client/features/downloads/presentation/download_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/outbox_providers.dart';
 import 'package:ytmusic_client/features/offline/presentation/offline_banner.dart';
@@ -42,7 +44,13 @@ class PlayerShell extends ConsumerWidget {
       // Les modifications en attente partent dès que le serveur répond.
       ..listen(outboxReplayProvider, (_, _) {})
       // Et les téléchargements reprennent.
-      ..listen(downloadResumeProvider, (_, _) {});
+      ..listen(downloadResumeProvider, (_, _) {})
+      // La notification suit leur avancement, dans la langue de l'app.
+      ..listen(
+        downloadSummaryProvider,
+        (_, summary) =>
+            ref.read(downloadNoticeLinkProvider).follow(summary, context.l10n),
+      );
     return PlayerShortcuts(
       child: Column(
         children: [

@@ -1726,5 +1726,102 @@
   "libraryNoDownloads": "No downloads yet. Choose “Download” in the menu of a track, or on an album or playlist page.",
   "@libraryNoDownloads": {
     "description": "Shown in the downloads tab when nothing is downloaded."
+  },
+  "settingsDownloadsTitle": "Downloads",
+  "@settingsDownloadsTitle": {
+    "description": "Settings section on how tracks are downloaded."
+  },
+  "settingsDownloadWifiOnly": "Download on Wi-Fi only",
+  "@settingsDownloadWifiOnly": {
+    "description": "Switch: downloads wait for a network that does not count against the data plan."
+  },
+  "settingsDownloadWifiOnlyDetail": "Downloads wait for Wi-Fi or Ethernet, to spare your mobile data.",
+  "@settingsDownloadWifiOnlyDetail": {
+    "description": "Detail under the Wi-Fi only switch."
+  },
+  "settingsDownloadQuality": "Download quality",
+  "@settingsDownloadQuality": {
+    "description": "Title of the quality choices for downloaded tracks."
+  },
+  "settingsDownloadQualityDetail": "Applies to the next downloads, on any network.",
+  "@settingsDownloadQualityDetail": {
+    "description": "Detail under the download quality title."
+  },
+  "downloadsSectionActive": "In progress ({count})",
+  "@downloadsSectionActive": {
+    "description": "Section of the downloads page: tracks waiting or being downloaded.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadsSectionFailed": "Failed ({count})",
+  "@downloadsSectionFailed": {
+    "description": "Section of the downloads page: downloads that failed, to ask again.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadsSectionDone": "Downloaded ({count})",
+  "@downloadsSectionDone": {
+    "description": "Section of the downloads page: tracks kept on the device.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadNoticeChannel": "Downloads",
+  "@downloadNoticeChannel": {
+    "description": "Name of the system notification channel that shows download progress."
+  },
+  "downloadNoticeRunning": "{count, plural, =1{Downloading 1 track} other{Downloading {count} tracks}}",
+  "@downloadNoticeRunning": {
+    "description": "Title of the download progress notification.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadNoticeProgress": "{done} of {total} · {percent}%",
+  "@downloadNoticeProgress": {
+    "description": "Body of the download progress notification: tracks finished, tracks asked for, percent received.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadNoticeDone": "{count, plural, =0{No track downloaded} =1{1 track downloaded} other{{count} tracks downloaded}}",
+  "@downloadNoticeDone": {
+    "description": "Title of the notification once every track asked for is done.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadNoticeReady": "Ready to play offline.",
+  "@downloadNoticeReady": {
+    "description": "Body of the finished downloads notification when none failed."
+  },
+  "downloadNoticeFailed": "{count, plural, =1{1 failed: touch to see it.} other{{count} failed: touch to see them.}}",
+  "@downloadNoticeFailed": {
+    "description": "Body of the finished downloads notification when some failed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

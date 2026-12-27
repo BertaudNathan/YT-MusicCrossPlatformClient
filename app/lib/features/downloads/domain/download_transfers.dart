@@ -46,6 +46,11 @@ abstract interface class DownloadTransfers {
   /// part.
   Future<void> enqueue(List<DownloadId> ids);
 
+  /// Fait attendre aux transferts, en cours compris, un réseau sans compter
+  /// les données ([only]), ou les laisse passer par tout réseau
+  /// (US-OFFLINE-03). Sans effet là où le système ne le sait pas (desktop).
+  Future<void> useWifiOnly({required bool only});
+
   /// Transferts en cours ou en file.
   Future<Set<DownloadId>> active();
 

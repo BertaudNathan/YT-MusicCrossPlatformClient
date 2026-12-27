@@ -15,6 +15,7 @@ ajouté ici dans la PR qui l'introduit ([CLAUDE.md](../CLAUDE.md) §4).
 | **AudioQuality** | Débit audio demandé au relais : basse (~50 kbit/s), normale (~70 kbit/s en Opus), haute (le meilleur servi). `AudioQualityChoices` en garde une pour le Wi-Fi et une pour les données mobiles, communes à tous les comptes de l'appareil (ADR 0016). |
 | **DisplaySettings** | Réglages d'affichage de l'appareil, communs à tous les comptes : langue choisie (ou celle du système), thème (`ThemeChoice` : système, clair, sombre, contraste élevé), animations réduites. Lus avant le premier écran (ADR 0014). |
 | **Download** | Titre téléchargé et chiffré, lisible uniquement par l'app, rattaché à un `AccountSpace`. |
+| **DownloadBatch** | Lot de `Download` suivis ensemble par la notification d'avancement : les titres demandés tant qu'un d'eux attend encore ; demandés après sa fin, ils en ouvrent un nouveau (ADR 0030). |
 | **KeptLibrary** | `Library` gardée dans l'`AccountSpace`, telle qu'à sa dernière synchronisation ; l'interface la lit toujours là, même sans réseau (US-OFFLINE-01). |
 | **Library** | Bibliothèque du compte : playlists, albums, artistes et titres aimés. Playlists et titres aimés viennent de l'API YouTube Data (ADR 0018) ; albums et artistes enregistrés restent sur l'appareil. |
 | **LikedTrack** | Titre aimé du compte, de la catégorie Musique, lisible ; l'API YouTube Data ne donne ni son album ni la page de son artiste. |

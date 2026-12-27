@@ -1246,4 +1246,81 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get libraryNoDownloads =>
       'Aucun téléchargement. Choisissez « Télécharger » dans le menu d’un titre, ou sur la page d’un album ou d’une playlist.';
+
+  @override
+  String get settingsDownloadsTitle => 'Téléchargements';
+
+  @override
+  String get settingsDownloadWifiOnly => 'Télécharger en Wi-Fi uniquement';
+
+  @override
+  String get settingsDownloadWifiOnlyDetail =>
+      'Les téléchargements attendent le Wi-Fi ou l\'Ethernet, pour épargner votre forfait.';
+
+  @override
+  String get settingsDownloadQuality => 'Qualité des téléchargements';
+
+  @override
+  String get settingsDownloadQualityDetail =>
+      'S\'applique aux prochains téléchargements, sur tout réseau.';
+
+  @override
+  String downloadsSectionActive(int count) {
+    return 'En cours ($count)';
+  }
+
+  @override
+  String downloadsSectionFailed(int count) {
+    return 'En échec ($count)';
+  }
+
+  @override
+  String downloadsSectionDone(int count) {
+    return 'Téléchargés ($count)';
+  }
+
+  @override
+  String get downloadNoticeChannel => 'Téléchargements';
+
+  @override
+  String downloadNoticeRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Téléchargement de $count titres',
+      one: 'Téléchargement d’1 titre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String downloadNoticeProgress(int done, int total, int percent) {
+    return '$done sur $total · $percent %';
+  }
+
+  @override
+  String downloadNoticeDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres téléchargés',
+      one: '1 titre téléchargé',
+      zero: 'Aucun titre téléchargé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get downloadNoticeReady => 'Prêts à écouter hors connexion.';
+
+  @override
+  String downloadNoticeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count en échec : touchez pour les voir.',
+      one: '1 en échec : touchez pour le voir.',
+    );
+    return '$_temp0';
+  }
 }

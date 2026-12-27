@@ -6,12 +6,16 @@ plugins {
 
 android {
     namespace = "io.github.bertaudnathan.ytmusic_client"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications compile contre Android 37 (ADR 0030) ; targetSdk,
+    // qui change le comportement de l'app, reste celui de Flutter.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // flutter_local_notifications s'appuie sur java.time (ADR 0030).
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -46,4 +50,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

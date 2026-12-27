@@ -44,6 +44,10 @@ abstract final class AppRoutes {
   /// Modifications pas encore envoyées au compte (US-OFFLINE-06).
   static const pendingChanges = '/pending-changes';
 
+  /// Titres en cours de téléchargement et téléchargés, ouverts par la
+  /// notification d'avancement.
+  static const downloads = '/downloads';
+
   /// Chemin de la page de l'album [id].
   static String albumOf(String id) => '/albums/${Uri.encodeComponent(id)}';
 

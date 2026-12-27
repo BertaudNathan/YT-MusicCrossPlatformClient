@@ -494,7 +494,17 @@ Critères d'acceptation :
   état (en attente, part reçue, téléchargé, échec), nommé pour les lecteurs d'écran.
   L'onglet « Téléchargements » de la bibliothèque les réunit, avec tri et filtre. Un titre
   téléchargé se lit toujours depuis l'appareil. Les téléchargements survivent à la
-  déconnexion, invisibles des autres comptes (ADR 0028, `REC-OFFLINE-005`).
+  déconnexion, invisibles des autres comptes (ADR 0028, `REC-OFFLINE-005`). Sur Android,
+  iOS et Windows, une notification suit l'avancement du lot (nombre de titres, pour cent,
+  puis échecs), sans nommer de titre ; la toucher ouvre la page des téléchargements : en
+  cours, en échec, téléchargés (ADR 0030, `REC-OFFLINE-009`).
+- **US-OFFLINE-03** : section « Téléchargements » des réglages, pour tout l'appareil.
+  « Télécharger en Wi-Fi uniquement », activé par défaut sur Android et iOS : en données
+  mobiles, les téléchargements, en cours compris, attendent le Wi-Fi et reprennent seuls à
+  son retour, app fermée comprise ; le choix n'est pas proposé sur desktop, où le système ne
+  distingue pas les réseaux. « Qualité des téléchargements » (basse, normale, haute ; haute
+  par défaut) vaut sur tout réseau, pour les téléchargements suivants. Section absente sur
+  le web (ADR 0029, `REC-OFFLINE-008`).
 - **US-OFFLINE-05** : bandeau persistant icône + texte, annoncé au lecteur d'écran à chaque
   changement ; contenu indisponible désactivé **et** expliqué (`REC-OFFLINE-004`). Hors
   connexion = pas de réseau, ou serveur qui ne répond pas à sa sonde (ADR 0020). Le bandeau
@@ -725,6 +735,7 @@ ADR dans [docs/adr/](adr/).
 | Clips vidéo | **media_kit** | lecture vidéo performante sur desktop et mobile, image dans l'image | video_player : desktop limité |
 | HTTP | **dio** | intercepteurs pour l'authentification, les nouveaux essais et l'expurgation des journaux | `http` : pas d'intercepteurs |
 | Téléchargements | **background_downloader** | reprise, arrière-plan, Wi-Fi uniquement (US-OFFLINE-02, 03) | téléchargement maison : fragile en arrière-plan |
+| Notifications | **flutter_local_notifications** | avancement des téléchargements sur Android, iOS et Windows (ADR 0030) | notifications de `background_downloader` : ni Windows ni toucher de groupe |
 | Chiffrement | **cryptography** (AES-256-GCM, HKDF) | chiffrement authentifié des téléchargements et du coffre ; détection de fichier altéré | chiffrement sans authentification (CBC) : altération non détectée |
 | Secrets | **flutter_secure_storage** | Keychain / Keystore (MASVS) | shared_preferences : stockage en clair, interdit |
 | Connectivité | **connectivity_plus** + sonde du serveur | l'état du réseau ne garantit pas l'accès à Internet | connectivity_plus seul : faux « en ligne » sur un Wi-Fi captif |

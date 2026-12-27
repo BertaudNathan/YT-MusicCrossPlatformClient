@@ -4,6 +4,9 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Lecture en arrière-plan, écran verrouillé (US-PLAYER-02, ADR 0012). -->
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- Notification d'avancement des téléchargements (ADR 0030), demandée au
+         premier téléchargement. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <application

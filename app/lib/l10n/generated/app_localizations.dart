@@ -2068,6 +2068,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No downloads yet. Choose “Download” in the menu of a track, or on an album or playlist page.'**
   String get libraryNoDownloads;
+
+  /// Settings section on how tracks are downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get settingsDownloadsTitle;
+
+  /// Switch: downloads wait for a network that does not count against the data plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Download on Wi-Fi only'**
+  String get settingsDownloadWifiOnly;
+
+  /// Detail under the Wi-Fi only switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads wait for Wi-Fi or Ethernet, to spare your mobile data.'**
+  String get settingsDownloadWifiOnlyDetail;
+
+  /// Title of the quality choices for downloaded tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Download quality'**
+  String get settingsDownloadQuality;
+
+  /// Detail under the download quality title.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to the next downloads, on any network.'**
+  String get settingsDownloadQualityDetail;
+
+  /// Section of the downloads page: tracks waiting or being downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress ({count})'**
+  String downloadsSectionActive(int count);
+
+  /// Section of the downloads page: downloads that failed, to ask again.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed ({count})'**
+  String downloadsSectionFailed(int count);
+
+  /// Section of the downloads page: tracks kept on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded ({count})'**
+  String downloadsSectionDone(int count);
+
+  /// Name of the system notification channel that shows download progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get downloadNoticeChannel;
+
+  /// Title of the download progress notification.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Downloading 1 track} other{Downloading {count} tracks}}'**
+  String downloadNoticeRunning(int count);
+
+  /// Body of the download progress notification: tracks finished, tracks asked for, percent received.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} · {percent}%'**
+  String downloadNoticeProgress(int done, int total, int percent);
+
+  /// Title of the notification once every track asked for is done.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No track downloaded} =1{1 track downloaded} other{{count} tracks downloaded}}'**
+  String downloadNoticeDone(int count);
+
+  /// Body of the finished downloads notification when none failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to play offline.'**
+  String get downloadNoticeReady;
+
+  /// Body of the finished downloads notification when some failed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 failed: touch to see it.} other{{count} failed: touch to see them.}}'**
+  String downloadNoticeFailed(int count);
 }
 
 class _AppLocalizationsDelegate

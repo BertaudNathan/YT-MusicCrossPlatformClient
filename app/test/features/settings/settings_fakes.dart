@@ -1,4 +1,5 @@
 import 'package:ytmusic_client/core/domain/audio_quality.dart';
+import 'package:ytmusic_client/core/domain/download_settings.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/settings/domain/display_settings.dart';
 import 'package:ytmusic_client/features/settings/domain/settings_store.dart';
@@ -9,6 +10,7 @@ final class FakeSettingsStore implements SettingsStore {
 
   DisplaySettings saved;
   AudioQualityChoices savedAudioQuality = const AudioQualityChoices();
+  DownloadSettings savedDownloads = const DownloadSettings();
   bool failing = false;
 
   @override
@@ -32,6 +34,18 @@ final class FakeSettingsStore implements SettingsStore {
   ) async {
     if (failing) return const Err(SettingsNotSavedFailure());
     savedAudioQuality = choices;
+    return const Success(null);
+  }
+
+  @override
+  Future<DownloadSettings> loadDownloadSettings() async => savedDownloads;
+
+  @override
+  Future<Result<void, SettingsNotSavedFailure>> saveDownloadSettings(
+    DownloadSettings settings,
+  ) async {
+    if (failing) return const Err(SettingsNotSavedFailure());
+    savedDownloads = settings;
     return const Success(null);
   }
 }

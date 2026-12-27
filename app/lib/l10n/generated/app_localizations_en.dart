@@ -1241,4 +1241,81 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get libraryNoDownloads =>
       'No downloads yet. Choose “Download” in the menu of a track, or on an album or playlist page.';
+
+  @override
+  String get settingsDownloadsTitle => 'Downloads';
+
+  @override
+  String get settingsDownloadWifiOnly => 'Download on Wi-Fi only';
+
+  @override
+  String get settingsDownloadWifiOnlyDetail =>
+      'Downloads wait for Wi-Fi or Ethernet, to spare your mobile data.';
+
+  @override
+  String get settingsDownloadQuality => 'Download quality';
+
+  @override
+  String get settingsDownloadQualityDetail =>
+      'Applies to the next downloads, on any network.';
+
+  @override
+  String downloadsSectionActive(int count) {
+    return 'In progress ($count)';
+  }
+
+  @override
+  String downloadsSectionFailed(int count) {
+    return 'Failed ($count)';
+  }
+
+  @override
+  String downloadsSectionDone(int count) {
+    return 'Downloaded ($count)';
+  }
+
+  @override
+  String get downloadNoticeChannel => 'Downloads';
+
+  @override
+  String downloadNoticeRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Downloading $count tracks',
+      one: 'Downloading 1 track',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String downloadNoticeProgress(int done, int total, int percent) {
+    return '$done of $total · $percent%';
+  }
+
+  @override
+  String downloadNoticeDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks downloaded',
+      one: '1 track downloaded',
+      zero: 'No track downloaded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get downloadNoticeReady => 'Ready to play offline.';
+
+  @override
+  String downloadNoticeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count failed: touch to see them.',
+      one: '1 failed: touch to see it.',
+    );
+    return '$_temp0';
+  }
 }

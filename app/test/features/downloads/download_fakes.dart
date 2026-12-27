@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:ytmusic_client/features/downloads/domain/download.dart';
 import 'package:ytmusic_client/features/downloads/domain/download_id.dart';
+import 'package:ytmusic_client/features/downloads/domain/download_notifications.dart';
 import 'package:ytmusic_client/features/downloads/domain/download_store.dart';
 import 'package:ytmusic_client/features/downloads/domain/download_transfers.dart';
 import 'package:ytmusic_client/features/downloads/domain/download_vault.dart';
@@ -86,6 +87,9 @@ final class FakeTransfers implements DownloadTransfers {
   final received = <DownloadId, String>{};
   final canceled = <DownloadId>[];
 
+  /// Dernier choix du réseau, `null` avant tout choix.
+  bool? wifiOnly;
+
   /// Envoyés dès [start] : ce qui s'est passé app fermée.
   final missed = <TransferEvent>[];
   bool closed = false;
@@ -106,6 +110,9 @@ final class FakeTransfers implements DownloadTransfers {
     asked.addAll(ids);
     running.addAll(ids);
   }
+
+  @override
+  Future<void> useWifiOnly({required bool only}) async => wifiOnly = only;
 
   @override
   Future<Set<DownloadId>> active() async => {...running};
@@ -169,4 +176,19 @@ final class FakeVault implements DownloadVault {
   @override
   Future<void> delete(Iterable<DownloadId> ids) async =>
       ids.forEach(sealed.remove);
+}
+
+/// Notifications retenues dans l'ordre ; `null` pour un retrait.
+final class FakeNotifications implements DownloadNotifications {
+  final shown = <ProgressNotice?>[];
+  final taps = StreamController<void>.broadcast();
+
+  @override
+  Future<void> show(ProgressNotice notice) async => shown.add(notice);
+
+  @override
+  Future<void> clear() async => shown.add(null);
+
+  @override
+  Stream<void> get opened => taps.stream;
 }

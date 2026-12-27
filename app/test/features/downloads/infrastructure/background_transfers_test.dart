@@ -65,6 +65,10 @@ final class _Harness {
     });
     when(() => downloader.allTasks(group: any(named: 'group')))
         .thenAnswer((_) async => running);
+    when(() => downloader.requireWiFi(any())).thenAnswer((call) async {
+      wifi.add(call.positionalArguments.first as RequireWiFi);
+      return true;
+    });
     when(() => downloader.cancelTasksWithIds(any())).thenAnswer((call) async {
       canceled.addAll(call.positionalArguments.first as Iterable<String>);
       return true;
@@ -78,6 +82,7 @@ final class _Harness {
   final enqueued = <DownloadTask>[];
   final running = <Task>[];
   final canceled = <String>[];
+  final wifi = <RequireWiFi>[];
   final events = <TransferEvent>[];
   late TaskStatusCallback status;
   late TaskProgressCallback progress;
@@ -106,7 +111,10 @@ final class _Harness {
 }
 
 void main() {
-  setUpAll(() => registerFallbackValue(const <Task>[]));
+  setUpAll(() {
+    registerFallbackValue(const <Task>[]);
+    registerFallbackValue(RequireWiFi.asSetByTask);
+  });
 
   late _Harness h;
   setUp(() async {
@@ -210,6 +218,14 @@ void main() {
 
     h.received(getLucky.id).createSync(recursive: true);
     expect(await h.transfers.receivedPathOf(getLucky.id), isNotNull);
+  });
+
+  test('should hold every transfer until Wi-Fi, or not', () async {
+    await h.transfers.useWifiOnly(only: true);
+    await h.transfers.useWifiOnly(only: false);
+
+    // Les transferts en cours attendent aussitôt le bon réseau.
+    expect(h.wifi, [RequireWiFi.forAllTasks, RequireWiFi.forNoTasks]);
   });
 
   test('should cancel a transfer and erase what it received', () async {

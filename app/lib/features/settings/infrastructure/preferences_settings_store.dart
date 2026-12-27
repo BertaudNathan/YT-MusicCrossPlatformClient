@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ytmusic_client/core/domain/audio_quality.dart';
+import 'package:ytmusic_client/core/domain/download_settings.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/settings/domain/app_locale.dart';
 import 'package:ytmusic_client/features/settings/domain/display_settings.dart';
@@ -10,9 +11,11 @@ const _theme = 'display.theme';
 const _reduceMotion = 'display.reduceMotion';
 const _unmeteredQuality = 'playback.quality.unmetered';
 const _mobileQuality = 'playback.quality.mobile';
+const _downloadOnWifiOnly = 'downloads.wifiOnly';
+const _downloadQuality = 'downloads.quality';
 
 /// Réglages de l'appareil dans les préférences de la plateforme (ADR 0014,
-/// 0016) :
+/// 0016, 0029) :
 /// ni secret ni donnée de compte, seulement des choix d'affichage. Chaque
 /// valeur relue est validée ; une valeur illisible redevient celle par défaut.
 final class PreferencesSettingsStore implements SettingsStore {
@@ -62,6 +65,30 @@ final class PreferencesSettingsStore implements SettingsStore {
     try {
       await _preferences.setString(_unmeteredQuality, choices.unmetered.name);
       await _preferences.setString(_mobileQuality, choices.mobile.name);
+      return const Success(null);
+    } on Exception {
+      return const Err(SettingsNotSavedFailure());
+    }
+  }
+
+  @override
+  Future<DownloadSettings> loadDownloadSettings() async {
+    const defaults = DownloadSettings();
+    return DownloadSettings(
+      wifiOnly:
+          await _read(_preferences.getBool, _downloadOnWifiOnly) ??
+          defaults.wifiOnly,
+      quality: await _quality(_downloadQuality) ?? defaults.quality,
+    );
+  }
+
+  @override
+  Future<Result<void, SettingsNotSavedFailure>> saveDownloadSettings(
+    DownloadSettings settings,
+  ) async {
+    try {
+      await _preferences.setBool(_downloadOnWifiOnly, settings.wifiOnly);
+      await _preferences.setString(_downloadQuality, settings.quality.name);
       return const Success(null);
     } on Exception {
       return const Err(SettingsNotSavedFailure());

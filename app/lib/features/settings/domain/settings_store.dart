@@ -1,4 +1,5 @@
 import 'package:ytmusic_client/core/domain/audio_quality.dart';
+import 'package:ytmusic_client/core/domain/download_settings.dart';
 import 'package:ytmusic_client/core/domain/failure.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/settings/domain/display_settings.dart';
@@ -9,8 +10,8 @@ final class SettingsNotSavedFailure extends Failure {
   const new() : super('settings_not_saved');
 }
 
-/// Réglages de l'appareil, hors des espaces de compte : affichage (ADR 0014)
-/// et qualité audio (ADR 0016).
+/// Réglages de l'appareil, hors des espaces de compte : affichage (ADR 0014),
+/// qualité audio (ADR 0016) et téléchargements (ADR 0029).
 abstract interface class SettingsStore {
   /// Réglages enregistrés ; ceux par défaut pour ce qui est illisible.
   Future<DisplaySettings> load();
@@ -22,5 +23,12 @@ abstract interface class SettingsStore {
 
   Future<Result<void, SettingsNotSavedFailure>> saveAudioQuality(
     AudioQualityChoices choices,
+  );
+
+  /// Choix de téléchargement ; ceux par défaut pour ce qui est illisible.
+  Future<DownloadSettings> loadDownloadSettings();
+
+  Future<Result<void, SettingsNotSavedFailure>> saveDownloadSettings(
+    DownloadSettings settings,
   );
 }

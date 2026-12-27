@@ -39,6 +39,9 @@ final class NativeDownloads implements DownloadPlatform {
   bool get supported => true;
 
   @override
+  bool get waitsForWifi => Platform.isAndroid || Platform.isIOS;
+
+  @override
   Future<OpenedDownloads?> open(
     AccountSpace space,
     AccessTokenSource tokens,
