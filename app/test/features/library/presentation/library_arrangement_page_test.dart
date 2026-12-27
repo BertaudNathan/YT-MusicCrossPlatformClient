@@ -62,32 +62,19 @@ void main() {
       expect(find.text('Pour courir'), findsOneWidget);
     });
 
-    testWidgets('should filter every tab, and play what it shows', (
+    testWidgets('should filter the liked songs like a playlist', (
       tester,
     ) async {
-      final page = LibraryPageHarness(_kept());
-      await page.pump(tester, saving: [savedAlbum]);
+      await LibraryPageHarness(_kept()).pump(tester, saving: [savedAlbum]);
+
       await _filter(tester, 'give life');
-
-      await _openTab(tester, 'Liked songs');
-      expect(find.text('Get Lucky'), findsNothing);
-      await tester.tap(find.text('Play'));
-      await tester.pumpAndSettle();
-      expect(page.playerOf(tester).queue?.tracks.map((t) => t.title), [
-        'Give Life Back to Music',
-      ]);
-
+      expect(find.text('Liked songs'), findsNothing);
       await _openTab(tester, 'Albums');
       expect(find.text('Nothing matches “give life”.'), findsOneWidget);
-    });
 
-    testWidgets('should find a liked song by its artist', (tester) async {
-      await LibraryPageHarness(_kept()).pump(tester);
-      await _filter(tester, 'daft');
-      await _openTab(tester, 'Liked songs');
-
-      expect(find.text('Get Lucky'), findsOneWidget);
-      expect(find.text('Give Life Back to Music'), findsNothing);
+      await _openTab(tester, 'Playlists');
+      await _filter(tester, 'liked');
+      expect(find.text('Liked songs'), findsOneWidget);
     });
   });
 

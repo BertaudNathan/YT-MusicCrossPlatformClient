@@ -22,9 +22,6 @@ Future<void> _openTab(WidgetTester tester, String tab) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _openLikedTab(WidgetTester tester) =>
-    _openTab(tester, 'Liked songs');
-
 void main() {
   group('LibraryPage', () {
     testWidgets('should show the playlists kept with their details', (
@@ -105,7 +102,7 @@ void main() {
     ) async {
       final page = LibraryPageHarness(_kept());
       await page.pump(tester);
-      await _openLikedTab(tester);
+      await openLikedSongs(tester);
 
       await tester.tap(find.text('Give Life Back to Music'));
       await tester.pumpAndSettle();
@@ -123,7 +120,7 @@ void main() {
     ) async {
       final page = LibraryPageHarness(_kept());
       await page.pump(tester);
-      await _openLikedTab(tester);
+      await openLikedSongs(tester);
 
       await tester.tap(find.text('Play'));
       await tester.pumpAndSettle();
@@ -134,7 +131,7 @@ void main() {
     testWidgets('should add a liked song to the queue', (tester) async {
       final page = LibraryPageHarness(_kept());
       await page.pump(tester);
-      await _openLikedTab(tester);
+      await openLikedSongs(tester);
 
       await tester.tap(find.byTooltip('More actions for Get Lucky'));
       await tester.pumpAndSettle();
@@ -147,7 +144,7 @@ void main() {
     testWidgets('should remove a song from the liked songs', (tester) async {
       final page = LibraryPageHarness(_kept());
       await page.pump(tester);
-      await _openLikedTab(tester);
+      await openLikedSongs(tester);
 
       await tester.tap(find.byTooltip('More actions for Get Lucky'));
       await tester.pumpAndSettle();
@@ -176,7 +173,8 @@ void main() {
         find.text('No saved artists yet. Save one from their page.'),
         findsOneWidget,
       );
-      await _openLikedTab(tester);
+      await _openTab(tester, 'Playlists');
+      await openLikedSongs(tester);
       expect(find.text('No liked songs yet.'), findsOneWidget);
     });
 
@@ -188,7 +186,7 @@ void main() {
         await LibraryPageHarness(_kept())
             .pump(tester, theme: theme, saving: [savedAlbum, savedArtist]);
         await expectAccessible(tester);
-        for (final tab in ['Albums', 'Artists', 'Liked songs']) {
+        for (final tab in ['Albums', 'Artists']) {
           await _openTab(tester, tab);
           await expectAccessible(tester);
         }

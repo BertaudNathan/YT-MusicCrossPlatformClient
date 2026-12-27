@@ -302,11 +302,14 @@ Critères d'acceptation :
 Critères d'acceptation :
 
 - **US-LIBRARY-01** : la page « Bibliothèque », ouverte depuis l'accueil, montre en onglets
-  les playlists du compte (pochette, titre, nombre de titres, visibilité) et ses
-  titres aimés de la catégorie Musique, du plus récent au plus ancien, lus par l'API
-  YouTube Data v3 (`GET /v1/library`, ADR 0018). « Lire » lit les titres aimés depuis le
-  plus récent ; un titre touché les lit depuis lui ; chacun peut être lu ensuite ou ajouté
-  à la file. Ouvrir la page synchronise la bibliothèque ; « Synchroniser la bibliothèque »
+  les playlists du compte (pochette, titre, nombre de titres, visibilité), albums, artistes
+  et téléchargements. En tête des playlists, la playlist automatique « Titres aimés »
+  (nombre de titres, « Playlist automatique ») réunit les titres aimés de la catégorie
+  Musique, du plus récent au plus ancien, lus par l'API YouTube Data v3 (`GET /v1/library`,
+  ADR 0018). Sa page se comporte comme celle d'une playlist : « Lire », « Aléatoire »,
+  « Télécharger » ; un titre touché les lit depuis lui ; chacun peut être lu ensuite, ajouté
+  à la file ou à une playlist, ou retiré des titres aimés. L'app la remplit : elle ne se
+  renomme pas, ne se réordonne pas et ne se supprime pas. Ouvrir la page synchronise la bibliothèque ; « Synchroniser la bibliothèque »
   et le geste « tirer pour actualiser » aussi. Sous les onglets, l'état est affiché et
   annoncé au lecteur d'écran : synchronisation en cours, date de la dernière réussie, ou
   bibliothèque gardée depuis telle date faute de réseau. Une playlist touchée ouvre sa
@@ -314,7 +317,7 @@ Critères d'acceptation :
   (US-LIBRARY-03). Les titres aimés et ceux des playlists ouvrent leur album et leurs
   artistes comme ailleurs (US-LIBRARY-05) dès que YouTube Music les donne au serveur,
   au fil des synchronisations (ADR 0027). Recette :
-  [REC-LIBRARY-005, 006 et 023](recette/library.md).
+  [REC-LIBRARY-005, 006, 023 et 024](recette/library.md).
 - **US-LIBRARY-02** : appliqué immédiatement, même hors-ligne, puis envoyé au compte via
   l'outbox ; visible sur music.youtube.com une fois synchronisé. « J'aime » dans le lecteur
   plein écran, annoncé sélectionné quand le titre est aimé ; « Retirer des titres aimés »
@@ -336,9 +339,9 @@ Critères d'acceptation :
   tenir compte des majuscules ni des accents ; le filtre vaut pour tous les onglets, et un
   onglet qu'il vide le dit (« Rien ne correspond à « … ». »). Le bouton « Trier », qui
   annonce l'ordre en cours, range chaque onglet à part : plus récents d'abord (par défaut),
-  titre de A à Z, ou, pour les albums et les titres aimés, artiste de A à Z ; à titre égal,
+  titre de A à Z, ou, pour les albums et les téléchargements, artiste de A à Z ; à titre égal,
   le plus récent d'abord. Les playlists créées sur l'appareil et pas encore envoyées restent
-  en tête. « Lire » lit les titres aimés montrés, dans l'ordre montré. Tri et filtre sont
+  en tête, après « Titres aimés », que le filtre traite par son nom. Tri et filtre sont
   gardés le temps de la session et oubliés au changement de compte. Recette :
   [REC-LIBRARY-021 et 022](recette/library.md).
 - **US-LIBRARY-05** : un album ou un artiste des résultats de recherche ouvre sa page

@@ -1,4 +1,8 @@
+import 'dart:async';
+
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/routing/app_routes.dart';
 import 'package:ytmusic_client/core/routing/catalog_links.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
@@ -7,21 +11,25 @@ import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_creation.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_image.dart';
+import 'package:ytmusic_client/features/library/presentation/library_liked_list.dart';
 import 'package:ytmusic_client/features/search/presentation/catalog_page_frame.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
-/// Playlists du compte, dans l'ordre de YouTube, après celles créées sur
-/// l'appareil et pas encore envoyées ; une playlist du compte touchée ouvre
-/// sa page (US-PLAYLIST-06).
+/// Playlists du compte : en tête celle des titres aimés ([likedCount] titres,
+/// `null` si le filtre la cache), puis celles créées sur l'appareil et pas
+/// encore envoyées, puis celles du compte dans l'ordre de YouTube ; une
+/// playlist touchée ouvre sa page (US-PLAYLIST-06).
 class LibraryPlaylistList extends StatelessWidget {
   const new({
     required this.playlists,
+    this.likedCount,
     this.pending = const [],
     this.images = const {},
     super.key,
   });
 
   final List<LibraryPlaylist> playlists;
+  final int? likedCount;
   final List<PendingPlaylist> pending;
 
   /// Images choisies sur l'appareil, montrées à la place des pochettes.
@@ -29,18 +37,44 @@ class LibraryPlaylistList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (playlists.isEmpty && pending.isEmpty) {
-      return StateMessage(
-        icon: Icons.queue_music,
-        message: context.l10n.libraryNoPlaylists,
-      );
-    }
+    final liked = likedCount;
+    final tiles = <Widget Function(BuildContext)>[
+      if (liked != null) (_) => LikedPlaylistTile(count: liked),
+      for (final playlist in pending)
+        (_) => PendingPlaylistTile(playlist: playlist),
+      for (final playlist in playlists)
+        (context) => _tile(context, playlist, images),
+      if (playlists.isEmpty && pending.isEmpty)
+        (context) => StateMessage(
+          icon: Icons.queue_music,
+          message: context.l10n.libraryNoPlaylists,
+        ),
+    ];
     return readableWidth(
       ListView.builder(
-        itemCount: pending.length + playlists.length,
-        itemBuilder: (context, index) => index < pending.length
-            ? PendingPlaylistTile(playlist: pending[index])
-            : _tile(context, playlists[index - pending.length], images),
+        itemCount: tiles.length,
+        itemBuilder: (context, index) => tiles[index](context),
+      ),
+    );
+  }
+}
+
+/// Playlist automatique des titres aimés, toujours en tête ; la toucher
+/// l'ouvre.
+class LikedPlaylistTile extends StatelessWidget {
+  const new({required this.count, super.key});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return MergeSemantics(
+      child: ListTile(
+        onTap: () => unawaited(context.push(AppRoutes.liked)),
+        leading: const ArtworkImage(uri: null, placeholder: Icons.favorite),
+        title: Text(l10n.likedPlaylistTitle),
+        subtitle: Text(likedDetails(count, l10n)),
       ),
     );
   }

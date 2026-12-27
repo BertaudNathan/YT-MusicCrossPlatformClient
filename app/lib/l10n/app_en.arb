@@ -967,10 +967,6 @@
   "@libraryPlaylistsTab": {
     "description": "Library tab listing the account playlists."
   },
-  "libraryLikedTab": "Liked songs",
-  "@libraryLikedTab": {
-    "description": "Library tab listing the liked songs of the account."
-  },
   "librarySyncing": "Syncing your library…",
   "@librarySyncing": {
     "description": "Shown and announced while the library is being synced with the account."
@@ -1020,10 +1016,6 @@
   "libraryNoLikedTracks": "No liked songs yet.",
   "@libraryNoLikedTracks": {
     "description": "Shown in the liked songs tab when the account has liked no music."
-  },
-  "libraryPlayLikedButton": "Play",
-  "@libraryPlayLikedButton": {
-    "description": "Button that plays the liked songs from the most recent one."
   },
   "libraryTrackCount": "{count, plural, =0{No tracks} =1{1 track} other{{count} tracks}}",
   "@libraryTrackCount": {
@@ -1840,5 +1832,13 @@
   "searchLocalNoResultHint": "The whole catalogue will be searched once you are back online.",
   "@searchLocalNoResultHint": {
     "description": "Hint shown when a search made on the device while offline finds nothing."
+  },
+  "likedPlaylistTitle": "Liked songs",
+  "likedPlaylistKind": "Automatic playlist",
+  "@likedPlaylistTitle": {
+    "description": "Name of the automatic playlist of the liked songs of the account, at the top of the playlists and on its page."
+  },
+  "@likedPlaylistKind": {
+    "description": "Shown instead of the visibility of the liked songs playlist: the app fills it, it cannot be edited."
   }
 }

@@ -1301,12 +1301,6 @@ abstract class AppLocalizations {
   /// **'Playlists'**
   String get libraryPlaylistsTab;
 
-  /// Library tab listing the liked songs of the account.
-  ///
-  /// In en, this message translates to:
-  /// **'Liked songs'**
-  String get libraryLikedTab;
-
   /// Shown and announced while the library is being synced with the account.
   ///
   /// In en, this message translates to:
@@ -1354,12 +1348,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No liked songs yet.'**
   String get libraryNoLikedTracks;
-
-  /// Button that plays the liked songs from the most recent one.
-  ///
-  /// In en, this message translates to:
-  /// **'Play'**
-  String get libraryPlayLikedButton;
 
   /// Number of tracks of a playlist, in the library.
   ///
@@ -2170,6 +2158,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The whole catalogue will be searched once you are back online.'**
   String get searchLocalNoResultHint;
+
+  /// Name of the automatic playlist of the liked songs of the account, at the top of the playlists and on its page.
+  ///
+  /// In en, this message translates to:
+  /// **'Liked songs'**
+  String get likedPlaylistTitle;
+
+  /// Shown instead of the visibility of the liked songs playlist: the app fills it, it cannot be edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic playlist'**
+  String get likedPlaylistKind;
 }
 
 class _AppLocalizationsDelegate
