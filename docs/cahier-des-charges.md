@@ -280,6 +280,14 @@ Critères d'acceptation :
   déjà saisi. Une suggestion touchée est cherchée et rejoint les recherches récentes. Sans
   réseau, les recherches récentes restent suggérées. Recette :
   [REC-SEARCH-005](recette/search.md).
+- **US-SEARCH-03** : quand le catalogue est hors d'atteinte, la recherche parcourt ce qui est
+  gardé sur l'appareil : titres téléchargés d'abord, puis titres aimés, playlists, albums et
+  artistes enregistrés, sans tenir compte de la casse ni des accents, chaque mot dans le titre
+  ou les crédits, avec les mêmes filtres. Les résultats encore frais d'une recherche récente
+  (US-SEARCH-01) passent avant. Mention « seuls votre bibliothèque et vos téléchargements
+  sont parcourus » et nombre « sur cet appareil », annoncé au lecteur d'écran ; une playlist
+  ouvre sa page de la bibliothèque. De retour en ligne, la recherche repart d'elle-même vers
+  le catalogue. Recette : [REC-SEARCH-004](recette/search.md).
 
 ### LIBRARY — Bibliothèque et titres aimés
 
