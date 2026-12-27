@@ -1,6 +1,8 @@
-"""Bibliothèque du compte par l'API YouTube Data v3 (ADR 0018) : `playlists.list` et
-`videos.list` (`myRating=like`), une unité de quota par page de 50."""
+"""Bibliothèque du compte par l'API YouTube Data v3 (ADR 0018) : `playlists.list`, puis les
+titres aimés de YouTube Music, playlist `LM` (ADR 0031) ; sans elle, les vidéos aimées de la
+catégorie Musique (`videos.list`, `myRating=like`). Une unité de quota par page de 50."""
 
+from collections.abc import Iterator
 from typing import Final, Literal
 
 import httpx2
@@ -14,16 +16,19 @@ from ytmusic_server.domain.library import (
     LibraryOutcome,
     LibraryPlaylist,
     LikedTrack,
+    PlaylistTrack,
     artist_of_channel,
     seconds_of,
 )
 from ytmusic_server.infrastructure.youtube_data_pages import (
     PAGE_SIZE,
     DataModel,
+    MissingError,
     PageReader,
     RejectedError,
     Snippet,
 )
+from ytmusic_server.infrastructure.youtube_playlist_items import PlaylistItems
 
 _MUSIC_CATEGORY: Final = "10"
 
@@ -90,24 +95,51 @@ class YouTubeLibrary:
 
     def __init__(self, http: httpx2.Client) -> None:
         self._reader = PageReader(http)
+        self._items = PlaylistItems(self._reader)
 
     def library(self, access_token: str) -> LibraryOutcome:
         try:
             playlists = self._reader.valid_items(
                 "playlists", _PLAYLISTS, access_token, PlaylistResource, MAX_PLAYLISTS // PAGE_SIZE
             )
-            # Les titres aimés hors musique sont écartés : leurs pages comptent aussi.
-            videos = self._reader.valid_items(
-                "videos", _LIKED, access_token, _Video, MAX_LIKED_TRACKS // PAGE_SIZE
-            )
+            liked = self._liked_songs(access_token) or list(self._liked_music(access_token))
         except RejectedError:
             return TokenRejected()
-        liked = (video.track() for video in videos if _is_music(video))
         return Library.of((playlist.playlist() for playlist in playlists), liked)
+
+    def _liked_songs(self, token: str) -> list[LikedTrack]:
+        """Titres aimés de YouTube Music, tous genres confondus ; aucun pour un compte sans
+        YouTube Music, que Google dit sans cette playlist."""
+        try:
+            tracks = self._items.tracks(_LIKED_SONGS, token, MAX_LIKED_TRACKS // PAGE_SIZE)
+            return [_liked(track) for track in tracks]
+        except MissingError:
+            return []
+
+    def _liked_music(self, token: str) -> Iterator[LikedTrack]:
+        """Vidéos aimées sur YouTube : 1 000 au plus, Google n'en rend pas davantage ; celles
+        hors musique sont écartées."""
+        videos = self._reader.valid_items(
+            "videos", _LIKED, token, _Video, MAX_LIKED_TRACKS // PAGE_SIZE
+        )
+        return (video.track() for video in videos if _is_music(video))
 
 
 _PLAYLISTS: Final = {"part": PLAYLIST_PART, "mine": "true"}
 _LIKED: Final = {"part": "snippet,contentDetails", "myRating": "like"}
+
+# Playlist « J'aime » de YouTube Music, propre au compte connecté.
+_LIKED_SONGS: Final = "LM"
+
+
+def _liked(track: PlaylistTrack) -> LikedTrack:
+    return LikedTrack(
+        video_id=track.video_id,
+        title=track.title,
+        artist=track.artist,
+        duration_seconds=track.duration_seconds,
+        artwork=track.artwork,
+    )
 
 
 def _is_music(video: _Video) -> bool:
