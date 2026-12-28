@@ -6,6 +6,7 @@ import 'package:ytmusic_client/features/auth/domain/account.dart';
 import 'package:ytmusic_client/features/auth/domain/account_id.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
+import 'package:ytmusic_client/features/player/presentation/player_shell.dart';
 
 import 'router_harness.dart';
 
@@ -34,6 +35,40 @@ void main() {
 
       expect(currentPath(container), AppRoutes.welcome);
       expect(find.text('Sign in with YouTube Music'), findsOneWidget);
+    });
+
+    testWidgets('should keep the search for signed-in accounts', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester, const Unauthenticated());
+
+      await openDeepLink(tester, container, AppRoutes.search);
+
+      expect(currentPath(container), AppRoutes.welcome);
+    });
+
+    testWidgets('should open the search from the home page', (tester) async {
+      final container = await pumpApp(tester, Authenticated(_account));
+      await openDeepLink(tester, container, AppRoutes.home);
+
+      await tester.tap(find.byTooltip('Search'));
+      await tester.pumpAndSettle();
+
+      expect(visiblePath(container), AppRoutes.search);
+      expect(find.text('Songs, albums, artists, playlists'), findsOneWidget);
+    });
+
+    testWidgets('should keep the player under the signed-in pages', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester, Authenticated(_account));
+      await openDeepLink(tester, container, AppRoutes.home);
+      expect(find.byType(PlayerShell), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Search'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlayerShell), findsOneWidget);
     });
 
     testWidgets('should open the requested route once signed in', (

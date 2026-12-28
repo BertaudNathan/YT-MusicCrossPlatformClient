@@ -130,28 +130,35 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalPrivacyDataBody =>
-      '• Votre compte YouTube : le nom et l\'identifiant de votre chaîne, pour afficher qui est connecté.\n• Vos jetons de connexion Google, pour que l\'app accède à votre compte YouTube Music à votre place. Votre mot de passe ne passe jamais par l\'app : vous vous connectez sur la page de Google.\n\nLes deux restent sur votre appareil, dans le stockage sécurisé du système (Trousseau, Keystore ou équivalent). Cette politique est mise à jour avant que l\'app traite toute nouvelle donnée.';
+      '• Votre compte YouTube : le nom et l\'identifiant de votre chaîne, pour afficher qui est connecté.\n• Vos jetons de connexion Google, pour que l\'app accède à votre compte YouTube Music à votre place. Votre mot de passe ne passe jamais par l\'app : vous vous connectez sur la page de Google.\n\nLes deux restent sur votre appareil, dans le stockage sécurisé du système (Trousseau, Keystore ou équivalent). La section suivante liste ce que l\'app garde d\'autre. Cette politique est mise à jour avant que l\'app traite toute nouvelle donnée.';
+
+  @override
+  String get legalPrivacyDeviceHeading => 'Ce qui est gardé sur votre appareil';
+
+  @override
+  String get legalPrivacyDeviceBody =>
+      'Pour chaque compte, dans une base chiffrée avec une clé qui lui est propre :\n• vos 10 recherches récentes (le texte seul), et leurs résultats pendant 30 minutes, pour les rouvrir sans réseau ;\n• les 10 dernières pages d\'album et d\'artiste ouvertes ;\n• la file d\'écoute et l\'endroit où la lecture s\'est arrêtée, pour la reprendre après un redémarrage ;\n• votre bibliothèque telle qu\'à sa dernière synchronisation : vos playlists (titre, nombre de titres, visibilité), vos titres aimés, la description et les titres des playlists ouvertes ;\n• les images choisies pour vos playlists ;\n• les titres téléchargés, avec l\'heure de leur demande et celle de leur dernière lecture, qui sert à libérer de la place ; leur audio est chiffré à côté ;\n• les modifications pas encore envoyées à votre compte, jusqu\'à leur envoi : titres aimés ou retirés des titres aimés, playlists créées, modifiées ou supprimées, titres ajoutés, retirés ou déplacés.\n\nCette base est illisible depuis un autre compte du même appareil. Elle est gardée à la déconnexion, pour que vous retrouviez tout, et supprimée si vous cochez « Supprimer aussi mes données de cet appareil ». Sur le web, rien n\'est écrit : ces données restent en mémoire jusqu\'à la fermeture de la page.\n\nPour tous les comptes de l\'appareil : vos réglages d\'affichage (langue, thème, animations réduites) la qualité audio en Wi-Fi et en données mobiles, et vos choix de téléchargement (Wi-Fi, qualité, limite de stockage), qui ne disent rien de vous.';
 
   @override
   String get legalPrivacyServerHeading => 'Le serveur du projet';
 
   @override
   String get legalPrivacyServerBody =>
-      'Pour vous connecter avec Google, puis pour accéder à YouTube Music, l\'app passe par un serveur du projet. Ce serveur ne garde ni compte, ni jeton, ni écoute : il relaie seulement chaque requête. Ses journaux techniques sont conservés 30 jours au plus, avec une adresse IP raccourcie et sans jeton ni identifiant de compte. Il sera hébergé dans l\'Union européenne.';
+      'Pour vous connecter avec Google et accéder à YouTube, l\'app passe par un serveur du projet. Ce que vous cherchez, les titres que vous écoutez et votre bibliothèque y transitent, mais il ne garde ni compte, ni jeton, ni recherche, ni bibliothèque : il relaie seulement chaque requête. Pour lire un titre, il demande l\'audio à YouTube sans votre compte, et retient où le chercher pendant une heure au plus, sans savoir qui l\'a demandé. Ses journaux techniques sont conservés 30 jours au plus, avec une adresse IP raccourcie et sans jeton, recherche, titre ni identifiant de compte. Il sera hébergé dans l\'Union européenne.';
 
   @override
   String get legalPrivacyRecipientsHeading => 'Qui reçoit vos données';
 
   @override
   String get legalPrivacyRecipientsBody =>
-      'Seulement Google, pour faire fonctionner votre compte YouTube Music, selon ses propres règles : https://policies.google.com/privacy. Rien n\'est vendu ni transmis à qui que ce soit d\'autre.';
+      'Seulement Google, selon ses propres règles : https://policies.google.com/privacy.\n• Avec votre compte : la connexion, votre chaîne et votre bibliothèque, par l\'API YouTube Data.\n• Sans votre compte : vos recherches, les pages d\'album et d\'artiste et l\'audio des titres, demandés par le serveur du projet ; les pochettes, téléchargées par votre appareil.\n\nRien n\'est vendu ni transmis à qui que ce soit d\'autre.';
 
   @override
   String get legalPrivacyRetentionHeading => 'Pourquoi, et combien de temps';
 
   @override
   String get legalPrivacyRetentionBody =>
-      'Ces données sont nécessaires au service que vous demandez : c\'est leur base légale. Vos jetons sont conservés jusqu\'à votre déconnexion ; les journaux du serveur, 30 jours au plus.';
+      'Ces données sont nécessaires au service que vous demandez : c\'est leur base légale. Vos jetons sont conservés jusqu\'à votre déconnexion. Vos recherches récentes jusqu\'à ce que vous les effaciez, et leurs résultats 30 minutes. Les autres données de votre compte restent sur l\'appareil, remplacées au fil de l\'usage, jusqu\'à ce que vous les supprimiez. Les journaux du serveur, 30 jours au plus.';
 
   @override
   String get legalPrivacyRightsHeading => 'Vos droits';
@@ -279,4 +286,1130 @@ class AppLocalizationsFr extends AppLocalizations {
   String switchAccountConfirmMessage(String name) {
     return '$name sera déconnecté ; ses données restent sur cet appareil. Un nouveau code s\'affiche : sur la page Google, choisissez le compte ou la chaîne à utiliser.';
   }
+
+  @override
+  String get searchTitle => 'Rechercher';
+
+  @override
+  String get searchOpenButton => 'Rechercher';
+
+  @override
+  String get searchFieldLabel => 'Titres, albums, artistes, playlists';
+
+  @override
+  String get searchClearFieldButton => 'Effacer le texte';
+
+  @override
+  String get searchFiltersLabel => 'Genre de résultats';
+
+  @override
+  String get searchFilterAll => 'Tout';
+
+  @override
+  String get searchFilterSongs => 'Titres';
+
+  @override
+  String get searchFilterVideos => 'Clips';
+
+  @override
+  String get searchFilterAlbums => 'Albums';
+
+  @override
+  String get searchFilterArtists => 'Artistes';
+
+  @override
+  String get searchFilterPlaylists => 'Playlists';
+
+  @override
+  String get searchLoadingLabel => 'Recherche en cours';
+
+  @override
+  String get searchNoResultHint =>
+      'Vérifiez l\'orthographe ou essayez un autre genre de résultats.';
+
+  @override
+  String get searchKindSong => 'Titre';
+
+  @override
+  String get searchKindVideo => 'Clip';
+
+  @override
+  String get searchKindAlbum => 'Album';
+
+  @override
+  String get searchKindArtist => 'Artiste';
+
+  @override
+  String get searchKindPlaylist => 'Playlist';
+
+  @override
+  String get searchExplicitLabel => 'Explicite';
+
+  @override
+  String get searchRecentTitle => 'Recherches récentes';
+
+  @override
+  String get searchRecentClearButton => 'Tout effacer';
+
+  @override
+  String get searchRecentEmpty =>
+      'Cherchez des titres, albums, artistes et playlists. Vos recherches récentes restent sur cet appareil.';
+
+  @override
+  String get searchFailureOffline =>
+      'Vous êtes hors connexion. La recherche dans le catalogue nécessite une connexion.';
+
+  @override
+  String get searchFailureUnavailable =>
+      'YouTube Music ne répond pas. Réessayez dans un instant.';
+
+  @override
+  String get searchFailureSignedOut =>
+      'Votre session a pris fin. Reconnectez-vous pour rechercher.';
+
+  @override
+  String get searchFailureUnexpected =>
+      'La recherche n\'a pas abouti. Réessayez.';
+
+  @override
+  String get searchRetryButton => 'Réessayer';
+
+  @override
+  String get searchDetailsSeparator => ' · ';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count résultats',
+      one: '1 résultat',
+      zero: 'Aucun résultat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchSuggestionsLabel => 'Suggestions';
+
+  @override
+  String searchSuggestionRecent(String query) {
+    return '$query, recherche récente';
+  }
+
+  @override
+  String searchRecentForgetButton(String query) {
+    return 'Retirer « $query » des recherches récentes';
+  }
+
+  @override
+  String durationMinutesSeconds(String minutes, String seconds) {
+    return '$minutes:$seconds';
+  }
+
+  @override
+  String get playerPlayButton => 'Lire';
+
+  @override
+  String get playerPauseButton => 'Mettre en pause';
+
+  @override
+  String get playerPreviousButton => 'Titre précédent';
+
+  @override
+  String get playerNextButton => 'Titre suivant';
+
+  @override
+  String get playerSeekLabel => 'Position dans le titre';
+
+  @override
+  String get playerLoadingLabel => 'Chargement du titre';
+
+  @override
+  String get playerFailureUnavailable => 'Ce titre ne peut pas être lu.';
+
+  @override
+  String get playerFailureOffline =>
+      'Vous êtes hors connexion. Ce titre nécessite une connexion.';
+
+  @override
+  String get playerFailureUnsupported =>
+      'La lecture est disponible dans l\'app installée.';
+
+  @override
+  String get playerFailureUnexpected => 'Ce titre n\'a pas pu être lu.';
+
+  @override
+  String playerNowPlaying(String title) {
+    return 'Lecture de $title';
+  }
+
+  @override
+  String playerPositionValue(String position, String duration) {
+    return '$position sur $duration';
+  }
+
+  @override
+  String get playerQueueButtonLabel => 'File d\'attente';
+
+  @override
+  String get queueTitle => 'File d\'attente';
+
+  @override
+  String get queueNowPlaying => 'En cours';
+
+  @override
+  String get queueUpNext => 'À suivre';
+
+  @override
+  String get queueNothingNext => 'Aucun titre après celui-ci.';
+
+  @override
+  String get queueEmpty => 'Rien en lecture';
+
+  @override
+  String get queueEmptyHint =>
+      'Choisissez un titre dans la recherche pour lancer l\'écoute.';
+
+  @override
+  String get queueShuffleLabel => 'Lecture aléatoire';
+
+  @override
+  String get queueRepeatOff => 'Répétition : désactivée';
+
+  @override
+  String get queueRepeatAll => 'Répétition : la file';
+
+  @override
+  String get queueRepeatOne => 'Répétition : le titre';
+
+  @override
+  String queueTrackActions(String title) {
+    return 'Autres actions pour $title';
+  }
+
+  @override
+  String get queueMoveUp => 'Monter';
+
+  @override
+  String get queueMoveDown => 'Descendre';
+
+  @override
+  String get queueRemove => 'Retirer de la file';
+
+  @override
+  String get trackPlayNext => 'Lire ensuite';
+
+  @override
+  String get trackAddToQueue => 'Ajouter à la file';
+
+  @override
+  String get trackLike => 'J\'aime';
+
+  @override
+  String get trackUnlike => 'Retirer des titres aimés';
+
+  @override
+  String queueAddedNext(String title) {
+    return '$title sera lu ensuite';
+  }
+
+  @override
+  String queueAdded(String title) {
+    return '$title ajouté à la file';
+  }
+
+  @override
+  String queueRemoved(String title) {
+    return '$title retiré de la file';
+  }
+
+  @override
+  String get playerNotificationChannel => 'Lecture';
+
+  @override
+  String get playerLikeButton => 'J\'aime';
+
+  @override
+  String playerOpenFullScreen(String title, String artists) {
+    return 'Ouvrir le lecteur, $title, $artists';
+  }
+
+  @override
+  String get playerMinimize => 'Réduire le lecteur';
+
+  @override
+  String get languageNativeName => 'Français';
+
+  @override
+  String get settingsOpenButton => 'Paramètres';
+
+  @override
+  String get settingsTitle => 'Paramètres';
+
+  @override
+  String get settingsLanguageTitle => 'Langue';
+
+  @override
+  String get settingsLanguageSystem => 'Langue du système';
+
+  @override
+  String get settingsThemeTitle => 'Thème';
+
+  @override
+  String get settingsThemeSystem => 'Système';
+
+  @override
+  String get settingsThemeLight => 'Clair';
+
+  @override
+  String get settingsThemeDark => 'Sombre';
+
+  @override
+  String get settingsThemeHighContrast => 'Contraste élevé';
+
+  @override
+  String get settingsReduceMotion => 'Réduire les animations';
+
+  @override
+  String get settingsReduceMotionDetail =>
+      'Les panneaux et les pages apparaissent sans mouvement, quel que soit le réglage de l\'appareil.';
+
+  @override
+  String get settingsAudioQualityTitle => 'Qualité audio';
+
+  @override
+  String get settingsAudioQualityDetail =>
+      'S\'applique à partir du titre suivant.';
+
+  @override
+  String get settingsAudioQualityUnmetered => 'En Wi-Fi';
+
+  @override
+  String get settingsAudioQualityMobile => 'En données mobiles';
+
+  @override
+  String get settingsAudioQualityLow => 'Basse (économise les données)';
+
+  @override
+  String get settingsAudioQualityNormal => 'Normale';
+
+  @override
+  String get settingsAudioQualityHigh => 'Haute';
+
+  @override
+  String get catalogPageLoading => 'Chargement';
+
+  @override
+  String get catalogPageNotFound =>
+      'Cette page n\'existe plus sur YouTube Music.';
+
+  @override
+  String get catalogPageOffline =>
+      'Vous êtes hors connexion. Cette page nécessite une connexion.';
+
+  @override
+  String get catalogPageSignedOut =>
+      'Votre session a pris fin. Reconnectez-vous pour ouvrir cette page.';
+
+  @override
+  String get catalogPageUnexpected =>
+      'Cette page n\'a pas pu s\'ouvrir. Réessayez.';
+
+  @override
+  String get albumPlayButton => 'Lire';
+
+  @override
+  String albumOpenArtist(String name) {
+    return 'Ouvrir la page de $name';
+  }
+
+  @override
+  String get artistTopTracksTitle => 'Titres populaires';
+
+  @override
+  String get artistAlbumsTitle => 'Albums';
+
+  @override
+  String get artistSinglesTitle => 'Singles et EP';
+
+  @override
+  String get trackGoToAlbum => 'Voir l\'album';
+
+  @override
+  String get trackGoToArtist => 'Voir l\'artiste';
+
+  @override
+  String get trackGoToArtists => 'Voir les artistes';
+
+  @override
+  String get trackArtistsTitle => 'Artistes';
+
+  @override
+  String trackGoToArtistNamed(String name) {
+    return 'Voir l\'artiste $name';
+  }
+
+  @override
+  String get catalogShowMore => 'Tout afficher';
+
+  @override
+  String get catalogShowLess => 'Afficher moins';
+
+  @override
+  String get artistAboutTitle => 'À propos';
+
+  @override
+  String get catalogReadMore => 'Lire la suite';
+
+  @override
+  String get catalogReadLess => 'Réduire';
+
+  @override
+  String get libraryOpenButton => 'Bibliothèque';
+
+  @override
+  String get libraryTitle => 'Bibliothèque';
+
+  @override
+  String get librarySyncButton => 'Synchroniser la bibliothèque';
+
+  @override
+  String get librarySaveButton => 'Enregistrer dans la bibliothèque';
+
+  @override
+  String get libraryAlbumsTab => 'Albums';
+
+  @override
+  String get libraryArtistsTab => 'Artistes';
+
+  @override
+  String get libraryNoAlbums =>
+      'Aucun album enregistré. Enregistrez-en un depuis sa page.';
+
+  @override
+  String get libraryNoArtists =>
+      'Aucun artiste enregistré. Enregistrez-en un depuis sa page.';
+
+  @override
+  String get libraryRemoveSaved => 'Retirer de la bibliothèque';
+
+  @override
+  String get libraryFilterLabel => 'Filtrer la bibliothèque';
+
+  @override
+  String librarySortButton(String order) {
+    return 'Trier : $order';
+  }
+
+  @override
+  String get librarySortRecent => 'Plus récents';
+
+  @override
+  String get librarySortTitle => 'Titre, de A à Z';
+
+  @override
+  String get librarySortCreator => 'Artiste, de A à Z';
+
+  @override
+  String libraryNoMatch(String query) {
+    return 'Rien ne correspond à « $query ».';
+  }
+
+  @override
+  String get libraryPlaylistsTab => 'Playlists';
+
+  @override
+  String get librarySyncing => 'Synchronisation de votre bibliothèque…';
+
+  @override
+  String librarySyncedAt(String date) {
+    return 'Synchronisée le $date';
+  }
+
+  @override
+  String libraryOfflineSince(String date) {
+    return 'Hors connexion. Bibliothèque du $date.';
+  }
+
+  @override
+  String libraryStaleSince(String date) {
+    return 'Synchronisation impossible. Bibliothèque du $date.';
+  }
+
+  @override
+  String get libraryFirstSyncOffline =>
+      'Hors connexion. Votre bibliothèque apparaîtra au retour du réseau.';
+
+  @override
+  String get libraryFirstSyncFailed =>
+      'Votre bibliothèque n\'a pas pu être chargée. Réessayez.';
+
+  @override
+  String get libraryNoPlaylists => 'Aucune playlist pour l\'instant.';
+
+  @override
+  String get libraryNoLikedTracks => 'Aucun titre aimé pour l\'instant.';
+
+  @override
+  String libraryTrackCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres',
+      one: '1 titre',
+      zero: 'Aucun titre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryVisibilityPublic => 'Publique';
+
+  @override
+  String get libraryVisibilityUnlisted => 'Non répertoriée';
+
+  @override
+  String get libraryVisibilityPrivate => 'Privée';
+
+  @override
+  String get playlistSyncButton => 'Synchroniser la playlist';
+
+  @override
+  String get playlistSyncing => 'Synchronisation de la playlist…';
+
+  @override
+  String playlistOfflineSince(String date) {
+    return 'Hors connexion. Playlist du $date.';
+  }
+
+  @override
+  String playlistStaleSince(String date) {
+    return 'Synchronisation impossible. Playlist du $date.';
+  }
+
+  @override
+  String get playlistFirstSyncOffline =>
+      'Hors connexion. Cette playlist apparaîtra au retour du réseau.';
+
+  @override
+  String get playlistFirstSyncFailed =>
+      'Cette playlist n\'a pas pu être chargée. Réessayez.';
+
+  @override
+  String get playlistNotFound => 'Cette playlist n\'existe plus.';
+
+  @override
+  String get playlistNoTracks => 'Cette playlist ne contient aucun titre.';
+
+  @override
+  String get playlistPlayButton => 'Lire';
+
+  @override
+  String get playlistShuffleButton => 'Aléatoire';
+
+  @override
+  String get offlineBanner =>
+      'Hors connexion. Seul le contenu gardé sur cet appareil est disponible.';
+
+  @override
+  String get offlineBackOnline => 'De nouveau en ligne';
+
+  @override
+  String get pendingChangesTitle => 'Modifications à synchroniser';
+
+  @override
+  String pendingChangesWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifications en attente',
+      one: '1 modification en attente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingChangesFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifications non synchronisées',
+      one: '1 modification non synchronisée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pendingChangesEmpty => 'Tout est synchronisé.';
+
+  @override
+  String get pendingChangesOfflineHint =>
+      'Hors connexion. Elles partiront au retour du réseau.';
+
+  @override
+  String pendingChangeLike(String title) {
+    return 'Aimer « $title »';
+  }
+
+  @override
+  String pendingChangeUnlike(String title) {
+    return 'Retirer « $title » des titres aimés';
+  }
+
+  @override
+  String get pendingChangeUnknown => 'Modification illisible';
+
+  @override
+  String get pendingChangeWaitingStatus => 'En attente d\'envoi';
+
+  @override
+  String pendingChangeRetryAt(String time) {
+    return 'Prochain essai à $time';
+  }
+
+  @override
+  String get pendingChangeFailedStatus =>
+      'Refusée par votre compte : non synchronisée';
+
+  @override
+  String get pendingChangeRetry => 'Réessayer';
+
+  @override
+  String get pendingChangeForget => 'Oublier';
+
+  @override
+  String get pendingChangeForgotten =>
+      'Modification oubliée. Votre compte garde sa version.';
+
+  @override
+  String get playlistFormName => 'Nom';
+
+  @override
+  String get playlistFormDescription => 'Description';
+
+  @override
+  String get playlistFormVisibility => 'Visibilité';
+
+  @override
+  String get playlistFormPublicDetail =>
+      'Tout le monde peut la trouver et l\'écouter';
+
+  @override
+  String get playlistFormUnlistedDetail =>
+      'Seules les personnes qui ont son lien peuvent la voir';
+
+  @override
+  String get playlistFormPrivateDetail => 'Visible par vous uniquement';
+
+  @override
+  String get playlistFormImage => 'Image';
+
+  @override
+  String get playlistFormImagePreview => 'Image choisie pour la playlist';
+
+  @override
+  String get playlistFormChooseImage => 'Choisir une image';
+
+  @override
+  String get playlistFormRemoveImage => 'Retirer l\'image choisie';
+
+  @override
+  String get playlistFormCreate => 'Créer la playlist';
+
+  @override
+  String get playlistFormSave => 'Enregistrer';
+
+  @override
+  String get playlistTitleEmpty => 'Donnez un nom à la playlist.';
+
+  @override
+  String get playlistTitleTooLong => '150 caractères au plus.';
+
+  @override
+  String get playlistDescriptionTooLong => '5 000 caractères au plus.';
+
+  @override
+  String get playlistHtmlTag => 'Les balises HTML ne sont pas permises.';
+
+  @override
+  String get playlistImageFormat => 'Choisissez une image PNG ou JPEG.';
+
+  @override
+  String get playlistImageTooLarge => 'Choisissez une image de 2 Mo au plus.';
+
+  @override
+  String get playlistImageNotSquare => 'Choisissez une image carrée.';
+
+  @override
+  String get dialogClose => 'Fermer';
+
+  @override
+  String get libraryCreatePlaylist => 'Créer une playlist';
+
+  @override
+  String get playlistCreateTitle => 'Nouvelle playlist';
+
+  @override
+  String get libraryPlaylistNotSynced => 'Pas encore synchronisée';
+
+  @override
+  String pendingChangeCreatePlaylist(String title) {
+    return 'Créer la playlist « $title »';
+  }
+
+  @override
+  String playlistCreatedAnnouncement(String title) {
+    return 'Playlist « $title » créée. Elle sera synchronisée dès que possible.';
+  }
+
+  @override
+  String get playlistCropTitle => 'Recadrer l\'image';
+
+  @override
+  String get playlistCropArea =>
+      'Image à recadrer. Faites-la glisser pour la déplacer ; pincez ou faites défiler pour zoomer.';
+
+  @override
+  String get playlistCropZoomIn => 'Agrandir';
+
+  @override
+  String get playlistCropZoomOut => 'Réduire';
+
+  @override
+  String get playlistCropConfirm => 'Utiliser cette image';
+
+  @override
+  String get playlistEditAction => 'Modifier';
+
+  @override
+  String get playlistEditTitle => 'Modifier la playlist';
+
+  @override
+  String playlistEditedMessage(String title) {
+    return 'Playlist « $title » enregistrée.';
+  }
+
+  @override
+  String get playlistDeleteAction => 'Supprimer';
+
+  @override
+  String get playlistDeleteTitle => 'Supprimer cette playlist ?';
+
+  @override
+  String playlistDeleteMessage(String title) {
+    return '« $title » sera supprimée de votre compte YouTube, sur tous vos appareils. C\'est définitif.';
+  }
+
+  @override
+  String playlistDeletedMessage(String title) {
+    return 'Playlist « $title » supprimée.';
+  }
+
+  @override
+  String pendingChangeUpdatePlaylist(String title) {
+    return 'Modifier la playlist « $title »';
+  }
+
+  @override
+  String pendingChangeDeletePlaylist(String title) {
+    return 'Supprimer la playlist « $title »';
+  }
+
+  @override
+  String get trackAddToPlaylist => 'Ajouter à une playlist';
+
+  @override
+  String get playlistChoiceNone => 'Créez-en une depuis votre bibliothèque.';
+
+  @override
+  String playlistTrackAdded(String track, String playlist) {
+    return '« $track » ajouté à « $playlist ».';
+  }
+
+  @override
+  String playlistTrackAlreadyThere(String track, String playlist) {
+    return '« $track » est déjà dans « $playlist ».';
+  }
+
+  @override
+  String pendingChangeAddToPlaylist(String track, String playlist) {
+    return 'Ajouter « $track » à « $playlist »';
+  }
+
+  @override
+  String get playlistRemoveTrack => 'Retirer de la playlist';
+
+  @override
+  String playlistTrackRemoved(String track, String playlist) {
+    return '« $track » retiré de « $playlist ».';
+  }
+
+  @override
+  String playlistTrackMoved(String track, int position, int total) {
+    return '« $track » est maintenant le numéro $position sur $total.';
+  }
+
+  @override
+  String pendingChangeRemoveFromPlaylist(String track, String playlist) {
+    return 'Retirer « $track » de « $playlist »';
+  }
+
+  @override
+  String pendingChangeMoveInPlaylist(String track, String playlist) {
+    return 'Déplacer « $track » dans « $playlist »';
+  }
+
+  @override
+  String get playlistArrangeAction => 'Modifier les titres';
+
+  @override
+  String playlistSelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres sélectionnés',
+      one: '1 titre sélectionné',
+      zero: 'Aucun titre sélectionné',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playlistArrangeSave => 'Valider';
+
+  @override
+  String get playlistRemoveSelection => 'Supprimer la sélection';
+
+  @override
+  String playlistRemoveOne(String track) {
+    return 'Retirer « $track »';
+  }
+
+  @override
+  String playlistRemoveTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Retirer $count titres ?',
+      one: 'Retirer ce titre ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String playlistRemoveMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ils quitteront la playlist quand vous validerez.',
+      one: 'Il quittera la playlist quand vous validerez.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playlistRemoveConfirm => 'Retirer';
+
+  @override
+  String get playlistSelectionActions => 'Autres actions pour la sélection';
+
+  @override
+  String get playlistSelectAll => 'Tout sélectionner';
+
+  @override
+  String get playlistLikeSelection => 'Tout aimer';
+
+  @override
+  String get playlistUnlikeSelection => 'Ne plus aimer';
+
+  @override
+  String get playlistSelectionLiked => 'Titres aimés.';
+
+  @override
+  String get playlistSelectionUnliked => 'Titres retirés des titres aimés.';
+
+  @override
+  String get playlistAddSelection => 'Ajouter à des playlists';
+
+  @override
+  String get playlistAddConfirm => 'Ajouter';
+
+  @override
+  String playlistSelectionAdded(String playlists) {
+    return 'Ajoutés à $playlists.';
+  }
+
+  @override
+  String playlistSelectionAlreadyThere(String playlists) {
+    return 'Déjà dans $playlists.';
+  }
+
+  @override
+  String get playlistDiscardTitle => 'Abandonner vos changements ?';
+
+  @override
+  String get playlistDiscardMessage =>
+      'Les titres déplacés ou retirés reprendront leur place.';
+
+  @override
+  String get playlistDiscardConfirm => 'Abandonner';
+
+  @override
+  String get trackDownload => 'Télécharger';
+
+  @override
+  String get trackDownloadCancel => 'Annuler le téléchargement';
+
+  @override
+  String get trackDownloadRemove => 'Supprimer le téléchargement';
+
+  @override
+  String downloadsStarted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres à télécharger',
+      one: '1 titre à télécharger',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String downloadsRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count téléchargements supprimés',
+      one: '1 téléchargement supprimé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get downloadOffline =>
+      'Vous êtes hors connexion : télécharger demande du réseau.';
+
+  @override
+  String get downloadUnsupported =>
+      'Les téléchargements ne sont pas disponibles dans le navigateur. Utilisez l’application sur un téléphone ou un ordinateur pour écouter hors connexion.';
+
+  @override
+  String get downloadUnavailable =>
+      'L’espace de votre compte sur cet appareil n’est pas ouvert. Réessayez dans un instant.';
+
+  @override
+  String get downloadStatusDone => 'Téléchargé';
+
+  @override
+  String get downloadStatusWaiting => 'En attente de téléchargement';
+
+  @override
+  String downloadStatusProgress(int percent) {
+    return 'Téléchargement, $percent %';
+  }
+
+  @override
+  String get downloadStatusFailed => 'Échec du téléchargement';
+
+  @override
+  String get downloadAllButton => 'Télécharger';
+
+  @override
+  String downloadAllCancel(int done, int total) {
+    return 'Annuler le téléchargement ($done/$total)';
+  }
+
+  @override
+  String get downloadAllRemove => 'Supprimer les téléchargements';
+
+  @override
+  String downloadAllRemoveMessage(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres de « $title » ne se liront',
+      one: '1 titre de « $title » ne se lira',
+    );
+    return '$_temp0 plus hors connexion.';
+  }
+
+  @override
+  String get libraryDownloadsTab => 'Téléchargements';
+
+  @override
+  String get libraryNoDownloads =>
+      'Aucun téléchargement. Choisissez « Télécharger » dans le menu d’un titre, ou sur la page d’un album ou d’une playlist.';
+
+  @override
+  String get settingsDownloadsTitle => 'Téléchargements';
+
+  @override
+  String get settingsDownloadWifiOnly => 'Télécharger en Wi-Fi uniquement';
+
+  @override
+  String get settingsDownloadWifiOnlyDetail =>
+      'Les téléchargements attendent le Wi-Fi ou l\'Ethernet, pour épargner votre forfait.';
+
+  @override
+  String get settingsDownloadQuality => 'Qualité des téléchargements';
+
+  @override
+  String get settingsDownloadQualityDetail =>
+      'S\'applique aux prochains téléchargements, sur tout réseau.';
+
+  @override
+  String get downloadStatusNoRoom =>
+      'Non téléchargé : limite de stockage atteinte';
+
+  @override
+  String downloadStorageUsed(String size) {
+    return '$size utilisés';
+  }
+
+  @override
+  String downloadStorageUsedOf(String size, String limit) {
+    return '$size utilisés sur $limit';
+  }
+
+  @override
+  String downloadsNoRoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres ne tiennent',
+      one: '1 titre ne tient',
+    );
+    return '$_temp0 pas sous la limite de stockage. Relevez-la dans les réglages ou supprimez des téléchargements, puis téléchargez à nouveau.';
+  }
+
+  @override
+  String get downloadsRemoveAll => 'Supprimer tous les téléchargements';
+
+  @override
+  String downloadsRemoveAllMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres seront supprimés',
+      one: '1 titre sera supprimé',
+    );
+    return '$_temp0 de cet appareil, téléchargements en cours compris. Votre bibliothèque ne change pas.';
+  }
+
+  @override
+  String get settingsDownloadStorage => 'Espace occupé par les téléchargements';
+
+  @override
+  String get settingsDownloadQuota => 'Limite de stockage';
+
+  @override
+  String get settingsDownloadQuotaDetail =>
+      'Une fois la limite atteinte, un nouveau téléchargement remplace ceux que vous avez écoutés le moins récemment.';
+
+  @override
+  String get settingsDownloadQuotaNone => 'Sans limite';
+
+  @override
+  String get settingsDownloadQuotaLower => 'Baisser la limite de stockage ?';
+
+  @override
+  String settingsDownloadQuotaLowerMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count téléchargements seront supprimés',
+      one: '1 téléchargement sera supprimé',
+    );
+    return '$_temp0 de cet appareil, en commençant par les moins récemment écoutés.';
+  }
+
+  @override
+  String get settingsDownloadQuotaLowerConfirm => 'Baisser et supprimer';
+
+  @override
+  String downloadsSectionActive(int count) {
+    return 'En cours ($count)';
+  }
+
+  @override
+  String downloadsSectionFailed(int count) {
+    return 'En échec ($count)';
+  }
+
+  @override
+  String downloadsSectionDone(int count) {
+    return 'Téléchargés ($count)';
+  }
+
+  @override
+  String get downloadNoticeChannel => 'Téléchargements';
+
+  @override
+  String downloadNoticeRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Téléchargement de $count titres',
+      one: 'Téléchargement d’1 titre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String downloadNoticeProgress(int done, int total, int percent) {
+    return '$done sur $total · $percent %';
+  }
+
+  @override
+  String downloadNoticeDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres téléchargés',
+      one: '1 titre téléchargé',
+      zero: 'Aucun titre téléchargé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get downloadNoticeReady => 'Prêts à écouter hors connexion.';
+
+  @override
+  String downloadNoticeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count en échec : touchez pour les voir.',
+      one: '1 en échec : touchez pour le voir.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchLocalResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count résultats sur cet appareil',
+      one: '1 résultat sur cet appareil',
+      zero: 'Aucun résultat sur cet appareil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchLocalNotice =>
+      'Vous êtes hors connexion : seuls votre bibliothèque et vos téléchargements sont parcourus.';
+
+  @override
+  String get searchLocalNoResultHint =>
+      'Tout le catalogue sera parcouru au retour de la connexion.';
+
+  @override
+  String get likedPlaylistTitle => 'Titres aimés';
+
+  @override
+  String get likedPlaylistKind => 'Playlist automatique';
 }

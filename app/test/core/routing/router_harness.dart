@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/app.dart';
@@ -8,9 +9,15 @@ import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/sign_in_controller.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
+import 'package:ytmusic_client/features/offline/presentation/connectivity_providers.dart';
+import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
+import 'package:ytmusic_client/features/settings/presentation/audio_quality_controller.dart';
+import 'package:ytmusic_client/features/settings/presentation/display_settings_controller.dart';
 
 import '../../features/auth/application/auth_fakes.dart';
 import '../../features/auth/application/space_fakes.dart';
+import '../../features/player/player_fakes.dart';
+import '../../features/settings/settings_fakes.dart';
 
 // Application complète avec doubles, pour les tests du routeur.
 
@@ -31,8 +38,9 @@ final class LoadingSignInController extends SignInController {
 
 Future<ProviderContainer> pumpApp(
   WidgetTester tester,
-  AuthState initial,
-) async {
+  AuthState initial, {
+  List<Override> overrides = const [],
+}) async {
   tester.platformDispatcher.localesTestValue = const [Locale('en')];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   final container = ProviderContainer(
@@ -45,6 +53,16 @@ Future<ProviderContainer> pumpApp(
       spaceFilesProvider.overrideWithValue(FakeSpaceFiles()),
       spaceDatabaseOpenerProvider.overrideWithValue(const NoSpaceDatabase()),
       signInControllerProvider.overrideWith(LoadingSignInController.new),
+      // Ni YouTube ni moteur audio réels.
+      playbackOpenerProvider.overrideWithValue(
+        (_, _) => (resolver: FakeResolver(), engine: FakeEngine()),
+      ),
+      // Réglages d'affichage en mémoire, sans préférences de la plateforme.
+      settingsStoreProvider.overrideWithValue(FakeSettingsStore()),
+      // Ni réseau réel : le réseau reste inconnu, compté comme le Wi-Fi.
+      networkKindProvider.overrideWith((ref) => const Stream.empty()),
+      networkPresenceProvider.overrideWithValue(const Stream.empty()),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);

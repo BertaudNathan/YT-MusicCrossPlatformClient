@@ -28,9 +28,14 @@ class ProblemCode(StrEnum):
     REFRESH_REJECTED = "refresh_rejected"
     NO_CHANNEL = "no_channel"
     NOT_FOUND = "not_found"
+    TRACK_UNAVAILABLE = "track_unavailable"
+    RANGE_NOT_SATISFIABLE = "range_not_satisfiable"
     METHOD_NOT_ALLOWED = "method_not_allowed"
     OAUTH_UNAVAILABLE = "oauth_unavailable"
+    YOUTUBE_UNAVAILABLE = "youtube_unavailable"
     OAUTH_NOT_CONFIGURED = "oauth_not_configured"
+    PLAYLIST_REFUSED = "playlist_refused"
+    IMAGE_REFUSED = "image_refused"
     INTERNAL_ERROR = "internal_error"
 
 
@@ -42,9 +47,14 @@ _PROBLEMS: Final[Mapping[ProblemCode, tuple[int, str]]] = {
     ProblemCode.REFRESH_REJECTED: (401, "Refresh token rejected"),
     ProblemCode.NO_CHANNEL: (409, "No YouTube channel"),
     ProblemCode.NOT_FOUND: (404, "Not found"),
+    ProblemCode.TRACK_UNAVAILABLE: (404, "Track unavailable"),
+    ProblemCode.RANGE_NOT_SATISFIABLE: (416, "Range not satisfiable"),
     ProblemCode.METHOD_NOT_ALLOWED: (405, "Method not allowed"),
     ProblemCode.OAUTH_UNAVAILABLE: (502, "Google unavailable"),
+    ProblemCode.YOUTUBE_UNAVAILABLE: (502, "YouTube unavailable"),
     ProblemCode.OAUTH_NOT_CONFIGURED: (503, "Sign-in not configured"),
+    ProblemCode.PLAYLIST_REFUSED: (409, "Playlist refused"),
+    ProblemCode.IMAGE_REFUSED: (409, "Image refused"),
     ProblemCode.INTERNAL_ERROR: (500, "Internal error"),
 }
 
@@ -59,13 +69,18 @@ _CHALLENGES: Final[Mapping[ProblemCode, str]] = {
 class ApiProblemError(Exception):
     """Erreur métier levée par une route, rendue en `application/problem+json`."""
 
-    def __init__(self, code: ProblemCode) -> None:
+    def __init__(self, code: ProblemCode, headers: Mapping[str, str] | None = None) -> None:
         super().__init__(code.value)
         self.code = code
+        self.headers = dict(headers or {})
 
 
 def problem_response(
-    code: ProblemCode, *, detail: str | None = None, errors: Sequence[object] = ()
+    code: ProblemCode,
+    *,
+    detail: str | None = None,
+    errors: Sequence[object] = (),
+    headers: Mapping[str, str] | None = None,
 ) -> JSONResponse:
     status_code, title = _PROBLEMS[code]
     body: dict[str, object] = {
@@ -79,15 +94,15 @@ def problem_response(
     if errors:
         body["errors"] = list(errors)
     # Posés ici aussi : une erreur 500 ne traverse pas les middlewares de l'app.
-    headers = dict(SECURITY_HEADERS)
+    all_headers = {**SECURITY_HEADERS, **(headers or {})}
     if code in _CHALLENGES:
-        headers["WWW-Authenticate"] = _CHALLENGES[code]
-    return JSONResponse(body, status_code=status_code, headers=headers, media_type=MEDIA_TYPE)
+        all_headers["WWW-Authenticate"] = _CHALLENGES[code]
+    return JSONResponse(body, status_code=status_code, headers=all_headers, media_type=MEDIA_TYPE)
 
 
 async def api_problem_handler(request: Request, error: Exception) -> JSONResponse:
     assert isinstance(error, ApiProblemError)  # noqa: S101 — enregistré pour ce seul type
-    return problem_response(error.code)
+    return problem_response(error.code, headers=error.headers)
 
 
 async def http_error_handler(request: Request, error: Exception) -> JSONResponse:
@@ -102,15 +117,15 @@ async def http_error_handler(request: Request, error: Exception) -> JSONResponse
 
 
 async def validation_error_handler(request: Request, error: Exception) -> JSONResponse:
-    """422 : champs refusés, désignés par un pointeur JSON, sans les valeurs reçues."""
+    """422 : champs ou paramètres refusés, nommés sans les valeurs reçues."""
     assert isinstance(error, RequestValidationError)  # noqa: S101
     errors = [
-        {"pointer": _pointer(item.get("loc", ())), "detail": str(item.get("msg", "Invalid"))}
+        _field_error(item.get("loc", ()), str(item.get("msg", "Invalid")))
         for item in error.errors()
     ]
     return problem_response(
         ProblemCode.INVALID_REQUEST,
-        detail="The request body does not match the contract.",
+        detail="The request does not match the contract.",
         errors=errors or [{"pointer": "#", "detail": "Invalid request"}],
     )
 
@@ -119,6 +134,16 @@ async def unexpected_error_handler(request: Request, error: Exception) -> JSONRe
     """Bogue : 500 sans détail ; seul le type d'exception est journalisé."""
     logger.error("Unexpected error: %s", type(error).__name__)
     return problem_response(ProblemCode.INTERNAL_ERROR)
+
+
+_PARAMETER_PLACES: Final = ("query", "header", "path", "cookie")
+
+
+def _field_error(location: Sequence[object], detail: str) -> dict[str, str]:
+    """Paramètre désigné par son nom ; champ du corps par un pointeur JSON."""
+    if len(location) > 1 and location[0] in _PARAMETER_PLACES:
+        return {"parameter": str(location[1]), "detail": detail}
+    return {"pointer": _pointer(location), "detail": detail}
 
 
 def _pointer(location: Sequence[object]) -> str:

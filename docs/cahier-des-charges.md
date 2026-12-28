@@ -100,7 +100,7 @@ audio sont résolus sur l'appareil ([sources-donnees.md](conventions/sources-don
 | BF-03 | Écouter un titre, un album, une playlist ou une radio, en arrière-plan, avec les contrôles du système | PLAYER |
 | BF-04 | Gérer la file d'attente : ajouter, lire ensuite, réordonner, retirer, aléatoire, répétition | QUEUE |
 | BF-05 | Consulter et modifier sa bibliothèque et ses titres aimés, synchronisés avec le compte | LIBRARY |
-| BF-06 | Créer, modifier, réordonner et supprimer ses playlists | PLAYLIST |
+| BF-06 | Ouvrir et écouter ses playlists ; les créer, modifier, réordonner et supprimer | PLAYLIST |
 | BF-07 | Découvrir de la musique : accueil personnalisé, radios, titres similaires | HOME |
 | BF-08 | Afficher les paroles, synchronisées quand elles existent | LYRICS |
 | BF-09 | Regarder le clip d'un titre et basculer entre audio et vidéo | VIDEO |
@@ -175,14 +175,67 @@ Critères d'acceptation :
 | US-PLAYER-06 | En tant qu'auditeur, je veux que la lecture reprenne là où je l'avais laissée au relancement, afin de ne pas chercher ma position | S | S | 0.3 |
 | US-PLAYER-07 | En tant qu'auditeur, je veux une minuterie de mise en veille, afin de m'endormir en musique | C | S | 1.1 |
 | US-PLAYER-08 | En tant qu'auditeur, je veux un enchaînement sans blanc et un fondu entre les titres, afin d'écouter les albums comme prévu | C | M | 1.2 |
+| US-PLAYER-09 | En tant qu'auditeur sur écran tactile, je veux balayer la pochette du lecteur plein écran sur les côtés pour changer de titre, et vers le bas pour le réduire, afin de le piloter d'une main comme dans les applications de musique courantes | S | S | 0.3 |
+| US-PLAYER-10 | En tant qu'auditeur sur écran tactile, je veux balayer le mini-lecteur vers le haut pour ouvrir le plein écran, et sur les côtés pour changer de titre, afin de ne pas viser de petits boutons | S | S | 0.3 |
+| US-PLAYER-11 | En tant que personne qui héberge son propre serveur, je veux qu'il garde l'audio des titres déjà lus, dans une limite de taille que je choisis, afin que ces titres démarrent sans attendre YouTube | S | M | 0.5 |
 
 Critères d'acceptation :
 
 - **US-PLAYER-01** : chaque contrôle est une cible ≥ 48×48 dp avec un label ; le changement de
   titre est annoncé au lecteur d'écran ; une erreur de flux affiche un message et passe au
   titre suivant, sans plantage (`REC-OFFLINE-003`).
+  Lecture sur Windows, Android, iOS, macOS et Linux ; reportée sur le web
+  ([ADR 0011](adr/0011-lecture-relayee-par-le-serveur.md)). Recette :
+  [REC-PLAYER-001 à 003](recette/player.md).
+- **US-PLAYER-03** : la pochette ou le titre du mini-lecteur ouvrent le lecteur plein écran
+  (route `/player`, protégée) ; « Réduire le lecteur » y ramène. Recette :
+  [REC-PLAYER-005](recette/player.md).
+- **US-PLAYER-04** : Espace = lecture/pause, ← / → = reculer/avancer de 5 s,
+  Ctrl (Cmd sur macOS) + ← / → = titre précédent/suivant, sur les pages du compte et dans le
+  plein écran. Un champ de texte garde ses touches et Espace active toujours le bouton qui a
+  le focus. Les touches média passent par les contrôles du système (US-PLAYER-02). Le volume
+  aux flèches haut/bas attendra un réglage du volume dans l'app. Recette :
+  [REC-PLAYER-006](recette/player.md).
 - **US-PLAYER-02** : contrôles sur l'écran verrouillé (Android, iOS), dans la zone de
   notification, et via les touches média sur desktop ; titre, artiste et pochette affichés.
+  Avec `audio_service` (contrôles média de Windows par `audio_service_win`, MPRIS sous Linux
+  par `audio_service_mpris`) : [ADR 0012](adr/0012-lecture-en-arriere-plan.md). Recette :
+  [REC-PLAYER-004](recette/player.md).
+- **US-PLAYER-05** : réglage « Qualité audio » : basse, normale ou haute, séparément en Wi-Fi
+  (haute par défaut) et en données mobiles (normale par défaut) ; vaut pour l'appareil,
+  à partir du titre suivant. Réseau inconnu = Wi-Fi. Demandée au relais par `quality`
+  ([ADR 0016](adr/0016-qualite-audio-selon-le-reseau.md)). Recette :
+  [REC-PLAYER-008](recette/player.md).
+- **US-PLAYER-06** : au lancement, le lecteur retrouve la file, le titre et la position, en
+  pause ; rien n'est chargé avant que l'utilisateur relance la lecture. Point de reprise
+  gardé dans l'espace chiffré du compte, enregistré toutes les 10 s d'écoute et à chaque
+  changement ; jamais montré à un autre compte ; pas de reprise sur le web
+  ([ADR 0015](adr/0015-reprise-de-la-lecture.md)). Recette :
+  [REC-PLAYER-007](recette/player.md).
+- **US-PLAYER-09 et 10** (gestes tactiles) : au doigt ou au stylet seulement, jamais à la
+  souris ni au pavé tactile. Un geste compte au-delà de 64 dp ou s'il est rapide (≥ 300 dp/s).
+  Dans le plein écran, seule la pochette reçoit les gestes (au plus la moitié de la hauteur) :
+  la barre de position et le défilement du reste de la page gardent les leurs. Sur les
+  côtés, les pochettes de la file défilent comme un carrousel : la pochette voisine glisse à
+  l'écran pendant le geste, et le titre dont la pochette s'arrête au centre est joué — vers
+  la droite, toujours le titre précédent, même après 3 s. Rien au-delà du premier ou du
+  dernier titre, même quand la file se répète. Un titre changé autrement (bouton, fin du
+  titre) fait glisser le carrousel jusqu'à lui. Vers le bas : replie la file si elle
+  est dépliée, sinon réduit le lecteur. Dans le mini-lecteur, la zone de la pochette et du
+  titre reçoit les gestes et suit le doigt : vers la gauche = titre suivant, vers la droite
+  = titre précédent, comme les boutons (retour au début après 3 s) ; vers le haut ouvre le
+  plein écran. Gauche et droite sont inversées dans une langue écrite de droite à gauche.
+  Chaque geste garde son bouton
+  (WCAG 2.5.1) : les gestes ne sont pas exposés au lecteur d'écran, qui garde les boutons.
+  Recette : [REC-PLAYER-009 et 010](recette/player.md).
+- **US-PLAYER-11** (cache audio du serveur) : désactivé par défaut et réservé à un serveur
+  privé ; dossier et taille maximale réglés dans `server/.env` (0 = pas de cache). Un titre
+  n'est servi depuis le cache qu'une fois complet, par titre, format et qualité, sans appel à
+  YouTube ; il est rempli pendant le relais. Limite atteinte : les titres lus il y a le plus
+  longtemps partent d'abord, et une marge d'espace disque libre est toujours gardée. Cache
+  plein, abîmé ou illisible : le titre est relayé comme sans cache. Aucun lien avec un
+  compte ; jeton toujours vérifié ; rien à changer dans l'app (ADR 0033, qui revient sur
+  « rien n'est conservé » de l'ADR 0011 ; `REC-PLAYER-011`).
 
 ### QUEUE — File d'attente
 
@@ -193,12 +246,17 @@ Critères d'acceptation :
 | US-QUEUE-03 | En tant qu'auditeur, je veux réordonner et retirer des titres de la file, au doigt comme au clavier, afin de l'ajuster | M | M | 0.3 |
 | US-QUEUE-04 | En tant qu'auditeur, je veux les modes aléatoire et répétition (file, titre), afin de varier l'écoute | M | S | 0.3 |
 | US-QUEUE-05 | En tant qu'auditeur, je veux que la lecture enchaîne sur une radio quand la file est finie, afin que la musique ne s'arrête pas | S | S | 1.1 |
+| US-QUEUE-06 | En tant qu'auditeur sur écran tactile, je veux balayer la pochette du lecteur plein écran vers le haut pour déplier la file, afin de voir la suite sans viser le bouton | S | S | 0.3 |
 
 Critères d'acceptation :
 
 - **US-QUEUE-03** : le glisser-déposer a une alternative accessible (boutons « monter » /
   « descendre » ou actions du lecteur d'écran) ; hors-ligne, la file n'affiche que les titres
-  disponibles.
+  disponibles (à venir avec les téléchargements et la sonde de connectivité).
+- **US-QUEUE-06** : mêmes règles de geste que US-PLAYER-09 ; la file dépliée au geste est
+  gardée comme avec le bouton « File d'attente » (dépliée à la réouverture). Recette :
+  [REC-PLAYER-009](recette/player.md).
+- **US-QUEUE-01 à 04** : recette [REC-QUEUE-001 à 004](recette/queue.md).
 
 ### SEARCH — Recherche
 
@@ -211,7 +269,25 @@ Critères d'acceptation :
 Critères d'acceptation :
 
 - **US-SEARCH-01** : le nombre de résultats est annoncé au lecteur d'écran ; les recherches
-  récentes restent sur l'appareil et sont effaçables.
+  récentes restent sur l'appareil et sont effaçables ; leurs résultats se rouvrent sans
+  réseau pendant 30 minutes, app relancée comprise. Résultats non personnalisés : YouTube
+  Music refuse les jetons OAuth ([ADR 0010](adr/0010-recherche-anonyme-et-jeton-verifie.md)).
+  Recette : [REC-SEARCH-001 à 004](recette/search.md).
+- **US-SEARCH-02** : pendant la saisie, après la même pause que la recherche, une rangée de
+  suggestions sous le champ : d'abord les recherches récentes qui commencent pareil (avec un
+  pictogramme d'historique, annoncées « recherche récente »), puis celles de YouTube Music
+  (`GET /v1/search/suggestions`, sans compte, ADR 0010), 10 au plus, sans doublon ni le texte
+  déjà saisi. Une suggestion touchée est cherchée et rejoint les recherches récentes. Sans
+  réseau, les recherches récentes restent suggérées. Recette :
+  [REC-SEARCH-005](recette/search.md).
+- **US-SEARCH-03** : quand le catalogue est hors d'atteinte, la recherche parcourt ce qui est
+  gardé sur l'appareil : titres téléchargés d'abord, puis titres aimés, playlists, albums et
+  artistes enregistrés, sans tenir compte de la casse ni des accents, chaque mot dans le titre
+  ou les crédits, avec les mêmes filtres. Les résultats encore frais d'une recherche récente
+  (US-SEARCH-01) passent avant. Mention « seuls votre bibliothèque et vos téléchargements
+  sont parcourus » et nombre « sur cet appareil », annoncé au lecteur d'écran ; une playlist
+  ouvre sa page de la bibliothèque. De retour en ligne, la recherche repart d'elle-même vers
+  le catalogue. Recette : [REC-SEARCH-004](recette/search.md).
 
 ### LIBRARY — Bibliothèque et titres aimés
 
@@ -225,8 +301,70 @@ Critères d'acceptation :
 
 Critères d'acceptation :
 
+- **US-LIBRARY-01** : la page « Bibliothèque », ouverte depuis l'accueil, montre en onglets
+  les playlists du compte (pochette, titre, nombre de titres, visibilité), albums, artistes
+  et téléchargements. En tête des playlists, la playlist automatique « Titres aimés »
+  (nombre de titres, « Playlist automatique ») réunit les titres aimés sur YouTube
+  Music, du plus récent au plus ancien, lus par l'API YouTube Data v3 (`GET /v1/library`,
+  ADR 0018 et 0031). Sa page se comporte comme celle d'une playlist : « Lire », « Aléatoire »,
+  « Télécharger » ; un titre touché les lit depuis lui ; chacun peut être lu ensuite, ajouté
+  à la file ou à une playlist, ou retiré des titres aimés. L'app la remplit : elle ne se
+  renomme pas, ne se réordonne pas et ne se supprime pas. Ouvrir la page synchronise la bibliothèque ; « Synchroniser la bibliothèque »
+  et le geste « tirer pour actualiser » aussi. Sous les onglets, l'état est affiché et
+  annoncé au lecteur d'écran : synchronisation en cours, date de la dernière réussie, ou
+  bibliothèque gardée depuis telle date faute de réseau. Une playlist touchée ouvre sa
+  page avec US-PLAYLIST-06 ; les albums et artistes enregistrés ont leurs onglets
+  (US-LIBRARY-03). Les titres aimés et ceux des playlists ouvrent leur album et leurs
+  artistes comme ailleurs (US-LIBRARY-05) dès que YouTube Music les donne au serveur,
+  au fil des synchronisations (ADR 0027). Recette :
+  [REC-LIBRARY-005, 006, 023 et 024](recette/library.md).
 - **US-LIBRARY-02** : appliqué immédiatement, même hors-ligne, puis envoyé au compte via
-  l'outbox ; visible sur music.youtube.com une fois synchronisé.
+  l'outbox ; visible sur music.youtube.com une fois synchronisé. « J'aime » dans le lecteur
+  plein écran, annoncé sélectionné quand le titre est aimé ; « Retirer des titres aimés »
+  dans le menu de chaque titre aimé. Une synchronisation de la bibliothèque garde les notes
+  pas encore envoyées. Recette : [REC-LIBRARY-009 et 010](recette/library.md).
+- **US-LIBRARY-03** : « Enregistrer dans la bibliothèque », à côté de « Lire » sur la page
+  d'un album et à côté du nom sur celle d'un artiste, l'enregistre tout de suite, même
+  hors-ligne ; il devient alors « Retirer de la bibliothèque ». Comme les autres actions
+  de page, il montre son texte quand l'écran a la place, son pictogramme seul sinon. Les onglets
+  « Albums » et « Artistes » de la bibliothèque les listent du dernier enregistré au premier
+  (pochette ou photo, titre, artistes d'un album) ; en toucher un ouvre sa page, son menu
+  « ⋮ » propose « Retirer de la bibliothèque ». L'API YouTube Data n'exposant pas les albums
+  et artistes enregistrés dans YouTube Music (ADR 0018), ils sont gardés dans l'espace du
+  compte seulement, sans synchronisation avec le compte ni avec un autre appareil. Une
+  playlist d'un autre compte ne s'enregistre pas encore : l'API ne le permet pas. Recette :
+  [REC-LIBRARY-019 et 020](recette/library.md).
+- **US-LIBRARY-04** : sous l'état de la synchronisation, « Filtrer la bibliothèque » ne garde,
+  dans chaque onglet, que ce dont le titre ou l'artiste contient chacun des mots tapés, sans
+  tenir compte des majuscules ni des accents ; le filtre vaut pour tous les onglets, et un
+  onglet qu'il vide le dit (« Rien ne correspond à « … ». »). Le bouton « Trier », qui
+  annonce l'ordre en cours, range chaque onglet à part : plus récents d'abord (par défaut),
+  titre de A à Z, ou, pour les albums et les téléchargements, artiste de A à Z ; à titre égal,
+  le plus récent d'abord. Les playlists créées sur l'appareil et pas encore envoyées restent
+  en tête, après « Titres aimés », que le filtre traite par son nom. Tri et filtre sont
+  gardés le temps de la session et oubliés au changement de compte. Recette :
+  [REC-LIBRARY-021 et 022](recette/library.md).
+- **US-LIBRARY-05** : un album ou un artiste des résultats de recherche ouvre sa page
+  (`GET /v1/albums/{albumId}`, `GET /v1/artists/{artistId}`, sans compte, ADR 0010), dans la
+  langue de l'app. Album : pochette, titre, artistes (chacun ouvre sa page), année et titres
+  numérotés ; « Lire » lit l'album depuis le début, un titre touché le lit depuis lui ; chaque
+  titre peut être lu ensuite ou ajouté à la file. Artiste : photo ronde à gauche et nom à
+  droite, puis titres populaires (10 au plus), albums, singles et EP (50 au plus chacun) :
+  4 éléments par section, puis « Tout afficher » ; enfin « À propos », la présentation sur
+  4 lignes puis « Lire la suite », ses adresses web ouvertes dans le navigateur. Chaque
+  section est annoncée comme titre. YouTube Music ne donne pas les styles musicaux d'un
+  artiste : ils ne sont pas affichés.
+  Partout où un titre apparaît (résultats, pages, file, mini-lecteur, lecteur plein écran),
+  ses artistes et son album ouvrent leur page d'un clic sur leur nom ; le menu « ⋮ » d'un
+  titre propose « Voir l'album » et « Voir l'artiste », que les lecteurs d'écran ont aussi en
+  actions dans les lecteurs. Quand plusieurs artistes ont une page, une seule entrée
+  « Voir les artistes » ouvre une fenêtre qui les liste, une ligne chacun avec sa photo
+  ronde et son nom ; toucher une ligne ouvre sa page. Les 10 dernières pages ouvertes sont gardées dans l'espace du
+  compte (ADR 0017) : affichées tout de suite, redemandées après une heure et remplacées
+  seulement si elles ont changé, affichées aussi sans réseau. Sans page gardée ni réseau, un
+  message clair et « Réessayer » ; une page inconnue de YouTube Music ou une adresse invalide
+  affiche « Cette page n'existe plus sur YouTube Music. », sans nouvel essai. Les pages sont
+  réservées aux comptes connectés. Recette : [REC-LIBRARY-001 à 004](recette/library.md).
 
 ### PLAYLIST — Playlists
 
@@ -237,11 +375,69 @@ Critères d'acceptation :
 | US-PLAYLIST-03 | En tant qu'utilisateur, je veux retirer et réordonner les titres d'une playlist, afin de la soigner | M | M | 0.4 |
 | US-PLAYLIST-04 | En tant qu'utilisateur, je veux renommer ou supprimer une playlist, avec confirmation, afin de la gérer | M | S | 0.4 |
 | US-PLAYLIST-05 | En tant qu'utilisateur hors-ligne, je veux modifier mes playlists et les voir synchronisées au retour du réseau, sans perte, afin de ne pas dépendre du réseau | M | M | 0.4 |
+| US-PLAYLIST-06 | En tant qu'utilisateur, je veux ouvrir une playlist de ma bibliothèque, voir ses titres et la lire, afin d'écouter ma musique organisée | M | M | 0.4 |
 
 Critères d'acceptation :
 
+- **US-PLAYLIST-06** : prérequis des US-PLAYLIST-02 à 05, donc la première de l'epic à
+  réaliser. Une playlist touchée dans la bibliothèque ouvre sa page : pochette, titre,
+  visibilité, nombre de titres et titres dans l'ordre de la playlist, lus par l'API YouTube
+  Data v3 (`playlistItems.list`, avec le compte, ADR 0018) ; les vidéos supprimées ou
+  privées sont omises. « Lire » lit la playlist depuis le début, « Aléatoire » dans un ordre
+  mélangé ; un titre touché la lit depuis lui ; chaque titre peut être lu ensuite ou ajouté
+  à la file, et ses artistes ouvrent leur page quand ils sont connus. Ouvrir la page la
+  synchronise si elle ne l'a pas été depuis 24 heures ; son bouton, le geste « tirer pour
+  actualiser » et l'envoi d'une modification la synchronisent toujours (ADR 0025). Chaque playlist ouverte est
+  gardée dans la base chiffrée de l'espace du compte : affichée tout de suite, y compris
+  sans réseau, avec la date de sa dernière synchronisation ; jamais ouverte sur cet appareil
+  et sans réseau, un message clair et « Réessayer ». Une playlist supprimée du compte
+  affiche « Cette playlist n'existe plus. » et disparaît de la bibliothèque à la synchronisation
+  suivante. Page réservée aux comptes connectés. Recette :
+  [REC-LIBRARY-007 et 008](recette/library.md).
+- **US-PLAYLIST-01** : « Créer une playlist » dans la barre de la bibliothèque, « + » quand
+  la place manque, ouvre une boîte de dialogue qu'un clic ou un toucher en dehors, « Fermer »
+  ou Échap ferment sans rien créer. Le formulaire, partagé avec US-PLAYLIST-04, demande le nom
+  (1 à 150 caractères), une description (5 000 au plus), sans balise HTML, la visibilité
+  dans une liste (privée par défaut ; ce qu'elle permet est écrit dessous) et une image
+  facultative : le crayon posé sur l'aperçu en choisit une, que l'app propose de recadrer en
+  carré (déplacer, zoomer), la poubelle la retire. L'image envoyée est un JPEG sans
+  métadonnées. Le bouton « Créer la playlist » reste en vue pendant que les champs défilent. La playlist est gardée sur l'appareil, même hors-ligne : en tête de la
+  bibliothèque, « Pas encore synchronisée », puis envoyée une seule fois au compte, même
+  rejouée (ADR 0022). Une image refusée par YouTube n'empêche pas la création ; l'image
+  choisie reste montrée sur l'appareil, dans la bibliothèque et sur la page de la playlist. Recette :
+  [REC-LIBRARY-011 et 012](recette/library.md).
+- **US-PLAYLIST-02** : « Ajouter à une playlist » dans le menu de chaque titre (recherche,
+  album, artiste, titres aimés, playlist, file d'attente) et dans le lecteur plein écran
+  ouvre la liste des playlists du compte ; en toucher une y ajoute le titre à la fin, tout de
+  suite sur l'appareil, même hors-ligne, puis sur le compte. Un titre déjà présent n'est pas
+  ajouté deux fois, et l'app le dit quand elle le sait (ADR 0024). Recette :
+  [REC-LIBRARY-015](recette/library.md).
+- **US-PLAYLIST-03** : sur la page d'une playlist du compte, le menu de chaque titre le monte,
+  le descend ou le retire de la playlist. « Modifier les titres » ouvre un mode édition : une
+  case à cocher devant chaque titre (aussi au clic sur la ligne, ou Ctrl et une flèche), une
+  corbeille avec confirmation et une poignée derrière. Glisser un titre choisi emmène toute la
+  sélection. Une barre au bas de la page valide, annule ou supprime la sélection ; son menu
+  l'aime, ne l'aime plus, l'ajoute à une ou plusieurs playlists ou la déplace sans la glisser.
+  Rien ne change dans la playlist avant « Valider » ; aimer et ajouter ailleurs s'appliquent
+  tout de suite. Le changement est montré tout de suite, même hors-ligne, puis envoyé au compte. Une place est dite par rapport à un autre titre, pour
+  rester juste si la playlist a changé ailleurs. Les copies d'un même titre se retirent et se
+  déplacent séparément (ADR 0025). Recette :
+  [REC-LIBRARY-016](recette/library.md).
+- **US-PLAYLIST-04** : sur la page d'une playlist du compte, deux boutons à côté de « Lire » et
+  « Aléatoire » la modifient ou la suppriment (pictogramme et texte, ou pictogramme seul sur
+  petit écran).
+  « Modifier » ouvre le formulaire de US-PLAYLIST-01, rempli : nom, description, visibilité,
+  image. « Supprimer » demande confirmation en nommant la playlist, puis revient à la
+  bibliothèque. Les deux s'appliquent tout de suite sur l'appareil, même hors-ligne, puis sont
+  envoyés au compte ; une synchronisation ne les annule pas en attendant (ADR 0023). Recette :
+  [REC-LIBRARY-013 et 014](recette/library.md).
 - **US-PLAYLIST-05** : synchronisation par opérations (ajout, retrait, déplacement) ; en cas
-  de conflit l'utilisateur est prévenu, jamais de perte silencieuse (`REC-OFFLINE-002`).
+  de conflit l'utilisateur est prévenu, jamais de perte silencieuse. Création, nom,
+  description, visibilité, image, suppression, ajout, retrait et déplacement de titres
+  s'appliquent tout de suite sur l'appareil et attendent le réseau dans la file d'envoi, dans
+  l'ordre (ADR 0019, 0022 à 0025) ; une modification refusée est montrée en échec dans
+  « Modifications à synchroniser » (US-OFFLINE-06). Recette :
+  [REC-OFFLINE-002](recette/offline.md).
 
 ### HOME — Découverte
 
@@ -292,11 +488,57 @@ Même format que [§2](#2-user-stories-partie-écoute).
 
 Critères d'acceptation :
 
+- **US-OFFLINE-01** : la bibliothèque est gardée dans la base chiffrée de l'espace du
+  compte et toujours lue sur l'appareil ; une synchronisation la remplace en une fois, un
+  échec ne change rien. Sans réseau, elle reste affichée avec la date de sa dernière
+  synchronisation ; jamais synchronisée sur cet appareil, un message clair et
+  « Réessayer » (`REC-LIBRARY-006`). Contenu des playlists : gardé à l'ouverture de leur
+  page (US-PLAYLIST-06). Les pochettes déjà affichées sur l'appareil restent visibles
+  sans réseau, app relancée comprise ; elles sont effacées à la déconnexion et au
+  changement de compte (ADR 0026, `REC-OFFLINE-007`).
 - **US-OFFLINE-02** : téléchargement uniquement en ligne, avec reprise après coupure ; fichiers
   chiffrés, lisibles uniquement par l'app, exclus des sauvegardes cloud ; aucune URL de flux
   conservée ; non disponible sur le web, ce que l'interface explique (`REC-OFFLINE-001`).
+  « Télécharger » est dans le menu de chaque titre et sur la page d'un album ou d'une
+  playlist ; il devient « Annuler le téléchargement », avec l'avancement, puis « Supprimer
+  le téléchargement » (confirmé pour un album ou une playlist). Chaque titre montre son
+  état (en attente, part reçue, téléchargé, échec), nommé pour les lecteurs d'écran.
+  L'onglet « Téléchargements » de la bibliothèque les réunit, avec tri et filtre. Un titre
+  téléchargé se lit toujours depuis l'appareil. Les téléchargements survivent à la
+  déconnexion, invisibles des autres comptes (ADR 0028, `REC-OFFLINE-005`). Sur Android,
+  iOS et Windows, une notification suit l'avancement du lot (nombre de titres, pour cent,
+  puis échecs), sans nommer de titre ; la toucher ouvre la page des téléchargements : en
+  cours, en échec, téléchargés (ADR 0030, `REC-OFFLINE-009`).
+- **US-OFFLINE-03** : section « Téléchargements » des réglages, pour tout l'appareil.
+  « Télécharger en Wi-Fi uniquement », activé par défaut sur Android et iOS : en données
+  mobiles, les téléchargements, en cours compris, attendent le Wi-Fi et reprennent seuls à
+  son retour, app fermée comprise ; le choix n'est pas proposé sur desktop, où le système ne
+  distingue pas les réseaux. « Qualité des téléchargements » (basse, normale, haute ; haute
+  par défaut) vaut sur tout réseau, pour les téléchargements suivants. Section absente sur
+  le web (ADR 0029, `REC-OFFLINE-008`).
+- **US-OFFLINE-04** : dans la section « Téléchargements » des réglages, « Espace occupé par
+  les téléchargements » (« 1,2 Go utilisés sur 5 Go ») ouvre leur page, et « Limite de
+  stockage » propose sans limite (par défaut), 1, 2, 5, 10 ou 20 Go, pour les
+  téléchargements de chaque compte. Limite atteinte, un nouveau titre remplace les moins
+  récemment écoutés, jamais ceux du même lot ; ce qui ne tient pas est refusé et expliqué.
+  Baisser la limite sous l'espace occupé demande confirmation, avec le nombre de titres à
+  supprimer. La page des téléchargements montre l'espace occupé et « Supprimer tous les
+  téléchargements », confirmé ; titre par titre ou par playlist : US-OFFLINE-02 (ADR 0032,
+  `REC-OFFLINE-010`).
 - **US-OFFLINE-05** : bandeau persistant icône + texte, annoncé au lecteur d'écran à chaque
-  changement ; contenu indisponible désactivé **et** expliqué (`REC-OFFLINE-004`).
+  changement ; contenu indisponible désactivé **et** expliqué (`REC-OFFLINE-004`). Hors
+  connexion = pas de réseau, ou serveur qui ne répond pas à sa sonde (ADR 0020). Le bandeau
+  « Hors connexion. Seul le contenu gardé sur cet appareil est disponible. » s'affiche
+  au-dessus du mini-lecteur sur toutes les pages du compte ; « De nouveau en ligne » est
+  annoncé au retour, et les modifications en attente partent aussitôt. Recette :
+  [REC-OFFLINE-004](recette/offline.md).
+- **US-OFFLINE-06** : au-dessus du mini-lecteur, « N modifications en attente » quand elles
+  attendent faute de serveur ou après un essai manqué, « N modifications non
+  synchronisées » dès qu'une est refusée (jamais pendant un envoi ordinaire) ; le toucher
+  ouvre « Modifications à synchroniser » : chaque modification décrite (« Aimer « titre » »),
+  son état (en attente, prochain essai à telle heure, refusée) ; une modification refusée
+  peut être réessayée ou oubliée, la bibliothèque reprenant alors la version du compte.
+  Page réservée aux comptes connectés. Recette : [REC-OFFLINE-006](recette/offline.md).
 
 ### STATS — Historique, statistiques et rétrospective
 
@@ -364,7 +606,18 @@ Critères d'acceptation :
 Critères d'acceptation :
 
 - **US-SETTINGS-01** : la détection de la langue système est livrée (0.1) ; le choix manuel
-  persistant arrive en 0.3 (`REC-I18N-001`, `REC-I18N-002`).
+  persistant arrive en 0.3 (`REC-I18N-001`, [REC-I18N-002](recette/settings.md)) : page
+  Paramètres (route `/settings`, protégée) ouverte depuis l'accueil, « Langue du système » par
+  défaut, chaque langue écrite dans sa propre langue, appliquée tout de suite et dès le
+  premier écran au lancement suivant, y compris la connexion et les contrôles du système.
+- **US-SETTINGS-02** : thème appliqué tout de suite ; « Système » par défaut ; le contraste
+  élevé (≥ 7:1, clair ou sombre comme le système) est aussi pris quand le système le demande.
+  Recette : [REC-SETTINGS-001](recette/settings.md).
+- **US-SETTINGS-03** : réduit les animations du design system et les changements de page ;
+  la réduction demandée par le système l'emporte toujours. Recette :
+  [REC-SETTINGS-002](recette/settings.md).
+- Les trois réglages valent pour l'appareil, tous comptes confondus, et sont lus avant la
+  première image ([ADR 0014](adr/0014-reglages-d-affichage-de-l-appareil.md)).
 
 ### A11Y — Accessibilité (stories transverses)
 
@@ -420,9 +673,9 @@ Socle (0.1) ─► Connexion (0.2) ─► Lecture + recherche (0.3)
 |---|---|---|---|
 | 0.1 | Socle | projet Flutter et serveur, design system, détection de langue, CI, hooks | livrée |
 | 0.2 | Connexion | US-AUTH-01 à 07, US-PRIVACY-06 | livrée |
-| 0.3 | Écouter | US-PLAYER-01 à 06, US-QUEUE-01 à 04, US-SEARCH-01 et 02, US-SETTINGS-01 à 03 | à faire |
-| 0.4 | Ma bibliothèque | US-LIBRARY-*, US-PLAYLIST-*, US-OFFLINE-01, 05, 06 | à faire |
-| 0.5 | Hors-ligne complet | US-OFFLINE-02 à 04, US-SEARCH-03 | à faire |
+| 0.3 | Écouter | US-PLAYER-01 à 06, 09 et 10, US-QUEUE-01 à 04 et 06, US-SEARCH-01 et 02, US-SETTINGS-01 à 03 | livrée (0.5.0) |
+| 0.4 | Ma bibliothèque | US-LIBRARY-*, US-PLAYLIST-*, US-OFFLINE-01, 05, 06 | livrée (0.5.0) |
+| 0.5 | Hors-ligne complet | US-OFFLINE-02 à 04, US-SEARCH-03, US-PLAYER-11 (**S**) | livrée |
 | 0.6 | Mes statistiques | US-STATS-01 à 04 et 06, US-PRIVACY-01 et 02 | à faire |
 | **1.0** | **MVP** | US-PRIVACY-03 à 05 et 07, audit accessibilité, recette complète sur les 6 plateformes | à faire |
 | 1.1 | Découvrir | US-HOME-*, US-LYRICS-*, US-QUEUE-05, US-STATS-05, US-PLAYER-07 (**S/C**) | à faire |
@@ -434,13 +687,13 @@ Chaque version suit le flux Gitflow `release/X.Y.Z` ([git.md](conventions/git.md
 
 | Priorité | Stories |
 |---|---|
-| **M** | AUTH 01-03, 05-07 · PLAYER 01-04 · QUEUE 01-04 · SEARCH 01, 03 · LIBRARY 01-03, 05 · PLAYLIST 01-05 · OFFLINE 01-03, 05 · STATS 01-04 · PRIVACY 01-06 · SETTINGS 01-02 · A11Y 01-04 |
-| **S** | AUTH 04 · PLAYER 05-06 · QUEUE 05 · SEARCH 02 · LIBRARY 04 · HOME 01-02 · LYRICS 01-03 · OFFLINE 04, 06 · STATS 05-06 · PRIVACY 07 · SETTINGS 03 |
+| **M** | AUTH 01-03, 05-07 · PLAYER 01-04 · QUEUE 01-04 · SEARCH 01, 03 · LIBRARY 01-03, 05 · PLAYLIST 01-06 · OFFLINE 01-03, 05 · STATS 01-04 · PRIVACY 01-06 · SETTINGS 01-02 · A11Y 01-04 |
+| **S** | AUTH 04 · PLAYER 05-06, 09-11 · QUEUE 05-06 · SEARCH 02 · LIBRARY 04 · HOME 01-02 · LYRICS 01-03 · OFFLINE 04, 06 · STATS 05-06 · PRIVACY 07 · SETTINGS 03 |
 | **C** | PLAYER 07-08 · HOME 03 · VIDEO 01-02 · SYNC 01-03 |
 | **W** | mode invité ; export de fichiers audio ; podcasts ; mise en ligne de musique ; fonctions sociales ; Android Auto, CarPlay, montres ; Chromecast, AirPlay ; égaliseur |
 
-Les stories **S** placées avant 1.0 (AUTH-04, PLAYER-05 et 06, SEARCH-02, LIBRARY-04,
-OFFLINE-04 et 06, STATS-06, PRIVACY-07, SETTINGS-03) le sont parce qu'elles sont de petite
+Les stories **S** placées avant 1.0 (AUTH-04, PLAYER-05, 06, 09 et 10, QUEUE-06, SEARCH-02,
+LIBRARY-04, PLAYER-11, OFFLINE-04 et 06, STATS-06, PRIVACY-07, SETTINGS-03) le sont parce qu'elles sont de petite
 taille et touchent un écran développé dans la même version ; elles peuvent glisser en 1.1
 sans bloquer la sortie.
 
@@ -474,9 +727,9 @@ ADR dans [docs/adr/](adr/).
 ┌──────────── Appareil ────────────┐          ┌──── Serveur (UE) ────┐
 │ app/ Flutter                     │  HTTPS   │ server/ FastAPI      │
 │  ├─ base locale chiffrée (drift) │◄────────►│  ├─ ytmusicapi        │──► YouTube Music
-│  ├─ outbox (écritures différées) │ WebSocket│  ├─ sync temps réel   │
-│  ├─ statistiques (calcul local)  │          │  └─ coffre chiffré    │
-│  └─ youtube_explode_dart ────────┼──────────┼───────────────────────┼──► flux googlevideo
+│  ├─ outbox (écritures différées) │ WebSocket│  ├─ yt-dlp (relais)   │──► flux googlevideo
+│  ├─ statistiques (calcul local)  │          │  ├─ sync temps réel   │
+│  └─ lecteur (just_audio)         │          │  └─ coffre chiffré    │
 └──────────────────────────────────┘          └───────────────────────┘
 ```
 
@@ -485,7 +738,7 @@ ADR dans [docs/adr/](adr/).
 | **Monorepo** `app/` + `server/`, contrat = API `/v1` + schéma OpenAPI commité | un changement de contrat et ses deux côtés dans la même PR ; revue visible du contrat (BNF-11) | deux dépôts : synchronisation des versions et des PR plus lourde |
 | **DDD**, features verticales, `Result` au lieu d'exceptions | domaine testable à 100 % sans framework ; source de données remplaçable (BNF-11, R1) | architecture en couches techniques : features couplées, tests plus lents |
 | **Offline-first** : l'UI lit la base locale, le réseau la synchronise | O3 et BNF-05 ; interface instantanée, même avec un réseau lent | cache HTTP seul : pas d'écritures hors-ligne, états incohérents |
-| **Flux audio résolus sur l'appareil** | les URL googlevideo sont liées à l'adresse IP qui les demande ; le serveur ne relaie pas d'audio (coût, CGU) ; cas du web : risque R2, question Q1 | résolution serveur : URL inutilisables par le client ; relais audio : bande passante et exposition juridique |
+| **Flux audio résolus et relayés par le serveur** ([ADR 0011](adr/0011-lecture-relayee-par-le-serveur.md)) | YouTube n'autorise plus le téléchargement complet des flux sans « PO token » ni défi JavaScript : seul yt-dlp (Python + Deno) les lit en entier ; les URL googlevideo étant liées à l'IP qui les demande, le serveur relaie l'audio | résolution sur l'appareil (`youtube_explode_dart`) : coupée au premier Mo (essai du 10/12/2026) ; solveur JavaScript embarqué : flux sans URL |
 | **Statistiques calculées sur l'appareil** | O6 : aucune donnée d'écoute identifiable hors de l'appareil | statistiques serveur : le serveur saurait à qui elles appartiennent |
 
 ### 5.2 Client
@@ -498,10 +751,11 @@ ADR dans [docs/adr/](adr/).
 | Modèles immuables | **freezed** + json_serializable | égalité, copie et unions générées ; moins de code à la main, donc moins de bugs | écriture manuelle : répétitive et source d'erreurs |
 | Base locale | **drift** (SQLite ; WASM sur le web ; SQLCipher sur natif) | requêtes typées et réactives ; migrations testables ; seule option mûre qui couvre le web et le chiffrement | Isar, Hive : maintenance incertaine ; sqflite : pas de web, pas de flux réactifs |
 | Audio | **just_audio** + **audio_service** | lecture en arrière-plan, contrôles de l'écran verrouillé et des touches média sur toutes les plateformes (US-PLAYER-02) | audioplayers : pas d'intégration aux contrôles système |
-| Résolution des flux | **youtube_explode_dart** | bibliothèque Dart maintenue qui suit les changements de YouTube ; tourne sur l'appareil | yt-dlp : Python, inutilisable sur mobile |
+| Résolution des flux | **yt-dlp** + Deno, sur le serveur (ADR 0011) | le plus maintenu et le seul à lire les flux en entier en 2026 ; résout les défis JavaScript de YouTube | youtube_explode_dart sur l'appareil : flux coupés au premier Mo |
 | Clips vidéo | **media_kit** | lecture vidéo performante sur desktop et mobile, image dans l'image | video_player : desktop limité |
 | HTTP | **dio** | intercepteurs pour l'authentification, les nouveaux essais et l'expurgation des journaux | `http` : pas d'intercepteurs |
 | Téléchargements | **background_downloader** | reprise, arrière-plan, Wi-Fi uniquement (US-OFFLINE-02, 03) | téléchargement maison : fragile en arrière-plan |
+| Notifications | **flutter_local_notifications** | avancement des téléchargements sur Android, iOS et Windows (ADR 0030) | notifications de `background_downloader` : ni Windows ni toucher de groupe |
 | Chiffrement | **cryptography** (AES-256-GCM, HKDF) | chiffrement authentifié des téléchargements et du coffre ; détection de fichier altéré | chiffrement sans authentification (CBC) : altération non détectée |
 | Secrets | **flutter_secure_storage** | Keychain / Keystore (MASVS) | shared_preferences : stockage en clair, interdit |
 | Connectivité | **connectivity_plus** + sonde du serveur | l'état du réseau ne garantit pas l'accès à Internet | connectivity_plus seul : faux « en ligne » sur un Wi-Fi captif |
@@ -591,7 +845,7 @@ Référentiels : OWASP Top 10, OWASP MASVS L1 / MASTG (mobile), OWASP API Securi
   jeton valide ; espaces locaux cloisonnés et chiffrés par compte.
 - **Données au repos** : jetons en Keychain / Keystore ; base SQLCipher ; téléchargements
   AES-256-GCM, exclus des sauvegardes cloud.
-- **Données en transit** : HTTPS uniquement, aucun trafic en clair autorisé (Android, iOS) ;
+- **Données en transit** : HTTPS uniquement, aucun trafic en clair hors de l'appareil (Android, iOS) ;
   liste blanche des hôtes appelés.
 - **Entrées** : validées à la frontière (value objects côté app, Pydantic côté serveur), y
   compris les liens profonds et les opérations de l'outbox au moment du rejeu.
@@ -676,7 +930,7 @@ Probabilité et impact : **F** (faible), **M** (moyen), **E** (élevé).
 | ID | Risque | Prob. | Impact | Parade |
 |---|---|---|---|---|
 | R1 | YouTube modifie ses API internes et casse ytmusicapi ou le décodage des flux | E | E | tests de contrat quotidiens (`contract.yml`) ; source isolée derrière des interfaces de repository ; mise à jour du serveur sans republier l'app ; message clair à l'utilisateur, jamais de plantage |
-| R2 | **Lecture sur le web** : le navigateur ne peut pas appeler directement les serveurs de YouTube (CORS), donc la résolution des flux sur l'appareil n'y fonctionne pas | E | E | à trancher par un ADR avant la version 0.3 (voir Q1) |
+| R2 | **Lecture sur le web** : le navigateur ne peut pas appeler directement les serveurs de YouTube (CORS), donc la résolution des flux sur l'appareil n'y fonctionne pas | E | E | en partie levé : le serveur relaie l'audio (ADR 0011) ; reste à authentifier l'élément audio du navigateur, qui ne peut pas envoyer l'en-tête `Authorization` (voir Q1) |
 | R3 | Publication sur les stores refusée (application tierce reposant sur une API non officielle, lecture en arrière-plan normalement réservée à YouTube Premium) | E | M | cadre pédagogique : distribution par builds signés (GitHub Releases) ; pas de publication sur les stores prévue |
 | R4 | Google restreint ou révoque le client OAuth du projet (quota, validation de l'application) | M | E | client ID propre au projet, périmètres minimaux ; parcours de reconnexion testé ; procédure documentée de remplacement du client ID |
 | R5 | `add_history_item` ne fait pas apparaître les écoutes dans le Recap officiel de YouTube | M | F | la rétrospective de l'app ne dépend que des données locales ; le Recap YouTube n'est jamais promis |
@@ -689,7 +943,7 @@ Probabilité et impact : **F** (faible), **M** (moyen), **E** (élevé).
 
 | ID | Question | Options | À décider avant |
 |---|---|---|---|
-| Q1 | Comment lire l'audio sur le web (R2) ? | **a.** le serveur résout les flux et relaie l'audio pour le web uniquement (coût de bande passante, exposition aux CGU, l'IP du serveur porte toutes les lectures) ; **b.** web limité à la bibliothèque, aux statistiques et au pilotage d'un autre appareil (US-SYNC-02) ; **c.** retirer le web des plateformes de lecture | version 0.3 (ADR) |
+| Q1 | Comment lire l'audio sur le web (R2) ? | **a.** le serveur résout les flux et relaie l'audio pour le web uniquement (coût de bande passante, exposition aux CGU, l'IP du serveur porte toutes les lectures) ; **b.** web limité à la bibliothèque, aux statistiques et au pilotage d'un autre appareil (US-SYNC-02) ; **c.** retirer le web des plateformes de lecture | ADR 0011 : relais par le serveur pour toutes les plateformes ; pour le web, reste un jeton de flux à usage unique à définir |
 | Q2 | Hébergement du serveur dans l'UE : quel fournisseur, quel budget ? | conteneur chez un hébergeur européen ; offre gratuite ou étudiante | version 0.2 |
 | Q3 | Nom et identité visuelle de l'application | à proposer, sans reprise des marques YouTube et Spotify | version 1.0 |
 | Q4 | Les cibles de performance BNF-02 à BNF-04 et les versions minimales de BNF-01 sont des propositions : sont-elles validées ? | valider ou ajuster après les premières mesures | version 0.3 |

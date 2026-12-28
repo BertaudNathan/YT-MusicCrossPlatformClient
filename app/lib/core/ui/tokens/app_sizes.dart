@@ -9,11 +9,53 @@ abstract final class AppSizes {
   static const double spaceLg = 24;
   static const double spaceXl = 32;
 
+  /// Distance au-delà de laquelle un balayage compte (`SwipeArea`).
+  static const double swipeDistance = 64;
+
+  /// Vitesse (dp/s) au-delà de laquelle un balayage court compte quand même.
+  static const double swipeVelocity = 300;
+
+  /// Ombre de ce qui flotte au-dessus de la page.
+  static const double elevationRaised = 6;
+
+  static const double radiusSm = 4;
   static const double radiusMd = 12;
+
+  /// Côté d'une pochette dans une liste.
+  static const double artworkSm = 56;
+
+  /// Côté maximal de la pochette du lecteur plein écran.
+  static const double artworkLg = 480;
+
+  /// Pochette en tête d'une page d'album.
+  static const double artworkMd = 192;
+
+  /// Photo à côté du nom, en tête d'une page d'artiste.
+  static const double artworkProfile = 128;
+
+  /// Icônes des commandes principales du lecteur plein écran.
+  static const double iconLg = 40;
+
+  /// En deçà (téléphone, fenêtre étroite), la mise en page est compacte
+  /// (Material : « compact window size class »).
+  static const double compactWidth = 600;
+
+  /// Au-delà, un panneau latéral se place à côté du contenu au lieu de le
+  /// recouvrir (Material : « expanded window size class »).
+  static const double expandedWidth = 840;
+
+  /// Largeur d'un panneau latéral (file d'attente).
+  static const double sidePanelWidth = 360;
 
   /// Largeur maximale du contenu textuel, pour la lisibilité sur grand écran.
   static const double maxContentWidth = 480;
 
   /// Largeur maximale d'un texte long (environ 80 caractères par ligne).
   static const double maxReadingWidth = 720;
+
+  /// Largeur maximale d'une boîte de dialogue (Material 3).
+  static const double dialogMaxWidth = 560;
+
+  /// Côté de la zone de recadrage d'une image, au plus.
+  static const double cropViewport = 320;
 }

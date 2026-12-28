@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/home/presentation/home_account_actions.dart';
 
@@ -13,6 +14,9 @@ class HomePage extends StatelessWidget {
     required this.onSignOut,
     required this.onSwitchAccount,
     required this.localDataSize,
+    required this.onSearch,
+    required this.onOpenLibrary,
+    required this.onOpenSettings,
     super.key,
   });
 
@@ -29,12 +33,36 @@ class HomePage extends StatelessWidget {
   /// l'appareil n'en garde pas.
   final Future<int?> Function() localDataSize;
 
+  /// Ouvre la recherche (US-SEARCH-01).
+  final VoidCallback onSearch;
+
+  /// Ouvre la bibliothèque (US-LIBRARY-01).
+  final VoidCallback onOpenLibrary;
+
+  /// Ouvre les réglages d'affichage (US-SETTINGS-01 à 03).
+  final VoidCallback onOpenSettings;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: AccountTitle(accountName),
         actions: [
+          AppIconButton(
+            icon: Icons.search,
+            label: context.l10n.searchOpenButton,
+            onPressed: onSearch,
+          ),
+          AppIconButton(
+            icon: Icons.library_music_outlined,
+            label: context.l10n.libraryOpenButton,
+            onPressed: onOpenLibrary,
+          ),
+          AppIconButton(
+            icon: Icons.settings_outlined,
+            label: context.l10n.settingsOpenButton,
+            onPressed: onOpenSettings,
+          ),
           SwitchAccountButton(
             accountName: accountName,
             onSwitch: onSwitchAccount,
@@ -42,17 +70,22 @@ class HomePage extends StatelessWidget {
           SignOutButton(onSignOut: onSignOut, localDataSize: localDataSize),
         ],
       ),
-      body: SafeArea(
-        child: Center(
-          child: Semantics(
-            header: true,
-            child: Text(
-              context.l10n.homeTitle,
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ),
-        ),
-      ),
+      body: const SafeArea(child: _HomeTitle()),
     );
   }
+}
+
+class _HomeTitle extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Semantics(
+      header: true,
+      child: Text(
+        context.l10n.homeTitle,
+        style: Theme.of(context).textTheme.headlineMedium,
+      ),
+    ),
+  );
 }

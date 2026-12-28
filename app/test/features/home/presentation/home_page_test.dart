@@ -8,6 +8,9 @@ import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 final class _SignOuts {
   final asked = <bool>[];
   int switches = 0;
+  int searches = 0;
+  int settings = 0;
+  int libraries = 0;
 
   void call({required bool eraseLocalData}) => asked.add(eraseLocalData);
 }
@@ -29,6 +32,9 @@ Future<_SignOuts> _pump(
         onSignOut: signOuts.call,
         onSwitchAccount: () => signOuts.switches++,
         localDataSize: () async => size,
+        onSearch: () => signOuts.searches++,
+        onOpenLibrary: () => signOuts.libraries++,
+        onOpenSettings: () => signOuts.settings++,
       ),
     ),
   );
@@ -136,6 +142,32 @@ void main() {
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(textContrastGuideline));
       handle.dispose();
+    });
+  });
+
+  group('HomePage search', () {
+    testWidgets('should open the search', (tester) async {
+      final signOuts = await _pump(tester);
+
+      await tester.tap(find.byTooltip('Search'));
+
+      expect(signOuts.searches, 1);
+    });
+
+    testWidgets('should open the library', (tester) async {
+      final signOuts = await _pump(tester);
+
+      await tester.tap(find.byTooltip('Library'));
+
+      expect(signOuts.libraries, 1);
+    });
+
+    testWidgets('should open the settings', (tester) async {
+      final signOuts = await _pump(tester);
+
+      await tester.tap(find.byTooltip('Settings'));
+
+      expect(signOuts.settings, 1);
     });
   });
 

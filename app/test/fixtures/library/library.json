@@ -1,0 +1,50 @@
+{
+  "playlists": [
+    {
+      "playlistId": "PLGfGJFH5ltY8",
+      "title": "Pour courir",
+      "trackCount": 42,
+      "visibility": "private",
+      "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg"
+    },
+    {
+      "playlistId": "PLparty",
+      "title": "Soirée",
+      "trackCount": 1,
+      "visibility": "public",
+      "artwork": null
+    },
+    {
+      "playlistId": "bad id!",
+      "title": "Invalide",
+      "trackCount": 1,
+      "visibility": "public",
+      "artwork": null
+    },
+    {
+      "playlistId": "PLsecret",
+      "title": "Visibilité inconnue",
+      "trackCount": 1,
+      "visibility": "secret",
+      "artwork": null
+    }
+  ],
+  "likedTracks": [
+    {
+      "videoId": "5NV6Rdv1a3I",
+      "title": "Get Lucky",
+      "artists": [{ "name": "Daft Punk", "artistId": null }],
+      "durationSeconds": 248,
+      "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg"
+    },
+    {
+      "videoId": "IluRBvnYMoY",
+      "title": "Give Life Back to Music",
+      "artists": [],
+      "durationSeconds": null,
+      "artwork": "https://evil.example/cover.jpg"
+    },
+    { "videoId": "short", "title": "Invalide", "artists": [], "durationSeconds": 1, "artwork": null },
+    { "videoId": "aaaaaaaaaaa", "title": "", "artists": [], "durationSeconds": 1, "artwork": null }
+  ]
+}

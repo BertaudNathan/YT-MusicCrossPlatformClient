@@ -1,20 +1,17 @@
 """Route `GET /v1/me` : compte propriétaire du jeton d'accès présenté (ADR 0003)."""
 
-import re
-from typing import Annotated, Final
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
+from ytmusic_server.api.bearer import access_token
 from ytmusic_server.api.problems import ApiProblemError, ProblemCode
 from ytmusic_server.application.get_current_account import GetCurrentAccount
 from ytmusic_server.domain.account import NoChannel, TokenRejected
 
 router = APIRouter(prefix="/v1", tags=["auth"])
-_bearer = HTTPBearer(auto_error=False)
-_TOKEN_PATTERN: Final = re.compile(r"^[A-Za-z0-9\-._~+/]{1,2048}=*$")
 
 
 class MeResponse(BaseModel):
@@ -22,15 +19,6 @@ class MeResponse(BaseModel):
 
     channel_id: str
     name: str
-
-
-def access_token(
-    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
-) -> str:
-    """Jeton `Authorization: Bearer`, validé avant tout appel à Google."""
-    if credentials is None or not _TOKEN_PATTERN.fullmatch(credentials.credentials):
-        raise ApiProblemError(ProblemCode.MISSING_TOKEN)
-    return credentials.credentials
 
 
 def get_current_account(request: Request) -> GetCurrentAccount:

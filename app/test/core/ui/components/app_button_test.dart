@@ -4,7 +4,7 @@ import 'package:ytmusic_client/core/ui/components/app_button.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 
-Future<void> _pumpButton(WidgetTester tester, VoidCallback onPressed) {
+Future<void> _pumpButton(WidgetTester tester, VoidCallback? onPressed) {
   return tester.pumpWidget(
     MaterialApp(
       theme: AppTheme.light(),
@@ -47,6 +47,23 @@ void main() {
       await tester.tap(find.byType(AppButton));
 
       expect(taps, 1);
+    });
+
+    testWidgets('should be announced disabled without an action', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pumpButton(tester, null);
+
+      expect(
+        tester.getSemantics(find.byType(AppButton)),
+        isSemantics(label: 'Play', isButton: true, hasEnabledState: true),
+      );
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).enabled,
+        isFalse,
+      );
+      handle.dispose();
     });
 
     testWidgets('should be at least the minimum tap target size', (

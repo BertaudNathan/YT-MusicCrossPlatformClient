@@ -5,6 +5,9 @@ import 'package:ytmusic_client/core/ui/tokens/app_palette.dart';
 
 const _minTextContrast = 4.5;
 
+// WCAG 2.2 AAA (1.4.6) : ce que promet le contraste élevé.
+const _highTextContrast = 7.0;
+
 void main() {
   group('contrastRatio', () {
     test('should return 21 when comparing black and white', () {
@@ -32,6 +35,22 @@ void main() {
           expect(
             contrastRatio(foreground, background),
             greaterThanOrEqualTo(_minTextContrast),
+          );
+        });
+      }
+    });
+  }
+
+  for (final (name, palette) in [
+    ('high contrast light', AppPalette.highContrastLight),
+    ('high contrast dark', AppPalette.highContrastDark),
+  ]) {
+    group('$name palette', () {
+      for (final (pairName, foreground, background) in palette.textPairs) {
+        test('should reach 7:1 contrast for $pairName', () {
+          expect(
+            contrastRatio(foreground, background),
+            greaterThanOrEqualTo(_highTextContrast),
           );
         });
       }

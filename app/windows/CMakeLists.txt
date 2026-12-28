@@ -57,6 +57,11 @@ add_subdirectory("runner")
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
+# audio_service_win (ADR 0012) compile en C++17, où C++/WinRT s'appuie sur les
+# coroutines expérimentales (/await) que MSVC 14.51 refuse : C++20 lui fait
+# utiliser <coroutine>.
+target_compile_features(audio_service_win_plugin PRIVATE cxx_std_20)
+
 
 # === Installation ===
 # Support files are copied into place next to the executable, so that it can

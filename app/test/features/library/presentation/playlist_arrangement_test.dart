@@ -1,0 +1,174 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/domain/result.dart';
+import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
+import 'package:ytmusic_client/features/library/domain/library.dart';
+import 'package:ytmusic_client/features/library/domain/library_failure.dart';
+import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
+
+import '../../search/presentation/search_page_harness.dart'
+    show expectAccessible;
+import '../application/library_fakes.dart';
+import '../library_samples.dart';
+import 'playlist_page_harness.dart';
+
+PlaylistPageHarness _harness([List<PlaylistTrack>? tracks]) =>
+    PlaylistPageHarness(
+      FakePlaylistRepository(
+        kept: [
+          PlaylistDetails(
+            playlist: running,
+            syncedAt: syncedAt,
+            tracks: tracks ?? [luckyInPlaylist, giveInPlaylist, newTrack],
+          ),
+        ],
+        next: const Err(LibraryFailure.offline),
+      ),
+    );
+
+/// Agrandit la fenêtre : toute la playlist tient à l'écran.
+void _tall(WidgetTester tester, {double width = 800}) {
+  tester.view
+    ..physicalSize = Size(width, 1400)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+Future<void> _open(WidgetTester tester, PlaylistTrack track) async {
+  await tester.tap(find.byTooltip('More actions for ${track.title}').first);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _choose(
+  WidgetTester tester,
+  PlaylistTrack track,
+  String action,
+) async {
+  await _open(tester, track);
+  await tester.tap(find.text(action));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('should remove a track from its menu and say so', (tester) async {
+    _tall(tester);
+    final harness = _harness();
+    await harness.pump(tester);
+
+    await _choose(tester, giveInPlaylist, 'Remove from the playlist');
+
+    expect(harness.edits.removed, [(running.id, giveInPlaylist.row, 0)]);
+    expect(
+      find.text('“${giveInPlaylist.title}” removed from “Pour courir”.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('should move a track from its menu and announce its place', (
+    tester,
+  ) async {
+    _tall(tester);
+    final harness = _harness();
+    await harness.pump(tester);
+
+    await _choose(tester, giveInPlaylist, 'Move up');
+    await _choose(tester, giveInPlaylist, 'Move down');
+
+    expect(harness.edits.moved, [
+      (running.id, giveInPlaylist.row, null),
+      (running.id, giveInPlaylist.row, luckyInPlaylist.row),
+    ]);
+    expect(tester.takeAnnouncements().map((a) => a.message), [
+      '“${giveInPlaylist.title}” is now number 1 of 3.',
+      '“${giveInPlaylist.title}” is now number 2 of 3.',
+    ]);
+  });
+
+  testWidgets('should not move the ends out of the playlist', (tester) async {
+    _tall(tester);
+    await _harness().pump(tester);
+
+    await _open(tester, luckyInPlaylist);
+    expect(find.text('Move up'), findsNothing);
+    expect(find.text('Move down'), findsOneWidget);
+    await tester.tapAt(Offset.zero);
+    await tester.pumpAndSettle();
+
+    await _open(tester, newTrack);
+    expect(find.text('Move up'), findsOneWidget);
+    expect(find.text('Move down'), findsNothing);
+  });
+
+  testWidgets('should move and remove the copy chosen', (tester) async {
+    _tall(tester);
+    final [first, last] = [
+      onRow(luckyInPlaylist, 'a'),
+      onRow(luckyInPlaylist, 'c'),
+    ];
+    final harness = _harness([first, giveInPlaylist, last]);
+    await harness.pump(tester);
+
+    // La première copie.
+    await _choose(tester, luckyInPlaylist, 'Move down');
+    expect(harness.edits.moved, [(running.id, first.row, giveInPlaylist.row)]);
+
+    await _choose(tester, luckyInPlaylist, 'Remove from the playlist');
+    expect(harness.edits.removed.single.$2, first.row);
+  });
+
+  testWidgets('should show copies whose rows are not known yet', (
+    tester,
+  ) async {
+    _tall(tester);
+    final harness = _harness([luckyInPlaylist, luckyInPlaylist]);
+    await harness.pump(tester);
+
+    await _choose(tester, luckyInPlaylist, 'Remove from the playlist');
+
+    // L'autre copie reste.
+    expect(harness.edits.removed, [(running.id, luckyInPlaylist.row, 1)]);
+  });
+
+  testWidgets('should not arrange a playlist out of the library', (
+    tester,
+  ) async {
+    _tall(tester);
+    final harness = _harness()
+      ..library.kept = Library(syncedAt: syncedAt, playlists: [party]);
+    await harness.pump(tester);
+
+    expect(find.byIcon(Icons.drag_handle), findsNothing);
+    await _open(tester, giveInPlaylist);
+    expect(find.text('Add to a playlist'), findsOneWidget);
+    expect(find.text('Move up'), findsNothing);
+    expect(find.text('Remove from the playlist'), findsNothing);
+  });
+
+  for (final (name, theme) in [
+    ('light', AppTheme.light()),
+    ('dark', AppTheme.dark()),
+  ]) {
+    testWidgets(
+      'should be accessible, wide or narrow ($name)',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        for (final (width, scale) in [
+          (800.0, 1.0),
+          (400.0, 1.0),
+          (400.0, 2.0),
+        ]) {
+          _tall(tester, width: width);
+          await _harness().pump(tester, theme: theme, textScale: scale);
+          await expectAccessible(tester);
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox());
+        }
+        handle.dispose();
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.windows,
+      }),
+    );
+  }
+}

@@ -108,8 +108,17 @@ class _MetricsVisitor extends RecursiveAstVisitor<void> {
     super.visitExpressionFunctionBody(node);
   }
 
+  /// An override takes the signature of the method it replaces (for example
+  /// Flutter's `buildTransitions`): its parameters are not ours to choose.
+  static bool _isOverride(FormalParameterList node) {
+    final method = node.parent;
+    return method is MethodDeclaration &&
+        method.metadata.any((annotation) => annotation.name.name == 'override');
+  }
+
   @override
   void visitFormalParameterList(FormalParameterList node) {
+    if (_isOverride(node)) return super.visitFormalParameterList(node);
     final positional = node.parameters.where((p) => p.isPositional).length;
     final limit = limits.positionalParameters;
     _report(node, MetricKind.positionalParameters, positional, limit);

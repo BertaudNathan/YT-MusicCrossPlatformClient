@@ -12,6 +12,51 @@ abstract final class AppRoutes {
   /// Accueil du contenu, réservé aux comptes connectés.
   static const home = '/home';
 
+  /// Recherche dans le catalogue (US-SEARCH-01), pour les comptes connectés.
+  static const search = '/search';
+
+  /// Bibliothèque du compte (US-LIBRARY-01).
+  static const library = '/library';
+
+  /// File d'attente du lecteur.
+  static const queue = '/queue';
+
+  /// Lecteur plein écran (US-PLAYER-03).
+  static const player = '/player';
+
+  /// Réglages d'affichage (US-SETTINGS-01 à 03).
+  static const settings = '/settings';
+
+  /// Page d'un album (US-LIBRARY-05) ; l'identifiant est validé par la page.
+  static const album = '/albums/:albumId';
+
+  /// Page d'un artiste (US-LIBRARY-05) ; l'identifiant est validé par la page.
+  static const artist = '/artists/:artistId';
+
+  /// Titres aimés du compte, présentés comme une playlist automatique.
+  static const liked = '/liked';
+
+  /// Page d'une playlist du compte (US-PLAYLIST-06) ; l'identifiant est
+  /// validé par la route.
+  static const playlist = '/playlists/:playlistId';
+
+  /// Chemin de la page de la playlist [id].
+  static String playlistOf(String id) =>
+      '/playlists/${Uri.encodeComponent(id)}';
+
+  /// Modifications pas encore envoyées au compte (US-OFFLINE-06).
+  static const pendingChanges = '/pending-changes';
+
+  /// Titres en cours de téléchargement et téléchargés, ouverts par la
+  /// notification d'avancement.
+  static const downloads = '/downloads';
+
+  /// Chemin de la page de l'album [id].
+  static String albumOf(String id) => '/albums/${Uri.encodeComponent(id)}';
+
+  /// Chemin de la page de l'artiste [id].
+  static String artistOf(String id) => '/artists/${Uri.encodeComponent(id)}';
+
   /// Politique de confidentialité (US-PRIVACY-06).
   static const privacyPolicy = '/legal/privacy';
 

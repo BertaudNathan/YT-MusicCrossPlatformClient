@@ -21,7 +21,7 @@ defaults:
 
 jobs:
   quality:
-    name: Format, analyse, métriques, tests
+    name: Format, analyse, métriques
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,7 +39,59 @@ jobs:
       - run: flutter analyze --fatal-infos
       - name: Taille des fonctions, classes et fichiers
         run: dart run tool/check_metrics.dart
-      - run: flutter test --coverage
+
+  # Les fichiers de test sont répartis entre trois machines : la compilation de chacun
+  # coûte plus cher que ses tests, donc `--total-shards`, qui les charge tous partout,
+  # ferait gagner peu.
+  tests:
+    name: Tests (${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: flutter test --coverage
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          find test -name '*_test.dart' | LC_ALL=C sort \
+            | awk -v shard="$SHARD" 'NR % 3 == shard % 3' > "$RUNNER_TEMP/tests.txt"
+          echo "$(wc -l < "$RUNNER_TEMP/tests.txt") fichiers de test"
+          xargs flutter test --coverage < "$RUNNER_TEMP/tests.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-${{ matrix.shard }}
+          path: app/coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 1
+
+  coverage:
+    name: Couverture (90 % au total)
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-*
+          path: app/coverage/shards
+      - name: Fusion des trois rapports
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends lcov
+          lcov -a coverage/shards/coverage-1/lcov.info -a coverage/shards/coverage-2/lcov.info \
+            -a coverage/shards/coverage-3/lcov.info -o coverage/lcov.info
       - uses: VeryGoodOpenSource/very_good_coverage@c953fca3e24a915e111cc6f55f03f756dcb3964c # v3.0.0
         with:
           path: app/coverage/lcov.info
@@ -57,9 +109,9 @@ jobs:
         with:
           scan-args: --lockfile=./app/pubspec.lock
 
-  build-quick:
-    name: Build web et Android
-    needs: quality
+  # Les builds n'attendent pas les tests : une PR est vérifiée deux fois plus vite.
+  build-web:
+    name: Build web
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -71,12 +123,47 @@ jobs:
           channel: stable
           cache: true
       - run: flutter build web --release
+
+  build-android:
+    name: Build Android
+    runs-on: ubuntu-latest
+    env:
+      # Réutilise ce que Gradle a déjà compilé, gardé dans ~/.gradle/caches.
+      GRADLE_OPTS: -Dorg.gradle.caching=true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Cache Gradle
+        id: gradle
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ env.FLUTTER_VERSION }}-${{ hashFiles('app/pubspec.lock', 'app/android/**/*.gradle.kts', 'app/android/gradle.properties', 'app/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ env.FLUTTER_VERSION }}-
       - run: flutter build apk --debug
+      # Enregistré par `develop` seulement : toutes les PR le lisent, sans en garder chacune
+      # une copie (10 Go au total pour le dépôt).
+      - name: Enregistrement du cache Gradle
+        if: github.ref == 'refs/heads/develop' && steps.gradle.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle.outputs.cache-primary-key }}
 
   build-full:
     name: Build ${{ matrix.target }}
     if: inputs.full-build
-    needs: quality
+    needs: [quality, tests, coverage]
     strategy:
       fail-fast: false
       matrix:

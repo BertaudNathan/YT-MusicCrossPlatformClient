@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HTTPS uniquement (docs/conventions/securite.md, A02). Seule exception : l'appareil
+     lui-même. just_audio passe l'audio d'un titre téléchargé au lecteur système par un
+     serveur local en HTTP (127.0.0.1, ADR 0028) ; rien n'en sort. Le build debug
+     remplace ce fichier pour joindre le serveur de développement. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>

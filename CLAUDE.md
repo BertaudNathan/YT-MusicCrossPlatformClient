@@ -72,7 +72,7 @@ que les règles transverses. Un nouveau thème = un nouveau fichier + une ligne 
 | Audio | `just_audio` + `audio_service` (arrière-plan, contrôles OS, écran verrouillé) |
 | HTTP | `dio` avec intercepteurs (auth, retry, logs expurgés) |
 | Persistance locale | `drift` (SQLite natif ; WASM + OPFS/IndexedDB sur le web), chiffrée via SQLCipher sur natif |
-| Flux audio/vidéo | `youtube_explode_dart` (résolution des URL de flux **sur l'appareil**) |
+| Flux audio/vidéo | `yt-dlp` + Deno sur le serveur, qui relaie l'audio (`/v1/streams`, ADR 0011) |
 | Vidéo (clips) | `media_kit` |
 | Téléchargements | `background_downloader` (reprise, arrière-plan, Wi-Fi uniquement en option) |
 | Chiffrement fichiers | `cryptography` (AES-256-GCM) |

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ytmusic_client/core/routing/app_routes.dart';
@@ -8,10 +9,21 @@ import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
 import 'package:ytmusic_client/features/auth/presentation/sign_in_page.dart';
 import 'package:ytmusic_client/features/auth/presentation/starting_page.dart';
 import 'package:ytmusic_client/features/auth/presentation/welcome_page.dart';
+import 'package:ytmusic_client/features/downloads/presentation/downloads_page.dart';
 import 'package:ytmusic_client/features/home/presentation/home_page.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_document.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_links.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_page.dart';
+import 'package:ytmusic_client/features/library/presentation/library_page.dart';
+import 'package:ytmusic_client/features/library/presentation/liked_page.dart';
+import 'package:ytmusic_client/features/library/presentation/playlist_page.dart';
+import 'package:ytmusic_client/features/offline/presentation/pending_changes_page.dart';
+import 'package:ytmusic_client/features/player/presentation/full_player_page.dart';
+import 'package:ytmusic_client/features/player/presentation/player_shell.dart';
+import 'package:ytmusic_client/features/player/presentation/queue_page.dart';
+import 'package:ytmusic_client/features/search/presentation/catalog_page_routes.dart';
+import 'package:ytmusic_client/features/search/presentation/search_page.dart';
+import 'package:ytmusic_client/features/settings/presentation/settings_page.dart';
 
 /// Routeur de l'app. Toutes les routes passent par la garde centrale
 /// [authRedirect] (docs/conventions/auth.md) : aucune vérification dans les
@@ -65,20 +77,86 @@ List<RouteBase> _routes(
     path: AppRoutes.starting,
     builder: (context, state) => const StartingPage(),
   ),
+  _accountShell(authState, actions),
+  // Hors de la coquille : le plein écran remplace le mini-lecteur.
   GoRoute(
-    path: AppRoutes.home,
-    builder: (context, state) => HomePage(
-      accountName: switch (authState.value) {
-        Authenticated(:final account) => account.name.value,
-        _ => '',
-      },
-      onSignOut: actions.signOut,
-      onSwitchAccount: actions.switchAccount,
-      localDataSize: actions.localDataSize,
-    ),
+    path: AppRoutes.player,
+    builder: (context, state) => const FullPlayerPage(),
   ),
   for (final document in LegalDocument.values) _legalRoute(document),
 ];
+
+/// Pages du compte connecté : le mini-lecteur reste sous elles.
+ShellRoute _accountShell(
+  ValueListenable<AuthState> authState,
+  _AccountActions actions,
+) => ShellRoute(
+  builder: _playerShell,
+  routes: [
+    _homeRoute(authState, actions),
+    GoRoute(
+      path: AppRoutes.search,
+      builder: (context, state) => const SearchPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.library,
+      builder: (context, state) => const LibraryPage(),
+    ),
+    playlistRoute,
+    likedRoute,
+    ..._offlineRoutes,
+    GoRoute(
+      path: AppRoutes.queue,
+      builder: (context, state) => const QueuePage(),
+    ),
+    GoRoute(
+      path: AppRoutes.settings,
+      builder: (context, state) => const SettingsPage(),
+    ),
+    ...catalogPageRoutes,
+  ],
+);
+
+/// Ce qui attend le réseau : modifications à envoyer, téléchargements.
+final List<GoRoute> _offlineRoutes = [
+  GoRoute(
+    path: AppRoutes.pendingChanges,
+    builder: (context, state) => const PendingChangesPage(),
+  ),
+  GoRoute(
+    path: AppRoutes.downloads,
+    builder: (context, state) => const DownloadsPage(),
+  ),
+];
+
+GoRoute _homeRoute(
+  ValueListenable<AuthState> authState,
+  _AccountActions actions,
+) => GoRoute(
+  path: AppRoutes.home,
+  builder: (context, state) => HomePage(
+    accountName: switch (authState.value) {
+      Authenticated(:final account) => account.name.value,
+      _ => '',
+    },
+    onSignOut: actions.signOut,
+    onSwitchAccount: actions.switchAccount,
+    localDataSize: actions.localDataSize,
+    onSearch: () => context.push(AppRoutes.search),
+    onOpenLibrary: () => context.push(AppRoutes.library),
+    onOpenSettings: () => context.push(AppRoutes.settings),
+  ),
+);
+
+Widget _playerShell(BuildContext context, GoRouterState state, Widget child) =>
+    PlayerShell(
+      // Sur la file elle-même, le mini-lecteur ne la propose pas.
+      onOpenQueue: state.uri.path == AppRoutes.queue
+          ? null
+          : () => context.push(AppRoutes.queue),
+      onOpenPlayer: () => context.push(AppRoutes.player),
+      child: child,
+    );
 
 GoRoute _welcomeRoute(ValueListenable<AuthState> authState) => GoRoute(
   path: AppRoutes.welcome,

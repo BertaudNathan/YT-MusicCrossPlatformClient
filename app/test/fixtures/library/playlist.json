@@ -1,0 +1,42 @@
+{
+  "playlistId": "PLGfGJFH5ltY8",
+  "title": "Pour courir",
+  "description": "Le dimanche",
+  "trackCount": 42,
+  "visibility": "private",
+  "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg",
+  "tracks": [
+    {
+      "videoId": "5NV6Rdv1a3I",
+      "itemId": "UEx1",
+      "title": "Get Lucky",
+      "artists": [{ "name": "Daft Punk", "artistId": null }],
+      "durationSeconds": 248,
+      "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg"
+    },
+    {
+      "videoId": "short",
+      "itemId": "UEx2",
+      "title": "Identifiant invalide",
+      "artists": [],
+      "durationSeconds": null,
+      "artwork": null
+    },
+    {
+      "videoId": "IluRBvnYMoY",
+      "itemId": "UEx3",
+      "title": "Give Life Back to Music",
+      "artists": [],
+      "durationSeconds": null,
+      "artwork": null
+    },
+    {
+      "videoId": "5NV6Rdv1a3I",
+      "itemId": "UEx4",
+      "title": "Get Lucky",
+      "artists": [{ "name": "Daft Punk", "artistId": null }],
+      "durationSeconds": 248,
+      "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg"
+    }
+  ]
+}

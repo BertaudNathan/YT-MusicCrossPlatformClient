@@ -16,6 +16,11 @@ class RetainedFileHandler(TimedRotatingFileHandler):
     Le fichier courant plus `retention_days - 1` sauvegardes couvrent `retention_days` jours.
     La rotation ne se déclenche qu'à l'écriture : les fichiers périmés sont donc aussi
     supprimés à l'ouverture, d'après leur date de modification.
+
+    Le fichier n'est ouvert qu'au premier message : sous `uvicorn --reload`, le processus de
+    surveillance, qui ne journalise rien, ne le bloque pas. Si Windows refuse quand même de
+    le renommer, les messages continuent dans le fichier courant et la rotation est retentée
+    le lendemain.
     """
 
     def __init__(self, filename: str, retention_days: int = LOG_RETENTION_DAYS) -> None:
@@ -25,13 +30,19 @@ class RetainedFileHandler(TimedRotatingFileHandler):
             when="midnight",
             backupCount=retention_days - 1,
             encoding="utf-8",
+            delay=True,
             utc=True,
         )
         self._retention_seconds = retention_days * _DAY_SECONDS
         self._purge_expired()
 
     def doRollover(self) -> None:  # noqa: N802 — nom imposé par logging
-        super().doRollover()
+        try:
+            super().doRollover()
+        except OSError:
+            # Fichier ouvert ailleurs (Windows) : aucun message perdu, nouvel essai demain.
+            self.rolloverAt = self.computeRollover(int(time.time()))
+            return
         self._purge_expired()
 
     def _purge_expired(self) -> None:

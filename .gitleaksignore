@@ -1,0 +1,11 @@
+# Faux positifs de gitleaks (règle generic-api-key), un par empreinte : ce ne sont pas des
+# secrets mais des valeurs de test écrites en dur, clés d'idempotence (UUID v4 d'exemple)
+# et identifiants de playlist. Toute autre alerte reste bloquante.
+2d0819628bf03af576a0acfc1e24e47d5a65c3c8:server/tests/contract/test_server_conformance.py:generic-api-key:59
+2d0819628bf03af576a0acfc1e24e47d5a65c3c8:server/tests/infrastructure/test_youtube_playlist_writer.py:generic-api-key:108
+2d0819628bf03af576a0acfc1e24e47d5a65c3c8:server/tests/infrastructure/test_youtube_playlist_writer.py:generic-api-key:132
+2d0819628bf03af576a0acfc1e24e47d5a65c3c8:server/tests/application/test_create_playlist.py:generic-api-key:9
+2d0819628bf03af576a0acfc1e24e47d5a65c3c8:server/tests/application/test_create_playlist.py:generic-api-key:10
+2d0819628bf03af576a0acfc1e24e47d5a65c3c8:server/tests/api/test_playlist_write_routes.py:generic-api-key:17
+c95c2b1940e74e87653626351ee4cf1d8529a337:app/test/features/library/infrastructure/http_playlist_creation_sender_test.dart:generic-api-key:18
+c95c2b1940e74e87653626351ee4cf1d8529a337:app/test/features/library/infrastructure/outbox_playlist_creations_test.dart:generic-api-key:53

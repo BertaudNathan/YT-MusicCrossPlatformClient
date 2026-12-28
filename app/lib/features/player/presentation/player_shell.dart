@@ -1,0 +1,65 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/l10n_extension.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_notice_providers.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_providers.dart';
+import 'package:ytmusic_client/features/library/presentation/outbox_providers.dart';
+import 'package:ytmusic_client/features/offline/presentation/offline_banner.dart';
+import 'package:ytmusic_client/features/offline/presentation/pending_changes_bar.dart';
+import 'package:ytmusic_client/features/player/presentation/playback_resume.dart';
+import 'package:ytmusic_client/features/player/presentation/player_bar.dart';
+import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
+import 'package:ytmusic_client/features/player/presentation/player_shortcuts.dart';
+import 'package:ytmusic_client/features/player/presentation/queue_panel_controller.dart';
+
+/// Pages du compte connecté, avec le mini-lecteur dessous : il reste visible
+/// d'une page à l'autre. Les contrôles du système (écran verrouillé,
+/// notification, touches média) suivent la lecture tant qu'elle existe. Le
+/// bandeau « Hors connexion » et les modifications pas encore synchronisées
+/// s'affichent au-dessus du mini-lecteur.
+class PlayerShell extends ConsumerWidget {
+  const new({
+    required this.child,
+    this.onOpenQueue,
+    this.onOpenPlayer,
+    super.key,
+  });
+
+  final Widget child;
+
+  /// Ouvre la file d'attente ; `null` quand on y est déjà.
+  final VoidCallback? onOpenQueue;
+
+  /// Ouvre le lecteur plein écran.
+  final VoidCallback? onOpenPlayer;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref
+      ..watch(systemControlsLinkProvider)
+      // Au lancement, le lecteur retrouve le titre d'avant la relance.
+      ..watch(playbackResumeProvider)
+      // Lu dès l'accueil : le plein écran s'ouvre avec son panneau tel quel.
+      ..listen(queuePanelOpenProvider, (_, _) {})
+      // Les modifications en attente partent dès que le serveur répond.
+      ..listen(outboxReplayProvider, (_, _) {})
+      // Et les téléchargements reprennent.
+      ..listen(downloadResumeProvider, (_, _) {})
+      // La notification suit leur avancement, dans la langue de l'app.
+      ..listen(
+        downloadSummaryProvider,
+        (_, summary) =>
+            ref.read(downloadNoticeLinkProvider).follow(summary, context.l10n),
+      );
+    return PlayerShortcuts(
+      child: Column(
+        children: [
+          Expanded(child: child),
+          const OfflineBanner(),
+          const PendingChangesBar(),
+          PlayerBar(onOpenQueue: onOpenQueue, onOpenPlayer: onOpenPlayer),
+        ],
+      ),
+    );
+  }
+}

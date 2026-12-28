@@ -58,6 +58,24 @@ void main() {
       expect(violation.kind, MetricKind.positionalParameters);
       expect(violation.actual, 3);
     });
+
+    test('should accept an override, whose signature is inherited', () {
+      const source =
+          'class B extends A {\n'
+          '  @override\n'
+          '  void f(int a, int b, int c) {}\n'
+          '}\n';
+      expect(_check(source), isEmpty);
+    });
+
+    test('should still count a function local to an override', () {
+      const source =
+          'class B extends A {\n'
+          '  @override\n'
+          '  void f() { void g(int a, int b, int c) {} }\n'
+          '}\n';
+      expect(_check(source).single.kind, MetricKind.positionalParameters);
+    });
   });
 
   test('should report a class when it spans more lines than the limit', () {

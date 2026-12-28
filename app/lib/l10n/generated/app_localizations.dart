@@ -290,8 +290,20 @@ abstract class AppLocalizations {
   /// Privacy policy: list of the personal data the app handles, and where it is kept.
   ///
   /// In en, this message translates to:
-  /// **'• Your YouTube account: the name and identifier of your channel, to show who is signed in.\n• Your Google sign-in tokens, so that the app can reach your YouTube Music account on your behalf. Your password never goes through the app: you sign in on Google\'s own page.\n\nBoth stay on your device, in the system\'s secure storage (Keychain, Keystore or equivalent). This policy is updated before the app handles any new data.'**
+  /// **'• Your YouTube account: the name and identifier of your channel, to show who is signed in.\n• Your Google sign-in tokens, so that the app can reach your YouTube Music account on your behalf. Your password never goes through the app: you sign in on Google\'s own page.\n\nBoth stay on your device, in the system\'s secure storage (Keychain, Keystore or equivalent). The next section lists what else the app keeps. This policy is updated before the app handles any new data.'**
   String get legalPrivacyDataBody;
+
+  /// Privacy policy: heading of the list of data the app keeps on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'What stays on your device'**
+  String get legalPrivacyDeviceHeading;
+
+  /// Privacy policy: list of the data kept on the device, per account (encrypted space) and for the whole device. Keep the quoted label identical to the sign-out checkbox.
+  ///
+  /// In en, this message translates to:
+  /// **'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the tracks you downloaded, with the time you asked for them and the time you last played them, used to free up space; their audio is encrypted next to it;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added, removed or moved in them.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) your audio quality on Wi-Fi and on mobile data, and your download choices (Wi-Fi, quality, storage limit), which say nothing about you.'**
+  String get legalPrivacyDeviceBody;
 
   /// Privacy policy: heading of the section about the project's relay server.
   ///
@@ -302,7 +314,7 @@ abstract class AppLocalizations {
   /// Privacy policy: what the project server does and keeps.
   ///
   /// In en, this message translates to:
-  /// **'To sign you in with Google, and later to reach YouTube Music, the app goes through a server run by the project. This server keeps no account, no token and no listening data: it only relays each request. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token or account identifier. It will be hosted in the European Union.'**
+  /// **'To sign you in with Google, and to reach YouTube, the app goes through a server run by the project. What you search for, the songs you play and your library go through it, but it keeps no account, no token, no search and no library: it only relays each request. To play a song, it asks YouTube for the audio without your account, and remembers where to fetch it for one hour at most, without knowing who asked. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token, search, song or account identifier. It will be hosted in the European Union.'**
   String get legalPrivacyServerBody;
 
   /// Privacy policy: heading of the recipients section.
@@ -314,7 +326,7 @@ abstract class AppLocalizations {
   /// Privacy policy: recipients of the data. Keep the URL unchanged.
   ///
   /// In en, this message translates to:
-  /// **'Only Google, to run your YouTube Music account, under its own privacy policy: https://policies.google.com/privacy. Nothing is sold or shared with anyone else.'**
+  /// **'Only Google, under its own privacy policy: https://policies.google.com/privacy.\n• With your account: sign-in, your channel and your library, through the YouTube Data API.\n• Without your account: your searches, the album and artist pages and the audio of the songs, asked by the project server; the artwork, downloaded by your device.\n\nNothing is sold or shared with anyone else.'**
   String get legalPrivacyRecipientsBody;
 
   /// Privacy policy: heading of the legal basis and retention section.
@@ -326,7 +338,7 @@ abstract class AppLocalizations {
   /// Privacy policy: legal basis (performance of the service) and retention periods.
   ///
   /// In en, this message translates to:
-  /// **'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out; the server logs, 30 days at most.'**
+  /// **'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. The other data of your account stay on the device, replaced as you use the app, until you delete them. The server logs, 30 days at most.'**
   String get legalPrivacyRetentionBody;
 
   /// Privacy policy: heading of the data subject rights section.
@@ -532,6 +544,1710 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} will be signed out; its data stays on this device. A new code appears: on the Google page, pick the account or channel to use.'**
   String switchAccountConfirmMessage(String name);
+
+  /// Title of the search page.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchTitle;
+
+  /// Tooltip and screen reader label of the home page button that opens the search page.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchOpenButton;
+
+  /// Label of the search text field, telling what can be searched.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs, albums, artists, playlists'**
+  String get searchFieldLabel;
+
+  /// Tooltip of the button inside the search field that empties it.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the text'**
+  String get searchClearFieldButton;
+
+  /// Screen reader label of the row of filter chips under the search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind of results'**
+  String get searchFiltersLabel;
+
+  /// Filter chip: results of every kind.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get searchFilterAll;
+
+  /// Filter chip: only songs.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs'**
+  String get searchFilterSongs;
+
+  /// Filter chip: only music videos.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get searchFilterVideos;
+
+  /// Filter chip: only albums and singles.
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get searchFilterAlbums;
+
+  /// Filter chip: only artists.
+  ///
+  /// In en, this message translates to:
+  /// **'Artists'**
+  String get searchFilterArtists;
+
+  /// Filter chip: only playlists.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlists'**
+  String get searchFilterPlaylists;
+
+  /// Screen reader label of the progress indicator shown while searching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching'**
+  String get searchLoadingLabel;
+
+  /// Hint shown when a search finds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the spelling or try another kind of results.'**
+  String get searchNoResultHint;
+
+  /// Kind of a search result: a song.
+  ///
+  /// In en, this message translates to:
+  /// **'Song'**
+  String get searchKindSong;
+
+  /// Kind of a search result: a music video.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get searchKindVideo;
+
+  /// Kind of a search result: an album or single.
+  ///
+  /// In en, this message translates to:
+  /// **'Album'**
+  String get searchKindAlbum;
+
+  /// Kind of a search result: an artist.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get searchKindArtist;
+
+  /// Kind of a search result: a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist'**
+  String get searchKindPlaylist;
+
+  /// Badge on a result with explicit lyrics, also read by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Explicit'**
+  String get searchExplicitLabel;
+
+  /// Heading of the list of recent searches.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get searchRecentTitle;
+
+  /// Button that erases every recent search from the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get searchRecentClearButton;
+
+  /// Shown on the search page before any search, when there is no recent search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for songs, albums, artists and playlists. Your recent searches stay on this device.'**
+  String get searchRecentEmpty;
+
+  /// Shown when the search fails because there is no connection.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Searching the catalogue needs a connection.'**
+  String get searchFailureOffline;
+
+  /// Shown when the server or YouTube Music is temporarily unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube Music isn\'t responding. Try again in a moment.'**
+  String get searchFailureUnavailable;
+
+  /// Shown when the search is refused because the session ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Sign in again to search.'**
+  String get searchFailureSignedOut;
+
+  /// Shown when the search fails for an unexpected reason.
+  ///
+  /// In en, this message translates to:
+  /// **'The search didn\'t work. Try again.'**
+  String get searchFailureUnexpected;
+
+  /// Button that runs the failed search again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get searchRetryButton;
+
+  /// Separator between the details of a search result (kind, artists, duration). Keep the spaces.
+  ///
+  /// In en, this message translates to:
+  /// **' · '**
+  String get searchDetailsSeparator;
+
+  /// Number of results of a search, shown above the list and announced to screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No results} =1{1 result} other{{count} results}}'**
+  String searchResultCount(int count);
+
+  /// Screen reader name of the row of searches suggested while typing (recent searches, then YouTube Music suggestions).
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions'**
+  String get searchSuggestionsLabel;
+
+  /// Screen reader label of a suggested search that comes from the recent searches kept on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'{query}, recent search'**
+  String searchSuggestionRecent(String query);
+
+  /// Tooltip of the button that removes one recent search.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{query}” from recent searches'**
+  String searchRecentForgetButton(String query);
+
+  /// Duration or position in a track, minutes and two-digit seconds (e.g. 5:38).
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}:{seconds}'**
+  String durationMinutesSeconds(String minutes, String seconds);
+
+  /// Button that resumes playback.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get playerPlayButton;
+
+  /// Button that pauses playback.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get playerPauseButton;
+
+  /// Button that goes back to the previous track, or to the start of the current one.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous track'**
+  String get playerPreviousButton;
+
+  /// Button that skips to the next track.
+  ///
+  /// In en, this message translates to:
+  /// **'Next track'**
+  String get playerNextButton;
+
+  /// Screen reader label of the slider that moves within the track.
+  ///
+  /// In en, this message translates to:
+  /// **'Position in the track'**
+  String get playerSeekLabel;
+
+  /// Screen reader label of the indicator shown while a track loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the track'**
+  String get playerLoadingLabel;
+
+  /// Shown when a track is removed, private or blocked; the next track plays.
+  ///
+  /// In en, this message translates to:
+  /// **'This track can\'t be played.'**
+  String get playerFailureUnavailable;
+
+  /// Shown when a track cannot be streamed without network.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. This track needs a connection.'**
+  String get playerFailureOffline;
+
+  /// Shown on the web, where tracks cannot be played yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback is available in the installed app.'**
+  String get playerFailureUnsupported;
+
+  /// Shown when a track's stream fails for another reason; the next track plays.
+  ///
+  /// In en, this message translates to:
+  /// **'This track couldn\'t be played.'**
+  String get playerFailureUnexpected;
+
+  /// Announced to screen readers when a track starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Now playing {title}'**
+  String playerNowPlaying(String title);
+
+  /// Screen reader value of the position slider (e.g. 1:05 of 5:38).
+  ///
+  /// In en, this message translates to:
+  /// **'{position} of {duration}'**
+  String playerPositionValue(String position, String duration);
+
+  /// Mini player button that opens the queue.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get playerQueueButtonLabel;
+
+  /// Title of the queue page.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get queueTitle;
+
+  /// Heading above the track being played, on the queue page.
+  ///
+  /// In en, this message translates to:
+  /// **'Now playing'**
+  String get queueNowPlaying;
+
+  /// Heading above the tracks to come, on the queue page.
+  ///
+  /// In en, this message translates to:
+  /// **'Next up'**
+  String get queueUpNext;
+
+  /// Shown on the queue page when no track follows the current one.
+  ///
+  /// In en, this message translates to:
+  /// **'No track after this one.'**
+  String get queueNothingNext;
+
+  /// Queue page message when nothing is playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is playing'**
+  String get queueEmpty;
+
+  /// Hint under the empty queue message.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a track in the search to start listening.'**
+  String get queueEmptyHint;
+
+  /// Toggle button that shuffles the tracks to come; its on/off state is read separately.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get queueShuffleLabel;
+
+  /// Repeat button label when nothing repeats; pressing it repeats the queue.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat: off'**
+  String get queueRepeatOff;
+
+  /// Repeat button label when the whole queue repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat: queue'**
+  String get queueRepeatAll;
+
+  /// Repeat button label when the current track repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat: track'**
+  String get queueRepeatOne;
+
+  /// Tooltip of the menu button of a track.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions for {title}'**
+  String queueTrackActions(String title);
+
+  /// Queue or playlist action that moves a track one place earlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get queueMoveUp;
+
+  /// Queue or playlist action that moves a track one place later.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get queueMoveDown;
+
+  /// Queue action that removes a track.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from queue'**
+  String get queueRemove;
+
+  /// Track action that plays the track right after the current one.
+  ///
+  /// In en, this message translates to:
+  /// **'Play next'**
+  String get trackPlayNext;
+
+  /// Track action that adds the track at the end of the queue.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to queue'**
+  String get trackAddToQueue;
+
+  /// Button that likes the track, or no longer likes it; announced as selected when the track is liked. Kept in sync with the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get trackLike;
+
+  /// Track action of a liked track that no longer likes it, on the device at once and then on the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from liked tracks'**
+  String get trackUnlike;
+
+  /// Confirmation after choosing Play next.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} will play next'**
+  String queueAddedNext(String title);
+
+  /// Confirmation after choosing Add to queue.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} added to the queue'**
+  String queueAdded(String title);
+
+  /// Announced after a track is removed from the queue.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} removed from the queue'**
+  String queueRemoved(String title);
+
+  /// Name of the Android notification channel of the playback controls, shown in the system settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback'**
+  String get playerNotificationChannel;
+
+  /// Like button of the system media controls (notification, lock screen) for the current track.
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get playerLikeButton;
+
+  /// Accessible name of the mini player's track area, which opens the full-screen player: the action, then the track title and its artists.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the player, {title}, {artists}'**
+  String playerOpenFullScreen(String title, String artists);
+
+  /// Button that closes the full-screen player and returns to the previous page.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize the player'**
+  String get playerMinimize;
+
+  /// Name of this file's language, written in that language (for example Français in French). Shown in the language list of the settings so everyone can find their own language.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageNativeName;
+
+  /// Tooltip and screen reader label of the home page button that opens the settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsOpenButton;
+
+  /// Title of the settings page (language, theme, animations).
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// Heading of the settings section where the app language is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguageTitle;
+
+  /// Language option that follows the language of the device (the default).
+  ///
+  /// In en, this message translates to:
+  /// **'System language'**
+  String get settingsLanguageSystem;
+
+  /// Heading of the settings section where the colour theme is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsThemeTitle;
+
+  /// Theme option: light or dark like the device (the default).
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get settingsThemeSystem;
+
+  /// Theme option: always light.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsThemeLight;
+
+  /// Theme option: always dark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get settingsThemeDark;
+
+  /// Theme option: stronger contrast between text and background, light or dark like the device.
+  ///
+  /// In en, this message translates to:
+  /// **'High contrast'**
+  String get settingsThemeHighContrast;
+
+  /// Switch that removes movement from the app (panels, page changes), even if the device does not ask for it.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce animations'**
+  String get settingsReduceMotion;
+
+  /// Explanation under the Reduce animations switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Panels and pages appear without moving, whatever the device setting.'**
+  String get settingsReduceMotionDetail;
+
+  /// Settings section title: streaming quality, chosen separately on Wi-Fi and on mobile data.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio quality'**
+  String get settingsAudioQualityTitle;
+
+  /// Note under the audio quality title: the track playing keeps its quality.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies from the next track.'**
+  String get settingsAudioQualityDetail;
+
+  /// Heading of the quality used on Wi-Fi or Ethernet.
+  ///
+  /// In en, this message translates to:
+  /// **'On Wi-Fi'**
+  String get settingsAudioQualityUnmetered;
+
+  /// Heading of the quality used on mobile data, counted against the data plan.
+  ///
+  /// In en, this message translates to:
+  /// **'On mobile data'**
+  String get settingsAudioQualityMobile;
+
+  /// Audio quality option: about 50 kbit/s.
+  ///
+  /// In en, this message translates to:
+  /// **'Low (saves data)'**
+  String get settingsAudioQualityLow;
+
+  /// Audio quality option: about 70 kbit/s.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get settingsAudioQualityNormal;
+
+  /// Audio quality option: the best quality available.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get settingsAudioQualityHigh;
+
+  /// Announced while an album or artist page loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get catalogPageLoading;
+
+  /// Shown when the album or artist is unknown to YouTube Music, or its address is invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This page no longer exists on YouTube Music.'**
+  String get catalogPageNotFound;
+
+  /// Shown when an album or artist page can't load without a network.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. This page needs a connection.'**
+  String get catalogPageOffline;
+
+  /// Shown when the session was refused while opening an album or artist page.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Sign in again to open this page.'**
+  String get catalogPageSignedOut;
+
+  /// Shown when an album or artist page fails for an unexpected reason.
+  ///
+  /// In en, this message translates to:
+  /// **'This page couldn\'t be opened. Try again.'**
+  String get catalogPageUnexpected;
+
+  /// Button that plays the whole album from its first track.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get albumPlayButton;
+
+  /// Screen reader label of an artist link on an album page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {name}\'s page'**
+  String albumOpenArtist(String name);
+
+  /// Title of the section listing an artist's most played songs.
+  ///
+  /// In en, this message translates to:
+  /// **'Top songs'**
+  String get artistTopTracksTitle;
+
+  /// Title of the section listing an artist's albums.
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get artistAlbumsTitle;
+
+  /// Title of the section listing an artist's singles and EPs.
+  ///
+  /// In en, this message translates to:
+  /// **'Singles and EPs'**
+  String get artistSinglesTitle;
+
+  /// Menu action and screen reader action that opens the album of a track.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to album'**
+  String get trackGoToAlbum;
+
+  /// Menu action and screen reader action that opens the only artist of a track.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to artist'**
+  String get trackGoToArtist;
+
+  /// Menu action that lists the artists of a track, to open the page of one of them.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to artists'**
+  String get trackGoToArtists;
+
+  /// Title of the dialog listing the artists of a track, one row each with their photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Artists'**
+  String get trackArtistsTitle;
+
+  /// Menu action and screen reader action that opens one of the artists of a track.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to artist {name}'**
+  String trackGoToArtistNamed(String name);
+
+  /// Button that shows every item of a section of an artist page.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get catalogShowMore;
+
+  /// Button that folds a section of an artist page back to its first items.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get catalogShowLess;
+
+  /// Title of the section with the artist's description.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get artistAboutTitle;
+
+  /// Button that unfolds the whole artist description.
+  ///
+  /// In en, this message translates to:
+  /// **'Read more'**
+  String get catalogReadMore;
+
+  /// Button that folds the artist description back to 4 lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Read less'**
+  String get catalogReadLess;
+
+  /// Tooltip and screen reader label of the home page button that opens the library.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get libraryOpenButton;
+
+  /// Title of the library page.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get libraryTitle;
+
+  /// Tooltip and screen reader label of the library page button that syncs the library with the account now.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync library'**
+  String get librarySyncButton;
+
+  /// Tooltip and screen reader label of the album and artist page button that saves the album or artist to the library; announced as selected once saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to library'**
+  String get librarySaveButton;
+
+  /// Library page tab listing the albums saved on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get libraryAlbumsTab;
+
+  /// Library page tab listing the artists saved on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Artists'**
+  String get libraryArtistsTab;
+
+  /// Shown in the library Albums tab when no album is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved albums yet. Save one from its page.'**
+  String get libraryNoAlbums;
+
+  /// Shown in the library Artists tab when no artist is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved artists yet. Save one from their page.'**
+  String get libraryNoArtists;
+
+  /// Menu entry of a saved album or artist in the library that removes it from the library.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from library'**
+  String get libraryRemoveSaved;
+
+  /// Label of the text field above the library tabs that keeps only the items whose title or artist contain its words.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter the library'**
+  String get libraryFilterLabel;
+
+  /// Tooltip of the button that opens the sort menu of the current library tab, with the current order.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: {order}'**
+  String librarySortButton(String order);
+
+  /// Library sort order: latest added or saved first.
+  ///
+  /// In en, this message translates to:
+  /// **'Most recent'**
+  String get librarySortRecent;
+
+  /// Library sort order: alphabetical by title.
+  ///
+  /// In en, this message translates to:
+  /// **'Title, A to Z'**
+  String get librarySortTitle;
+
+  /// Library sort order: alphabetical by artist, then by title.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist, A to Z'**
+  String get librarySortCreator;
+
+  /// Shown in a library tab when the filter hides every item.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches “{query}”.'**
+  String libraryNoMatch(String query);
+
+  /// Library tab listing the account playlists.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlists'**
+  String get libraryPlaylistsTab;
+
+  /// Shown and announced while the library is being synced with the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing your library…'**
+  String get librarySyncing;
+
+  /// Shown under the library bar after a successful sync. {date} is the date and time of the sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced on {date}'**
+  String librarySyncedAt(String date);
+
+  /// Shown and announced when the library can't be synced without a network; the library kept on the device is shown. {date} is the date and time of its last sync.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Library as of {date}.'**
+  String libraryOfflineSince(String date);
+
+  /// Shown and announced when the library sync failed for another reason; the library kept on the device is shown. {date} is the date and time of its last sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync. Library as of {date}.'**
+  String libraryStaleSince(String date);
+
+  /// Shown when the library was never synced on this device and there is no network.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Your library will appear once you\'re back online.'**
+  String get libraryFirstSyncOffline;
+
+  /// Shown when the library was never synced on this device and the sync failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your library couldn\'t be loaded. Try again.'**
+  String get libraryFirstSyncFailed;
+
+  /// Shown in the playlists tab when the account has no playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'No playlists yet.'**
+  String get libraryNoPlaylists;
+
+  /// Shown in the liked songs tab when the account has liked no music.
+  ///
+  /// In en, this message translates to:
+  /// **'No liked songs yet.'**
+  String get libraryNoLikedTracks;
+
+  /// Number of tracks of a playlist, in the library.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No tracks} =1{1 track} other{{count} tracks}}'**
+  String libraryTrackCount(int count);
+
+  /// Visibility of a playlist that anyone can find.
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get libraryVisibilityPublic;
+
+  /// Visibility of a playlist that only people with its link can see.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlisted'**
+  String get libraryVisibilityUnlisted;
+
+  /// Visibility of a playlist that only its owner can see.
+  ///
+  /// In en, this message translates to:
+  /// **'Private'**
+  String get libraryVisibilityPrivate;
+
+  /// Tooltip and label of the button that syncs the open playlist with the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync playlist'**
+  String get playlistSyncButton;
+
+  /// Shown and announced while the open playlist syncs; also the label of the spinner before its first sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing the playlist…'**
+  String get playlistSyncing;
+
+  /// Shown and announced when the playlist can't be synced without a network; the playlist kept on the device is shown. {date} is the date and time of its last sync.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Playlist as of {date}.'**
+  String playlistOfflineSince(String date);
+
+  /// Shown and announced when the playlist sync failed for another reason; the playlist kept on the device is shown. {date} is the date and time of its last sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync. Playlist as of {date}.'**
+  String playlistStaleSince(String date);
+
+  /// Shown when a playlist never opened on this device can't be loaded without a network.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. This playlist will appear once you\'re back online.'**
+  String get playlistFirstSyncOffline;
+
+  /// Shown when a playlist never opened on this device couldn't be loaded for another reason.
+  ///
+  /// In en, this message translates to:
+  /// **'This playlist couldn\'t be loaded. Try again.'**
+  String get playlistFirstSyncFailed;
+
+  /// Shown when the playlist was deleted from the account or can no longer be seen; no retry is offered.
+  ///
+  /// In en, this message translates to:
+  /// **'This playlist no longer exists.'**
+  String get playlistNotFound;
+
+  /// Shown on the page of a playlist without any playable track.
+  ///
+  /// In en, this message translates to:
+  /// **'This playlist has no tracks.'**
+  String get playlistNoTracks;
+
+  /// Button that plays the open playlist from its first track.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get playlistPlayButton;
+
+  /// Button that plays the whole open playlist in a random order.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get playlistShuffleButton;
+
+  /// Banner shown, and announced, while the server can't be reached: says what still works.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Only what\'s kept on this device is available.'**
+  String get offlineBanner;
+
+  /// Screen reader announcement when the server can be reached again and the offline banner goes away.
+  ///
+  /// In en, this message translates to:
+  /// **'Back online'**
+  String get offlineBackOnline;
+
+  /// Title of the page listing the changes made on the device and not sent to the account yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes to sync'**
+  String get pendingChangesTitle;
+
+  /// Bar above the mini player, and page summary: changes made on the device not sent yet. Opens the list.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}'**
+  String pendingChangesWaiting(int count);
+
+  /// Bar above the mini player, and page summary: changes the account refused. Opens the list.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change could not be synced} other{{count} changes could not be synced}}'**
+  String pendingChangesFailed(int count);
+
+  /// Shown on the changes page when no change waits.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is synced.'**
+  String get pendingChangesEmpty;
+
+  /// Shown on the changes page while offline, above the waiting changes.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. They will be sent once you\'re back online.'**
+  String get pendingChangesOfflineHint;
+
+  /// A waiting change: liking the track {title}.
+  ///
+  /// In en, this message translates to:
+  /// **'Like “{title}”'**
+  String pendingChangeLike(String title);
+
+  /// A waiting change: no longer liking the track {title}.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{title}” from liked songs'**
+  String pendingChangeUnlike(String title);
+
+  /// A waiting change the app can no longer describe.
+  ///
+  /// In en, this message translates to:
+  /// **'Change that can\'t be read'**
+  String get pendingChangeUnknown;
+
+  /// Status of a change not sent yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to be sent'**
+  String get pendingChangeWaitingStatus;
+
+  /// Status of a change whose last send failed for now; {time} is the time of the next try.
+  ///
+  /// In en, this message translates to:
+  /// **'Next try at {time}'**
+  String pendingChangeRetryAt(String time);
+
+  /// Status of a change the account refused for good.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused by your account: not synced'**
+  String get pendingChangeFailedStatus;
+
+  /// Button that sends a refused change again.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get pendingChangeRetry;
+
+  /// Button that forgets a refused change; the account keeps its own version.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get pendingChangeForget;
+
+  /// Message after a refused change is forgotten.
+  ///
+  /// In en, this message translates to:
+  /// **'Change forgotten. Your account keeps its version.'**
+  String get pendingChangeForgotten;
+
+  /// Label of the playlist name field, in the create and edit form.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get playlistFormName;
+
+  /// Label of the playlist description field.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get playlistFormDescription;
+
+  /// Heading of the playlist visibility choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility'**
+  String get playlistFormVisibility;
+
+  /// Explains the Public visibility of a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone can find and play it'**
+  String get playlistFormPublicDetail;
+
+  /// Explains the Unlisted visibility of a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people with its link can see it'**
+  String get playlistFormUnlistedDetail;
+
+  /// Explains the Private visibility of a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see it'**
+  String get playlistFormPrivateDetail;
+
+  /// Heading of the playlist image field.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get playlistFormImage;
+
+  /// Screen reader label of the preview of a newly chosen playlist image.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen image of the playlist'**
+  String get playlistFormImagePreview;
+
+  /// Button that opens the picker to choose a playlist image.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an image'**
+  String get playlistFormChooseImage;
+
+  /// Button that drops the newly chosen image, keeping the playlist's current one.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the chosen image'**
+  String get playlistFormRemoveImage;
+
+  /// Submit button of the form when creating a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Create the playlist'**
+  String get playlistFormCreate;
+
+  /// Submit button of the form when editing a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get playlistFormSave;
+
+  /// Error when the playlist name is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the playlist a name.'**
+  String get playlistTitleEmpty;
+
+  /// Error when the playlist name is longer than YouTube allows.
+  ///
+  /// In en, this message translates to:
+  /// **'150 characters at most.'**
+  String get playlistTitleTooLong;
+
+  /// Error when the playlist description is longer than YouTube allows.
+  ///
+  /// In en, this message translates to:
+  /// **'5,000 characters at most.'**
+  String get playlistDescriptionTooLong;
+
+  /// Error when the playlist name or description contains an HTML tag, which YouTube refuses.
+  ///
+  /// In en, this message translates to:
+  /// **'HTML tags are not allowed.'**
+  String get playlistHtmlTag;
+
+  /// Error when the chosen playlist image is neither PNG nor JPEG.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PNG or JPEG image.'**
+  String get playlistImageFormat;
+
+  /// Error when the chosen playlist image file is too large.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an image of 2 MB at most.'**
+  String get playlistImageTooLarge;
+
+  /// Error when the chosen playlist image is not square.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a square image.'**
+  String get playlistImageNotSquare;
+
+  /// Button that closes a dialog without doing anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get dialogClose;
+
+  /// Button of the library that opens the dialog to create a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a playlist'**
+  String get libraryCreatePlaylist;
+
+  /// Title of the dialog that creates a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'New playlist'**
+  String get playlistCreateTitle;
+
+  /// Detail of a playlist created on this device and not yet sent to the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get libraryPlaylistNotSynced;
+
+  /// A waiting change: creating the playlist {title}.
+  ///
+  /// In en, this message translates to:
+  /// **'Create the playlist “{title}”'**
+  String pendingChangeCreatePlaylist(String title);
+
+  /// Said by screen readers once a playlist is created on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist “{title}” created. It will be synced as soon as possible.'**
+  String playlistCreatedAnnouncement(String title);
+
+  /// Title of the dialog where the image of a playlist is cut to a square.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop the image'**
+  String get playlistCropTitle;
+
+  /// Screen reader label of the square area showing the part of the image that is kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Image to crop. Drag it to move it; pinch or scroll to zoom.'**
+  String get playlistCropArea;
+
+  /// Button that zooms into the image being cropped.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get playlistCropZoomIn;
+
+  /// Button that zooms out of the image being cropped.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get playlistCropZoomOut;
+
+  /// Button that keeps the square shown as the image of the playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this image'**
+  String get playlistCropConfirm;
+
+  /// Menu action that opens the dialog to edit a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get playlistEditAction;
+
+  /// Title of the dialog that edits a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the playlist'**
+  String get playlistEditTitle;
+
+  /// Message shown once a playlist is edited on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist “{title}” saved.'**
+  String playlistEditedMessage(String title);
+
+  /// Menu action and confirmation button that delete a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get playlistDeleteAction;
+
+  /// Title of the confirmation asked before deleting a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this playlist?'**
+  String get playlistDeleteTitle;
+
+  /// Confirmation asked before deleting a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” will be deleted from your YouTube account, on all your devices. This can\'t be undone.'**
+  String playlistDeleteMessage(String title);
+
+  /// Message shown once a playlist is deleted on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist “{title}” deleted.'**
+  String playlistDeletedMessage(String title);
+
+  /// A change waiting to be sent: a playlist edited on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the playlist “{title}”'**
+  String pendingChangeUpdatePlaylist(String title);
+
+  /// A change waiting to be sent: a playlist deleted on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the playlist “{title}”'**
+  String pendingChangeDeletePlaylist(String title);
+
+  /// Track action, and title of the dialog it opens to choose one of the account's playlists.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to a playlist'**
+  String get trackAddToPlaylist;
+
+  /// Below “No playlists yet.” in the dialog that adds a track to a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Create one from your library.'**
+  String get playlistChoiceNone;
+
+  /// Message shown once a track is added to a playlist on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'“{track}” added to “{playlist}”.'**
+  String playlistTrackAdded(String track, String playlist);
+
+  /// Message shown when the chosen playlist already has the track: nothing is added.
+  ///
+  /// In en, this message translates to:
+  /// **'“{track}” is already in “{playlist}”.'**
+  String playlistTrackAlreadyThere(String track, String playlist);
+
+  /// A change waiting to be sent: a track added to a playlist on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Add “{track}” to “{playlist}”'**
+  String pendingChangeAddToPlaylist(String track, String playlist);
+
+  /// Track action on a playlist page: takes the track out of the playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the playlist'**
+  String get playlistRemoveTrack;
+
+  /// Message shown once a track is taken out of a playlist on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'“{track}” removed from “{playlist}”.'**
+  String playlistTrackRemoved(String track, String playlist);
+
+  /// Announced to screen readers once a track is moved in a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'“{track}” is now number {position} of {total}.'**
+  String playlistTrackMoved(String track, int position, int total);
+
+  /// A change waiting to be sent: a track taken out of a playlist on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{track}” from “{playlist}”'**
+  String pendingChangeRemoveFromPlaylist(String track, String playlist);
+
+  /// A change waiting to be sent: a track moved in a playlist on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Move “{track}” in “{playlist}”'**
+  String pendingChangeMoveInPlaylist(String track, String playlist);
+
+  /// Button that opens the editing mode of a playlist: select, move and remove its tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit tracks'**
+  String get playlistArrangeAction;
+
+  /// Number of tracks selected while editing the tracks of a playlist; announced when it changes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No track selected} =1{1 track selected} other{{count} tracks selected}}'**
+  String playlistSelectedCount(int count);
+
+  /// Button that keeps the tracks moved and removed, and closes the editing mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get playlistArrangeSave;
+
+  /// Button that takes the selected tracks out of the playlist, after a confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove selection'**
+  String get playlistRemoveSelection;
+
+  /// Label of the bin at the end of a track, while editing a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{track}”'**
+  String playlistRemoveOne(String track);
+
+  /// Title of the confirmation asked before taking tracks out of a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Remove this track?} other{Remove {count} tracks?}}'**
+  String playlistRemoveTitle(int count);
+
+  /// Confirmation asked before taking tracks out of a playlist: nothing is done until the changes are saved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{It will leave the playlist once you save.} other{They will leave the playlist once you save.}}'**
+  String playlistRemoveMessage(int count);
+
+  /// Button that confirms taking tracks out of a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get playlistRemoveConfirm;
+
+  /// Tooltip and label of the menu with the other actions on the selected tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions for the selection'**
+  String get playlistSelectionActions;
+
+  /// Menu action that selects every track of the playlist being edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get playlistSelectAll;
+
+  /// Menu action that likes the selected tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Like all'**
+  String get playlistLikeSelection;
+
+  /// Menu action that unlikes the selected tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlike all'**
+  String get playlistUnlikeSelection;
+
+  /// Shown and announced once the selected tracks are liked.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracks liked.'**
+  String get playlistSelectionLiked;
+
+  /// Shown and announced once the selected tracks are unliked.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracks no longer liked.'**
+  String get playlistSelectionUnliked;
+
+  /// Menu action and title of the dialog that adds the selected tracks to one or more playlists.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to playlists'**
+  String get playlistAddSelection;
+
+  /// Button that adds the selected tracks to the ticked playlists.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get playlistAddConfirm;
+
+  /// Shown and announced once the selected tracks are added to playlists. {playlists} lists their names.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {playlists}.'**
+  String playlistSelectionAdded(String playlists);
+
+  /// Shown and announced when the chosen playlists already have all the selected tracks. {playlists} lists their names.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in {playlists}.'**
+  String playlistSelectionAlreadyThere(String playlists);
+
+  /// Title of the confirmation asked when going back with tracks moved or removed but not saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your changes?'**
+  String get playlistDiscardTitle;
+
+  /// Confirmation asked when going back with unsaved changes to a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'The tracks you moved or removed will go back to their place.'**
+  String get playlistDiscardMessage;
+
+  /// Button that confirms dropping the unsaved changes to a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get playlistDiscardConfirm;
+
+  /// Action of a track menu that keeps its audio on the device to play it offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get trackDownload;
+
+  /// Action of a track menu that stops its download, not finished yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel download'**
+  String get trackDownloadCancel;
+
+  /// Action of a track menu that deletes its audio from the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove download'**
+  String get trackDownloadRemove;
+
+  /// Confirms that tracks were added to the downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 track to download} other{{count} tracks to download}}'**
+  String downloadsStarted(int count);
+
+  /// Confirms that downloaded tracks were deleted from the device, or their download canceled.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 download removed} other{{count} downloads removed}}'**
+  String downloadsRemoved(int count);
+
+  /// Shown when downloading is asked for without a connection.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline: downloading needs a connection.'**
+  String get downloadOffline;
+
+  /// Explains on the web why tracks cannot be downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads are not available in the browser. Use the app on a phone or computer to listen offline.'**
+  String get downloadUnsupported;
+
+  /// Shown when downloading is asked for before the encrypted space of the account is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account’s space on this device is not open. Try again in a moment.'**
+  String get downloadUnavailable;
+
+  /// Read by screen readers for the icon of a track kept on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded'**
+  String get downloadStatusDone;
+
+  /// Read by screen readers for the icon of a track whose download has not started.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to download'**
+  String get downloadStatusWaiting;
+
+  /// Read by screen readers for the progress ring of a track being downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading, {percent}%'**
+  String downloadStatusProgress(int percent);
+
+  /// Read by screen readers for the icon of a track that could not be downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed'**
+  String get downloadStatusFailed;
+
+  /// Button that downloads every track of an album or a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get downloadAllButton;
+
+  /// Button that stops the download of an album or a playlist, with the number of tracks already downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel download ({done}/{total})'**
+  String downloadAllCancel(int done, int total);
+
+  /// Button that deletes the downloaded tracks of an album or a playlist from the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove downloads'**
+  String get downloadAllRemove;
+
+  /// Asks to confirm deleting the downloaded tracks of an album or a playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 track} other{{count} tracks}} of “{title}” will no longer play offline.'**
+  String downloadAllRemoveMessage(int count, String title);
+
+  /// Library tab listing the tracks kept on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get libraryDownloadsTab;
+
+  /// Shown in the downloads tab when nothing is downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'No downloads yet. Choose “Download” in the menu of a track, or on an album or playlist page.'**
+  String get libraryNoDownloads;
+
+  /// Settings section on how tracks are downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get settingsDownloadsTitle;
+
+  /// Switch: downloads wait for a network that does not count against the data plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Download on Wi-Fi only'**
+  String get settingsDownloadWifiOnly;
+
+  /// Detail under the Wi-Fi only switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads wait for Wi-Fi or Ethernet, to spare your mobile data.'**
+  String get settingsDownloadWifiOnlyDetail;
+
+  /// Title of the quality choices for downloaded tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Download quality'**
+  String get settingsDownloadQuality;
+
+  /// Detail under the download quality title.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to the next downloads, on any network.'**
+  String get settingsDownloadQualityDetail;
+
+  /// Screen reader name of the icon of a track refused because the downloads storage limit is reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded: storage limit reached'**
+  String get downloadStatusNoRoom;
+
+  /// Space taken on the device by the downloads of the account, without a limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} used'**
+  String downloadStorageUsed(String size);
+
+  /// Space taken on the device by the downloads of the account, and the chosen limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} used of {limit}'**
+  String downloadStorageUsedOf(String size, String limit);
+
+  /// On the downloads page, when the storage limit refused tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 track does} other{{count} tracks do}} not fit under the storage limit. Raise it in the settings or remove downloads, then download again.'**
+  String downloadsNoRoom(int count);
+
+  /// Button of the downloads page, title and confirm button of its dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all downloads'**
+  String get downloadsRemoveAll;
+
+  /// Confirmation before removing every download of the account.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 track} other{{count} tracks}} will be removed from this device, downloads in progress included. Your library does not change.'**
+  String downloadsRemoveAllMessage(int count);
+
+  /// Settings row showing the space used; opens the downloads page.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage used by downloads'**
+  String get settingsDownloadStorage;
+
+  /// Title of the choices of the space downloads may take.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage limit'**
+  String get settingsDownloadQuota;
+
+  /// Detail under the storage limit choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Once the limit is reached, a new download replaces the ones you played least recently.'**
+  String get settingsDownloadQuotaDetail;
+
+  /// Choice: downloads may take any space.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get settingsDownloadQuotaNone;
+
+  /// Title of the dialog shown when the chosen limit removes downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower the storage limit?'**
+  String get settingsDownloadQuotaLower;
+
+  /// Message of the dialog shown when the chosen limit removes downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 download} other{{count} downloads}} will be removed from this device, starting with the least recently played.'**
+  String settingsDownloadQuotaLowerMessage(int count);
+
+  /// Confirm button of the dialog shown when the chosen limit removes downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower and remove'**
+  String get settingsDownloadQuotaLowerConfirm;
+
+  /// Section of the downloads page: tracks waiting or being downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress ({count})'**
+  String downloadsSectionActive(int count);
+
+  /// Section of the downloads page: downloads that failed, to ask again.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed ({count})'**
+  String downloadsSectionFailed(int count);
+
+  /// Section of the downloads page: tracks kept on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded ({count})'**
+  String downloadsSectionDone(int count);
+
+  /// Name of the system notification channel that shows download progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get downloadNoticeChannel;
+
+  /// Title of the download progress notification.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Downloading 1 track} other{Downloading {count} tracks}}'**
+  String downloadNoticeRunning(int count);
+
+  /// Body of the download progress notification: tracks finished, tracks asked for, percent received.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} · {percent}%'**
+  String downloadNoticeProgress(int done, int total, int percent);
+
+  /// Title of the notification once every track asked for is done.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No track downloaded} =1{1 track downloaded} other{{count} tracks downloaded}}'**
+  String downloadNoticeDone(int count);
+
+  /// Body of the finished downloads notification when none failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to play offline.'**
+  String get downloadNoticeReady;
+
+  /// Body of the finished downloads notification when some failed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 failed: touch to see it.} other{{count} failed: touch to see them.}}'**
+  String downloadNoticeFailed(int count);
+
+  /// Number of results of a search made on the device while offline, shown above the list and announced to screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No results on this device} =1{1 result on this device} other{{count} results on this device}}'**
+  String searchLocalResultCount(int count);
+
+  /// Shown above the results of a search made on the device while offline.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline: only your library and downloads are searched.'**
+  String get searchLocalNotice;
+
+  /// Hint shown when a search made on the device while offline finds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole catalogue will be searched once you are back online.'**
+  String get searchLocalNoResultHint;
+
+  /// Name of the automatic playlist of the liked songs of the account, at the top of the playlists and on its page.
+  ///
+  /// In en, this message translates to:
+  /// **'Liked songs'**
+  String get likedPlaylistTitle;
+
+  /// Shown instead of the visibility of the liked songs playlist: the app fills it, it cannot be edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic playlist'**
+  String get likedPlaylistKind;
 }
 
 class _AppLocalizationsDelegate

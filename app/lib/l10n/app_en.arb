@@ -154,15 +154,23 @@
   "@legalPrivacyDataHeading": {
     "description": "Privacy policy: heading of the list of personal data."
   },
-  "legalPrivacyDataBody": "• Your YouTube account: the name and identifier of your channel, to show who is signed in.\n• Your Google sign-in tokens, so that the app can reach your YouTube Music account on your behalf. Your password never goes through the app: you sign in on Google's own page.\n\nBoth stay on your device, in the system's secure storage (Keychain, Keystore or equivalent). This policy is updated before the app handles any new data.",
+  "legalPrivacyDataBody": "• Your YouTube account: the name and identifier of your channel, to show who is signed in.\n• Your Google sign-in tokens, so that the app can reach your YouTube Music account on your behalf. Your password never goes through the app: you sign in on Google's own page.\n\nBoth stay on your device, in the system's secure storage (Keychain, Keystore or equivalent). The next section lists what else the app keeps. This policy is updated before the app handles any new data.",
   "@legalPrivacyDataBody": {
     "description": "Privacy policy: list of the personal data the app handles, and where it is kept."
+  },
+  "legalPrivacyDeviceHeading": "What stays on your device",
+  "@legalPrivacyDeviceHeading": {
+    "description": "Privacy policy: heading of the list of data the app keeps on the device."
+  },
+  "legalPrivacyDeviceBody": "For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the tracks you downloaded, with the time you asked for them and the time you last played them, used to free up space; their audio is encrypted next to it;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added, removed or moved in them.\n\nThis database can't be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) your audio quality on Wi-Fi and on mobile data, and your download choices (Wi-Fi, quality, storage limit), which say nothing about you.",
+  "@legalPrivacyDeviceBody": {
+    "description": "Privacy policy: list of the data kept on the device, per account (encrypted space) and for the whole device. Keep the quoted label identical to the sign-out checkbox."
   },
   "legalPrivacyServerHeading": "The project server",
   "@legalPrivacyServerHeading": {
     "description": "Privacy policy: heading of the section about the project's relay server."
   },
-  "legalPrivacyServerBody": "To sign you in with Google, and later to reach YouTube Music, the app goes through a server run by the project. This server keeps no account, no token and no listening data: it only relays each request. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token or account identifier. It will be hosted in the European Union.",
+  "legalPrivacyServerBody": "To sign you in with Google, and to reach YouTube, the app goes through a server run by the project. What you search for, the songs you play and your library go through it, but it keeps no account, no token, no search and no library: it only relays each request. To play a song, it asks YouTube for the audio without your account, and remembers where to fetch it for one hour at most, without knowing who asked. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token, search, song or account identifier. It will be hosted in the European Union.",
   "@legalPrivacyServerBody": {
     "description": "Privacy policy: what the project server does and keeps."
   },
@@ -170,7 +178,7 @@
   "@legalPrivacyRecipientsHeading": {
     "description": "Privacy policy: heading of the recipients section."
   },
-  "legalPrivacyRecipientsBody": "Only Google, to run your YouTube Music account, under its own privacy policy: https://policies.google.com/privacy. Nothing is sold or shared with anyone else.",
+  "legalPrivacyRecipientsBody": "Only Google, under its own privacy policy: https://policies.google.com/privacy.\n• With your account: sign-in, your channel and your library, through the YouTube Data API.\n• Without your account: your searches, the album and artist pages and the audio of the songs, asked by the project server; the artwork, downloaded by your device.\n\nNothing is sold or shared with anyone else.",
   "@legalPrivacyRecipientsBody": {
     "description": "Privacy policy: recipients of the data. Keep the URL unchanged."
   },
@@ -178,7 +186,7 @@
   "@legalPrivacyRetentionHeading": {
     "description": "Privacy policy: heading of the legal basis and retention section."
   },
-  "legalPrivacyRetentionBody": "These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out; the server logs, 30 days at most.",
+  "legalPrivacyRetentionBody": "These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. The other data of your account stay on the device, replaced as you use the app, until you delete them. The server logs, 30 days at most.",
   "@legalPrivacyRetentionBody": {
     "description": "Privacy policy: legal basis (performance of the service) and retention periods."
   },
@@ -352,5 +360,1565 @@
         "type": "String"
       }
     }
+  },
+  "searchTitle": "Search",
+  "@searchTitle": {
+    "description": "Title of the search page."
+  },
+  "searchOpenButton": "Search",
+  "@searchOpenButton": {
+    "description": "Tooltip and screen reader label of the home page button that opens the search page."
+  },
+  "searchFieldLabel": "Songs, albums, artists, playlists",
+  "@searchFieldLabel": {
+    "description": "Label of the search text field, telling what can be searched."
+  },
+  "searchClearFieldButton": "Clear the text",
+  "@searchClearFieldButton": {
+    "description": "Tooltip of the button inside the search field that empties it."
+  },
+  "searchFiltersLabel": "Kind of results",
+  "@searchFiltersLabel": {
+    "description": "Screen reader label of the row of filter chips under the search field."
+  },
+  "searchFilterAll": "All",
+  "@searchFilterAll": {
+    "description": "Filter chip: results of every kind."
+  },
+  "searchFilterSongs": "Songs",
+  "@searchFilterSongs": {
+    "description": "Filter chip: only songs."
+  },
+  "searchFilterVideos": "Videos",
+  "@searchFilterVideos": {
+    "description": "Filter chip: only music videos."
+  },
+  "searchFilterAlbums": "Albums",
+  "@searchFilterAlbums": {
+    "description": "Filter chip: only albums and singles."
+  },
+  "searchFilterArtists": "Artists",
+  "@searchFilterArtists": {
+    "description": "Filter chip: only artists."
+  },
+  "searchFilterPlaylists": "Playlists",
+  "@searchFilterPlaylists": {
+    "description": "Filter chip: only playlists."
+  },
+  "searchLoadingLabel": "Searching",
+  "@searchLoadingLabel": {
+    "description": "Screen reader label of the progress indicator shown while searching."
+  },
+  "searchNoResultHint": "Check the spelling or try another kind of results.",
+  "@searchNoResultHint": {
+    "description": "Hint shown when a search finds nothing."
+  },
+  "searchKindSong": "Song",
+  "@searchKindSong": {
+    "description": "Kind of a search result: a song."
+  },
+  "searchKindVideo": "Video",
+  "@searchKindVideo": {
+    "description": "Kind of a search result: a music video."
+  },
+  "searchKindAlbum": "Album",
+  "@searchKindAlbum": {
+    "description": "Kind of a search result: an album or single."
+  },
+  "searchKindArtist": "Artist",
+  "@searchKindArtist": {
+    "description": "Kind of a search result: an artist."
+  },
+  "searchKindPlaylist": "Playlist",
+  "@searchKindPlaylist": {
+    "description": "Kind of a search result: a playlist."
+  },
+  "searchExplicitLabel": "Explicit",
+  "@searchExplicitLabel": {
+    "description": "Badge on a result with explicit lyrics, also read by screen readers."
+  },
+  "searchRecentTitle": "Recent searches",
+  "@searchRecentTitle": {
+    "description": "Heading of the list of recent searches."
+  },
+  "searchRecentClearButton": "Clear all",
+  "@searchRecentClearButton": {
+    "description": "Button that erases every recent search from the device."
+  },
+  "searchRecentEmpty": "Search for songs, albums, artists and playlists. Your recent searches stay on this device.",
+  "@searchRecentEmpty": {
+    "description": "Shown on the search page before any search, when there is no recent search."
+  },
+  "searchFailureOffline": "You're offline. Searching the catalogue needs a connection.",
+  "@searchFailureOffline": {
+    "description": "Shown when the search fails because there is no connection."
+  },
+  "searchFailureUnavailable": "YouTube Music isn't responding. Try again in a moment.",
+  "@searchFailureUnavailable": {
+    "description": "Shown when the server or YouTube Music is temporarily unavailable."
+  },
+  "searchFailureSignedOut": "Your session has ended. Sign in again to search.",
+  "@searchFailureSignedOut": {
+    "description": "Shown when the search is refused because the session ended."
+  },
+  "searchFailureUnexpected": "The search didn't work. Try again.",
+  "@searchFailureUnexpected": {
+    "description": "Shown when the search fails for an unexpected reason."
+  },
+  "searchRetryButton": "Try again",
+  "@searchRetryButton": {
+    "description": "Button that runs the failed search again."
+  },
+  "searchDetailsSeparator": " · ",
+  "@searchDetailsSeparator": {
+    "description": "Separator between the details of a search result (kind, artists, duration). Keep the spaces."
+  },
+  "searchResultCount": "{count, plural, =0{No results} =1{1 result} other{{count} results}}",
+  "@searchResultCount": {
+    "description": "Number of results of a search, shown above the list and announced to screen readers.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "Number of results."
+      }
+    }
+  },
+  "searchSuggestionsLabel": "Suggestions",
+  "@searchSuggestionsLabel": {
+    "description": "Screen reader name of the row of searches suggested while typing (recent searches, then YouTube Music suggestions)."
+  },
+  "searchSuggestionRecent": "{query}, recent search",
+  "@searchSuggestionRecent": {
+    "description": "Screen reader label of a suggested search that comes from the recent searches kept on the device.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "description": "Text of the recent search, as typed by the user."
+      }
+    }
+  },
+  "searchRecentForgetButton": "Remove “{query}” from recent searches",
+  "@searchRecentForgetButton": {
+    "description": "Tooltip of the button that removes one recent search.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "description": "Text of the recent search, as typed by the user."
+      }
+    }
+  },
+  "durationMinutesSeconds": "{minutes}:{seconds}",
+  "@durationMinutesSeconds": {
+    "description": "Duration or position in a track, minutes and two-digit seconds (e.g. 5:38).",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "description": "Minutes, formatted for the locale."
+      },
+      "seconds": {
+        "type": "String",
+        "description": "Seconds on two digits, formatted for the locale."
+      }
+    }
+  },
+  "playerPlayButton": "Play",
+  "@playerPlayButton": {
+    "description": "Button that resumes playback."
+  },
+  "playerPauseButton": "Pause",
+  "@playerPauseButton": {
+    "description": "Button that pauses playback."
+  },
+  "playerPreviousButton": "Previous track",
+  "@playerPreviousButton": {
+    "description": "Button that goes back to the previous track, or to the start of the current one."
+  },
+  "playerNextButton": "Next track",
+  "@playerNextButton": {
+    "description": "Button that skips to the next track."
+  },
+  "playerSeekLabel": "Position in the track",
+  "@playerSeekLabel": {
+    "description": "Screen reader label of the slider that moves within the track."
+  },
+  "playerLoadingLabel": "Loading the track",
+  "@playerLoadingLabel": {
+    "description": "Screen reader label of the indicator shown while a track loads."
+  },
+  "playerFailureUnavailable": "This track can't be played.",
+  "@playerFailureUnavailable": {
+    "description": "Shown when a track is removed, private or blocked; the next track plays."
+  },
+  "playerFailureOffline": "You're offline. This track needs a connection.",
+  "@playerFailureOffline": {
+    "description": "Shown when a track cannot be streamed without network."
+  },
+  "playerFailureUnsupported": "Playback is available in the installed app.",
+  "@playerFailureUnsupported": {
+    "description": "Shown on the web, where tracks cannot be played yet."
+  },
+  "playerFailureUnexpected": "This track couldn't be played.",
+  "@playerFailureUnexpected": {
+    "description": "Shown when a track's stream fails for another reason; the next track plays."
+  },
+  "playerNowPlaying": "Now playing {title}",
+  "@playerNowPlaying": {
+    "description": "Announced to screen readers when a track starts.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "description": "Title of the track."
+      }
+    }
+  },
+  "playerPositionValue": "{position} of {duration}",
+  "@playerPositionValue": {
+    "description": "Screen reader value of the position slider (e.g. 1:05 of 5:38).",
+    "placeholders": {
+      "position": {
+        "type": "String",
+        "description": "Position, formatted as a duration."
+      },
+      "duration": {
+        "type": "String",
+        "description": "Track duration, formatted as a duration."
+      }
+    }
+  },
+  "playerQueueButtonLabel": "Queue",
+  "@playerQueueButtonLabel": {
+    "description": "Mini player button that opens the queue."
+  },
+  "queueTitle": "Queue",
+  "@queueTitle": {
+    "description": "Title of the queue page."
+  },
+  "queueNowPlaying": "Now playing",
+  "@queueNowPlaying": {
+    "description": "Heading above the track being played, on the queue page."
+  },
+  "queueUpNext": "Next up",
+  "@queueUpNext": {
+    "description": "Heading above the tracks to come, on the queue page."
+  },
+  "queueNothingNext": "No track after this one.",
+  "@queueNothingNext": {
+    "description": "Shown on the queue page when no track follows the current one."
+  },
+  "queueEmpty": "Nothing is playing",
+  "@queueEmpty": {
+    "description": "Queue page message when nothing is playing."
+  },
+  "queueEmptyHint": "Choose a track in the search to start listening.",
+  "@queueEmptyHint": {
+    "description": "Hint under the empty queue message."
+  },
+  "queueShuffleLabel": "Shuffle",
+  "@queueShuffleLabel": {
+    "description": "Toggle button that shuffles the tracks to come; its on/off state is read separately."
+  },
+  "queueRepeatOff": "Repeat: off",
+  "@queueRepeatOff": {
+    "description": "Repeat button label when nothing repeats; pressing it repeats the queue."
+  },
+  "queueRepeatAll": "Repeat: queue",
+  "@queueRepeatAll": {
+    "description": "Repeat button label when the whole queue repeats."
+  },
+  "queueRepeatOne": "Repeat: track",
+  "@queueRepeatOne": {
+    "description": "Repeat button label when the current track repeats."
+  },
+  "queueTrackActions": "More actions for {title}",
+  "@queueTrackActions": {
+    "description": "Tooltip of the menu button of a track.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "description": "Title of the track."
+      }
+    }
+  },
+  "queueMoveUp": "Move up",
+  "@queueMoveUp": {
+    "description": "Queue or playlist action that moves a track one place earlier."
+  },
+  "queueMoveDown": "Move down",
+  "@queueMoveDown": {
+    "description": "Queue or playlist action that moves a track one place later."
+  },
+  "queueRemove": "Remove from queue",
+  "@queueRemove": {
+    "description": "Queue action that removes a track."
+  },
+  "trackPlayNext": "Play next",
+  "@trackPlayNext": {
+    "description": "Track action that plays the track right after the current one."
+  },
+  "trackAddToQueue": "Add to queue",
+  "@trackAddToQueue": {
+    "description": "Track action that adds the track at the end of the queue."
+  },
+  "trackLike": "Like",
+  "@trackLike": {
+    "description": "Button that likes the track, or no longer likes it; announced as selected when the track is liked. Kept in sync with the account."
+  },
+  "trackUnlike": "Remove from liked tracks",
+  "@trackUnlike": {
+    "description": "Track action of a liked track that no longer likes it, on the device at once and then on the account."
+  },
+  "queueAddedNext": "{title} will play next",
+  "@queueAddedNext": {
+    "description": "Confirmation after choosing Play next.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "description": "Title of the track."
+      }
+    }
+  },
+  "queueAdded": "{title} added to the queue",
+  "@queueAdded": {
+    "description": "Confirmation after choosing Add to queue.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "description": "Title of the track."
+      }
+    }
+  },
+  "queueRemoved": "{title} removed from the queue",
+  "@queueRemoved": {
+    "description": "Announced after a track is removed from the queue.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "description": "Title of the track."
+      }
+    }
+  },
+  "playerNotificationChannel": "Playback",
+  "@playerNotificationChannel": {
+    "description": "Name of the Android notification channel of the playback controls, shown in the system settings."
+  },
+  "playerLikeButton": "Like",
+  "@playerLikeButton": {
+    "description": "Like button of the system media controls (notification, lock screen) for the current track."
+  },
+  "playerOpenFullScreen": "Open the player, {title}, {artists}",
+  "@playerOpenFullScreen": {
+    "description": "Accessible name of the mini player's track area, which opens the full-screen player: the action, then the track title and its artists.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Instant Crush"
+      },
+      "artists": {
+        "type": "String",
+        "example": "Daft Punk, Julian Casablancas"
+      }
+    }
+  },
+  "playerMinimize": "Minimize the player",
+  "@playerMinimize": {
+    "description": "Button that closes the full-screen player and returns to the previous page."
+  },
+  "languageNativeName": "English",
+  "@languageNativeName": {
+    "description": "Name of this file's language, written in that language (for example Français in French). Shown in the language list of the settings so everyone can find their own language."
+  },
+  "settingsOpenButton": "Settings",
+  "@settingsOpenButton": {
+    "description": "Tooltip and screen reader label of the home page button that opens the settings."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the settings page (language, theme, animations)."
+  },
+  "settingsLanguageTitle": "Language",
+  "@settingsLanguageTitle": {
+    "description": "Heading of the settings section where the app language is chosen."
+  },
+  "settingsLanguageSystem": "System language",
+  "@settingsLanguageSystem": {
+    "description": "Language option that follows the language of the device (the default)."
+  },
+  "settingsThemeTitle": "Theme",
+  "@settingsThemeTitle": {
+    "description": "Heading of the settings section where the colour theme is chosen."
+  },
+  "settingsThemeSystem": "System",
+  "@settingsThemeSystem": {
+    "description": "Theme option: light or dark like the device (the default)."
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "Theme option: always light."
+  },
+  "settingsThemeDark": "Dark",
+  "@settingsThemeDark": {
+    "description": "Theme option: always dark."
+  },
+  "settingsThemeHighContrast": "High contrast",
+  "@settingsThemeHighContrast": {
+    "description": "Theme option: stronger contrast between text and background, light or dark like the device."
+  },
+  "settingsReduceMotion": "Reduce animations",
+  "@settingsReduceMotion": {
+    "description": "Switch that removes movement from the app (panels, page changes), even if the device does not ask for it."
+  },
+  "settingsReduceMotionDetail": "Panels and pages appear without moving, whatever the device setting.",
+  "@settingsReduceMotionDetail": {
+    "description": "Explanation under the Reduce animations switch."
+  },
+  "settingsAudioQualityTitle": "Audio quality",
+  "@settingsAudioQualityTitle": {
+    "description": "Settings section title: streaming quality, chosen separately on Wi-Fi and on mobile data."
+  },
+  "settingsAudioQualityDetail": "Applies from the next track.",
+  "@settingsAudioQualityDetail": {
+    "description": "Note under the audio quality title: the track playing keeps its quality."
+  },
+  "settingsAudioQualityUnmetered": "On Wi-Fi",
+  "@settingsAudioQualityUnmetered": {
+    "description": "Heading of the quality used on Wi-Fi or Ethernet."
+  },
+  "settingsAudioQualityMobile": "On mobile data",
+  "@settingsAudioQualityMobile": {
+    "description": "Heading of the quality used on mobile data, counted against the data plan."
+  },
+  "settingsAudioQualityLow": "Low (saves data)",
+  "@settingsAudioQualityLow": {
+    "description": "Audio quality option: about 50 kbit/s."
+  },
+  "settingsAudioQualityNormal": "Normal",
+  "@settingsAudioQualityNormal": {
+    "description": "Audio quality option: about 70 kbit/s."
+  },
+  "settingsAudioQualityHigh": "High",
+  "@settingsAudioQualityHigh": {
+    "description": "Audio quality option: the best quality available."
+  },
+  "catalogPageLoading": "Loading",
+  "@catalogPageLoading": {
+    "description": "Announced while an album or artist page loads."
+  },
+  "catalogPageNotFound": "This page no longer exists on YouTube Music.",
+  "@catalogPageNotFound": {
+    "description": "Shown when the album or artist is unknown to YouTube Music, or its address is invalid."
+  },
+  "catalogPageOffline": "You're offline. This page needs a connection.",
+  "@catalogPageOffline": {
+    "description": "Shown when an album or artist page can't load without a network."
+  },
+  "catalogPageSignedOut": "Your session has ended. Sign in again to open this page.",
+  "@catalogPageSignedOut": {
+    "description": "Shown when the session was refused while opening an album or artist page."
+  },
+  "catalogPageUnexpected": "This page couldn't be opened. Try again.",
+  "@catalogPageUnexpected": {
+    "description": "Shown when an album or artist page fails for an unexpected reason."
+  },
+  "albumPlayButton": "Play",
+  "@albumPlayButton": {
+    "description": "Button that plays the whole album from its first track."
+  },
+  "albumOpenArtist": "Open {name}'s page",
+  "@albumOpenArtist": {
+    "description": "Screen reader label of an artist link on an album page.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Daft Punk"
+      }
+    }
+  },
+  "artistTopTracksTitle": "Top songs",
+  "@artistTopTracksTitle": {
+    "description": "Title of the section listing an artist's most played songs."
+  },
+  "artistAlbumsTitle": "Albums",
+  "@artistAlbumsTitle": {
+    "description": "Title of the section listing an artist's albums."
+  },
+  "artistSinglesTitle": "Singles and EPs",
+  "@artistSinglesTitle": {
+    "description": "Title of the section listing an artist's singles and EPs."
+  },
+  "trackGoToAlbum": "Go to album",
+  "@trackGoToAlbum": {
+    "description": "Menu action and screen reader action that opens the album of a track."
+  },
+  "trackGoToArtist": "Go to artist",
+  "@trackGoToArtist": {
+    "description": "Menu action and screen reader action that opens the only artist of a track."
+  },
+  "trackGoToArtists": "Go to artists",
+  "@trackGoToArtists": {
+    "description": "Menu action that lists the artists of a track, to open the page of one of them."
+  },
+  "trackArtistsTitle": "Artists",
+  "@trackArtistsTitle": {
+    "description": "Title of the dialog listing the artists of a track, one row each with their photo."
+  },
+  "trackGoToArtistNamed": "Go to artist {name}",
+  "@trackGoToArtistNamed": {
+    "description": "Menu action and screen reader action that opens one of the artists of a track.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Daft Punk"
+      }
+    }
+  },
+  "catalogShowMore": "Show all",
+  "@catalogShowMore": {
+    "description": "Button that shows every item of a section of an artist page."
+  },
+  "catalogShowLess": "Show less",
+  "@catalogShowLess": {
+    "description": "Button that folds a section of an artist page back to its first items."
+  },
+  "artistAboutTitle": "About",
+  "@artistAboutTitle": {
+    "description": "Title of the section with the artist's description."
+  },
+  "catalogReadMore": "Read more",
+  "@catalogReadMore": {
+    "description": "Button that unfolds the whole artist description."
+  },
+  "catalogReadLess": "Read less",
+  "@catalogReadLess": {
+    "description": "Button that folds the artist description back to 4 lines."
+  },
+  "libraryOpenButton": "Library",
+  "@libraryOpenButton": {
+    "description": "Tooltip and screen reader label of the home page button that opens the library."
+  },
+  "libraryTitle": "Library",
+  "@libraryTitle": {
+    "description": "Title of the library page."
+  },
+  "librarySyncButton": "Sync library",
+  "@librarySyncButton": {
+    "description": "Tooltip and screen reader label of the library page button that syncs the library with the account now."
+  },
+  "librarySaveButton": "Save to library",
+  "@librarySaveButton": {
+    "description": "Tooltip and screen reader label of the album and artist page button that saves the album or artist to the library; announced as selected once saved."
+  },
+  "libraryAlbumsTab": "Albums",
+  "@libraryAlbumsTab": {
+    "description": "Library page tab listing the albums saved on this device."
+  },
+  "libraryArtistsTab": "Artists",
+  "@libraryArtistsTab": {
+    "description": "Library page tab listing the artists saved on this device."
+  },
+  "libraryNoAlbums": "No saved albums yet. Save one from its page.",
+  "@libraryNoAlbums": {
+    "description": "Shown in the library Albums tab when no album is saved."
+  },
+  "libraryNoArtists": "No saved artists yet. Save one from their page.",
+  "@libraryNoArtists": {
+    "description": "Shown in the library Artists tab when no artist is saved."
+  },
+  "libraryRemoveSaved": "Remove from library",
+  "@libraryRemoveSaved": {
+    "description": "Menu entry of a saved album or artist in the library that removes it from the library."
+  },
+  "libraryFilterLabel": "Filter the library",
+  "@libraryFilterLabel": {
+    "description": "Label of the text field above the library tabs that keeps only the items whose title or artist contain its words."
+  },
+  "librarySortButton": "Sort: {order}",
+  "@librarySortButton": {
+    "description": "Tooltip of the button that opens the sort menu of the current library tab, with the current order.",
+    "placeholders": {
+      "order": {
+        "type": "String",
+        "example": "Most recent"
+      }
+    }
+  },
+  "librarySortRecent": "Most recent",
+  "@librarySortRecent": {
+    "description": "Library sort order: latest added or saved first."
+  },
+  "librarySortTitle": "Title, A to Z",
+  "@librarySortTitle": {
+    "description": "Library sort order: alphabetical by title."
+  },
+  "librarySortCreator": "Artist, A to Z",
+  "@librarySortCreator": {
+    "description": "Library sort order: alphabetical by artist, then by title."
+  },
+  "libraryNoMatch": "Nothing matches “{query}”.",
+  "@libraryNoMatch": {
+    "description": "Shown in a library tab when the filter hides every item.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "daft"
+      }
+    }
+  },
+  "libraryPlaylistsTab": "Playlists",
+  "@libraryPlaylistsTab": {
+    "description": "Library tab listing the account playlists."
+  },
+  "librarySyncing": "Syncing your library…",
+  "@librarySyncing": {
+    "description": "Shown and announced while the library is being synced with the account."
+  },
+  "librarySyncedAt": "Synced on {date}",
+  "@librarySyncedAt": {
+    "description": "Shown under the library bar after a successful sync. {date} is the date and time of the sync.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 14, 2026 9:30"
+      }
+    }
+  },
+  "libraryOfflineSince": "You're offline. Library as of {date}.",
+  "@libraryOfflineSince": {
+    "description": "Shown and announced when the library can't be synced without a network; the library kept on the device is shown. {date} is the date and time of its last sync.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 14, 2026 9:30"
+      }
+    }
+  },
+  "libraryStaleSince": "Couldn't sync. Library as of {date}.",
+  "@libraryStaleSince": {
+    "description": "Shown and announced when the library sync failed for another reason; the library kept on the device is shown. {date} is the date and time of its last sync.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 14, 2026 9:30"
+      }
+    }
+  },
+  "libraryFirstSyncOffline": "You're offline. Your library will appear once you're back online.",
+  "@libraryFirstSyncOffline": {
+    "description": "Shown when the library was never synced on this device and there is no network."
+  },
+  "libraryFirstSyncFailed": "Your library couldn't be loaded. Try again.",
+  "@libraryFirstSyncFailed": {
+    "description": "Shown when the library was never synced on this device and the sync failed."
+  },
+  "libraryNoPlaylists": "No playlists yet.",
+  "@libraryNoPlaylists": {
+    "description": "Shown in the playlists tab when the account has no playlist."
+  },
+  "libraryNoLikedTracks": "No liked songs yet.",
+  "@libraryNoLikedTracks": {
+    "description": "Shown in the liked songs tab when the account has liked no music."
+  },
+  "libraryTrackCount": "{count, plural, =0{No tracks} =1{1 track} other{{count} tracks}}",
+  "@libraryTrackCount": {
+    "description": "Number of tracks of a playlist, in the library.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryVisibilityPublic": "Public",
+  "@libraryVisibilityPublic": {
+    "description": "Visibility of a playlist that anyone can find."
+  },
+  "libraryVisibilityUnlisted": "Unlisted",
+  "@libraryVisibilityUnlisted": {
+    "description": "Visibility of a playlist that only people with its link can see."
+  },
+  "libraryVisibilityPrivate": "Private",
+  "@libraryVisibilityPrivate": {
+    "description": "Visibility of a playlist that only its owner can see."
+  },
+  "playlistSyncButton": "Sync playlist",
+  "@playlistSyncButton": {
+    "description": "Tooltip and label of the button that syncs the open playlist with the account."
+  },
+  "playlistSyncing": "Syncing the playlist…",
+  "@playlistSyncing": {
+    "description": "Shown and announced while the open playlist syncs; also the label of the spinner before its first sync."
+  },
+  "playlistOfflineSince": "You're offline. Playlist as of {date}.",
+  "@playlistOfflineSince": {
+    "description": "Shown and announced when the playlist can't be synced without a network; the playlist kept on the device is shown. {date} is the date and time of its last sync.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 14, 2026 9:30"
+      }
+    }
+  },
+  "playlistStaleSince": "Couldn't sync. Playlist as of {date}.",
+  "@playlistStaleSince": {
+    "description": "Shown and announced when the playlist sync failed for another reason; the playlist kept on the device is shown. {date} is the date and time of its last sync.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "December 14, 2026 9:30"
+      }
+    }
+  },
+  "playlistFirstSyncOffline": "You're offline. This playlist will appear once you're back online.",
+  "@playlistFirstSyncOffline": {
+    "description": "Shown when a playlist never opened on this device can't be loaded without a network."
+  },
+  "playlistFirstSyncFailed": "This playlist couldn't be loaded. Try again.",
+  "@playlistFirstSyncFailed": {
+    "description": "Shown when a playlist never opened on this device couldn't be loaded for another reason."
+  },
+  "playlistNotFound": "This playlist no longer exists.",
+  "@playlistNotFound": {
+    "description": "Shown when the playlist was deleted from the account or can no longer be seen; no retry is offered."
+  },
+  "playlistNoTracks": "This playlist has no tracks.",
+  "@playlistNoTracks": {
+    "description": "Shown on the page of a playlist without any playable track."
+  },
+  "playlistPlayButton": "Play",
+  "@playlistPlayButton": {
+    "description": "Button that plays the open playlist from its first track."
+  },
+  "playlistShuffleButton": "Shuffle",
+  "@playlistShuffleButton": {
+    "description": "Button that plays the whole open playlist in a random order."
+  },
+  "offlineBanner": "You're offline. Only what's kept on this device is available.",
+  "@offlineBanner": {
+    "description": "Banner shown, and announced, while the server can't be reached: says what still works."
+  },
+  "offlineBackOnline": "Back online",
+  "@offlineBackOnline": {
+    "description": "Screen reader announcement when the server can be reached again and the offline banner goes away."
+  },
+  "pendingChangesTitle": "Changes to sync",
+  "@pendingChangesTitle": {
+    "description": "Title of the page listing the changes made on the device and not sent to the account yet."
+  },
+  "pendingChangesWaiting": "{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}",
+  "@pendingChangesWaiting": {
+    "description": "Bar above the mini player, and page summary: changes made on the device not sent yet. Opens the list.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "pendingChangesFailed": "{count, plural, =1{1 change could not be synced} other{{count} changes could not be synced}}",
+  "@pendingChangesFailed": {
+    "description": "Bar above the mini player, and page summary: changes the account refused. Opens the list.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "pendingChangesEmpty": "Everything is synced.",
+  "@pendingChangesEmpty": {
+    "description": "Shown on the changes page when no change waits."
+  },
+  "pendingChangesOfflineHint": "You're offline. They will be sent once you're back online.",
+  "@pendingChangesOfflineHint": {
+    "description": "Shown on the changes page while offline, above the waiting changes."
+  },
+  "pendingChangeLike": "Like “{title}”",
+  "@pendingChangeLike": {
+    "description": "A waiting change: liking the track {title}.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Get Lucky"
+      }
+    }
+  },
+  "pendingChangeUnlike": "Remove “{title}” from liked songs",
+  "@pendingChangeUnlike": {
+    "description": "A waiting change: no longer liking the track {title}.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Get Lucky"
+      }
+    }
+  },
+  "pendingChangeUnknown": "Change that can't be read",
+  "@pendingChangeUnknown": {
+    "description": "A waiting change the app can no longer describe."
+  },
+  "pendingChangeWaitingStatus": "Waiting to be sent",
+  "@pendingChangeWaitingStatus": {
+    "description": "Status of a change not sent yet."
+  },
+  "pendingChangeRetryAt": "Next try at {time}",
+  "@pendingChangeRetryAt": {
+    "description": "Status of a change whose last send failed for now; {time} is the time of the next try.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "14:32"
+      }
+    }
+  },
+  "pendingChangeFailedStatus": "Refused by your account: not synced",
+  "@pendingChangeFailedStatus": {
+    "description": "Status of a change the account refused for good."
+  },
+  "pendingChangeRetry": "Try again",
+  "@pendingChangeRetry": {
+    "description": "Button that sends a refused change again."
+  },
+  "pendingChangeForget": "Forget",
+  "@pendingChangeForget": {
+    "description": "Button that forgets a refused change; the account keeps its own version."
+  },
+  "pendingChangeForgotten": "Change forgotten. Your account keeps its version.",
+  "@pendingChangeForgotten": {
+    "description": "Message after a refused change is forgotten."
+  },
+  "playlistFormName": "Name",
+  "@playlistFormName": {
+    "description": "Label of the playlist name field, in the create and edit form."
+  },
+  "playlistFormDescription": "Description",
+  "@playlistFormDescription": {
+    "description": "Label of the playlist description field."
+  },
+  "playlistFormVisibility": "Visibility",
+  "@playlistFormVisibility": {
+    "description": "Heading of the playlist visibility choices."
+  },
+  "playlistFormPublicDetail": "Anyone can find and play it",
+  "@playlistFormPublicDetail": {
+    "description": "Explains the Public visibility of a playlist."
+  },
+  "playlistFormUnlistedDetail": "Only people with its link can see it",
+  "@playlistFormUnlistedDetail": {
+    "description": "Explains the Unlisted visibility of a playlist."
+  },
+  "playlistFormPrivateDetail": "Only you can see it",
+  "@playlistFormPrivateDetail": {
+    "description": "Explains the Private visibility of a playlist."
+  },
+  "playlistFormImage": "Image",
+  "@playlistFormImage": {
+    "description": "Heading of the playlist image field."
+  },
+  "playlistFormImagePreview": "Chosen image of the playlist",
+  "@playlistFormImagePreview": {
+    "description": "Screen reader label of the preview of a newly chosen playlist image."
+  },
+  "playlistFormChooseImage": "Choose an image",
+  "@playlistFormChooseImage": {
+    "description": "Button that opens the picker to choose a playlist image."
+  },
+  "playlistFormRemoveImage": "Remove the chosen image",
+  "@playlistFormRemoveImage": {
+    "description": "Button that drops the newly chosen image, keeping the playlist's current one."
+  },
+  "playlistFormCreate": "Create the playlist",
+  "@playlistFormCreate": {
+    "description": "Submit button of the form when creating a playlist."
+  },
+  "playlistFormSave": "Save",
+  "@playlistFormSave": {
+    "description": "Submit button of the form when editing a playlist."
+  },
+  "playlistTitleEmpty": "Give the playlist a name.",
+  "@playlistTitleEmpty": {
+    "description": "Error when the playlist name is empty."
+  },
+  "playlistTitleTooLong": "150 characters at most.",
+  "@playlistTitleTooLong": {
+    "description": "Error when the playlist name is longer than YouTube allows."
+  },
+  "playlistDescriptionTooLong": "5,000 characters at most.",
+  "@playlistDescriptionTooLong": {
+    "description": "Error when the playlist description is longer than YouTube allows."
+  },
+  "playlistHtmlTag": "HTML tags are not allowed.",
+  "@playlistHtmlTag": {
+    "description": "Error when the playlist name or description contains an HTML tag, which YouTube refuses."
+  },
+  "playlistImageFormat": "Choose a PNG or JPEG image.",
+  "@playlistImageFormat": {
+    "description": "Error when the chosen playlist image is neither PNG nor JPEG."
+  },
+  "playlistImageTooLarge": "Choose an image of 2 MB at most.",
+  "@playlistImageTooLarge": {
+    "description": "Error when the chosen playlist image file is too large."
+  },
+  "playlistImageNotSquare": "Choose a square image.",
+  "@playlistImageNotSquare": {
+    "description": "Error when the chosen playlist image is not square."
+  },
+  "dialogClose": "Close",
+  "@dialogClose": {
+    "description": "Button that closes a dialog without doing anything."
+  },
+  "libraryCreatePlaylist": "Create a playlist",
+  "@libraryCreatePlaylist": {
+    "description": "Button of the library that opens the dialog to create a playlist."
+  },
+  "playlistCreateTitle": "New playlist",
+  "@playlistCreateTitle": {
+    "description": "Title of the dialog that creates a playlist."
+  },
+  "libraryPlaylistNotSynced": "Not synced yet",
+  "@libraryPlaylistNotSynced": {
+    "description": "Detail of a playlist created on this device and not yet sent to the account."
+  },
+  "pendingChangeCreatePlaylist": "Create the playlist “{title}”",
+  "@pendingChangeCreatePlaylist": {
+    "description": "A waiting change: creating the playlist {title}.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "playlistCreatedAnnouncement": "Playlist “{title}” created. It will be synced as soon as possible.",
+  "@playlistCreatedAnnouncement": {
+    "description": "Said by screen readers once a playlist is created on this device.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "playlistCropTitle": "Crop the image",
+  "@playlistCropTitle": {
+    "description": "Title of the dialog where the image of a playlist is cut to a square."
+  },
+  "playlistCropArea": "Image to crop. Drag it to move it; pinch or scroll to zoom.",
+  "@playlistCropArea": {
+    "description": "Screen reader label of the square area showing the part of the image that is kept."
+  },
+  "playlistCropZoomIn": "Zoom in",
+  "@playlistCropZoomIn": {
+    "description": "Button that zooms into the image being cropped."
+  },
+  "playlistCropZoomOut": "Zoom out",
+  "@playlistCropZoomOut": {
+    "description": "Button that zooms out of the image being cropped."
+  },
+  "playlistCropConfirm": "Use this image",
+  "@playlistCropConfirm": {
+    "description": "Button that keeps the square shown as the image of the playlist."
+  },
+  "playlistEditAction": "Edit",
+  "@playlistEditAction": {
+    "description": "Menu action that opens the dialog to edit a playlist."
+  },
+  "playlistEditTitle": "Edit the playlist",
+  "@playlistEditTitle": {
+    "description": "Title of the dialog that edits a playlist."
+  },
+  "playlistEditedMessage": "Playlist “{title}” saved.",
+  "@playlistEditedMessage": {
+    "description": "Message shown once a playlist is edited on this device.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "playlistDeleteAction": "Delete",
+  "@playlistDeleteAction": {
+    "description": "Menu action and confirmation button that delete a playlist."
+  },
+  "playlistDeleteTitle": "Delete this playlist?",
+  "@playlistDeleteTitle": {
+    "description": "Title of the confirmation asked before deleting a playlist."
+  },
+  "playlistDeleteMessage": "“{title}” will be deleted from your YouTube account, on all your devices. This can't be undone.",
+  "@playlistDeleteMessage": {
+    "description": "Confirmation asked before deleting a playlist.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "playlistDeletedMessage": "Playlist “{title}” deleted.",
+  "@playlistDeletedMessage": {
+    "description": "Message shown once a playlist is deleted on this device.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "pendingChangeUpdatePlaylist": "Edit the playlist “{title}”",
+  "@pendingChangeUpdatePlaylist": {
+    "description": "A change waiting to be sent: a playlist edited on this device.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "pendingChangeDeletePlaylist": "Delete the playlist “{title}”",
+  "@pendingChangeDeletePlaylist": {
+    "description": "A change waiting to be sent: a playlist deleted on this device.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "trackAddToPlaylist": "Add to a playlist",
+  "@trackAddToPlaylist": {
+    "description": "Track action, and title of the dialog it opens to choose one of the account's playlists."
+  },
+  "playlistChoiceNone": "Create one from your library.",
+  "@playlistChoiceNone": {
+    "description": "Below “No playlists yet.” in the dialog that adds a track to a playlist."
+  },
+  "playlistTrackAdded": "“{track}” added to “{playlist}”.",
+  "@playlistTrackAdded": {
+    "description": "Message shown once a track is added to a playlist on this device.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Get Lucky"
+      },
+      "playlist": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "playlistTrackAlreadyThere": "“{track}” is already in “{playlist}”.",
+  "@playlistTrackAlreadyThere": {
+    "description": "Message shown when the chosen playlist already has the track: nothing is added.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Get Lucky"
+      },
+      "playlist": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "pendingChangeAddToPlaylist": "Add “{track}” to “{playlist}”",
+  "@pendingChangeAddToPlaylist": {
+    "description": "A change waiting to be sent: a track added to a playlist on this device.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Get Lucky"
+      },
+      "playlist": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "playlistRemoveTrack": "Remove from the playlist",
+  "@playlistRemoveTrack": {
+    "description": "Track action on a playlist page: takes the track out of the playlist."
+  },
+  "playlistTrackRemoved": "“{track}” removed from “{playlist}”.",
+  "@playlistTrackRemoved": {
+    "description": "Message shown once a track is taken out of a playlist on this device.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Get Lucky"
+      },
+      "playlist": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "playlistTrackMoved": "“{track}” is now number {position} of {total}.",
+  "@playlistTrackMoved": {
+    "description": "Announced to screen readers once a track is moved in a playlist.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Get Lucky"
+      },
+      "position": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "pendingChangeRemoveFromPlaylist": "Remove “{track}” from “{playlist}”",
+  "@pendingChangeRemoveFromPlaylist": {
+    "description": "A change waiting to be sent: a track taken out of a playlist on this device.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Get Lucky"
+      },
+      "playlist": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "pendingChangeMoveInPlaylist": "Move “{track}” in “{playlist}”",
+  "@pendingChangeMoveInPlaylist": {
+    "description": "A change waiting to be sent: a track moved in a playlist on this device.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Get Lucky"
+      },
+      "playlist": {
+        "type": "String",
+        "example": "Road trip"
+      }
+    }
+  },
+  "playlistArrangeAction": "Edit tracks",
+  "@playlistArrangeAction": {
+    "description": "Button that opens the editing mode of a playlist: select, move and remove its tracks."
+  },
+  "playlistSelectedCount": "{count, plural, =0{No track selected} =1{1 track selected} other{{count} tracks selected}}",
+  "@playlistSelectedCount": {
+    "description": "Number of tracks selected while editing the tracks of a playlist; announced when it changes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "playlistArrangeSave": "Save",
+  "@playlistArrangeSave": {
+    "description": "Button that keeps the tracks moved and removed, and closes the editing mode."
+  },
+  "playlistRemoveSelection": "Remove selection",
+  "@playlistRemoveSelection": {
+    "description": "Button that takes the selected tracks out of the playlist, after a confirmation."
+  },
+  "playlistRemoveOne": "Remove “{track}”",
+  "@playlistRemoveOne": {
+    "description": "Label of the bin at the end of a track, while editing a playlist.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Get Lucky"
+      }
+    }
+  },
+  "playlistRemoveTitle": "{count, plural, =1{Remove this track?} other{Remove {count} tracks?}}",
+  "@playlistRemoveTitle": {
+    "description": "Title of the confirmation asked before taking tracks out of a playlist.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "playlistRemoveMessage": "{count, plural, =1{It will leave the playlist once you save.} other{They will leave the playlist once you save.}}",
+  "@playlistRemoveMessage": {
+    "description": "Confirmation asked before taking tracks out of a playlist: nothing is done until the changes are saved.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "playlistRemoveConfirm": "Remove",
+  "@playlistRemoveConfirm": {
+    "description": "Button that confirms taking tracks out of a playlist."
+  },
+  "playlistSelectionActions": "More actions for the selection",
+  "@playlistSelectionActions": {
+    "description": "Tooltip and label of the menu with the other actions on the selected tracks."
+  },
+  "playlistSelectAll": "Select all",
+  "@playlistSelectAll": {
+    "description": "Menu action that selects every track of the playlist being edited."
+  },
+  "playlistLikeSelection": "Like all",
+  "@playlistLikeSelection": {
+    "description": "Menu action that likes the selected tracks."
+  },
+  "playlistUnlikeSelection": "Unlike all",
+  "@playlistUnlikeSelection": {
+    "description": "Menu action that unlikes the selected tracks."
+  },
+  "playlistSelectionLiked": "Tracks liked.",
+  "@playlistSelectionLiked": {
+    "description": "Shown and announced once the selected tracks are liked."
+  },
+  "playlistSelectionUnliked": "Tracks no longer liked.",
+  "@playlistSelectionUnliked": {
+    "description": "Shown and announced once the selected tracks are unliked."
+  },
+  "playlistAddSelection": "Add to playlists",
+  "@playlistAddSelection": {
+    "description": "Menu action and title of the dialog that adds the selected tracks to one or more playlists."
+  },
+  "playlistAddConfirm": "Add",
+  "@playlistAddConfirm": {
+    "description": "Button that adds the selected tracks to the ticked playlists."
+  },
+  "playlistSelectionAdded": "Added to {playlists}.",
+  "@playlistSelectionAdded": {
+    "description": "Shown and announced once the selected tracks are added to playlists. {playlists} lists their names.",
+    "placeholders": {
+      "playlists": {
+        "type": "String",
+        "example": "Road trip, Party"
+      }
+    }
+  },
+  "playlistSelectionAlreadyThere": "Already in {playlists}.",
+  "@playlistSelectionAlreadyThere": {
+    "description": "Shown and announced when the chosen playlists already have all the selected tracks. {playlists} lists their names.",
+    "placeholders": {
+      "playlists": {
+        "type": "String",
+        "example": "Road trip, Party"
+      }
+    }
+  },
+  "playlistDiscardTitle": "Discard your changes?",
+  "@playlistDiscardTitle": {
+    "description": "Title of the confirmation asked when going back with tracks moved or removed but not saved."
+  },
+  "playlistDiscardMessage": "The tracks you moved or removed will go back to their place.",
+  "@playlistDiscardMessage": {
+    "description": "Confirmation asked when going back with unsaved changes to a playlist."
+  },
+  "playlistDiscardConfirm": "Discard",
+  "@playlistDiscardConfirm": {
+    "description": "Button that confirms dropping the unsaved changes to a playlist."
+  },
+  "trackDownload": "Download",
+  "@trackDownload": {
+    "description": "Action of a track menu that keeps its audio on the device to play it offline."
+  },
+  "trackDownloadCancel": "Cancel download",
+  "@trackDownloadCancel": {
+    "description": "Action of a track menu that stops its download, not finished yet."
+  },
+  "trackDownloadRemove": "Remove download",
+  "@trackDownloadRemove": {
+    "description": "Action of a track menu that deletes its audio from the device."
+  },
+  "downloadsStarted": "{count, plural, =1{1 track to download} other{{count} tracks to download}}",
+  "@downloadsStarted": {
+    "description": "Confirms that tracks were added to the downloads.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadsRemoved": "{count, plural, =1{1 download removed} other{{count} downloads removed}}",
+  "@downloadsRemoved": {
+    "description": "Confirms that downloaded tracks were deleted from the device, or their download canceled.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadOffline": "You are offline: downloading needs a connection.",
+  "@downloadOffline": {
+    "description": "Shown when downloading is asked for without a connection."
+  },
+  "downloadUnsupported": "Downloads are not available in the browser. Use the app on a phone or computer to listen offline.",
+  "@downloadUnsupported": {
+    "description": "Explains on the web why tracks cannot be downloaded."
+  },
+  "downloadUnavailable": "Your account’s space on this device is not open. Try again in a moment.",
+  "@downloadUnavailable": {
+    "description": "Shown when downloading is asked for before the encrypted space of the account is open."
+  },
+  "downloadStatusDone": "Downloaded",
+  "@downloadStatusDone": {
+    "description": "Read by screen readers for the icon of a track kept on the device."
+  },
+  "downloadStatusWaiting": "Waiting to download",
+  "@downloadStatusWaiting": {
+    "description": "Read by screen readers for the icon of a track whose download has not started."
+  },
+  "downloadStatusProgress": "Downloading, {percent}%",
+  "@downloadStatusProgress": {
+    "description": "Read by screen readers for the progress ring of a track being downloaded.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadStatusFailed": "Download failed",
+  "@downloadStatusFailed": {
+    "description": "Read by screen readers for the icon of a track that could not be downloaded."
+  },
+  "downloadAllButton": "Download",
+  "@downloadAllButton": {
+    "description": "Button that downloads every track of an album or a playlist."
+  },
+  "downloadAllCancel": "Cancel download ({done}/{total})",
+  "@downloadAllCancel": {
+    "description": "Button that stops the download of an album or a playlist, with the number of tracks already downloaded.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadAllRemove": "Remove downloads",
+  "@downloadAllRemove": {
+    "description": "Button that deletes the downloaded tracks of an album or a playlist from the device."
+  },
+  "downloadAllRemoveMessage": "{count, plural, =1{1 track} other{{count} tracks}} of “{title}” will no longer play offline.",
+  "@downloadAllRemoveMessage": {
+    "description": "Asks to confirm deleting the downloaded tracks of an album or a playlist.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDownloadsTab": "Downloads",
+  "@libraryDownloadsTab": {
+    "description": "Library tab listing the tracks kept on the device."
+  },
+  "libraryNoDownloads": "No downloads yet. Choose “Download” in the menu of a track, or on an album or playlist page.",
+  "@libraryNoDownloads": {
+    "description": "Shown in the downloads tab when nothing is downloaded."
+  },
+  "settingsDownloadsTitle": "Downloads",
+  "@settingsDownloadsTitle": {
+    "description": "Settings section on how tracks are downloaded."
+  },
+  "settingsDownloadWifiOnly": "Download on Wi-Fi only",
+  "@settingsDownloadWifiOnly": {
+    "description": "Switch: downloads wait for a network that does not count against the data plan."
+  },
+  "settingsDownloadWifiOnlyDetail": "Downloads wait for Wi-Fi or Ethernet, to spare your mobile data.",
+  "@settingsDownloadWifiOnlyDetail": {
+    "description": "Detail under the Wi-Fi only switch."
+  },
+  "settingsDownloadQuality": "Download quality",
+  "@settingsDownloadQuality": {
+    "description": "Title of the quality choices for downloaded tracks."
+  },
+  "settingsDownloadQualityDetail": "Applies to the next downloads, on any network.",
+  "@settingsDownloadQualityDetail": {
+    "description": "Detail under the download quality title."
+  },
+  "downloadStatusNoRoom": "Not downloaded: storage limit reached",
+  "@downloadStatusNoRoom": {
+    "description": "Screen reader name of the icon of a track refused because the downloads storage limit is reached."
+  },
+  "downloadStorageUsed": "{size} used",
+  "@downloadStorageUsed": {
+    "description": "Space taken on the device by the downloads of the account, without a limit.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadStorageUsedOf": "{size} used of {limit}",
+  "@downloadStorageUsedOf": {
+    "description": "Space taken on the device by the downloads of the account, and the chosen limit.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsNoRoom": "{count, plural, =1{1 track does} other{{count} tracks do}} not fit under the storage limit. Raise it in the settings or remove downloads, then download again.",
+  "@downloadsNoRoom": {
+    "description": "On the downloads page, when the storage limit refused tracks.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadsRemoveAll": "Remove all downloads",
+  "@downloadsRemoveAll": {
+    "description": "Button of the downloads page, title and confirm button of its dialog."
+  },
+  "downloadsRemoveAllMessage": "{count, plural, =1{1 track} other{{count} tracks}} will be removed from this device, downloads in progress included. Your library does not change.",
+  "@downloadsRemoveAllMessage": {
+    "description": "Confirmation before removing every download of the account.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDownloadStorage": "Storage used by downloads",
+  "@settingsDownloadStorage": {
+    "description": "Settings row showing the space used; opens the downloads page."
+  },
+  "settingsDownloadQuota": "Storage limit",
+  "@settingsDownloadQuota": {
+    "description": "Title of the choices of the space downloads may take."
+  },
+  "settingsDownloadQuotaDetail": "Once the limit is reached, a new download replaces the ones you played least recently.",
+  "@settingsDownloadQuotaDetail": {
+    "description": "Detail under the storage limit choices."
+  },
+  "settingsDownloadQuotaNone": "No limit",
+  "@settingsDownloadQuotaNone": {
+    "description": "Choice: downloads may take any space."
+  },
+  "settingsDownloadQuotaLower": "Lower the storage limit?",
+  "@settingsDownloadQuotaLower": {
+    "description": "Title of the dialog shown when the chosen limit removes downloads."
+  },
+  "settingsDownloadQuotaLowerMessage": "{count, plural, =1{1 download} other{{count} downloads}} will be removed from this device, starting with the least recently played.",
+  "@settingsDownloadQuotaLowerMessage": {
+    "description": "Message of the dialog shown when the chosen limit removes downloads.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDownloadQuotaLowerConfirm": "Lower and remove",
+  "@settingsDownloadQuotaLowerConfirm": {
+    "description": "Confirm button of the dialog shown when the chosen limit removes downloads."
+  },
+  "downloadsSectionActive": "In progress ({count})",
+  "@downloadsSectionActive": {
+    "description": "Section of the downloads page: tracks waiting or being downloaded.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadsSectionFailed": "Failed ({count})",
+  "@downloadsSectionFailed": {
+    "description": "Section of the downloads page: downloads that failed, to ask again.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadsSectionDone": "Downloaded ({count})",
+  "@downloadsSectionDone": {
+    "description": "Section of the downloads page: tracks kept on the device.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadNoticeChannel": "Downloads",
+  "@downloadNoticeChannel": {
+    "description": "Name of the system notification channel that shows download progress."
+  },
+  "downloadNoticeRunning": "{count, plural, =1{Downloading 1 track} other{Downloading {count} tracks}}",
+  "@downloadNoticeRunning": {
+    "description": "Title of the download progress notification.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadNoticeProgress": "{done} of {total} · {percent}%",
+  "@downloadNoticeProgress": {
+    "description": "Body of the download progress notification: tracks finished, tracks asked for, percent received.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadNoticeDone": "{count, plural, =0{No track downloaded} =1{1 track downloaded} other{{count} tracks downloaded}}",
+  "@downloadNoticeDone": {
+    "description": "Title of the notification once every track asked for is done.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadNoticeReady": "Ready to play offline.",
+  "@downloadNoticeReady": {
+    "description": "Body of the finished downloads notification when none failed."
+  },
+  "downloadNoticeFailed": "{count, plural, =1{1 failed: touch to see it.} other{{count} failed: touch to see them.}}",
+  "@downloadNoticeFailed": {
+    "description": "Body of the finished downloads notification when some failed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchLocalResultCount": "{count, plural, =0{No results on this device} =1{1 result on this device} other{{count} results on this device}}",
+  "@searchLocalResultCount": {
+    "description": "Number of results of a search made on the device while offline, shown above the list and announced to screen readers.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchLocalNotice": "You're offline: only your library and downloads are searched.",
+  "@searchLocalNotice": {
+    "description": "Shown above the results of a search made on the device while offline."
+  },
+  "searchLocalNoResultHint": "The whole catalogue will be searched once you are back online.",
+  "@searchLocalNoResultHint": {
+    "description": "Hint shown when a search made on the device while offline finds nothing."
+  },
+  "likedPlaylistTitle": "Liked songs",
+  "likedPlaylistKind": "Automatic playlist",
+  "@likedPlaylistTitle": {
+    "description": "Name of the automatic playlist of the liked songs of the account, at the top of the playlists and on its page."
+  },
+  "@likedPlaylistKind": {
+    "description": "Shown instead of the visibility of the liked songs playlist: the app fills it, it cannot be edited."
   }
 }

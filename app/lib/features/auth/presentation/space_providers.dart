@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/core/infrastructure/database/space_database.dart';
 import 'package:ytmusic_client/features/auth/domain/account.dart';
+import 'package:ytmusic_client/features/auth/domain/account_id.dart';
 import 'package:ytmusic_client/features/auth/domain/account_spaces.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
 import 'package:ytmusic_client/features/auth/domain/space_failure.dart';
@@ -77,6 +78,34 @@ final openSpaceProvider = FutureProvider<Result<SpaceDatabase, SpaceFailure>?>((
     });
   }
   return opened;
+});
+
+/// Espace du compte connecté : son compte, et sa base seulement une fois
+/// ouverte (US-AUTH-07).
+///
+/// `db` est `null` pendant l'ouverture, en cas d'échec ou sans compte
+/// connecté : les stockages se replient alors sur la mémoire. Le compte en
+/// fait partie pour que chaque changement de compte recrée les stockages,
+/// même quand aucun des deux comptes n'a de base (web) : la mémoire d'un
+/// compte n'est jamais reprise par le suivant.
+typedef ReadySpace = ({AccountId? account, SpaceDatabase? db});
+
+/// [ReadySpace] du compte connecté.
+final readySpaceProvider = Provider<ReadySpace>((ref) {
+  final account = ref.watch(
+    authStateProvider.select((state) => _signedInAccount(state)?.id),
+  );
+  final space = ref.watch(openSpaceProvider);
+  // Pendant un changement de compte, `value` garde l'espace du compte
+  // précédent, en train d'être fermé : ses données doivent rester invisibles.
+  if (space.isLoading) return (account: account, db: null);
+  return (
+    account: account,
+    db: switch (space.value) {
+      Success(value: final db) => db,
+      _ => null,
+    },
+  );
 });
 
 Account? _signedInAccount(AuthState state) =>

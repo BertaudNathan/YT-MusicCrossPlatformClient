@@ -27,3 +27,19 @@ def test_should_point_to_the_refused_field_without_echoing_it() -> None:
     body = json.loads(bytes(response.body))
     assert body["errors"] == [{"pointer": "#/a~1b~0c", "detail": "Field required"}]
     assert "s3cr3t" not in bytes(response.body).decode()
+
+
+def test_should_name_a_refused_query_parameter_or_header() -> None:
+    error = RequestValidationError(
+        [
+            {"loc": ("query", "q"), "msg": "Field required"},
+            {"loc": ("header", "accept-language"), "msg": "Too long"},
+        ]
+    )
+
+    response = asyncio.run(validation_error_handler(_REQUEST, error))
+
+    assert json.loads(bytes(response.body))["errors"] == [
+        {"parameter": "q", "detail": "Field required"},
+        {"parameter": "accept-language", "detail": "Too long"},
+    ]

@@ -4,11 +4,15 @@ YouTube Music n'a **pas d'API publique officielle**. Choix retenu (ADR 0001) :
 
 ```text
 app/ (Flutter) ──HTTPS──► server/ (FastAPI)
-   │                    ├─ ytmusicapi : catalogue, bibliothèque, playlists, likes,
-   │                    │               paroles (LyricFind), recommandations, historique
+   │                    ├─ ytmusicapi : catalogue (recherche et pages anonymes, ADR 0010),
+   │                    │               album et artistes des titres du compte (ADR 0027),
+   │                    │               paroles, recommandations
+   │                    ├─ API YouTube Data v3 : compte, bibliothèque, likes, playlists,
+   │                    │               avec le jeton de l'utilisateur (ADR 0018)
+   │                    ├─ yt-dlp (+ Deno) : flux audio résolus et relayés par le serveur
+   │                    │               (`/v1/streams`, ADR 0011) ; les URL googlevideo
+   │                    │               sont liées à l'IP qui les demande
    │                    └─ WebSocket  : synchronisation temps réel entre appareils
-   ├─ youtube_explode_dart : URL de flux audio/vidéo, résolues sur l'appareil
-   │                         (les URL googlevideo sont liées à l'IP qui les demande)
    └─ LRCLIB : repli pour les paroles synchronisées
 ```
 
@@ -16,8 +20,19 @@ app/ (Flutter) ──HTTPS──► server/ (FastAPI)
   ne touche jamais au domaine.
 - Le serveur est **sans état pour l'authentification** : le client envoie son jeton OAuth
   (flux « appareil TV » Google, client ID propre au projet) à chaque requête ; le serveur ne
-  stocke aucun jeton. Seul l'état de synchronisation entre appareils est conservé.
-- Le décodage des flux casse régulièrement (changements YouTube) : il est couvert par des
+  stocke aucun jeton. Seul l'état de synchronisation entre appareils est conservé, et, si la
+  personne qui l'héberge l'active, l'audio des titres déjà lus
+  ([ADR 0033](../adr/0033-cache-audio-d-un-serveur-prive.md)).
+- YouTube Music refuse les jetons OAuth depuis août 2025 ([ADR 0010](../adr/0010-recherche-anonyme-et-jeton-verifie.md)) :
+  le catalogue public est interrogé **sans compte**, après vérification du jeton de
+  l'utilisateur auprès de Google (`tokeninfo` : émis pour notre client, portée `youtube`).
+  Les fonctions du compte (identité, bibliothèque, likes, playlists) passent par l'**API
+  YouTube Data v3** avec le jeton de l'utilisateur ([ADR 0018](../adr/0018-bibliotheque-par-l-api-youtube-data.md)) :
+  quota de 10 000 unités par jour pour le projet, 1 par page lue et 50 par écriture.
+  Les albums et artistes enregistrés n'y existent pas : ils restent dans l'espace local du
+  compte.
+- La résolution des flux casse régulièrement (changements YouTube) : yt-dlp est tenu à jour
+  (Dependabot), et la résolution est couverte par des
   tests de contrat exécutés quotidiennement en CI, et toute erreur de lecture renvoie une
   `Failure` explicite, jamais un crash.
 - Cadre pédagogique, API non officielle : respecter les CGU dans la mesure du possible.

@@ -5,7 +5,7 @@
     "title": "YT Music Cross-Platform API",
     "summary": "API du serveur du client YouTube Music multiplateforme.",
     "description": "Contrat entre l'app Flutter et le serveur FastAPI, écrit d'abord : c'est la source de vérité de l'API (ADR 0007). Le serveur relaie la connexion Google par code sans état (ADR 0003) et n'enregistre ni jeton ni identifiant de compte.\n\nToutes les erreurs sont des `application/problem+json` (RFC 9457) avec un `code` stable ; voir docs/api/erreurs.md. Toutes les réponses portent `Cache-Control: no-store` et les en-têtes de sécurité `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` et `Referrer-Policy: no-referrer`.",
-    "version": "1.0.0"
+    "version": "1.2.0"
   },
   "servers": [
     {
@@ -25,6 +25,18 @@
     {
       "name": "account",
       "description": "Compte YouTube propriétaire du jeton présenté."
+    },
+    {
+      "name": "library",
+      "description": "Bibliothèque du compte, lue avec l'API YouTube Data v3 et le jeton de l'utilisateur (ADR 0018)."
+    },
+    {
+      "name": "catalog",
+      "description": "Catalogue YouTube Music, interrogé sans compte après vérification du jeton de l'utilisateur (ADR 0010)."
+    },
+    {
+      "name": "playback",
+      "description": "Audio des titres, résolu et relayé par le serveur (ADR 0011)."
     }
   ],
   "security": [],
@@ -323,6 +335,1263 @@
           }
         }
       }
+    },
+    "/v1/library": {
+      "get": {
+        "operationId": "getLibrary",
+        "tags": [
+          "library"
+        ],
+        "summary": "Lire la bibliothèque du compte",
+        "description": "Playlists du compte et titres aimés (US-LIBRARY-01), lus avec l'API YouTube Data v3 et le jeton présenté (ADR 0018) : `playlists.list`, puis les titres de la playlist « J'aime » de YouTube Music (`LM`, ADR 0031) avec leurs durées ; sans elle, les vidéos aimées de la catégorie Musique (`videos.list`, `myRating=like`). Une unité de quota par page de 50. Titres aimés du plus récent au plus ancien. Les éléments mal formés sont écartés. Rien n'est conservé par le serveur.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bibliothèque du compte.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Library"
+                },
+                "examples": {
+                  "Library": {
+                    "$ref": "#/components/examples/Library"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/library/liked-tracks/{videoId}": {
+      "put": {
+        "operationId": "likeTrack",
+        "tags": [
+          "library"
+        ],
+        "summary": "Aimer un titre",
+        "description": "Ajoute le titre aux titres aimés du compte (US-LIBRARY-02), avec l'API YouTube Data v3 et le jeton présenté (`videos.rate`, 50 unités de quota ; ADR 0018). Idempotent : l'app peut rejouer la requête depuis sa file d'envoi (outbox). Rien n'est conservé par le serveur.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "in": "path",
+            "required": true,
+            "description": "Titre à aimer ou à ne plus aimer.",
+            "schema": {
+              "$ref": "#/components/schemas/VideoId"
+            },
+            "example": "5NV6Rdv1a3I"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Titre aimé.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unlikeTrack",
+        "tags": [
+          "library"
+        ],
+        "summary": "Ne plus aimer un titre",
+        "description": "Retire le titre des titres aimés du compte (US-LIBRARY-02), avec l'API YouTube Data v3 et le jeton présenté (`videos.rate`, 50 unités de quota ; ADR 0018). Idempotent : l'app peut rejouer la requête depuis sa file d'envoi (outbox). Rien n'est conservé par le serveur. Un titre qui n'était pas aimé ne l'est toujours pas : 204.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "in": "path",
+            "required": true,
+            "description": "Titre à aimer ou à ne plus aimer.",
+            "schema": {
+              "$ref": "#/components/schemas/VideoId"
+            },
+            "example": "5NV6Rdv1a3I"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Titre plus aimé.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/playlists/{playlistId}": {
+      "get": {
+        "operationId": "getPlaylist",
+        "tags": [
+          "library"
+        ],
+        "summary": "Ouvrir une playlist du compte",
+        "description": "Titres d'une playlist, dans son ordre (US-PLAYLIST-06), lus avec l'API YouTube Data v3 et le jeton présenté (ADR 0018) : `playlists.list` pour la playlist, puis par page de 50 `playlistItems.list` et `videos.list` pour les durées, une unité de quota chacune. Les vidéos supprimées ou privées, que `videos.list` ne rend pas, sont omises ; 5 000 titres au plus. Une playlist que le compte ne peut pas voir est introuvable. Rien n'est conservé par le serveur.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "description": "Playlist à ouvrir.",
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistId"
+            },
+            "example": "PLGfGJFH5ltY8"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Playlist et ses titres.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaylistPage"
+                },
+                "examples": {
+                  "PlaylistPage": {
+                    "$ref": "#/components/examples/PlaylistPage"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updatePlaylist",
+        "tags": [
+          "library"
+        ],
+        "summary": "Modifier une playlist",
+        "description": "Remplace le nom, la description et la visibilité d'une playlist du compte (US-PLAYLIST-04), avec l'API YouTube Data v3 et le jeton présenté (`playlists.update`, 50 unités de quota ; ADR 0023). Idempotent. Rien n'est conservé par le serveur.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "description": "Playlist du compte.",
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistId"
+            },
+            "example": "PLGfGJFH5ltY8xQ3"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaylistDraft"
+              },
+              "examples": {
+                "PlaylistDraft": {
+                  "$ref": "#/components/examples/PlaylistDraft"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Playlist modifiée.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/PlaylistRefused"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deletePlaylist",
+        "tags": [
+          "library"
+        ],
+        "summary": "Supprimer une playlist",
+        "description": "Supprime définitivement une playlist du compte (US-PLAYLIST-04), avec l'API YouTube Data v3 et le jeton présenté (`playlists.delete`, 50 unités de quota ; ADR 0023). Une playlist déjà supprimée est introuvable.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "description": "Playlist du compte.",
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistId"
+            },
+            "example": "PLGfGJFH5ltY8xQ3"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Playlist supprimée.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/PlaylistRefused"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/playlists/{playlistId}/tracks/{videoId}": {
+      "put": {
+        "operationId": "addPlaylistTrack",
+        "tags": [
+          "library"
+        ],
+        "summary": "Ajouter un titre à une playlist",
+        "description": "Ajoute le titre à la fin d'une playlist du compte (US-PLAYLIST-02), avec l'API YouTube Data v3 et le jeton présenté (`playlistItems.list`, 1 unité de quota, puis `playlistItems.insert`, 50 unités ; ADR 0024). Un titre qui y est déjà n'est pas ajouté une seconde fois : 204. Idempotent : l'app peut rejouer la requête depuis sa file d'envoi (outbox). Rien n'est conservé par le serveur.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "description": "Playlist du compte.",
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistId"
+            },
+            "example": "PLGfGJFH5ltY8"
+          },
+          {
+            "name": "videoId",
+            "in": "path",
+            "required": true,
+            "description": "Titre à ajouter.",
+            "schema": {
+              "$ref": "#/components/schemas/VideoId"
+            },
+            "example": "5NV6Rdv1a3I"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Le titre est dans la playlist.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/PlaylistRefused"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removePlaylistTrack",
+        "tags": [
+          "library"
+        ],
+        "summary": "Retirer un titre d'une playlist",
+        "description": "Retire le titre d'une playlist du compte (US-PLAYLIST-03), avec l'API YouTube Data v3 et le jeton présenté (`playlistItems.list`, 1 unité de quota, puis `playlistItems.delete`, 50 unités par copie retirée ; ADR 0025). Avec `itemId`, seule cette ligne est retirée ; sinon, `keep` copies du titre restent, les premières de la playlist. Un titre qui n'y est plus : 204. Idempotent : l'app peut rejouer la requête depuis sa file d'envoi (outbox). Rien n'est conservé par le serveur.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "description": "Playlist du compte.",
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistId"
+            },
+            "example": "PLGfGJFH5ltY8"
+          },
+          {
+            "name": "videoId",
+            "in": "path",
+            "required": true,
+            "description": "Titre à retirer.",
+            "schema": {
+              "$ref": "#/components/schemas/VideoId"
+            },
+            "example": "5NV6Rdv1a3I"
+          },
+          {
+            "name": "itemId",
+            "in": "query",
+            "required": false,
+            "description": "Ligne à retirer, pour distinguer les copies d'un titre.",
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistItemId"
+            },
+            "example": "UExsuY2t5"
+          },
+          {
+            "name": "keep",
+            "in": "query",
+            "required": false,
+            "description": "Copies du titre à garder ; sans effet avec `itemId`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4999,
+              "default": 0
+            },
+            "example": 0
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "La ligne n'est plus dans la playlist, ou le titre n'y a pas plus de `keep` copies.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/PlaylistRefused"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/playlists/{playlistId}/tracks/{videoId}/position": {
+      "put": {
+        "operationId": "movePlaylistTrack",
+        "tags": [
+          "library"
+        ],
+        "summary": "Déplacer un titre dans une playlist",
+        "description": "Place le titre juste après un autre, ou au début, dans une playlist du compte (US-PLAYLIST-03), avec l'API YouTube Data v3 et le jeton présenté (`playlistItems.list`, 1 unité de quota pour chacun des deux titres, puis `playlistItems.update`, 50 unités ; ADR 0025). Un titre déjà à sa place : 204, sans écriture. Idempotent : l'app peut rejouer la requête depuis sa file d'envoi (outbox). 404 si l'un des deux titres n'est plus dans la playlist ; 409 si la playlist est triée automatiquement. Rien n'est conservé par le serveur.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "description": "Playlist du compte.",
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistId"
+            },
+            "example": "PLGfGJFH5ltY8"
+          },
+          {
+            "name": "videoId",
+            "in": "path",
+            "required": true,
+            "description": "Titre à déplacer.",
+            "schema": {
+              "$ref": "#/components/schemas/VideoId"
+            },
+            "example": "5NV6Rdv1a3I"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Le titre est à sa place.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/PlaylistRefused"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaylistTrackPosition"
+              },
+              "example": {
+                "itemId": "UExsuY2t5",
+                "after": {
+                  "videoId": "IluRBvnYMoY",
+                  "itemId": "UEx2aXZl"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/search": {
+      "get": {
+        "operationId": "searchCatalog",
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Rechercher dans le catalogue",
+        "description": "Titres, clips, albums, artistes et playlists de YouTube Music, dans l'ordre de pertinence de YouTube Music, 20 au plus (US-SEARCH-01). Le jeton est vérifié auprès de Google (émis pour ce client, portée YouTube) puis la recherche est faite **sans** compte : résultats non personnalisés (ADR 0010). Le texte recherché n'est jamais journalisé. Les podcasts et profils ne sont pas renvoyés.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Texte recherché.",
+            "schema": {
+              "$ref": "#/components/schemas/SearchText"
+            },
+            "example": "daft punk"
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "description": "Genre de résultats.",
+            "schema": {
+              "$ref": "#/components/schemas/SearchFilter"
+            },
+            "example": "songs"
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "Langue des libellés de YouTube Music (`fr` ou `en`, `en` par défaut).",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "example": "fr-FR,fr;q=0.9"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Résultats de la recherche.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResults"
+                },
+                "examples": {
+                  "SearchResults": {
+                    "$ref": "#/components/examples/SearchResults"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/OAuthNotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/search/suggestions": {
+      "get": {
+        "operationId": "suggestSearches",
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Suggérer des recherches",
+        "description": "Recherches proposées par YouTube Music pour le début de texte saisi, dans son ordre, 10 au plus (US-SEARCH-02). Comme la recherche : jeton vérifié auprès de Google, suggestions demandées **sans** compte, donc non personnalisées (ADR 0010). Le texte saisi n'est jamais journalisé. Une suggestion vide, trop longue ou avec un caractère de contrôle est écartée.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Début du texte recherché.",
+            "schema": {
+              "$ref": "#/components/schemas/SearchText"
+            },
+            "example": "daft"
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "Langue des libellés de YouTube Music (`fr` ou `en`, `en` par défaut).",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "example": "fr-FR,fr;q=0.9"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recherches suggérées.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchSuggestions"
+                },
+                "examples": {
+                  "SearchSuggestions": {
+                    "$ref": "#/components/examples/SearchSuggestions"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/OAuthNotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/albums/{albumId}": {
+      "get": {
+        "operationId": "getAlbum",
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Ouvrir un album",
+        "description": "Album ou single avec ses titres dans l'ordre (US-LIBRARY-05). Le jeton est vérifié auprès de Google puis la page est demandée **sans** compte à YouTube Music (ADR 0010). Les éléments mal formés ou indisponibles sont écartés.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "albumId",
+            "in": "path",
+            "required": true,
+            "description": "Album à ouvrir.",
+            "schema": {
+              "$ref": "#/components/schemas/AlbumId"
+            },
+            "example": "MPREb_K8qWMWVqXGi"
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "Langue des libellés de YouTube Music (`fr` ou `en`, `en` par défaut).",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "example": "fr-FR,fr;q=0.9"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ouvrir un album.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlbumPage"
+                },
+                "examples": {
+                  "AlbumPage": {
+                    "$ref": "#/components/examples/AlbumPage"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/OAuthNotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/artists/{artistId}": {
+      "get": {
+        "operationId": "getArtist",
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Ouvrir un artiste",
+        "description": "Artiste avec sa présentation, ses titres les plus écoutés, ses albums et ses singles (US-LIBRARY-05). Le jeton est vérifié auprès de Google puis la page est demandée **sans** compte à YouTube Music (ADR 0010). Les éléments mal formés ou indisponibles sont écartés.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "artistId",
+            "in": "path",
+            "required": true,
+            "description": "Artiste à ouvrir.",
+            "schema": {
+              "$ref": "#/components/schemas/ArtistId"
+            },
+            "example": "UCRr1xG_2WIDs18a6cIiCxeA"
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "Langue des libellés de YouTube Music (`fr` ou `en`, `en` par défaut).",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "example": "fr-FR,fr;q=0.9"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ouvrir un artiste.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtistPage"
+                },
+                "examples": {
+                  "ArtistPage": {
+                    "$ref": "#/components/examples/ArtistPage"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/OAuthNotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/streams/{videoId}": {
+      "get": {
+        "operationId": "streamTrackAudio",
+        "tags": [
+          "playback"
+        ],
+        "summary": "Écouter un titre",
+        "description": "Audio d'un titre, résolu par le serveur avec yt-dlp, sans compte, puis relayé depuis YouTube (ADR 0011, US-PLAYER-01). Le jeton est vérifié auprès de Google comme pour la recherche. Le premier octet peut tarder jusqu'à une dizaine de secondes : YouTube ne sert le flux qu'après la durée de sa publicité d'avant-titre. La résolution est gardée en mémoire une heure au plus, sans lien avec le compte ; ni l'identifiant du titre ni l'URL du flux ne sont journalisés.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "in": "path",
+            "required": true,
+            "description": "Titre à écouter.",
+            "schema": {
+              "$ref": "#/components/schemas/VideoId"
+            },
+            "example": "khnokW3Mw24"
+          },
+          {
+            "name": "container",
+            "in": "query",
+            "required": false,
+            "description": "Format audio voulu.",
+            "schema": {
+              "$ref": "#/components/schemas/AudioContainer"
+            },
+            "example": "mp4"
+          },
+          {
+            "name": "quality",
+            "in": "query",
+            "required": false,
+            "description": "Débit voulu (US-PLAYER-05).",
+            "schema": {
+              "$ref": "#/components/schemas/AudioQuality"
+            },
+            "example": "normal"
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "required": false,
+            "description": "Plage d'octets, pour reprendre ou se déplacer dans le titre ; une plage qui dépasse la fin est ramenée à la fin.",
+            "schema": {
+              "$ref": "#/components/schemas/ByteRangeRequest"
+            },
+            "example": "bytes=1048576-"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Le fichier audio entier (requête sans `Range`).",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Accept-Ranges": {
+                "$ref": "#/components/headers/AcceptRanges"
+              },
+              "Content-Length": {
+                "$ref": "#/components/headers/ContentLength"
+              }
+            },
+            "content": {
+              "audio/webm": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioBytes"
+                }
+              },
+              "audio/mp4": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioBytes"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "La plage demandée du fichier audio.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Accept-Ranges": {
+                "$ref": "#/components/headers/AcceptRanges"
+              },
+              "Content-Length": {
+                "$ref": "#/components/headers/ContentLength"
+              },
+              "Content-Range": {
+                "$ref": "#/components/headers/ContentRange"
+              }
+            },
+            "content": {
+              "audio/webm": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioBytes"
+                }
+              },
+              "audio/mp4": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioBytes"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/TrackUnavailable"
+          },
+          "416": {
+            "$ref": "#/components/responses/RangeNotSatisfiable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/SourceUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/OAuthNotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      },
+      "head": {
+        "operationId": "prepareTrackAudio",
+        "tags": [
+          "playback"
+        ],
+        "summary": "Préparer l'écoute d'un titre",
+        "description": "Résout le titre et attend que YouTube le serve (durée de sa publicité d'avant-titre), sans relayer d'audio : la réponse arrive quand le `GET` suivant peut répondre aussitôt depuis le cache. Les lecteurs abandonnent un flux muet trop longtemps (5 s pour mpv, 8 s pour ExoPlayer) : l'app prépare donc chaque titre avant de le confier au lecteur (ADR 0011). Mêmes règles d'authentification et de journalisation que `GET`.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "in": "path",
+            "required": true,
+            "description": "Titre à écouter.",
+            "schema": {
+              "$ref": "#/components/schemas/VideoId"
+            },
+            "example": "khnokW3Mw24"
+          },
+          {
+            "name": "container",
+            "in": "query",
+            "required": false,
+            "description": "Format audio voulu.",
+            "schema": {
+              "$ref": "#/components/schemas/AudioContainer"
+            },
+            "example": "mp4"
+          },
+          {
+            "name": "quality",
+            "in": "query",
+            "required": false,
+            "description": "Débit voulu (US-PLAYER-05).",
+            "schema": {
+              "$ref": "#/components/schemas/AudioQuality"
+            },
+            "example": "normal"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Titre prêt : en-têtes de la réponse `GET` sans `Range`, sans corps.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Accept-Ranges": {
+                "$ref": "#/components/headers/AcceptRanges"
+              },
+              "Content-Length": {
+                "$ref": "#/components/headers/ContentLength"
+              }
+            },
+            "content": {
+              "audio/webm": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioBytes"
+                }
+              },
+              "audio/mp4": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioBytes"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/TrackUnavailable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/SourceUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/OAuthNotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/library/playlists": {
+      "post": {
+        "operationId": "createPlaylist",
+        "tags": [
+          "library"
+        ],
+        "summary": "Créer une playlist",
+        "description": "Crée une playlist dans le compte (US-PLAYLIST-01), avec l'API YouTube Data v3 et le jeton présenté (`playlists.insert`, 50 unités de quota ; ADR 0022). L'app la rejoue depuis sa file d'envoi : une requête répétée avec la même clé d'idempotence, dans les 24 heures et tant que le serveur n'a pas redémarré, renvoie la même playlist sans en créer une autre. Le serveur ne garde que la clé et la playlist créée (identifiant, nom, visibilité), en mémoire, sans lien avec le compte.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Identifiant de la création.",
+            "schema": {
+              "$ref": "#/components/schemas/IdempotencyKey"
+            },
+            "example": "3f6c2b9e-8a1d-4c5e-9b7a-2d4e6f8a0b1c"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaylistDraft"
+              },
+              "examples": {
+                "PlaylistDraft": {
+                  "$ref": "#/components/examples/PlaylistDraft"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Playlist créée, vide.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryPlaylist"
+                },
+                "examples": {
+                  "CreatedPlaylist": {
+                    "$ref": "#/components/examples/CreatedPlaylist"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/PlaylistRefused"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/playlists/{playlistId}/image": {
+      "put": {
+        "operationId": "setPlaylistImage",
+        "tags": [
+          "library"
+        ],
+        "summary": "Changer l'image d'une playlist",
+        "description": "Envoie l'image d'une playlist du compte (US-PLAYLIST-01 et 04), avec l'API YouTube Data v3 (`playlistImages.insert`, ou `update` si elle en a déjà une ; ADR 0022). Idempotent. L'image n'est pas conservée par le serveur.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlistId",
+            "in": "path",
+            "required": true,
+            "description": "Playlist du compte.",
+            "schema": {
+              "$ref": "#/components/schemas/PlaylistId"
+            },
+            "example": "PLGfGJFH5ltY8xQ3"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/png": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaylistImage"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaylistImage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Image enregistrée.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ImageRefused"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -349,6 +1618,39 @@
           "pattern": "^Bearer( .*)?$"
         },
         "example": "Bearer error=\"invalid_token\""
+      },
+      "AcceptRanges": {
+        "description": "Le flux accepte les requêtes `Range` (déplacement dans le titre).",
+        "required": true,
+        "schema": {
+          "const": "bytes"
+        }
+      },
+      "ContentLength": {
+        "description": "Nombre d'octets envoyés.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        }
+      },
+      "ContentRange": {
+        "description": "Plage envoyée et taille totale du fichier.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^bytes [0-9]+-[0-9]+/[0-9]+$"
+        },
+        "example": "bytes 0-6126037/6126038"
+      },
+      "UnsatisfiedRange": {
+        "description": "Taille totale du fichier, la plage demandée étant hors du fichier.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^bytes \\*/[0-9]+$"
+        },
+        "example": "bytes */6126038"
       }
     },
     "requestBodies": {
@@ -403,7 +1705,7 @@
     },
     "responses": {
       "ValidationFailed": {
-        "description": "Requête refusée : corps absent, mal formé ou invalide.",
+        "description": "Requête refusée : corps ou paramètre absent, mal formé ou invalide.",
         "headers": {
           "Cache-Control": {
             "$ref": "#/components/headers/CacheControl"
@@ -435,6 +1737,9 @@
             "examples": {
               "InvalidRequest": {
                 "$ref": "#/components/examples/InvalidRequest"
+              },
+              "InvalidQuery": {
+                "$ref": "#/components/examples/InvalidQuery"
               }
             }
           }
@@ -672,6 +1977,237 @@
             "examples": {
               "InternalError": {
                 "$ref": "#/components/examples/InternalError"
+              }
+            }
+          }
+        }
+      },
+      "TrackUnavailable": {
+        "description": "Le titre n'existe pas, est retiré, bloqué dans le pays du serveur ou sans flux audio.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 404
+                    },
+                    "code": {
+                      "const": "track_unavailable"
+                    },
+                    "type": {
+                      "const": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#track_unavailable"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "TrackUnavailable": {
+                "$ref": "#/components/examples/TrackUnavailable"
+              }
+            }
+          }
+        }
+      },
+      "CatalogItemNotFound": {
+        "description": "Album, artiste, playlist ou titre introuvable.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 404
+                    },
+                    "code": {
+                      "const": "not_found"
+                    },
+                    "type": {
+                      "const": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#not_found"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "CatalogItemNotFound": {
+                "$ref": "#/components/examples/CatalogItemNotFound"
+              }
+            }
+          }
+        }
+      },
+      "RangeNotSatisfiable": {
+        "description": "La plage demandée commence après la fin du fichier.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Content-Range": {
+            "$ref": "#/components/headers/UnsatisfiedRange"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 416
+                    },
+                    "code": {
+                      "const": "range_not_satisfiable"
+                    },
+                    "type": {
+                      "const": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#range_not_satisfiable"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "RangeNotSatisfiable": {
+                "$ref": "#/components/examples/RangeNotSatisfiable"
+              }
+            }
+          }
+        }
+      },
+      "SourceUnavailable": {
+        "description": "Google (vérification du jeton) ou YouTube (résolution, transfert du flux) ne répond pas ou répond de façon inattendue.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 502
+                    },
+                    "code": {
+                      "enum": [
+                        "oauth_unavailable",
+                        "youtube_unavailable"
+                      ]
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "YouTubeUnavailable": {
+                "$ref": "#/components/examples/YouTubeUnavailable"
+              }
+            }
+          }
+        }
+      },
+      "PlaylistRefused": {
+        "description": "YouTube refuse d'écrire la playlist : nombre maximal de playlists du compte atteint, nom refusé, ou playlist que le compte ne peut pas modifier.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 409
+                    },
+                    "code": {
+                      "const": "playlist_refused"
+                    },
+                    "type": {
+                      "const": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#playlist_refused"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "PlaylistRefused": {
+                "$ref": "#/components/examples/PlaylistRefused"
+              }
+            }
+          }
+        }
+      },
+      "ImageRefused": {
+        "description": "Image refusée : ni PNG ni JPEG, plus de 2 Mio, pas carrée, ou chaîne non autorisée à personnaliser ses images par YouTube.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 409
+                    },
+                    "code": {
+                      "const": "image_refused"
+                    },
+                    "type": {
+                      "const": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#image_refused"
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "ImageRefused": {
+                "$ref": "#/components/examples/ImageRefused"
               }
             }
           }
@@ -921,7 +2457,12 @@
           "method_not_allowed",
           "oauth_unavailable",
           "oauth_not_configured",
-          "internal_error"
+          "track_unavailable",
+          "range_not_satisfiable",
+          "youtube_unavailable",
+          "internal_error",
+          "playlist_refused",
+          "image_refused"
         ]
       },
       "Problem": {
@@ -984,8 +2525,8 @@
       },
       "FieldError": {
         "type": "object",
+        "description": "Champ du corps (`pointer`) ou paramètre (`parameter`) refusé.",
         "required": [
-          "pointer",
           "detail"
         ],
         "properties": {
@@ -994,13 +2535,892 @@
             "pattern": "^#(/.*)?$",
             "description": "Pointeur JSON (RFC 6901) vers le champ du corps, `#` pour le corps entier."
           },
+          "parameter": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Nom du paramètre de requête ou d'en-tête refusé."
+          },
           "detail": {
             "type": "string",
             "minLength": 1,
             "description": "Règle non respectée."
           }
         },
+        "oneOf": [
+          {
+            "required": [
+              "pointer"
+            ]
+          },
+          {
+            "required": [
+              "parameter"
+            ]
+          }
+        ],
         "additionalProperties": false
+      },
+      "SearchText": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$",
+        "description": "Texte recherché : au moins un caractère visible, aucun caractère de contrôle, espaces en bordure ignorés."
+      },
+      "SearchFilter": {
+        "enum": [
+          "all",
+          "songs",
+          "videos",
+          "albums",
+          "artists",
+          "playlists"
+        ],
+        "default": "all",
+        "description": "`all` : tous genres ; sinon un seul genre de résultats."
+      },
+      "Artwork": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uri",
+        "maxLength": 2048,
+        "pattern": "^https://([A-Za-z0-9-]+\\.)*(googleusercontent\\.com|ytimg\\.com|ggpht\\.com)/",
+        "description": "Pochette servie par Google en HTTPS, ou `null` : demandée à 1080 pixels de côté quand l'adresse en porte la taille, sinon la plus grande disponible."
+      },
+      "ArtistCredit": {
+        "type": "object",
+        "description": "Artiste crédité.",
+        "required": [
+          "name",
+          "artistId"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "artistId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^UC[A-Za-z0-9_-]{22}$",
+            "description": "Chaîne de l'artiste, `null` si YouTube Music n'en donne pas."
+          }
+        },
+        "additionalProperties": false
+      },
+      "AccountArtistCredit": {
+        "type": "object",
+        "description": "Artiste d'un titre du compte, avec sa photo quand YouTube Music la donne (ADR 0027).",
+        "required": [
+          "name",
+          "artistId",
+          "artwork"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "artistId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^UC[A-Za-z0-9_-]{22}$",
+            "description": "Chaîne de l'artiste, `null` si YouTube Music n'en donne pas."
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DisplayText": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "description": "Libellé tel que fourni par YouTube Music."
+      },
+      "TrackResult": {
+        "type": "object",
+        "description": "Titre (`song`) ou clip (`video`), lisible par son `videoId`.",
+        "required": [
+          "kind",
+          "type",
+          "videoId",
+          "title",
+          "artists",
+          "albumTitle",
+          "albumId",
+          "durationSeconds",
+          "explicit",
+          "artwork"
+        ],
+        "properties": {
+          "kind": {
+            "const": "track"
+          },
+          "type": {
+            "enum": [
+              "song",
+              "video"
+            ]
+          },
+          "videoId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{11}$"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "artists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArtistCredit"
+            }
+          },
+          "albumTitle": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DisplayText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "albumId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AlbumId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Album à ouvrir (US-LIBRARY-05) ; `null` si YouTube Music n'en donne pas d'identifiant valide."
+          },
+          "durationSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "explicit": {
+            "type": "boolean"
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AlbumResult": {
+        "type": "object",
+        "description": "Album ou single.",
+        "required": [
+          "kind",
+          "albumId",
+          "title",
+          "artists",
+          "year",
+          "explicit",
+          "artwork"
+        ],
+        "properties": {
+          "kind": {
+            "const": "album"
+          },
+          "albumId": {
+            "type": "string",
+            "pattern": "^MPREb_[A-Za-z0-9_-]{1,64}$"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "artists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArtistCredit"
+            }
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "explicit": {
+            "type": "boolean"
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ArtistResult": {
+        "type": "object",
+        "description": "Artiste.",
+        "required": [
+          "kind",
+          "artistId",
+          "name",
+          "artwork"
+        ],
+        "properties": {
+          "kind": {
+            "const": "artist"
+          },
+          "artistId": {
+            "type": "string",
+            "pattern": "^UC[A-Za-z0-9_-]{22}$"
+          },
+          "name": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PlaylistResult": {
+        "type": "object",
+        "description": "Playlist publique.",
+        "required": [
+          "kind",
+          "playlistId",
+          "title",
+          "author",
+          "artwork"
+        ],
+        "properties": {
+          "kind": {
+            "const": "playlist"
+          },
+          "playlistId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{2,64}$"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "author": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DisplayText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SearchResult": {
+        "description": "Un résultat, selon son genre (`kind`).",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TrackResult"
+          },
+          {
+            "$ref": "#/components/schemas/AlbumResult"
+          },
+          {
+            "$ref": "#/components/schemas/ArtistResult"
+          },
+          {
+            "$ref": "#/components/schemas/PlaylistResult"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "track": "#/components/schemas/TrackResult",
+            "album": "#/components/schemas/AlbumResult",
+            "artist": "#/components/schemas/ArtistResult",
+            "playlist": "#/components/schemas/PlaylistResult"
+          }
+        }
+      },
+      "SearchResults": {
+        "type": "object",
+        "description": "Résultats d'une recherche.",
+        "required": [
+          "query",
+          "filter",
+          "results"
+        ],
+        "properties": {
+          "query": {
+            "$ref": "#/components/schemas/SearchText"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/SearchFilter"
+          },
+          "results": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/SearchResult"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "SearchSuggestions": {
+        "type": "object",
+        "description": "Recherches suggérées pour un début de texte.",
+        "required": [
+          "query",
+          "suggestions"
+        ],
+        "properties": {
+          "query": {
+            "$ref": "#/components/schemas/SearchText"
+          },
+          "suggestions": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/SearchText"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "AlbumId": {
+        "description": "Identifiant d'un album ou d'un single de YouTube Music.",
+        "type": "string",
+        "pattern": "^MPREb_[A-Za-z0-9_-]{1,64}$"
+      },
+      "ArtistId": {
+        "description": "Identifiant de la chaîne d'un artiste.",
+        "type": "string",
+        "pattern": "^UC[A-Za-z0-9_-]{22}$"
+      },
+      "AlbumTrack": {
+        "type": "object",
+        "description": "Titre d'un album, lisible par son `videoId` ; la pochette est celle de l'album.",
+        "required": [
+          "videoId",
+          "title",
+          "artists",
+          "trackNumber",
+          "durationSeconds",
+          "explicit"
+        ],
+        "properties": {
+          "videoId": {
+            "$ref": "#/components/schemas/VideoId"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "artists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArtistCredit"
+            }
+          },
+          "trackNumber": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "durationSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "explicit": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AlbumPage": {
+        "type": "object",
+        "description": "Album ou single et ses titres disponibles, dans l'ordre de l'album.",
+        "required": [
+          "albumId",
+          "title",
+          "artists",
+          "year",
+          "explicit",
+          "artwork",
+          "tracks"
+        ],
+        "properties": {
+          "albumId": {
+            "$ref": "#/components/schemas/AlbumId"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "artists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArtistCredit"
+            }
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "explicit": {
+            "type": "boolean"
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          },
+          "tracks": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "$ref": "#/components/schemas/AlbumTrack"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ArtistPage": {
+        "type": "object",
+        "description": "Artiste, ses titres les plus écoutés, ses albums et ses singles.",
+        "required": [
+          "artistId",
+          "name",
+          "description",
+          "artwork",
+          "topTracks",
+          "albums",
+          "singles"
+        ],
+        "properties": {
+          "artistId": {
+            "$ref": "#/components/schemas/ArtistId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 5000
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          },
+          "topTracks": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/TrackResult"
+            }
+          },
+          "albums": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/AlbumResult"
+            }
+          },
+          "singles": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/AlbumResult"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "VideoId": {
+        "description": "Identifiant d'une vidéo YouTube.",
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{11}$"
+      },
+      "AudioContainer": {
+        "description": "Format audio voulu : `webm` (Opus, meilleur débit) ou `mp4` (AAC, seul lu par iOS et macOS).",
+        "enum": [
+          "webm",
+          "mp4"
+        ],
+        "default": "webm"
+      },
+      "AudioQuality": {
+        "description": "Débit voulu : `low` (~50 kbit/s), `normal` (~70 kbit/s en Opus), `high` (le meilleur servi). En AAC, `normal` et `high` donnent souvent les mêmes 128 kbit/s.",
+        "enum": [
+          "low",
+          "normal",
+          "high"
+        ],
+        "default": "high"
+      },
+      "ByteRangeRequest": {
+        "description": "Plage d'octets demandée (RFC 9110), une seule.",
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^bytes=[0-9]*-[0-9]*$"
+      },
+      "AudioBytes": {
+        "description": "Octets du fichier audio.",
+        "type": "string",
+        "contentEncoding": "binary"
+      },
+      "PlaylistId": {
+        "description": "Identifiant d'une playlist YouTube.",
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{2,64}$"
+      },
+      "LibraryPlaylist": {
+        "type": "object",
+        "description": "Playlist du compte (créée ou enregistrée par l'utilisateur).",
+        "required": [
+          "playlistId",
+          "title",
+          "trackCount",
+          "visibility",
+          "artwork"
+        ],
+        "properties": {
+          "playlistId": {
+            "$ref": "#/components/schemas/PlaylistId"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "trackCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Nombre de titres annoncé par YouTube."
+          },
+          "visibility": {
+            "enum": [
+              "public",
+              "unlisted",
+              "private"
+            ],
+            "description": "Publique, non répertoriée ou privée."
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LikedTrack": {
+        "type": "object",
+        "description": "Titre aimé, lisible par son `videoId`. L'API YouTube Data ne donne ni album ni identifiant d'artiste : le serveur les lit dans YouTube Music quand il les connaît (ADR 0027).",
+        "required": [
+          "videoId",
+          "title",
+          "artists",
+          "albumTitle",
+          "albumId",
+          "durationSeconds",
+          "artwork"
+        ],
+        "properties": {
+          "videoId": {
+            "$ref": "#/components/schemas/VideoId"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "artists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountArtistCredit"
+            },
+            "description": "Artistes de YouTube Music, qui ouvrent leur page, avec leur photo (ADR 0027) ; à défaut, le nom de la chaîne, sans le suffixe « - Topic », sans identifiant ni photo."
+          },
+          "albumTitle": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DisplayText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "albumId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AlbumId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Album à ouvrir ; `null` pour un clip, ou si YouTube Music ne le connaît pas encore (ADR 0027)."
+          },
+          "durationSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Library": {
+        "type": "object",
+        "description": "Bibliothèque du compte : 500 playlists et 5 000 titres aimés au plus.",
+        "required": [
+          "playlists",
+          "likedTracks"
+        ],
+        "properties": {
+          "playlists": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "$ref": "#/components/schemas/LibraryPlaylist"
+            }
+          },
+          "likedTracks": {
+            "type": "array",
+            "maxItems": 5000,
+            "items": {
+              "$ref": "#/components/schemas/LikedTrack"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "PlaylistTrack": {
+        "type": "object",
+        "description": "Titre d'une playlist, lisible par son `videoId`. Comme pour un titre aimé, album et identifiants d'artiste viennent de YouTube Music quand il les connaît (ADR 0027).",
+        "required": [
+          "videoId",
+          "itemId",
+          "title",
+          "artists",
+          "albumTitle",
+          "albumId",
+          "durationSeconds",
+          "artwork"
+        ],
+        "properties": {
+          "videoId": {
+            "$ref": "#/components/schemas/VideoId"
+          },
+          "itemId": {
+            "$ref": "#/components/schemas/PlaylistItemId"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "artists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountArtistCredit"
+            },
+            "description": "Artistes de YouTube Music, qui ouvrent leur page, avec leur photo (ADR 0027) ; à défaut, le nom de la chaîne, sans le suffixe « - Topic », sans identifiant ni photo."
+          },
+          "albumTitle": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DisplayText"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "albumId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AlbumId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Album à ouvrir ; `null` pour un clip, ou si YouTube Music ne le connaît pas encore (ADR 0027)."
+          },
+          "durationSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PlaylistTrackPosition": {
+        "type": "object",
+        "description": "Place d'un titre dans une playlist, dite par rapport à un autre : elle reste juste si la playlist change entre-temps.",
+        "required": [
+          "after"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "itemId": {
+            "$ref": "#/components/schemas/PlaylistItemId",
+            "description": "Ligne à déplacer ; absente si l'app ne la connaît pas encore : la première copie du titre."
+          },
+          "after": {
+            "description": "Ligne qui la précède ; `null` au début de la playlist.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PlaylistRow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "PlaylistPage": {
+        "type": "object",
+        "description": "Playlist du compte et ses titres, dans son ordre : 5 000 au plus.",
+        "required": [
+          "playlistId",
+          "title",
+          "description",
+          "trackCount",
+          "visibility",
+          "artwork",
+          "tracks"
+        ],
+        "properties": {
+          "playlistId": {
+            "$ref": "#/components/schemas/PlaylistId"
+          },
+          "title": {
+            "$ref": "#/components/schemas/DisplayText"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 5000,
+            "description": "Description de la playlist, vide si elle n'en a pas."
+          },
+          "trackCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Nombre de titres annoncé par YouTube, vidéos indisponibles comprises."
+          },
+          "visibility": {
+            "enum": [
+              "public",
+              "unlisted",
+              "private"
+            ],
+            "description": "Publique, non répertoriée ou privée."
+          },
+          "artwork": {
+            "$ref": "#/components/schemas/Artwork"
+          },
+          "tracks": {
+            "type": "array",
+            "maxItems": 5000,
+            "items": {
+              "$ref": "#/components/schemas/PlaylistTrack"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "PlaylistTitle": {
+        "description": "Nom d'une playlist : de 1 à 150 caractères, sans balise HTML (règles de YouTube).",
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 150,
+        "pattern": "^(?![\\s\\S]*</?[A-Za-z][^<>]*>)[\\s\\S]*$"
+      },
+      "PlaylistDescription": {
+        "description": "Description d'une playlist : 5 000 caractères au plus, sans balise HTML ; vide si elle n'en a pas.",
+        "type": "string",
+        "maxLength": 5000,
+        "pattern": "^(?![\\s\\S]*</?[A-Za-z][^<>]*>)[\\s\\S]*$"
+      },
+      "PlaylistDraft": {
+        "type": "object",
+        "description": "Playlist à créer (US-PLAYLIST-01), ou ce qu'elle devient (US-PLAYLIST-04).",
+        "required": [
+          "title",
+          "description",
+          "visibility"
+        ],
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/PlaylistTitle"
+          },
+          "description": {
+            "$ref": "#/components/schemas/PlaylistDescription"
+          },
+          "visibility": {
+            "enum": [
+              "public",
+              "unlisted",
+              "private"
+            ],
+            "description": "Publique, non répertoriée ou privée."
+          }
+        },
+        "additionalProperties": false
+      },
+      "IdempotencyKey": {
+        "description": "Identifiant d'une création, choisi par l'app (UUID v4) : une requête rejouée avec la même clé renvoie la même playlist au lieu d'en créer une autre.",
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "PlaylistImage": {
+        "description": "Image PNG ou JPEG, carrée à 5 % près, de 2 Mio au plus.",
+        "type": "string",
+        "format": "binary"
+      },
+      "PlaylistItemId": {
+        "description": "Identifiant d'une ligne de playlist : distingue les copies d'un même titre.",
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.=-]{1,200}$"
+      },
+      "PlaylistRow": {
+        "type": "object",
+        "description": "Ligne d'une playlist : un titre et, s'il est connu, l'identifiant de sa ligne ; sans lui, la première copie du titre.",
+        "required": [
+          "videoId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "videoId": {
+            "$ref": "#/components/schemas/VideoId"
+          },
+          "itemId": {
+            "$ref": "#/components/schemas/PlaylistItemId"
+          }
+        }
       }
     },
     "examples": {
@@ -1011,7 +3431,7 @@
       },
       "ServiceInfo": {
         "value": {
-          "version": "0.2.0",
+          "version": "0.5.0",
           "apiVersion": "v1"
         }
       },
@@ -1076,7 +3496,7 @@
           "title": "Invalid request",
           "status": 422,
           "code": "invalid_request",
-          "detail": "The request body does not match the contract.",
+          "detail": "The request does not match the contract.",
           "errors": [
             {
               "pointer": "#/deviceCode",
@@ -1139,6 +3559,289 @@
           "title": "Internal error",
           "status": 500,
           "code": "internal_error"
+        }
+      },
+      "SearchResults": {
+        "summary": "Recherche « daft punk », tous genres.",
+        "value": {
+          "query": "daft punk",
+          "filter": "all",
+          "results": [
+            {
+              "kind": "artist",
+              "artistId": "UCRr1xG_2WIDs18a6cIiCxeA",
+              "name": "Daft Punk",
+              "artwork": "https://yt3.googleusercontent.com/N55arCGj=w544-h544-l90-rj"
+            },
+            {
+              "kind": "track",
+              "type": "song",
+              "videoId": "khnokW3Mw24",
+              "title": "Instant Crush (feat. Julian Casablancas)",
+              "artists": [
+                {
+                  "name": "Daft Punk",
+                  "artistId": "UCRr1xG_2WIDs18a6cIiCxeA"
+                },
+                {
+                  "name": "Julian Casablancas",
+                  "artistId": null
+                }
+              ],
+              "albumTitle": "Random Access Memories",
+              "albumId": "MPREb_K8qWMWVqXGi",
+              "durationSeconds": 338,
+              "explicit": false,
+              "artwork": "https://yt3.googleusercontent.com/N55arCGj=w544-h544-l90-rj"
+            },
+            {
+              "kind": "album",
+              "albumId": "MPREb_K8qWMWVqXGi",
+              "title": "Random Access Memories",
+              "artists": [
+                {
+                  "name": "Daft Punk",
+                  "artistId": "UCRr1xG_2WIDs18a6cIiCxeA"
+                }
+              ],
+              "year": 2013,
+              "explicit": false,
+              "artwork": "https://yt3.googleusercontent.com/N55arCGj=w544-h544-l90-rj"
+            },
+            {
+              "kind": "playlist",
+              "playlistId": "PLGfGJFH5ltY8",
+              "title": "daft punk",
+              "author": null,
+              "artwork": null
+            }
+          ]
+        }
+      },
+      "AlbumPage": {
+        "summary": "Album « Random Access Memories ».",
+        "value": {
+          "albumId": "MPREb_K8qWMWVqXGi",
+          "title": "Random Access Memories",
+          "artists": [
+            {
+              "name": "Daft Punk",
+              "artistId": "UCRr1xG_2WIDs18a6cIiCxeA"
+            }
+          ],
+          "year": 2013,
+          "explicit": false,
+          "artwork": "https://yt3.googleusercontent.com/N55arCGj=w1080-h1080-l90-rj",
+          "tracks": [
+            {
+              "videoId": "IluRBvnYMoY",
+              "title": "Give Life Back to Music",
+              "artists": [
+                {
+                  "name": "Daft Punk",
+                  "artistId": "UCRr1xG_2WIDs18a6cIiCxeA"
+                }
+              ],
+              "trackNumber": 1,
+              "durationSeconds": 276,
+              "explicit": false
+            }
+          ]
+        }
+      },
+      "ArtistPage": {
+        "summary": "Artiste « Daft Punk ».",
+        "value": {
+          "artistId": "UCRr1xG_2WIDs18a6cIiCxeA",
+          "name": "Daft Punk",
+          "description": "Duo français de musique électronique.",
+          "artwork": "https://yt3.googleusercontent.com/N55arCGj=w1080-h1080-l90-rj",
+          "topTracks": [
+            {
+              "kind": "track",
+              "type": "song",
+              "videoId": "khnokW3Mw24",
+              "title": "Instant Crush",
+              "artists": [
+                {
+                  "name": "Daft Punk",
+                  "artistId": "UCRr1xG_2WIDs18a6cIiCxeA"
+                }
+              ],
+              "albumTitle": "Random Access Memories",
+              "albumId": "MPREb_K8qWMWVqXGi",
+              "durationSeconds": null,
+              "explicit": false,
+              "artwork": "https://yt3.googleusercontent.com/N55arCGj=w1080-h1080-l90-rj"
+            }
+          ],
+          "albums": [
+            {
+              "kind": "album",
+              "albumId": "MPREb_K8qWMWVqXGi",
+              "title": "Random Access Memories",
+              "artists": [
+                {
+                  "name": "Daft Punk",
+                  "artistId": "UCRr1xG_2WIDs18a6cIiCxeA"
+                }
+              ],
+              "year": 2013,
+              "explicit": false,
+              "artwork": "https://yt3.googleusercontent.com/N55arCGj=w1080-h1080-l90-rj"
+            }
+          ],
+          "singles": []
+        }
+      },
+      "SearchSuggestions": {
+        "summary": "Suggestions pour « daft »",
+        "value": {
+          "query": "daft",
+          "suggestions": [
+            "daft punk",
+            "daft punk get lucky",
+            "daft punk one more time"
+          ]
+        }
+      },
+      "InvalidQuery": {
+        "summary": "Paramètre `q` absent.",
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#invalid_request",
+          "title": "Invalid request",
+          "status": 422,
+          "code": "invalid_request",
+          "detail": "The request does not match the contract.",
+          "errors": [
+            {
+              "parameter": "q",
+              "detail": "Field required"
+            }
+          ]
+        }
+      },
+      "TrackUnavailable": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#track_unavailable",
+          "title": "Track unavailable",
+          "status": 404,
+          "code": "track_unavailable"
+        }
+      },
+      "CatalogItemNotFound": {
+        "summary": "Album ou artiste inconnu de YouTube Music.",
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#not_found",
+          "title": "Not found",
+          "status": 404,
+          "code": "not_found"
+        }
+      },
+      "RangeNotSatisfiable": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#range_not_satisfiable",
+          "title": "Range not satisfiable",
+          "status": 416,
+          "code": "range_not_satisfiable"
+        }
+      },
+      "YouTubeUnavailable": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#youtube_unavailable",
+          "title": "YouTube unavailable",
+          "status": 502,
+          "code": "youtube_unavailable"
+        }
+      },
+      "Library": {
+        "value": {
+          "playlists": [
+            {
+              "playlistId": "PLGfGJFH5ltY8",
+              "title": "Pour courir",
+              "trackCount": 42,
+              "visibility": "private",
+              "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg"
+            }
+          ],
+          "likedTracks": [
+            {
+              "videoId": "5NV6Rdv1a3I",
+              "title": "Get Lucky",
+              "artists": [
+                {
+                  "name": "Daft Punk",
+                  "artistId": "UCRr1xG_2WIDs18a6cIiCxeA",
+                  "artwork": "https://lh3.googleusercontent.com/daft-punk=w1080-h1080"
+                }
+              ],
+              "albumTitle": "Random Access Memories",
+              "albumId": "MPREb_K8qWMWVqXGi",
+              "durationSeconds": 248,
+              "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg"
+            }
+          ]
+        }
+      },
+      "PlaylistPage": {
+        "value": {
+          "playlistId": "PLGfGJFH5ltY8",
+          "title": "Pour courir",
+          "description": "Pour mes sorties du dimanche",
+          "trackCount": 42,
+          "visibility": "private",
+          "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg",
+          "tracks": [
+            {
+              "videoId": "5NV6Rdv1a3I",
+              "title": "Get Lucky",
+              "artists": [
+                {
+                  "name": "Daft Punk",
+                  "artistId": null,
+                  "artwork": null
+                }
+              ],
+              "albumTitle": null,
+              "albumId": null,
+              "durationSeconds": 248,
+              "artwork": "https://i.ytimg.com/vi/5NV6Rdv1a3I/maxresdefault.jpg",
+              "itemId": "UExsuY2t5"
+            }
+          ]
+        }
+      },
+      "PlaylistDraft": {
+        "value": {
+          "title": "Road trip",
+          "description": "Pour la voiture",
+          "visibility": "private"
+        }
+      },
+      "CreatedPlaylist": {
+        "value": {
+          "playlistId": "PLGfGJFH5ltY8xQ3",
+          "title": "Road trip",
+          "trackCount": 0,
+          "visibility": "private",
+          "artwork": null
+        }
+      },
+      "PlaylistRefused": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#playlist_refused",
+          "title": "Playlist refused",
+          "status": 409,
+          "code": "playlist_refused"
+        }
+      },
+      "ImageRefused": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#image_refused",
+          "title": "Image refused",
+          "status": 409,
+          "code": "image_refused"
         }
       }
     }
