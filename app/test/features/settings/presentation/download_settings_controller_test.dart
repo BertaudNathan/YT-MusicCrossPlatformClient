@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ytmusic_client/core/domain/audio_quality.dart';
+import 'package:ytmusic_client/core/domain/download_quota.dart';
 import 'package:ytmusic_client/core/domain/download_settings.dart';
 import 'package:ytmusic_client/features/settings/presentation/display_settings_controller.dart';
 import 'package:ytmusic_client/features/settings/presentation/download_settings_controller.dart';
@@ -34,8 +35,9 @@ void main() {
 
     await controller.chooseWifiOnly(only: true);
     await controller.chooseQuality(AudioQuality.high);
+    await controller.chooseQuota(DownloadQuota.gb2);
 
-    const expected = DownloadSettings();
+    const expected = DownloadSettings(quota: DownloadQuota.gb2);
     expect(container.read(downloadSettingsProvider), expected);
     expect(store.savedDownloads, expected);
   });

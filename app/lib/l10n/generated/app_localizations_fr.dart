@@ -137,7 +137,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalPrivacyDeviceBody =>
-      'Pour chaque compte, dans une base chiffrée avec une clé qui lui est propre :\n• vos 10 recherches récentes (le texte seul), et leurs résultats pendant 30 minutes, pour les rouvrir sans réseau ;\n• les 10 dernières pages d\'album et d\'artiste ouvertes ;\n• la file d\'écoute et l\'endroit où la lecture s\'est arrêtée, pour la reprendre après un redémarrage ;\n• votre bibliothèque telle qu\'à sa dernière synchronisation : vos playlists (titre, nombre de titres, visibilité), vos titres aimés, la description et les titres des playlists ouvertes ;\n• les images choisies pour vos playlists ;\n• les modifications pas encore envoyées à votre compte, jusqu\'à leur envoi : titres aimés ou retirés des titres aimés, playlists créées, modifiées ou supprimées, titres ajoutés, retirés ou déplacés.\n\nCette base est illisible depuis un autre compte du même appareil. Elle est gardée à la déconnexion, pour que vous retrouviez tout, et supprimée si vous cochez « Supprimer aussi mes données de cet appareil ». Sur le web, rien n\'est écrit : ces données restent en mémoire jusqu\'à la fermeture de la page.\n\nPour tous les comptes de l\'appareil : vos réglages d\'affichage (langue, thème, animations réduites) et la qualité audio en Wi-Fi et en données mobiles, qui ne disent rien de vous.';
+      'Pour chaque compte, dans une base chiffrée avec une clé qui lui est propre :\n• vos 10 recherches récentes (le texte seul), et leurs résultats pendant 30 minutes, pour les rouvrir sans réseau ;\n• les 10 dernières pages d\'album et d\'artiste ouvertes ;\n• la file d\'écoute et l\'endroit où la lecture s\'est arrêtée, pour la reprendre après un redémarrage ;\n• votre bibliothèque telle qu\'à sa dernière synchronisation : vos playlists (titre, nombre de titres, visibilité), vos titres aimés, la description et les titres des playlists ouvertes ;\n• les images choisies pour vos playlists ;\n• les titres téléchargés, avec l\'heure de leur demande et celle de leur dernière lecture, qui sert à libérer de la place ; leur audio est chiffré à côté ;\n• les modifications pas encore envoyées à votre compte, jusqu\'à leur envoi : titres aimés ou retirés des titres aimés, playlists créées, modifiées ou supprimées, titres ajoutés, retirés ou déplacés.\n\nCette base est illisible depuis un autre compte du même appareil. Elle est gardée à la déconnexion, pour que vous retrouviez tout, et supprimée si vous cochez « Supprimer aussi mes données de cet appareil ». Sur le web, rien n\'est écrit : ces données restent en mémoire jusqu\'à la fermeture de la page.\n\nPour tous les comptes de l\'appareil : vos réglages d\'affichage (langue, thème, animations réduites) la qualité audio en Wi-Fi et en données mobiles, et vos choix de téléchargement (Wi-Fi, qualité, limite de stockage), qui ne disent rien de vous.';
 
   @override
   String get legalPrivacyServerHeading => 'Le serveur du projet';
@@ -1257,6 +1257,75 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsDownloadQualityDetail =>
       'S\'applique aux prochains téléchargements, sur tout réseau.';
+
+  @override
+  String get downloadStatusNoRoom =>
+      'Non téléchargé : limite de stockage atteinte';
+
+  @override
+  String downloadStorageUsed(String size) {
+    return '$size utilisés';
+  }
+
+  @override
+  String downloadStorageUsedOf(String size, String limit) {
+    return '$size utilisés sur $limit';
+  }
+
+  @override
+  String downloadsNoRoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres ne tiennent',
+      one: '1 titre ne tient',
+    );
+    return '$_temp0 pas sous la limite de stockage. Relevez-la dans les réglages ou supprimez des téléchargements, puis téléchargez à nouveau.';
+  }
+
+  @override
+  String get downloadsRemoveAll => 'Supprimer tous les téléchargements';
+
+  @override
+  String downloadsRemoveAllMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres seront supprimés',
+      one: '1 titre sera supprimé',
+    );
+    return '$_temp0 de cet appareil, téléchargements en cours compris. Votre bibliothèque ne change pas.';
+  }
+
+  @override
+  String get settingsDownloadStorage => 'Espace occupé par les téléchargements';
+
+  @override
+  String get settingsDownloadQuota => 'Limite de stockage';
+
+  @override
+  String get settingsDownloadQuotaDetail =>
+      'Une fois la limite atteinte, un nouveau téléchargement remplace ceux que vous avez écoutés le moins récemment.';
+
+  @override
+  String get settingsDownloadQuotaNone => 'Sans limite';
+
+  @override
+  String get settingsDownloadQuotaLower => 'Baisser la limite de stockage ?';
+
+  @override
+  String settingsDownloadQuotaLowerMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count téléchargements seront supprimés',
+      one: '1 téléchargement sera supprimé',
+    );
+    return '$_temp0 de cet appareil, en commençant par les moins récemment écoutés.';
+  }
+
+  @override
+  String get settingsDownloadQuotaLowerConfirm => 'Baisser et supprimer';
 
   @override
   String downloadsSectionActive(int count) {

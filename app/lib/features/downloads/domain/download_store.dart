@@ -17,6 +17,10 @@ abstract interface class DownloadStore {
   /// Change l'état d'un téléchargement ; sans effet s'il a été retiré.
   Future<void> mark(DownloadId id, DownloadStatus status);
 
+  /// Note la lecture du titre [id] à [at], pour savoir quels titres céderont
+  /// leur place (US-OFFLINE-04) ; sans effet s'il a été retiré.
+  Future<void> markPlayed(DownloadId id, DateTime at);
+
   /// Oublie ces téléchargements, et les images qu'eux seuls montraient.
   Future<void> remove(Set<DownloadId> ids);
 }

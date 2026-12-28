@@ -41,6 +41,10 @@ enum DownloadStatus {
   /// Abandonné : le titre n'est plus disponible, ou sans espace ; peut être
   /// redemandé.
   failed,
+
+  /// Refusé : la limite de stockage est atteinte (US-OFFLINE-04) ; peut être
+  /// redemandé.
+  noRoom,
 }
 
 /// Téléchargement d'un titre (glossaire : Download).
@@ -50,6 +54,7 @@ final class Download {
     required this.track,
     required this.status,
     required this.requestedAt,
+    this.playedAt,
   });
 
   final DownloadTrack track;
@@ -58,9 +63,30 @@ final class Download {
   /// Heure de la demande : l'ordre de la liste des téléchargements.
   final DateTime requestedAt;
 
+  /// Dernière lecture depuis l'appareil, ou `null`.
+  final DateTime? playedAt;
+
   DownloadId get id => track.id;
 
+  /// Dernier usage : la lecture, ou à défaut la demande.
+  DateTime get lastUsedAt {
+    final played = playedAt;
+    return played != null && played.isAfter(requestedAt) ? played : requestedAt;
+  }
+
   /// Le même, dans l'état [status].
-  Download withStatus(DownloadStatus status) =>
-      Download(track: track, status: status, requestedAt: requestedAt);
+  Download withStatus(DownloadStatus status) => Download(
+    track: track,
+    status: status,
+    requestedAt: requestedAt,
+    playedAt: playedAt,
+  );
+
+  /// Le même, lu à [at].
+  Download playedOn(DateTime at) => Download(
+    track: track,
+    status: status,
+    requestedAt: requestedAt,
+    playedAt: at,
+  );
 }

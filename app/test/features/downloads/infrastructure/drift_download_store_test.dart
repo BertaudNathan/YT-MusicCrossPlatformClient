@@ -61,6 +61,17 @@ void main() {
     );
   });
 
+  test('should remember when a track was last played', () async {
+    final at = requested.add(const Duration(hours: 1));
+    await store.save([downloadOf(getLucky)]);
+    expect((await store.all()).single.playedAt, isNull);
+
+    await store.markPlayed(getLucky.id, at);
+    await store.mark(getLucky.id, DownloadStatus.done);
+
+    expect((await store.all()).single.playedAt, at);
+  });
+
   test('should tell about each change', () async {
     final seen = <int>[];
     final watching = store.watch().listen((d) => seen.add(d.length));

@@ -51,8 +51,9 @@ les données.
   dossier privé de l'app, le moins longtemps possible, avant d'être chiffré ; déconnexion et
   changement de compte arrêtent les transferts et effacent ce dossier (ADR 0028).
 - Options : qualité propre aux téléchargements et Wi-Fi uniquement (par défaut ; exigé par
-  le système sur Android et iOS, ADR 0029), quota de stockage avec éviction LRU, suppression
-  par titre/playlist, espace occupé affiché.
+  le système sur Android et iOS, ADR 0029), quota de stockage avec éviction LRU (jamais un
+  titre du même lot ; confirmation avant toute suppression due à une limite baissée,
+  ADR 0032), suppression par titre, par playlist ou de tout, espace occupé affiché.
 - Les téléchargements appartiennent à l'espace local du compte ([auth.md](auth.md)) : **conservés à la
   déconnexion**, de nouveau lisibles à la reconnexion du même compte, invisibles des autres.
 - Vérification d'intégrité (tag GCM) à la lecture ; fichier corrompu → re-téléchargement.

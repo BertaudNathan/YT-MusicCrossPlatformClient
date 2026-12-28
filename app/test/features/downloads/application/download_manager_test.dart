@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ytmusic_client/core/domain/clock.dart';
 import 'package:ytmusic_client/features/downloads/application/download_manager.dart';
+import 'package:ytmusic_client/features/downloads/application/download_storage.dart';
 import 'package:ytmusic_client/features/downloads/domain/download.dart';
 import 'package:ytmusic_client/features/downloads/domain/download_id.dart';
 import 'package:ytmusic_client/features/downloads/domain/download_transfers.dart';
@@ -26,12 +27,14 @@ final class _Harness {
   final artworks = FakeDownloadArtworks();
   final fetched = <Uri>[];
   bool imagesReachable = true;
+  int? limit;
 
   late final DownloadManager manager = DownloadManager(
     store: store,
     artworks: artworks,
     transfers: transfers,
     vault: vault,
+    storage: DownloadStorage(store: store, vault: vault, limit: () => limit),
     clock: _Clock(),
     fetchImage: (uri) async {
       fetched.add(uri);
@@ -128,6 +131,25 @@ void main() {
 
       expect(h.statusOf(getLucky), DownloadStatus.failed);
       expect(h.statusOf(giveLife), DownloadStatus.failed);
+    });
+
+    test('should stop the batch once the storage limit is reached', () async {
+      final h = _Harness()..limit = 30;
+      h.vault.sizes[id] = 40;
+      await h.open();
+      await h.manager.request([getLucky, giveLife]);
+
+      await h.tell(TransferReceived(id, '/tmp/a'));
+
+      expect(h.statusOf(getLucky), DownloadStatus.noRoom);
+      expect(h.statusOf(giveLife), DownloadStatus.noRoom);
+      expect(h.vault.sealed, isEmpty);
+      expect(h.transfers.running, isEmpty);
+
+      // Redemandé une fois la limite relevée.
+      h.limit = null;
+      await h.manager.request([getLucky]);
+      expect(h.statusOf(getLucky), DownloadStatus.waiting);
     });
 
     test('should wait for the network, then ask again', () async {
@@ -232,6 +254,7 @@ void main() {
       expect((await h.manager.audioOf(id))?.length, 3);
       expect(await h.manager.audioOf(giveLife.id), isNull);
       expect(h.transfers.asked, isEmpty);
+      expect((await h.store.all()).single.playedAt, requested);
     });
 
     test('should download again a track that is missing', () async {

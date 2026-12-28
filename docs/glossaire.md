@@ -16,6 +16,7 @@ ajouté ici dans la PR qui l'introduit ([CLAUDE.md](../CLAUDE.md) §4).
 | **DisplaySettings** | Réglages d'affichage de l'appareil, communs à tous les comptes : langue choisie (ou celle du système), thème (`ThemeChoice` : système, clair, sombre, contraste élevé), animations réduites. Lus avant le premier écran (ADR 0014). |
 | **Download** | Titre téléchargé et chiffré, lisible uniquement par l'app, rattaché à un `AccountSpace`. |
 | **DownloadBatch** | Lot de `Download` suivis ensemble par la notification d'avancement : les titres demandés tant qu'un d'eux attend encore ; demandés après sa fin, ils en ouvrent un nouveau (ADR 0030). |
+| **DownloadQuota** | Place que les `Download` d'un compte peuvent occuper sur l'appareil ; atteinte, un nouveau titre remplace les moins récemment écoutés (US-OFFLINE-04, ADR 0032). |
 | **KeptLibrary** | `Library` gardée dans l'`AccountSpace`, telle qu'à sa dernière synchronisation ; l'interface la lit toujours là, même sans réseau (US-OFFLINE-01). |
 | **Library** | Bibliothèque du compte : playlists, albums, artistes et titres aimés. Playlists et titres aimés viennent de l'API YouTube Data (ADR 0018) ; albums et artistes enregistrés restent sur l'appareil. |
 | **LikedTrack** | Titre aimé du compte sur YouTube Music (playlist « J'aime »), lisible ; l'API YouTube Data ne donne ni son album ni la page de son artiste. |

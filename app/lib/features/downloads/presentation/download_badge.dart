@@ -31,6 +31,10 @@ class DownloadBadge extends ConsumerWidget {
         Icons.error_outline,
         semanticLabel: l10n.downloadStatusFailed,
       ),
+      DownloadStatus.noRoom => Icon(
+        Icons.disc_full_outlined,
+        semanticLabel: l10n.downloadStatusNoRoom,
+      ),
     };
   }
 }

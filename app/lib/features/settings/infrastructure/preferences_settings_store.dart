@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ytmusic_client/core/domain/audio_quality.dart';
+import 'package:ytmusic_client/core/domain/download_quota.dart';
 import 'package:ytmusic_client/core/domain/download_settings.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/features/settings/domain/app_locale.dart';
@@ -13,6 +14,7 @@ const _unmeteredQuality = 'playback.quality.unmetered';
 const _mobileQuality = 'playback.quality.mobile';
 const _downloadOnWifiOnly = 'downloads.wifiOnly';
 const _downloadQuality = 'downloads.quality';
+const _downloadQuota = 'downloads.quota';
 
 /// Réglages de l'appareil dans les préférences de la plateforme (ADR 0014,
 /// 0016, 0029) :
@@ -79,6 +81,11 @@ final class PreferencesSettingsStore implements SettingsStore {
           await _read(_preferences.getBool, _downloadOnWifiOnly) ??
           defaults.wifiOnly,
       quality: await _quality(_downloadQuality) ?? defaults.quality,
+      quota:
+          DownloadQuota.parse(
+            await _read(_preferences.getString, _downloadQuota) ?? '',
+          ) ??
+          defaults.quota,
     );
   }
 
@@ -89,6 +96,7 @@ final class PreferencesSettingsStore implements SettingsStore {
     try {
       await _preferences.setBool(_downloadOnWifiOnly, settings.wifiOnly);
       await _preferences.setString(_downloadQuality, settings.quality.name);
+      await _preferences.setString(_downloadQuota, settings.quota.name);
       return const Success(null);
     } on Exception {
       return const Err(SettingsNotSavedFailure());

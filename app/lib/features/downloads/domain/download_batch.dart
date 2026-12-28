@@ -75,7 +75,7 @@ final class DownloadBatch {
       switch (download.status) {
         case DownloadStatus.done:
           done++;
-        case DownloadStatus.failed:
+        case DownloadStatus.failed || DownloadStatus.noRoom:
           failed++;
         case DownloadStatus.waiting:
           received += progress[download.id] ?? 0;

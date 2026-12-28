@@ -53,7 +53,7 @@ class SpaceDatabase extends _$SpaceDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -105,6 +105,10 @@ class SpaceDatabase extends _$SpaceDatabase {
     if (from < 13) {
       await m.createTable(downloadEntries);
       await m.createTable(downloadArtworkEntries);
+    }
+    // Version 14 : dernière lecture des téléchargements (US-OFFLINE-04).
+    if (from == 13) {
+      await m.addColumn(downloadEntries, downloadEntries.playedAt);
     }
   }
 
