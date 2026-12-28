@@ -556,6 +556,12 @@ Critères d'acceptation :
 - **US-STATS-01** : seules les écoutes qualifiées (≥ 30 s ou titre entier) sont envoyées,
   via l'outbox (hors-ligne → au retour du réseau) ; désactivable (`REC-STATS-001`,
   `REC-STATS-002`, `REC-STATS-003`, `REC-STATS-005`).
+- **US-STATS-02** : chaque titre écouté au moins une seconde est enregistré dans la base
+  chiffrée du compte : titre, artistes, début, heure locale, temps réellement entendu (sans
+  les pauses, les sauts ni les attentes du réseau ; arrière-plan compris) ; ni appareil, ni
+  lieu, ni compte. Un titre répété compte à chaque passage. Une app tuée perd 10 secondes au
+  plus. Année en cours et précédente gardées, le reste supprimé au lancement. Fonctionne
+  hors-ligne ; sur le web, en mémoire (ADR 0034).
 - **US-STATS-03** : règles de calcul de [stats.md](conventions/stats.md) ; calcul sur
   l'appareil, hors-ligne ; chaque graphique a une alternative textuelle (`REC-STATS-004`).
 - **US-STATS-04** : disponible dès le 1er décembre pour l'année en cours ; générée depuis les
