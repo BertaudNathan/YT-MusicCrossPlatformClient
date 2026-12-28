@@ -234,8 +234,8 @@ Critères d'acceptation :
   YouTube ; il est rempli pendant le relais. Limite atteinte : les titres lus il y a le plus
   longtemps partent d'abord, et une marge d'espace disque libre est toujours gardée. Cache
   plein, abîmé ou illisible : le titre est relayé comme sans cache. Aucun lien avec un
-  compte ; jeton toujours vérifié ; rien à changer dans l'app. ADR dédié, qui revient sur
-  « rien n'est conservé » (ADR 0011).
+  compte ; jeton toujours vérifié ; rien à changer dans l'app (ADR 0033, qui revient sur
+  « rien n'est conservé » de l'ADR 0011 ; `REC-PLAYER-011`).
 
 ### QUEUE — File d'attente
 
