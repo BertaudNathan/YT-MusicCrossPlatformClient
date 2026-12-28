@@ -94,18 +94,29 @@ class FileAudioCache:
         if writer is None:
             yield from chunks
             return
+        published = False
         try:
             for chunk in chunks:
-                writer.write(chunk)
-                # Publié avant de rendre la fin : le client peut fermer dès qu'il l'a reçue.
-                if writer.complete:
-                    with suppress(OSError):
-                        writer.publish(path)
+                if not published:
+                    writer.write(chunk)
+                    # Publié avant de rendre la fin : le client peut fermer dès qu'il l'a reçue.
+                    published = writer.complete and self._publish(writer, path)
                 yield chunk
         finally:
-            writer.discard()
-            with self._lock:
-                del self._relayed[path.name]
+            if not published:
+                writer.discard()
+                with self._lock:
+                    del self._relayed[path.name]
+
+    def _publish(self, writer: AudioCacheWriter, path: Path) -> bool:
+        """Le titre passe d'un coup des relais en cours aux titres gardés : compté une fois."""
+        with self._lock:
+            try:
+                writer.publish(path)
+            except OSError:
+                return False
+            del self._relayed[path.name]
+            return True
 
     def _path(self, video_id: VideoId, audio_format: AudioFormat) -> Path:
         """Identifiant en hexadécimal : Windows confond majuscules et minuscules."""
@@ -135,7 +146,7 @@ class FileAudioCache:
 
     def _evict(self, excess: int) -> bool:
         """Libère [excess] octets, les titres lus il y a le plus longtemps d'abord ; ne supprime
-        rien si tout supprimer n'y suffit pas."""
+        rien si la taille de tous les titres gardés n'y suffit pas."""
         kept = sorted(self._kept(), key=lambda entry: entry[2])
         if sum(size for _, size, _ in kept) < excess:
             return False

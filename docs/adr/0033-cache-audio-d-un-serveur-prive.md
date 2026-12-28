@@ -31,8 +31,9 @@ l'hébergeur.
 - **Le dossier fait foi**, sans base ni index. Le cache ne compte et ne supprime que les
   fichiers qu'il a nommés. Un seul processus par dossier.
 - **Vie privée** : aucun compte ni adresse IP, rien dans les journaux. Mais le dossier montre
-  quels titres ont été lus sur ce serveur, et quand pour la dernière fois : il est créé
-  lisible par le seul utilisateur du serveur (sous Linux et macOS).
+  quels titres ont été lus sur ce serveur, et quand pour la dernière fois : créé
+  par le serveur ou dans l'image Docker, il n'est lisible que par l'utilisateur du serveur
+  (Linux et macOS) ; un dossier existant garde ses droits.
 
 ## Menaces
 
@@ -48,7 +49,8 @@ l'hébergeur.
 - Mesuré le 28/12/2026 sur un titre de 6 Mo : prêt en 0,01 s depuis le cache, contre 8,5 s
   avec YouTube.
 - Un titre passé ou parcouru avant sa fin n'est pas gardé. Commencer à garder un titre peut
-  en remplacer un ancien, même si l'écoute est ensuite abandonnée.
+  en remplacer un ancien, même si l'écoute est ensuite abandonnée. Sous Windows, un titre en
+  cours de lecture ne peut pas être supprimé : le nouveau titre peut alors ne pas être gardé.
 - Un titre retiré de YouTube reste lisible tant qu'il est gardé.
 - Garder l'audio s'écarte davantage des conditions d'utilisation de YouTube que le relais : un
   serveur public ne doit pas l'activer.

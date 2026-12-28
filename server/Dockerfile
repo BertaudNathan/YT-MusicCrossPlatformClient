@@ -34,7 +34,7 @@ COPY --from=build /opt/venv /opt/venv
 COPY logging.json ./
 # Dossiers écrits : le journal d'accès, conservé 30 jours (ADR 0005), et le cache audio s'il est
 # activé (ADR 0033). Monter un volume pour chacun.
-RUN mkdir logs audio-cache && chown app:app logs audio-cache
+RUN mkdir logs audio-cache && chown app:app logs audio-cache && chmod 700 audio-cache
 VOLUME ["/app/logs"]
 USER app:app
 EXPOSE 8000

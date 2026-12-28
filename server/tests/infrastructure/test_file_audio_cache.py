@@ -103,6 +103,33 @@ def test_should_keep_the_track_before_handing_over_its_last_bytes(tmp_path: Path
     assert cache.find(_FIRST, _WEBM) is not None
 
 
+def test_should_count_a_kept_track_once_while_its_client_finishes(tmp_path: Path) -> None:
+    cache = _cache(tmp_path, entries=2)
+    relay = cache.record(_FIRST, _WEBM, AUDIO, _chunks())
+    for _ in range(4):
+        next(relay)
+
+    _record(cache, _SECOND)
+
+    assert cache.find(_FIRST, _WEBM) is not None
+    assert cache.find(_SECOND, _WEBM) is not None
+
+
+def test_should_not_disturb_a_new_relay_of_the_track_when_the_first_ends(tmp_path: Path) -> None:
+    cache = _cache(tmp_path)
+    first = cache.record(_FIRST, _WEBM, AUDIO, _chunks())
+    for _ in range(4):
+        next(first)
+    second = cache.record(_FIRST, _WEBM, AUDIO, _chunks())
+    next(second)
+
+    del first
+
+    assert len(b"".join(second)) == 700
+    assert cache.find(_FIRST, _WEBM) is not None
+    assert len(list(tmp_path.iterdir())) == 1
+
+
 def test_should_forget_a_relay_youtube_cut(tmp_path: Path) -> None:
     def cut() -> Iterator[bytes]:
         yield _BYTES[:300]
