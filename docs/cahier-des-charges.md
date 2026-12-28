@@ -673,9 +673,9 @@ Socle (0.1) ─► Connexion (0.2) ─► Lecture + recherche (0.3)
 |---|---|---|---|
 | 0.1 | Socle | projet Flutter et serveur, design system, détection de langue, CI, hooks | livrée |
 | 0.2 | Connexion | US-AUTH-01 à 07, US-PRIVACY-06 | livrée |
-| 0.3 | Écouter | US-PLAYER-01 à 06, 09 et 10, US-QUEUE-01 à 04 et 06, US-SEARCH-01 et 02, US-SETTINGS-01 à 03 | à faire |
-| 0.4 | Ma bibliothèque | US-LIBRARY-*, US-PLAYLIST-*, US-OFFLINE-01, 05, 06 | à faire |
-| 0.5 | Hors-ligne complet | US-OFFLINE-02 à 04, US-SEARCH-03, US-PLAYER-11 (**S**) | à faire |
+| 0.3 | Écouter | US-PLAYER-01 à 06, 09 et 10, US-QUEUE-01 à 04 et 06, US-SEARCH-01 et 02, US-SETTINGS-01 à 03 | livrée (0.5.0) |
+| 0.4 | Ma bibliothèque | US-LIBRARY-*, US-PLAYLIST-*, US-OFFLINE-01, 05, 06 | livrée (0.5.0) |
+| 0.5 | Hors-ligne complet | US-OFFLINE-02 à 04, US-SEARCH-03, US-PLAYER-11 (**S**) | livrée |
 | 0.6 | Mes statistiques | US-STATS-01 à 04 et 06, US-PRIVACY-01 et 02 | à faire |
 | **1.0** | **MVP** | US-PRIVACY-03 à 05 et 07, audit accessibilité, recette complète sur les 6 plateformes | à faire |
 | 1.1 | Découvrir | US-HOME-*, US-LYRICS-*, US-QUEUE-05, US-STATS-05, US-PLAYER-07 (**S/C**) | à faire |
