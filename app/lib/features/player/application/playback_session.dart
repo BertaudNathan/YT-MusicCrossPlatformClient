@@ -46,6 +46,9 @@ final class PlaybackSession {
 
   Stream<PlaybackEvent> get events => _events.stream;
 
+  /// Signalé quand un titre est lu jusqu'au bout, même s'il se répète.
+  Stream<void> get completions => _engine.completed;
+
   /// File au titre suivant à lire, ou `null` à la fin.
   PlaybackQueue? get nextQueue => _resolver.nextIn(_state.queue);
 
@@ -173,10 +176,7 @@ final class PlaybackSession {
     if (!_told) _events.add(TrackFailed(queue.current, failure));
     _told = true;
     final next = _resolver.replacementIn(queue, failure);
-    if (next != null) {
-      await _open(next, skipping: true);
-      return;
-    }
+    if (next != null) return await _open(next, skipping: true);
     _request++;
     await _engine.stop();
     _emit(_state.copyWith(status: PlaybackStatus.paused));
@@ -189,16 +189,16 @@ final class PlaybackSession {
       return;
     }
     final next = nextQueue;
-    if (next != null) {
-      await _open(next);
-      return;
-    }
-    _emit(_state.copyWith(status: PlaybackStatus.paused));
+    if (next != null) return await _open(next);
+    // Le moteur se dit encore « en lecture » : sans pause, « Lire » serait
+    // sans effet et un déplacement relancerait le son.
+    final request = _request;
+    await _engine.pause();
+    if (request == _request) await _engine.seek(Duration.zero);
   }
 
   void _onPlaying(bool playing) {
-    if (_state.status == PlaybackStatus.loading) return;
-    if (_state.queue == null) return;
+    if (_state.status == PlaybackStatus.loading || _state.queue == null) return;
     _emit(
       _state.copyWith(
         status: playing ? PlaybackStatus.playing : PlaybackStatus.paused,

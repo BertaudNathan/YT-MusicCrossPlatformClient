@@ -12,11 +12,13 @@ Deux usages distincts de chaque écoute, avec deux réglages indépendants :
 
 - `ListeningEvent` : une écoute = `eventId` (UUID v4 aléatoire), `trackId`, titre, artistes
   (id + nom, instantané au moment de l'écoute), `startedAt` (UTC) + décalage horaire local,
-  `listenedDuration`. **Rien d'autre** : ni appareil, ni localisation, ni adresse IP, ni
+  `listenedDuration`, et si l'écoute compte (`qualified`, décidé à l'écoute, ADR 0034).
+  **Rien d'autre** : ni appareil, ni localisation, ni adresse IP, ni
   identifiant de compte.
 - `listenedDuration` = temps réellement audible : pauses exclues, sauts (seek) non comptés,
   lecture en arrière-plan incluse. Clips vidéo comptés comme des écoutes.
-- `QualifiedPlay` (écoute qui compte) : ≥ 30 s écoutées, ou titre entier s'il dure moins de 30 s.
+- `QualifiedPlay` (écoute qui compte) : ≥ 30 s écoutées, ou titre entier (à 1 s près) s'il
+  dure moins de 30 s.
 - Envoi à YouTube : uniquement pour une `QualifiedPlay`, via `add_history_item` côté serveur,
   au travers de l'outbox (hors-ligne → envoyé au retour du réseau). La date réelle est gardée
   en local même si YouTube enregistre la date d'envoi.

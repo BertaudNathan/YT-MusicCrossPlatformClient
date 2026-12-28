@@ -1,0 +1,28 @@
+import 'package:ytmusic_client/core/domain/credit.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_ids.dart';
+
+/// Écoute de test, commencée à [startedAt] (UTC).
+ListeningEvent listeningOf(
+  int number, {
+  required DateTime startedAt,
+  Duration utcOffset = Duration.zero,
+  Duration listened = const Duration(minutes: 3),
+}) => ListeningEvent(
+  id: eventIdOf(number),
+  track: ListenedTrack(
+    id: ListenedTrackId.create('5NV6Rdv1a3I')
+        .fold((id) => id, (f) => throw StateError(f.code)),
+    title: 'Get Lucky',
+    artists: const [Credit('Daft Punk', pageId: 'UCRr1xG_2WIDs18a6cIiCxeA')],
+  ),
+  startedAt: startedAt,
+  utcOffset: utcOffset,
+  listened: listened,
+  qualified: true,
+);
+
+/// Identifiant d'écoute de test, un UUID v4 par [number].
+ListeningEventId eventIdOf(int number) => ListeningEventId.create(
+  '00000000-0000-4000-8000-${'$number'.padLeft(12, '0')}',
+).fold((id) => id, (f) => throw StateError(f.code));

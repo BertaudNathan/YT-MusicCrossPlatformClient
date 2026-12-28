@@ -5196,6 +5196,550 @@ class DownloadArtworkEntriesCompanion
   }
 }
 
+class $ListeningEventEntriesTable extends ListeningEventEntries
+    with TableInfo<$ListeningEventEntriesTable, ListeningEventRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ListeningEventEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _eventIdMeta = const VerificationMeta(
+    'eventId',
+  );
+  @override
+  late final GeneratedColumn<String> eventId = GeneratedColumn<String>(
+    'event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _videoIdMeta = const VerificationMeta(
+    'videoId',
+  );
+  @override
+  late final GeneratedColumn<String> videoId = GeneratedColumn<String>(
+    'video_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _artistsMeta = const VerificationMeta(
+    'artists',
+  );
+  @override
+  late final GeneratedColumn<String> artists = GeneratedColumn<String>(
+    'artists',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startedAtLocalMeta = const VerificationMeta(
+    'startedAtLocal',
+  );
+  @override
+  late final GeneratedColumn<String> startedAtLocal = GeneratedColumn<String>(
+    'started_at_local',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _utcOffsetMinutesMeta = const VerificationMeta(
+    'utcOffsetMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> utcOffsetMinutes = GeneratedColumn<int>(
+    'utc_offset_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _listenedMsMeta = const VerificationMeta(
+    'listenedMs',
+  );
+  @override
+  late final GeneratedColumn<int> listenedMs = GeneratedColumn<int>(
+    'listened_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _qualifiedMeta = const VerificationMeta(
+    'qualified',
+  );
+  @override
+  late final GeneratedColumn<bool> qualified = GeneratedColumn<bool>(
+    'qualified',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("qualified" IN (0, 1))',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    eventId,
+    videoId,
+    title,
+    artists,
+    startedAtLocal,
+    utcOffsetMinutes,
+    listenedMs,
+    qualified,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'listening_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ListeningEventRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('event_id')) {
+      context.handle(
+        _eventIdMeta,
+        eventId.isAcceptableOrUnknown(data['event_id']!, _eventIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eventIdMeta);
+    }
+    if (data.containsKey('video_id')) {
+      context.handle(
+        _videoIdMeta,
+        videoId.isAcceptableOrUnknown(data['video_id']!, _videoIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_videoIdMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('artists')) {
+      context.handle(
+        _artistsMeta,
+        artists.isAcceptableOrUnknown(data['artists']!, _artistsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_artistsMeta);
+    }
+    if (data.containsKey('started_at_local')) {
+      context.handle(
+        _startedAtLocalMeta,
+        startedAtLocal.isAcceptableOrUnknown(
+          data['started_at_local']!,
+          _startedAtLocalMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtLocalMeta);
+    }
+    if (data.containsKey('utc_offset_minutes')) {
+      context.handle(
+        _utcOffsetMinutesMeta,
+        utcOffsetMinutes.isAcceptableOrUnknown(
+          data['utc_offset_minutes']!,
+          _utcOffsetMinutesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_utcOffsetMinutesMeta);
+    }
+    if (data.containsKey('listened_ms')) {
+      context.handle(
+        _listenedMsMeta,
+        listenedMs.isAcceptableOrUnknown(data['listened_ms']!, _listenedMsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_listenedMsMeta);
+    }
+    if (data.containsKey('qualified')) {
+      context.handle(
+        _qualifiedMeta,
+        qualified.isAcceptableOrUnknown(data['qualified']!, _qualifiedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_qualifiedMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {eventId};
+  @override
+  ListeningEventRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ListeningEventRow(
+      eventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}event_id'],
+      )!,
+      videoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}video_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      artists: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}artists'],
+      )!,
+      startedAtLocal: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}started_at_local'],
+      )!,
+      utcOffsetMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}utc_offset_minutes'],
+      )!,
+      listenedMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}listened_ms'],
+      )!,
+      qualified: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}qualified'],
+      )!,
+    );
+  }
+
+  @override
+  $ListeningEventEntriesTable createAlias(String alias) {
+    return $ListeningEventEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class ListeningEventRow extends DataClass
+    implements Insertable<ListeningEventRow> {
+  /// UUID version 4, aléatoire.
+  final String eventId;
+  final String videoId;
+  final String title;
+
+  /// Artistes crédités, en JSON : `[{"name": …, "pageId": …}]`.
+  final String artists;
+
+  /// Heure locale du début, ISO 8601 sans décalage : elle donne l'année
+  /// civile de l'écoute, quel que soit le fuseau d'aujourd'hui.
+  final String startedAtLocal;
+
+  /// Décalage de cette heure locale avec UTC.
+  final int utcOffsetMinutes;
+
+  /// Temps réellement entendu, en millisecondes.
+  final int listenedMs;
+
+  /// Écoute qui compte (`QualifiedPlay`).
+  final bool qualified;
+  const ListeningEventRow({
+    required this.eventId,
+    required this.videoId,
+    required this.title,
+    required this.artists,
+    required this.startedAtLocal,
+    required this.utcOffsetMinutes,
+    required this.listenedMs,
+    required this.qualified,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['event_id'] = Variable<String>(eventId);
+    map['video_id'] = Variable<String>(videoId);
+    map['title'] = Variable<String>(title);
+    map['artists'] = Variable<String>(artists);
+    map['started_at_local'] = Variable<String>(startedAtLocal);
+    map['utc_offset_minutes'] = Variable<int>(utcOffsetMinutes);
+    map['listened_ms'] = Variable<int>(listenedMs);
+    map['qualified'] = Variable<bool>(qualified);
+    return map;
+  }
+
+  ListeningEventEntriesCompanion toCompanion(bool nullToAbsent) {
+    return ListeningEventEntriesCompanion(
+      eventId: Value(eventId),
+      videoId: Value(videoId),
+      title: Value(title),
+      artists: Value(artists),
+      startedAtLocal: Value(startedAtLocal),
+      utcOffsetMinutes: Value(utcOffsetMinutes),
+      listenedMs: Value(listenedMs),
+      qualified: Value(qualified),
+    );
+  }
+
+  factory ListeningEventRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ListeningEventRow(
+      eventId: serializer.fromJson<String>(json['eventId']),
+      videoId: serializer.fromJson<String>(json['videoId']),
+      title: serializer.fromJson<String>(json['title']),
+      artists: serializer.fromJson<String>(json['artists']),
+      startedAtLocal: serializer.fromJson<String>(json['startedAtLocal']),
+      utcOffsetMinutes: serializer.fromJson<int>(json['utcOffsetMinutes']),
+      listenedMs: serializer.fromJson<int>(json['listenedMs']),
+      qualified: serializer.fromJson<bool>(json['qualified']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'eventId': serializer.toJson<String>(eventId),
+      'videoId': serializer.toJson<String>(videoId),
+      'title': serializer.toJson<String>(title),
+      'artists': serializer.toJson<String>(artists),
+      'startedAtLocal': serializer.toJson<String>(startedAtLocal),
+      'utcOffsetMinutes': serializer.toJson<int>(utcOffsetMinutes),
+      'listenedMs': serializer.toJson<int>(listenedMs),
+      'qualified': serializer.toJson<bool>(qualified),
+    };
+  }
+
+  ListeningEventRow copyWith({
+    String? eventId,
+    String? videoId,
+    String? title,
+    String? artists,
+    String? startedAtLocal,
+    int? utcOffsetMinutes,
+    int? listenedMs,
+    bool? qualified,
+  }) => ListeningEventRow(
+    eventId: eventId ?? this.eventId,
+    videoId: videoId ?? this.videoId,
+    title: title ?? this.title,
+    artists: artists ?? this.artists,
+    startedAtLocal: startedAtLocal ?? this.startedAtLocal,
+    utcOffsetMinutes: utcOffsetMinutes ?? this.utcOffsetMinutes,
+    listenedMs: listenedMs ?? this.listenedMs,
+    qualified: qualified ?? this.qualified,
+  );
+  ListeningEventRow copyWithCompanion(ListeningEventEntriesCompanion data) {
+    return ListeningEventRow(
+      eventId: data.eventId.present ? data.eventId.value : this.eventId,
+      videoId: data.videoId.present ? data.videoId.value : this.videoId,
+      title: data.title.present ? data.title.value : this.title,
+      artists: data.artists.present ? data.artists.value : this.artists,
+      startedAtLocal: data.startedAtLocal.present
+          ? data.startedAtLocal.value
+          : this.startedAtLocal,
+      utcOffsetMinutes: data.utcOffsetMinutes.present
+          ? data.utcOffsetMinutes.value
+          : this.utcOffsetMinutes,
+      listenedMs: data.listenedMs.present
+          ? data.listenedMs.value
+          : this.listenedMs,
+      qualified: data.qualified.present ? data.qualified.value : this.qualified,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ListeningEventRow(')
+          ..write('eventId: $eventId, ')
+          ..write('videoId: $videoId, ')
+          ..write('title: $title, ')
+          ..write('artists: $artists, ')
+          ..write('startedAtLocal: $startedAtLocal, ')
+          ..write('utcOffsetMinutes: $utcOffsetMinutes, ')
+          ..write('listenedMs: $listenedMs, ')
+          ..write('qualified: $qualified')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    eventId,
+    videoId,
+    title,
+    artists,
+    startedAtLocal,
+    utcOffsetMinutes,
+    listenedMs,
+    qualified,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ListeningEventRow &&
+          other.eventId == this.eventId &&
+          other.videoId == this.videoId &&
+          other.title == this.title &&
+          other.artists == this.artists &&
+          other.startedAtLocal == this.startedAtLocal &&
+          other.utcOffsetMinutes == this.utcOffsetMinutes &&
+          other.listenedMs == this.listenedMs &&
+          other.qualified == this.qualified);
+}
+
+class ListeningEventEntriesCompanion
+    extends UpdateCompanion<ListeningEventRow> {
+  final Value<String> eventId;
+  final Value<String> videoId;
+  final Value<String> title;
+  final Value<String> artists;
+  final Value<String> startedAtLocal;
+  final Value<int> utcOffsetMinutes;
+  final Value<int> listenedMs;
+  final Value<bool> qualified;
+  final Value<int> rowid;
+  const ListeningEventEntriesCompanion({
+    this.eventId = const Value.absent(),
+    this.videoId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.artists = const Value.absent(),
+    this.startedAtLocal = const Value.absent(),
+    this.utcOffsetMinutes = const Value.absent(),
+    this.listenedMs = const Value.absent(),
+    this.qualified = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ListeningEventEntriesCompanion.insert({
+    required String eventId,
+    required String videoId,
+    required String title,
+    required String artists,
+    required String startedAtLocal,
+    required int utcOffsetMinutes,
+    required int listenedMs,
+    required bool qualified,
+    this.rowid = const Value.absent(),
+  }) : eventId = Value(eventId),
+       videoId = Value(videoId),
+       title = Value(title),
+       artists = Value(artists),
+       startedAtLocal = Value(startedAtLocal),
+       utcOffsetMinutes = Value(utcOffsetMinutes),
+       listenedMs = Value(listenedMs),
+       qualified = Value(qualified);
+  static Insertable<ListeningEventRow> custom({
+    Expression<String>? eventId,
+    Expression<String>? videoId,
+    Expression<String>? title,
+    Expression<String>? artists,
+    Expression<String>? startedAtLocal,
+    Expression<int>? utcOffsetMinutes,
+    Expression<int>? listenedMs,
+    Expression<bool>? qualified,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (eventId != null) 'event_id': eventId,
+      if (videoId != null) 'video_id': videoId,
+      if (title != null) 'title': title,
+      if (artists != null) 'artists': artists,
+      if (startedAtLocal != null) 'started_at_local': startedAtLocal,
+      if (utcOffsetMinutes != null) 'utc_offset_minutes': utcOffsetMinutes,
+      if (listenedMs != null) 'listened_ms': listenedMs,
+      if (qualified != null) 'qualified': qualified,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ListeningEventEntriesCompanion copyWith({
+    Value<String>? eventId,
+    Value<String>? videoId,
+    Value<String>? title,
+    Value<String>? artists,
+    Value<String>? startedAtLocal,
+    Value<int>? utcOffsetMinutes,
+    Value<int>? listenedMs,
+    Value<bool>? qualified,
+    Value<int>? rowid,
+  }) {
+    return ListeningEventEntriesCompanion(
+      eventId: eventId ?? this.eventId,
+      videoId: videoId ?? this.videoId,
+      title: title ?? this.title,
+      artists: artists ?? this.artists,
+      startedAtLocal: startedAtLocal ?? this.startedAtLocal,
+      utcOffsetMinutes: utcOffsetMinutes ?? this.utcOffsetMinutes,
+      listenedMs: listenedMs ?? this.listenedMs,
+      qualified: qualified ?? this.qualified,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (eventId.present) {
+      map['event_id'] = Variable<String>(eventId.value);
+    }
+    if (videoId.present) {
+      map['video_id'] = Variable<String>(videoId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (artists.present) {
+      map['artists'] = Variable<String>(artists.value);
+    }
+    if (startedAtLocal.present) {
+      map['started_at_local'] = Variable<String>(startedAtLocal.value);
+    }
+    if (utcOffsetMinutes.present) {
+      map['utc_offset_minutes'] = Variable<int>(utcOffsetMinutes.value);
+    }
+    if (listenedMs.present) {
+      map['listened_ms'] = Variable<int>(listenedMs.value);
+    }
+    if (qualified.present) {
+      map['qualified'] = Variable<bool>(qualified.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ListeningEventEntriesCompanion(')
+          ..write('eventId: $eventId, ')
+          ..write('videoId: $videoId, ')
+          ..write('title: $title, ')
+          ..write('artists: $artists, ')
+          ..write('startedAtLocal: $startedAtLocal, ')
+          ..write('utcOffsetMinutes: $utcOffsetMinutes, ')
+          ..write('listenedMs: $listenedMs, ')
+          ..write('qualified: $qualified, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SpaceDatabase extends GeneratedDatabase {
   _$SpaceDatabase(QueryExecutor e) : super(e);
   $SpaceDatabaseManager get managers => $SpaceDatabaseManager(this);
@@ -5226,6 +5770,8 @@ abstract class _$SpaceDatabase extends GeneratedDatabase {
   );
   late final $DownloadArtworkEntriesTable downloadArtworkEntries =
       $DownloadArtworkEntriesTable(this);
+  late final $ListeningEventEntriesTable listeningEventEntries =
+      $ListeningEventEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5244,6 +5790,7 @@ abstract class _$SpaceDatabase extends GeneratedDatabase {
     savedItemEntries,
     downloadEntries,
     downloadArtworkEntries,
+    listeningEventEntries,
   ];
 }
 
@@ -8314,6 +8861,299 @@ typedef $$DownloadArtworkEntriesTableProcessedTableManager =
       DownloadArtworkRow,
       PrefetchHooks Function()
     >;
+typedef $$ListeningEventEntriesTableCreateCompanionBuilder =
+    ListeningEventEntriesCompanion Function({
+      required String eventId,
+      required String videoId,
+      required String title,
+      required String artists,
+      required String startedAtLocal,
+      required int utcOffsetMinutes,
+      required int listenedMs,
+      required bool qualified,
+      Value<int> rowid,
+    });
+typedef $$ListeningEventEntriesTableUpdateCompanionBuilder =
+    ListeningEventEntriesCompanion Function({
+      Value<String> eventId,
+      Value<String> videoId,
+      Value<String> title,
+      Value<String> artists,
+      Value<String> startedAtLocal,
+      Value<int> utcOffsetMinutes,
+      Value<int> listenedMs,
+      Value<bool> qualified,
+      Value<int> rowid,
+    });
+
+class $$ListeningEventEntriesTableFilterComposer
+    extends Composer<_$SpaceDatabase, $ListeningEventEntriesTable> {
+  $$ListeningEventEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get videoId => $composableBuilder(
+    column: $table.videoId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get artists => $composableBuilder(
+    column: $table.artists,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get startedAtLocal => $composableBuilder(
+    column: $table.startedAtLocal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get utcOffsetMinutes => $composableBuilder(
+    column: $table.utcOffsetMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get listenedMs => $composableBuilder(
+    column: $table.listenedMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get qualified => $composableBuilder(
+    column: $table.qualified,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ListeningEventEntriesTableOrderingComposer
+    extends Composer<_$SpaceDatabase, $ListeningEventEntriesTable> {
+  $$ListeningEventEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get videoId => $composableBuilder(
+    column: $table.videoId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get artists => $composableBuilder(
+    column: $table.artists,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startedAtLocal => $composableBuilder(
+    column: $table.startedAtLocal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get utcOffsetMinutes => $composableBuilder(
+    column: $table.utcOffsetMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get listenedMs => $composableBuilder(
+    column: $table.listenedMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get qualified => $composableBuilder(
+    column: $table.qualified,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ListeningEventEntriesTableAnnotationComposer
+    extends Composer<_$SpaceDatabase, $ListeningEventEntriesTable> {
+  $$ListeningEventEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get eventId =>
+      $composableBuilder(column: $table.eventId, builder: (column) => column);
+
+  GeneratedColumn<String> get videoId =>
+      $composableBuilder(column: $table.videoId, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get artists =>
+      $composableBuilder(column: $table.artists, builder: (column) => column);
+
+  GeneratedColumn<String> get startedAtLocal => $composableBuilder(
+    column: $table.startedAtLocal,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get utcOffsetMinutes => $composableBuilder(
+    column: $table.utcOffsetMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get listenedMs => $composableBuilder(
+    column: $table.listenedMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get qualified =>
+      $composableBuilder(column: $table.qualified, builder: (column) => column);
+}
+
+class $$ListeningEventEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$SpaceDatabase,
+          $ListeningEventEntriesTable,
+          ListeningEventRow,
+          $$ListeningEventEntriesTableFilterComposer,
+          $$ListeningEventEntriesTableOrderingComposer,
+          $$ListeningEventEntriesTableAnnotationComposer,
+          $$ListeningEventEntriesTableCreateCompanionBuilder,
+          $$ListeningEventEntriesTableUpdateCompanionBuilder,
+          (
+            ListeningEventRow,
+            BaseReferences<
+              _$SpaceDatabase,
+              $ListeningEventEntriesTable,
+              ListeningEventRow
+            >,
+          ),
+          ListeningEventRow,
+          PrefetchHooks Function()
+        > {
+  $$ListeningEventEntriesTableTableManager(
+    _$SpaceDatabase db,
+    $ListeningEventEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ListeningEventEntriesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$ListeningEventEntriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ListeningEventEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> eventId = const Value.absent(),
+                Value<String> videoId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> artists = const Value.absent(),
+                Value<String> startedAtLocal = const Value.absent(),
+                Value<int> utcOffsetMinutes = const Value.absent(),
+                Value<int> listenedMs = const Value.absent(),
+                Value<bool> qualified = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ListeningEventEntriesCompanion(
+                eventId: eventId,
+                videoId: videoId,
+                title: title,
+                artists: artists,
+                startedAtLocal: startedAtLocal,
+                utcOffsetMinutes: utcOffsetMinutes,
+                listenedMs: listenedMs,
+                qualified: qualified,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String eventId,
+                required String videoId,
+                required String title,
+                required String artists,
+                required String startedAtLocal,
+                required int utcOffsetMinutes,
+                required int listenedMs,
+                required bool qualified,
+                Value<int> rowid = const Value.absent(),
+              }) => ListeningEventEntriesCompanion.insert(
+                eventId: eventId,
+                videoId: videoId,
+                title: title,
+                artists: artists,
+                startedAtLocal: startedAtLocal,
+                utcOffsetMinutes: utcOffsetMinutes,
+                listenedMs: listenedMs,
+                qualified: qualified,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ListeningEventEntriesTable, ListeningEventRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$SpaceDatabase,
+                    $ListeningEventEntriesTable,
+                    ListeningEventRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ListeningEventEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SpaceDatabase,
+      $ListeningEventEntriesTable,
+      ListeningEventRow,
+      $$ListeningEventEntriesTableFilterComposer,
+      $$ListeningEventEntriesTableOrderingComposer,
+      $$ListeningEventEntriesTableAnnotationComposer,
+      $$ListeningEventEntriesTableCreateCompanionBuilder,
+      $$ListeningEventEntriesTableUpdateCompanionBuilder,
+      (
+        ListeningEventRow,
+        BaseReferences<
+          _$SpaceDatabase,
+          $ListeningEventEntriesTable,
+          ListeningEventRow
+        >,
+      ),
+      ListeningEventRow,
+      PrefetchHooks Function()
+    >;
 
 class $SpaceDatabaseManager {
   final _$SpaceDatabase _db;
@@ -8356,4 +9196,6 @@ class $SpaceDatabaseManager {
         _db,
         _db.downloadArtworkEntries,
       );
+  $$ListeningEventEntriesTableTableManager get listeningEventEntries =>
+      $$ListeningEventEntriesTableTableManager(_db, _db.listeningEventEntries);
 }
