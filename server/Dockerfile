@@ -32,8 +32,9 @@ RUN rm -rf /usr/local/lib/python3.14/site-packages/pip* /usr/local/bin/pip* \
 WORKDIR /app
 COPY --from=build /opt/venv /opt/venv
 COPY logging.json ./
-# Seul dossier écrit : le journal d'accès, conservé 30 jours (ADR 0005). Monter un volume.
-RUN mkdir logs && chown app:app logs
+# Dossiers écrits : le journal d'accès, conservé 30 jours (ADR 0005), et le cache audio s'il est
+# activé (ADR 0033). Monter un volume pour chacun.
+RUN mkdir logs audio-cache && chown app:app logs audio-cache
 VOLUME ["/app/logs"]
 USER app:app
 EXPOSE 8000

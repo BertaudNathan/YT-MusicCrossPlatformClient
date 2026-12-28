@@ -47,11 +47,13 @@ from ytmusic_server.application.kept_lookup import KeptLookup
 from ytmusic_server.application.open_catalog_pages import OpenAlbum, OpenArtist
 from ytmusic_server.application.open_playlist import OpenPlaylist
 from ytmusic_server.application.rate_track import RateTrack
+from ytmusic_server.application.relay_audio import RelayAudio
 from ytmusic_server.application.search_catalog import SearchCatalog
 from ytmusic_server.application.set_playlist_image import SetPlaylistImage
 from ytmusic_server.application.stream_track import StreamTrack
 from ytmusic_server.application.suggest_searches import SuggestSearches
 from ytmusic_server.domain.account import AccountDirectory, TokenVerifier
+from ytmusic_server.domain.audio_cache import AudioCache
 from ytmusic_server.domain.catalog import Catalog
 from ytmusic_server.domain.library import AccountLibrary, AccountPlaylists, AccountRatings
 from ytmusic_server.domain.oauth import OAuthGateway, OAuthUnavailableError
@@ -59,6 +61,7 @@ from ytmusic_server.domain.playlist_edits import PlaylistTracks, PlaylistWriter
 from ytmusic_server.domain.service_info import VersionProvider
 from ytmusic_server.domain.streams import StreamFetcher, StreamResolver, YouTubeUnavailableError
 from ytmusic_server.domain.track_credits import ArtistPortraitSource, TrackCreditsSource
+from ytmusic_server.infrastructure.audio_cache_settings import audio_cache_from
 from ytmusic_server.infrastructure.cached_stream_resolver import CachedStreamResolver
 from ytmusic_server.infrastructure.google_oauth_gateway import (
     GoogleOAuthGateway,
@@ -114,9 +117,9 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     # Client HTTP partagé vers Google, vivant toute la durée du processus.
     http = httpx2.Client()
     app.state.get_service_info = GetServiceInfo(provider)
-    gateway, verifier = _google_adapters(
-        os.environ if env is None else env, http, oauth_gateway, token_verifier
-    )
+    env = os.environ if env is None else env
+    audio_cache = audio_cache_from(env)
+    gateway, verifier = _google_adapters(env, http, oauth_gateway, token_verifier)
     app.state.oauth_relay = None if gateway is None else OAuthRelay.of(gateway)
     app.state.get_current_account = GetCurrentAccount(
         account_directory or YouTubeAccountDirectory(http)
@@ -131,8 +134,9 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     app.state.delete_playlist = DeletePlaylist(writer)
     app.state.set_playlist_image = SetPlaylistImage(writer)
     _add_track_use_cases(app, playlist_tracks or YouTubePlaylistTracks(http))
-    _add_catalog_use_cases(app, verifier, catalog, stream_resolver)
-    app.state.stream_fetcher = stream_fetcher or GoogleVideoFetcher(http)
+    _add_catalog_use_cases(app, verifier, catalog)
+    app.state.stream_track = _stream_track(verifier, stream_resolver, audio_cache)
+    app.state.relay_audio = RelayAudio(stream_fetcher or GoogleVideoFetcher(http), audio_cache)
     app.middleware("http")(add_security_headers)
     # Ajouté en dernier : le plus externe, il journalise aussi les réponses des autres.
     app.middleware("http")(log_access)
@@ -190,7 +194,6 @@ _CATALOG_USE_CASES: Final = (
     "suggest_searches",
     "open_album",
     "open_artist",
-    "stream_track",
 )
 
 
@@ -198,9 +201,8 @@ def _add_catalog_use_cases(
     app: FastAPI,
     verifier: TokenVerifier | None,
     catalog: Catalog | None,
-    resolver: StreamResolver | None,
 ) -> None:
-    """Recherche, suggestions, pages et lecture vérifient le jeton auprès de Google : sans
+    """Recherche, suggestions et pages vérifient le jeton auprès de Google : sans
     vérificateur, elles restent absentes (503)."""
     if verifier is None:
         for name in _CATALOG_USE_CASES:
@@ -211,7 +213,15 @@ def _add_catalog_use_cases(
     app.state.suggest_searches = SuggestSearches(verifier, catalog)
     app.state.open_album = OpenAlbum(verifier, catalog)
     app.state.open_artist = OpenArtist(verifier, catalog)
-    app.state.stream_track = StreamTrack(verifier, resolver or _resolver(), time.time, time.sleep)
+
+
+def _stream_track(
+    verifier: TokenVerifier | None, resolver: StreamResolver | None, cache: AudioCache | None
+) -> StreamTrack | None:
+    """La lecture aussi vérifie le jeton : absente (503) sans vérificateur."""
+    if verifier is None:
+        return None
+    return StreamTrack(verifier, resolver or _resolver(), time.time, time.sleep, cache)
 
 
 def _add_problem_handlers(app: FastAPI) -> None:

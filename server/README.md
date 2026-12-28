@@ -25,6 +25,19 @@ Copier `.env.example` en `.env` (ignoré par Git) et y mettre l'identifiant et l
 client OAuth Google « TV et appareils à saisie limitée » ([ADR 0003](../docs/adr/0003-connexion-oauth-par-code-relayee-par-le-serveur.md)).
 Sans eux, le serveur démarre mais les routes `/v1/auth/*` et `/v1/search` répondent 503.
 
+### Cache audio (serveur privé)
+
+Désactivé par défaut. Pour que les titres déjà lus démarrent sans attendre YouTube, régler dans
+`.env` ([ADR 0033](../docs/adr/0033-cache-audio-d-un-serveur-prive.md)) :
+
+- `YTM_AUDIO_CACHE_MAX_GB` : taille maximale en Go (nombre entier, 0 = pas de cache) ;
+- `YTM_AUDIO_CACHE_DIR` : dossier réservé au cache, par exemple `audio-cache`.
+
+Les titres lus il y a le plus longtemps partent d'abord, et 1 Go reste toujours libre sur le
+disque. Le dossier montre quels titres ont été lus : ne pas activer le cache sur un serveur
+public. Pour l'effacer, arrêter le serveur et supprimer le dossier. Un seul processus par
+dossier (pas de `--workers`).
+
 ## Image Docker
 
 Construite depuis `server/` ([ADR 0008](../docs/adr/0008-image-docker-du-serveur.md)) :
@@ -38,6 +51,8 @@ docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges `
 L'image ne contient aucun secret : `YTM_OAUTH_CLIENT_ID` et `YTM_OAUTH_CLIENT_SECRET` sont
 passés à l'exécution. Derrière le proxy TLS de l'hébergeur, définir `FORWARDED_ALLOW_IPS` sur
 son adresse pour journaliser l'IP du client. Le volume `/app/logs` garde le journal d'accès.
+Pour le cache audio, ajouter `-v ytmusic-audio:/app/audio-cache` et régler
+`YTM_AUDIO_CACHE_DIR=/app/audio-cache`.
 
 ## Journaux
 
