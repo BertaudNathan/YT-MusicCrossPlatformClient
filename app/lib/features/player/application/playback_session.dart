@@ -176,10 +176,7 @@ final class PlaybackSession {
     if (!_told) _events.add(TrackFailed(queue.current, failure));
     _told = true;
     final next = _resolver.replacementIn(queue, failure);
-    if (next != null) {
-      await _open(next, skipping: true);
-      return;
-    }
+    if (next != null) return await _open(next, skipping: true);
     _request++;
     await _engine.stop();
     _emit(_state.copyWith(status: PlaybackStatus.paused));
@@ -193,7 +190,11 @@ final class PlaybackSession {
     }
     final next = nextQueue;
     if (next != null) return await _open(next);
-    _emit(_state.copyWith(status: PlaybackStatus.paused));
+    // Le moteur se dit encore « en lecture » : sans pause, « Lire » serait
+    // sans effet et un déplacement relancerait le son.
+    final request = _request;
+    await _engine.pause();
+    if (request == _request) await _engine.seek(Duration.zero);
   }
 
   void _onPlaying(bool playing) {

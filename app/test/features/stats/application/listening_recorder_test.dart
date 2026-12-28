@@ -131,7 +131,7 @@ void _listeningTests() => group('ListeningRecorder, listens', () {
     await pumpEventQueue();
     l.elapsed += const Duration(hours: 1);
 
-    await l.session.jumpTo(0);
+    await l.session.toggle();
     await pumpEventQueue();
     l.listen(3, from: 0);
     await l.session.toggle();
