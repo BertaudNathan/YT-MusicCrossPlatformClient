@@ -65,6 +65,14 @@ class AudioStream:
 
 
 @dataclass(frozen=True, slots=True)
+class KeptAudio:
+    """Audio complet d'un titre, gardé par le serveur (US-PLAYER-11)."""
+
+    size: int
+    mime_type: str
+
+
+@dataclass(frozen=True, slots=True)
 class TrackUnavailable:
     """Titre inexistant, retiré, bloqué ou sans flux audio."""
 
@@ -139,9 +147,9 @@ class StreamFetcher(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class StreamPlan:
-    """Ce qu'il faut relayer : `partial` si le client a demandé une plage."""
+    """Ce qu'il faut rendre : `partial` si le client a demandé une plage."""
 
-    stream: AudioStream
+    stream: AudioStream | KeptAudio
     byte_range: ByteRange
     partial: bool
 

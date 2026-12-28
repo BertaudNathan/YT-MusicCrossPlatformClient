@@ -78,5 +78,6 @@ sont liées à l'adresse IP qui les a demandées : celle du serveur.
   Dependabot le met à jour, et les tests de contrat quotidiens (`contract.yml`, à ajouter)
   doivent couvrir la résolution.
 - Relayer YouTube s'écarte de ses conditions d'utilisation, comme tout client tiers : projet
-  étudiant, sans publicité ni revente, rien n'est conservé.
+  étudiant, sans publicité ni revente, rien n'est conservé, sauf si une personne active le
+  cache audio de son serveur privé ([ADR 0033](0033-cache-audio-d-un-serveur-prive.md)).
 - `youtube_explode_dart` n'est plus utilisé.

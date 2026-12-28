@@ -20,7 +20,9 @@ app/ (Flutter) ──HTTPS──► server/ (FastAPI)
   ne touche jamais au domaine.
 - Le serveur est **sans état pour l'authentification** : le client envoie son jeton OAuth
   (flux « appareil TV » Google, client ID propre au projet) à chaque requête ; le serveur ne
-  stocke aucun jeton. Seul l'état de synchronisation entre appareils est conservé.
+  stocke aucun jeton. Seul l'état de synchronisation entre appareils est conservé, et, si la
+  personne qui l'héberge l'active, l'audio des titres déjà lus
+  ([ADR 0033](../adr/0033-cache-audio-d-un-serveur-prive.md)).
 - YouTube Music refuse les jetons OAuth depuis août 2025 ([ADR 0010](../adr/0010-recherche-anonyme-et-jeton-verifie.md)) :
   le catalogue public est interrogé **sans compte**, après vérification du jeton de
   l'utilisateur auprès de Google (`tokeninfo` : émis pour notre client, portée `youtube`).

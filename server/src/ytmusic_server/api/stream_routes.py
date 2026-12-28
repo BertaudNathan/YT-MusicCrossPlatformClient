@@ -1,4 +1,5 @@
-"""Routes `/v1/streams/{videoId}` : audio d'un titre, relayé depuis YouTube (ADR 0011)."""
+"""Routes `/v1/streams/{videoId}` : audio d'un titre, relayé depuis YouTube (ADR 0011) ou
+gardé par un serveur privé (ADR 0033)."""
 
 import logging
 from typing import Annotated, Final
@@ -8,6 +9,7 @@ from fastapi.responses import JSONResponse, Response, StreamingResponse
 
 from ytmusic_server.api.bearer import access_token
 from ytmusic_server.api.problems import ApiProblemError, ProblemCode, problem_response
+from ytmusic_server.application.relay_audio import RelayAudio
 from ytmusic_server.application.stream_track import StreamTrack
 from ytmusic_server.domain.account import TokenRejected
 from ytmusic_server.domain.streams import (
@@ -15,7 +17,6 @@ from ytmusic_server.domain.streams import (
     AudioFormat,
     AudioQuality,
     RangeUnsatisfiable,
-    StreamFetcher,
     StreamOutcome,
     StreamPlan,
     TrackUnavailable,
@@ -37,9 +38,9 @@ def get_stream_track(request: Request) -> StreamTrack:
     return use_case
 
 
-def get_stream_fetcher(request: Request) -> StreamFetcher:
-    fetcher: StreamFetcher = request.app.state.stream_fetcher
-    return fetcher
+def get_relay_audio(request: Request) -> RelayAudio:
+    use_case: RelayAudio = request.app.state.relay_audio
+    return use_case
 
 
 @router.get("/streams/{videoId}", response_class=StreamingResponse)
@@ -48,7 +49,7 @@ def stream_audio(  # noqa: PLR0913 — un paramètre par élément de la requêt
     token: Annotated[str, Depends(access_token)],
     video_id: Annotated[str, Path(alias="videoId", pattern=_VIDEO_ID_PATTERN)],
     use_case: Annotated[StreamTrack, Depends(get_stream_track)],
-    fetcher: Annotated[StreamFetcher, Depends(get_stream_fetcher)],
+    relay: Annotated[RelayAudio, Depends(get_relay_audio)],
     container: Annotated[AudioContainer, Query()] = AudioContainer.WEBM,
     quality: Annotated[AudioQuality, Query()] = AudioQuality.HIGH,
     range_header: Annotated[
@@ -58,13 +59,14 @@ def stream_audio(  # noqa: PLR0913 — un paramètre par élément de la requêt
     """Bloquant (yt-dlp, attente de YouTube) : FastAPI l'exécute hors de la boucle."""
     video = VideoId.of(video_id)
     assert video is not None  # noqa: S101 — garanti par le motif du chemin
-    plan = _plan_of(use_case(token, video, AudioFormat(container, quality), range_header))
+    audio_format = AudioFormat(container, quality)
+    plan = _plan_of(use_case(token, video, audio_format, range_header))
     stream, byte_range = plan.stream, plan.byte_range
     headers = {"Accept-Ranges": "bytes", "Content-Length": str(byte_range.length)}
     if plan.partial:
         headers["Content-Range"] = f"bytes {byte_range.start}-{byte_range.end}/{stream.size}"
     return StreamingResponse(
-        fetcher.open(stream, byte_range),
+        relay(video, audio_format, plan),
         status_code=206 if plan.partial else 200,
         media_type=stream.mime_type,
         headers=headers,

@@ -7,3 +7,6 @@
 !src/
 **/__pycache__
 **/*.py[cod]
+
+# Cache audio (ADR 0033)
+audio-cache/

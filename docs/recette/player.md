@@ -331,3 +331,28 @@ Critères d'accessibilité : le lecteur d'écran annonce toujours « Ouvrir le l
 bouton », sans action de geste ; les boutons du mini-lecteur font la même chose.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-PLAYER-011 — Cache audio d'un serveur privé
+
+Priorité : basse | Plateformes : serveur, avec n'importe quelle app installée | Test auto : server/tests/api/test_stream_cache.py, server/tests/infrastructure/test_file_audio_cache.py, server/tests/infrastructure/test_audio_cache_settings.py
+
+Préconditions : serveur lancé avec `YTM_AUDIO_CACHE_MAX_GB=1` et un `YTM_AUDIO_CACHE_DIR`
+vide ; app connectée à ce serveur.
+
+Étapes :
+
+1. Écouter un titre jusqu'à sa fin.
+2. Fermer l'app, redémarrer le serveur, puis relire ce titre et s'y déplacer.
+3. Lancer un autre titre et le passer au bout de quelques secondes.
+4. Modifier le fichier du premier titre avec un éditeur, redémarrer le serveur, relire le titre.
+5. Régler `YTM_AUDIO_CACHE_MAX_GB=0`, redémarrer le serveur, relire le titre.
+
+Résultat attendu :
+
+- Étape 1 : un fichier `.audio` apparaît dans le dossier.
+- Étape 2 : le titre démarre en moins de 2 s ; le déplacement est immédiat.
+- Étape 3 : aucun fichier de ce titre ne reste, sauf si l'app l'avait déjà reçu en entier.
+- Étape 4 : le titre se lit normalement, avec l'attente habituelle ; son fichier est refait.
+- Étape 5 : le titre se lit avec l'attente habituelle ; le dossier ne change pas.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
