@@ -11,6 +11,7 @@ import 'package:ytmusic_client/features/player/presentation/player_bar.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
 import 'package:ytmusic_client/features/player/presentation/player_shortcuts.dart';
 import 'package:ytmusic_client/features/player/presentation/queue_panel_controller.dart';
+import 'package:ytmusic_client/features/stats/presentation/listening_providers.dart';
 
 /// Pages du compte connecté, avec le mini-lecteur dessous : il reste visible
 /// d'une page à l'autre. Les contrôles du système (écran verrouillé,
@@ -39,6 +40,8 @@ class PlayerShell extends ConsumerWidget {
       ..watch(systemControlsLinkProvider)
       // Au lancement, le lecteur retrouve le titre d'avant la relance.
       ..watch(playbackResumeProvider)
+      // Ce qui est écouté entre dans l'historique de l'appareil.
+      ..watch(listeningRecorderProvider)
       // Lu dès l'accueil : le plein écran s'ouvre avec son panneau tel quel.
       ..listen(queuePanelOpenProvider, (_, _) {})
       // Les modifications en attente partent dès que le serveur répond.

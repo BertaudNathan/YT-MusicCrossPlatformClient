@@ -46,6 +46,9 @@ final class PlaybackSession {
 
   Stream<PlaybackEvent> get events => _events.stream;
 
+  /// Signalé quand un titre est lu jusqu'au bout, même s'il se répète.
+  Stream<void> get completions => _engine.completed;
+
   /// File au titre suivant à lire, ou `null` à la fin.
   PlaybackQueue? get nextQueue => _resolver.nextIn(_state.queue);
 
@@ -189,16 +192,12 @@ final class PlaybackSession {
       return;
     }
     final next = nextQueue;
-    if (next != null) {
-      await _open(next);
-      return;
-    }
+    if (next != null) return await _open(next);
     _emit(_state.copyWith(status: PlaybackStatus.paused));
   }
 
   void _onPlaying(bool playing) {
-    if (_state.status == PlaybackStatus.loading) return;
-    if (_state.queue == null) return;
+    if (_state.status == PlaybackStatus.loading || _state.queue == null) return;
     _emit(
       _state.copyWith(
         status: playing ? PlaybackStatus.playing : PlaybackStatus.paused,
