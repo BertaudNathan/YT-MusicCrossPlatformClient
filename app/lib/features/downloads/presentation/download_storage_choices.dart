@@ -55,7 +55,10 @@ class DownloadStorageChoices extends ConsumerWidget {
     DownloadQuota quota,
   ) async {
     final settings = ref.read(downloadSettingsProvider.notifier);
-    final manager = ref.read(downloadManagerProvider).value;
+    // Attendu s'il s'ouvre encore : sinon rien ne serait confirmé.
+    final manager = await ref
+        .read(downloadManagerProvider.future)
+        .onError((_, _) => null);
     final excess = await manager?.storage.excessOver(quota.bytes) ?? const {};
     if (excess.isNotEmpty) {
       if (!context.mounted) return;

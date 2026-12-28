@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -117,6 +119,20 @@ void main() {
 
     expect(page.quota, DownloadQuota.unlimited);
     expect(await page.downloads.store.all(), hasLength(2));
+  });
+
+  testWidgets('should still ask when the downloads are opening', (
+    tester,
+  ) async {
+    final page = _Page(_large()..opening = Completer());
+    await page.pump(tester);
+
+    await page.choose(tester, '1 GB');
+    expect(page.quota, DownloadQuota.unlimited);
+
+    page.downloads.opening!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Lower the storage limit?'), findsOneWidget);
   });
 
   testWidgets('should remove the least recently played once confirmed', (

@@ -72,6 +72,12 @@ void main() {
     );
   });
 
+  test('should not remove a track whose audio is missing', () {
+    final kept = [_done(getLucky), _done(giveLife, minutes: 1)];
+
+    expect(evictionsFor(kept, sizes: {life: 40}, limit: 0), {life});
+  });
+
   test('should tell what a lower limit removes, oldest use first', () {
     final kept = [
       _done(getLucky, played: 9),

@@ -21,8 +21,10 @@ Set<DownloadId>? evictionsFor(
   }
   final replaceable = [
     for (final download in kept)
-      if (incoming == null ||
-          download.requestedAt.isBefore(incoming.requestedAt))
+      // Un titre sans audio ne libérerait rien.
+      if (sizeOf(download) > 0 &&
+          (incoming == null ||
+              download.requestedAt.isBefore(incoming.requestedAt)))
         download,
   ]..sort((a, b) => a.lastUsedAt.compareTo(b.lastUsedAt));
   final evicted = <DownloadId>{};

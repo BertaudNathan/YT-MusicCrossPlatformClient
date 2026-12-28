@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,6 +67,9 @@ final class DownloadDoubles {
   final vault = FakeVault();
   final bool online;
 
+  /// Retient l'ouverture des téléchargements jusqu'à sa fin.
+  Completer<void>? opening;
+
   /// Faux : le web.
   final bool supported;
 
@@ -99,6 +104,7 @@ final class DownloadDoubles {
     downloadStoreProvider.overrideWithValue(supported ? store : null),
     downloadManagerProvider.overrideWith((ref) async {
       if (!supported) return null;
+      await opening?.future;
       await _manager.open();
       return _manager;
     }),
