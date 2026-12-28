@@ -43,6 +43,12 @@ final class DriftDownloadStore implements DownloadStore {
       );
 
   @override
+  Future<void> markPlayed(DownloadId id, DateTime at) =>
+      (_db.update(_table)..where((row) => row.videoId.equals(id.value))).write(
+        DownloadEntriesCompanion(playedAt: Value(at.toUtc().toIso8601String())),
+      );
+
+  @override
   Future<void> remove(Set<DownloadId> ids) => _db.transaction(() async {
     for (final id in ids) {
       await (_db.delete(
@@ -97,6 +103,7 @@ final class DriftDownloadStore implements DownloadStore {
       ),
       status: status,
       requestedAt: requestedAt,
+      playedAt: DateTime.tryParse(row.playedAt ?? ''),
     );
   }
 }

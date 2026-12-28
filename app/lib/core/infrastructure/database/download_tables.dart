@@ -28,6 +28,9 @@ class DownloadEntries extends Table {
   /// Demande de téléchargement, ISO 8601 en UTC.
   TextColumn get requestedAt => text()();
 
+  /// Dernière lecture depuis l'appareil, ISO 8601 en UTC.
+  TextColumn get playedAt => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {videoId};
 }

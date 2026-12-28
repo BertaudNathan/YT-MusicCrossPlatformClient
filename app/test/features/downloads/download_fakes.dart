@@ -50,6 +50,14 @@ final class FakeDownloadStore implements DownloadStore {
   }
 
   @override
+  Future<void> markPlayed(DownloadId id, DateTime at) async {
+    final download = _byId[id];
+    if (download == null) return;
+    _byId[id] = download.playedOn(at);
+    _changes.add(null);
+  }
+
+  @override
   Future<void> remove(Set<DownloadId> ids) async {
     ids.forEach(_byId.remove);
     _changes.add(null);
@@ -150,6 +158,9 @@ final class FakeAudio implements DownloadedAudio {
 /// Coffre en mémoire : retient ce qui a été chiffré.
 final class FakeVault implements DownloadVault {
   final sealed = <DownloadId, String>{};
+
+  /// Octets de chaque titre chiffré ; aucun sans précision.
+  final sizes = <DownloadId, int>{};
   bool full = false;
 
   /// Retient le chiffrement jusqu'à sa fin.
@@ -172,6 +183,12 @@ final class FakeVault implements DownloadVault {
     corrupt = onCorrupted;
     return sealed.containsKey(id) ? const FakeAudio([1, 2, 3]) : null;
   }
+
+  @override
+  Future<Map<DownloadId, int>> sizesOf(Iterable<DownloadId> ids) async => {
+    for (final id in ids)
+      if (sealed.containsKey(id)) id: sizes[id] ?? 0,
+  };
 
   @override
   Future<void> delete(Iterable<DownloadId> ids) async =>

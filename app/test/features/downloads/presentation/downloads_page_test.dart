@@ -79,6 +79,49 @@ void main() {
     expect(find.text('In progress (1)'), findsNothing);
   });
 
+  testWidgets('should show the space used', (tester) async {
+    final downloads = _mixed()..keepAudio(getLucky, 6200000);
+    await _pump(tester, downloads);
+
+    expect(find.text('6.2 MB used'), findsOneWidget);
+  });
+
+  testWidgets('should explain what the storage limit refused', (tester) async {
+    await _pump(
+      tester,
+      DownloadDoubles(
+        downloads: [downloadOf(giveLife, status: DownloadStatus.noRoom)],
+      ),
+    );
+
+    expect(find.text('Failed (1)'), findsOneWidget);
+    expect(
+      find.textContaining('1 track does not fit under the storage limit'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('should remove every download once confirmed', (tester) async {
+    final downloads = _mixed()..keepAudio(getLucky, 6200000);
+    await _pump(tester, downloads);
+
+    await tester.tap(find.text('Remove all downloads'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2 tracks will be removed'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(await downloads.store.all(), hasLength(2));
+
+    await tester.tap(find.text('Remove all downloads'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove all downloads').last);
+    await tester.pumpAndSettle();
+
+    expect(await downloads.store.all(), isEmpty);
+    expect(downloads.vault.sealed, isEmpty);
+    expect(find.textContaining('No downloads yet'), findsOneWidget);
+  });
+
   testWidgets('should play a downloaded track from its section', (
     tester,
   ) async {

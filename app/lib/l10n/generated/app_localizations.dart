@@ -302,7 +302,7 @@ abstract class AppLocalizations {
   /// Privacy policy: list of the data kept on the device, per account (encrypted space) and for the whole device. Keep the quoted label identical to the sign-out checkbox.
   ///
   /// In en, this message translates to:
-  /// **'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added, removed or moved in them.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.'**
+  /// **'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the tracks you downloaded, with the time you asked for them and the time you last played them, used to free up space; their audio is encrypted next to it;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added, removed or moved in them.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) your audio quality on Wi-Fi and on mobile data, and your download choices (Wi-Fi, quality, storage limit), which say nothing about you.'**
   String get legalPrivacyDeviceBody;
 
   /// Privacy policy: heading of the section about the project's relay server.
@@ -2086,6 +2086,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Applies to the next downloads, on any network.'**
   String get settingsDownloadQualityDetail;
+
+  /// Screen reader name of the icon of a track refused because the downloads storage limit is reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded: storage limit reached'**
+  String get downloadStatusNoRoom;
+
+  /// Space taken on the device by the downloads of the account, without a limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} used'**
+  String downloadStorageUsed(String size);
+
+  /// Space taken on the device by the downloads of the account, and the chosen limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} used of {limit}'**
+  String downloadStorageUsedOf(String size, String limit);
+
+  /// On the downloads page, when the storage limit refused tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 track does} other{{count} tracks do}} not fit under the storage limit. Raise it in the settings or remove downloads, then download again.'**
+  String downloadsNoRoom(int count);
+
+  /// Button of the downloads page, title and confirm button of its dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all downloads'**
+  String get downloadsRemoveAll;
+
+  /// Confirmation before removing every download of the account.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 track} other{{count} tracks}} will be removed from this device, downloads in progress included. Your library does not change.'**
+  String downloadsRemoveAllMessage(int count);
+
+  /// Settings row showing the space used; opens the downloads page.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage used by downloads'**
+  String get settingsDownloadStorage;
+
+  /// Title of the choices of the space downloads may take.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage limit'**
+  String get settingsDownloadQuota;
+
+  /// Detail under the storage limit choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Once the limit is reached, a new download replaces the ones you played least recently.'**
+  String get settingsDownloadQuotaDetail;
+
+  /// Choice: downloads may take any space.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get settingsDownloadQuotaNone;
+
+  /// Title of the dialog shown when the chosen limit removes downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower the storage limit?'**
+  String get settingsDownloadQuotaLower;
+
+  /// Message of the dialog shown when the chosen limit removes downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 download} other{{count} downloads}} will be removed from this device, starting with the least recently played.'**
+  String settingsDownloadQuotaLowerMessage(int count);
+
+  /// Confirm button of the dialog shown when the chosen limit removes downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower and remove'**
+  String get settingsDownloadQuotaLowerConfirm;
 
   /// Section of the downloads page: tracks waiting or being downloaded.
   ///

@@ -137,7 +137,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyDeviceBody =>
-      'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added, removed or moved in them.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) and your audio quality on Wi-Fi and on mobile data, which say nothing about you.';
+      'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the tracks you downloaded, with the time you asked for them and the time you last played them, used to free up space; their audio is encrypted next to it;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added, removed or moved in them.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) your audio quality on Wi-Fi and on mobile data, and your download choices (Wi-Fi, quality, storage limit), which say nothing about you.';
 
   @override
   String get legalPrivacyServerHeading => 'The project server';
@@ -1252,6 +1252,74 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsDownloadQualityDetail =>
       'Applies to the next downloads, on any network.';
+
+  @override
+  String get downloadStatusNoRoom => 'Not downloaded: storage limit reached';
+
+  @override
+  String downloadStorageUsed(String size) {
+    return '$size used';
+  }
+
+  @override
+  String downloadStorageUsedOf(String size, String limit) {
+    return '$size used of $limit';
+  }
+
+  @override
+  String downloadsNoRoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks do',
+      one: '1 track does',
+    );
+    return '$_temp0 not fit under the storage limit. Raise it in the settings or remove downloads, then download again.';
+  }
+
+  @override
+  String get downloadsRemoveAll => 'Remove all downloads';
+
+  @override
+  String downloadsRemoveAllMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks',
+      one: '1 track',
+    );
+    return '$_temp0 will be removed from this device, downloads in progress included. Your library does not change.';
+  }
+
+  @override
+  String get settingsDownloadStorage => 'Storage used by downloads';
+
+  @override
+  String get settingsDownloadQuota => 'Storage limit';
+
+  @override
+  String get settingsDownloadQuotaDetail =>
+      'Once the limit is reached, a new download replaces the ones you played least recently.';
+
+  @override
+  String get settingsDownloadQuotaNone => 'No limit';
+
+  @override
+  String get settingsDownloadQuotaLower => 'Lower the storage limit?';
+
+  @override
+  String settingsDownloadQuotaLowerMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count downloads',
+      one: '1 download',
+    );
+    return '$_temp0 will be removed from this device, starting with the least recently played.';
+  }
+
+  @override
+  String get settingsDownloadQuotaLowerConfirm => 'Lower and remove';
 
   @override
   String downloadsSectionActive(int count) {

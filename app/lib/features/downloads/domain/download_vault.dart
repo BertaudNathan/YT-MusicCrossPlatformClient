@@ -29,6 +29,9 @@ abstract interface class DownloadVault {
     required void Function() onCorrupted,
   });
 
+  /// Octets occupés par chacun de ces titres ; ceux sans audio n'y sont pas.
+  Future<Map<DownloadId, int>> sizesOf(Iterable<DownloadId> ids);
+
   /// Efface l'audio de ces titres.
   Future<void> delete(Iterable<DownloadId> ids);
 }

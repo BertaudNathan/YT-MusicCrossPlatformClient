@@ -75,6 +75,18 @@ void main() {
     expect(corrupted, 1);
   });
 
+  test('should measure the audio it keeps', () async {
+    expect(await vault.sizesOf([getLucky.id]), isEmpty);
+
+    await vault.seal(getLucky.id, received.path);
+
+    final sizes = await vault.sizesOf([getLucky.id, giveLife.id]);
+    expect(sizes, {
+      getLucky.id: (folder.listSync().single as File).lengthSync(),
+    });
+    expect(sizes[getLucky.id], greaterThan(_audio.length));
+  });
+
   test('should delete the audio, known or not', () async {
     await vault.seal(getLucky.id, received.path);
 

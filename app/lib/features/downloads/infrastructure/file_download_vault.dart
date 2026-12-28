@@ -90,6 +90,21 @@ final class FileDownloadVault implements DownloadVault {
   });
 
   @override
+  Future<Map<DownloadId, int>> sizesOf(Iterable<DownloadId> ids) =>
+      _measure({for (final id in ids) id: _fileOf(id).path});
+
+  // Dans un isolat : des milliers de fichiers figeraient l'interface.
+  static Future<Map<DownloadId, int>> _measure(Map<DownloadId, String> paths) =>
+      Isolate.run(() {
+        final sizes = <DownloadId, int>{};
+        for (final MapEntry(key: id, value: path) in paths.entries) {
+          final file = FileStat.statSync(path);
+          if (file.type == FileSystemEntityType.file) sizes[id] = file.size;
+        }
+        return sizes;
+      });
+
+  @override
   Future<void> delete(Iterable<DownloadId> ids) async {
     for (final id in ids) {
       await _erase(_fileOf(id));

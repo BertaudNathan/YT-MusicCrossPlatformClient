@@ -32,6 +32,8 @@ final class _Section {
     container = ProviderContainer(
       overrides: [
         settingsStoreProvider.overrideWithValue(store),
+        downloadStoreProvider.overrideWithValue(null),
+        downloadManagerProvider.overrideWith((ref) => null),
         downloadPlatformProvider.overrideWithValue(platform),
       ],
     );

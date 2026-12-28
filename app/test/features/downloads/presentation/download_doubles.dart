@@ -7,6 +7,7 @@ import 'package:ytmusic_client/core/domain/audio_quality.dart';
 import 'package:ytmusic_client/core/domain/connectivity.dart';
 import 'package:ytmusic_client/features/auth/domain/account_space.dart';
 import 'package:ytmusic_client/features/downloads/application/download_manager.dart';
+import 'package:ytmusic_client/features/downloads/application/download_storage.dart';
 import 'package:ytmusic_client/features/downloads/domain/download.dart';
 import 'package:ytmusic_client/features/downloads/infrastructure/download_platform.dart';
 import 'package:ytmusic_client/features/downloads/presentation/download_providers.dart';
@@ -61,6 +62,7 @@ final class DownloadDoubles {
 
   final FakeDownloadStore store;
   final transfers = FakeTransfers();
+  final vault = FakeVault();
   final bool online;
 
   /// Faux : le web.
@@ -70,10 +72,17 @@ final class DownloadDoubles {
     store: store,
     artworks: FakeDownloadArtworks(),
     transfers: transfers,
-    vault: FakeVault(),
+    vault: vault,
+    storage: DownloadStorage(store: store, vault: vault, limit: () => null),
     clock: FakeClock(),
     fetchImage: (_) async => null,
   );
+
+  /// Garde l'audio de [track], de [bytes] octets.
+  void keepAudio(DownloadTrack track, int bytes) {
+    vault.sealed[track.id] = 'audio';
+    vault.sizes[track.id] = bytes;
+  }
 
   /// Ouvre les téléchargements, comme `PlayerShell` dans l'app.
   Future<void> start(WidgetTester tester) async {

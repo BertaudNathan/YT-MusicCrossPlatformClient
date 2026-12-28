@@ -4486,6 +4486,17 @@ class $DownloadEntriesTable extends DownloadEntries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _playedAtMeta = const VerificationMeta(
+    'playedAt',
+  );
+  @override
+  late final GeneratedColumn<String> playedAt = GeneratedColumn<String>(
+    'played_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     videoId,
@@ -4496,6 +4507,7 @@ class $DownloadEntriesTable extends DownloadEntries
     artwork,
     status,
     requestedAt,
+    playedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4573,6 +4585,12 @@ class $DownloadEntriesTable extends DownloadEntries
     } else if (isInserting) {
       context.missing(_requestedAtMeta);
     }
+    if (data.containsKey('played_at')) {
+      context.handle(
+        _playedAtMeta,
+        playedAt.isAcceptableOrUnknown(data['played_at']!, _playedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -4614,6 +4632,10 @@ class $DownloadEntriesTable extends DownloadEntries
         DriftSqlType.string,
         data['${effectivePrefix}requested_at'],
       )!,
+      playedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}played_at'],
+      ),
     );
   }
 
@@ -4640,6 +4662,9 @@ class DownloadRow extends DataClass implements Insertable<DownloadRow> {
 
   /// Demande de téléchargement, ISO 8601 en UTC.
   final String requestedAt;
+
+  /// Dernière lecture depuis l'appareil, ISO 8601 en UTC.
+  final String? playedAt;
   const DownloadRow({
     required this.videoId,
     required this.title,
@@ -4649,6 +4674,7 @@ class DownloadRow extends DataClass implements Insertable<DownloadRow> {
     this.artwork,
     required this.status,
     required this.requestedAt,
+    this.playedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4667,6 +4693,9 @@ class DownloadRow extends DataClass implements Insertable<DownloadRow> {
     }
     map['status'] = Variable<String>(status);
     map['requested_at'] = Variable<String>(requestedAt);
+    if (!nullToAbsent || playedAt != null) {
+      map['played_at'] = Variable<String>(playedAt);
+    }
     return map;
   }
 
@@ -4686,6 +4715,9 @@ class DownloadRow extends DataClass implements Insertable<DownloadRow> {
           : Value(artwork),
       status: Value(status),
       requestedAt: Value(requestedAt),
+      playedAt: playedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(playedAt),
     );
   }
 
@@ -4703,6 +4735,7 @@ class DownloadRow extends DataClass implements Insertable<DownloadRow> {
       artwork: serializer.fromJson<String?>(json['artwork']),
       status: serializer.fromJson<String>(json['status']),
       requestedAt: serializer.fromJson<String>(json['requestedAt']),
+      playedAt: serializer.fromJson<String?>(json['playedAt']),
     );
   }
   @override
@@ -4717,6 +4750,7 @@ class DownloadRow extends DataClass implements Insertable<DownloadRow> {
       'artwork': serializer.toJson<String?>(artwork),
       'status': serializer.toJson<String>(status),
       'requestedAt': serializer.toJson<String>(requestedAt),
+      'playedAt': serializer.toJson<String?>(playedAt),
     };
   }
 
@@ -4729,6 +4763,7 @@ class DownloadRow extends DataClass implements Insertable<DownloadRow> {
     Value<String?> artwork = const Value.absent(),
     String? status,
     String? requestedAt,
+    Value<String?> playedAt = const Value.absent(),
   }) => DownloadRow(
     videoId: videoId ?? this.videoId,
     title: title ?? this.title,
@@ -4740,6 +4775,7 @@ class DownloadRow extends DataClass implements Insertable<DownloadRow> {
     artwork: artwork.present ? artwork.value : this.artwork,
     status: status ?? this.status,
     requestedAt: requestedAt ?? this.requestedAt,
+    playedAt: playedAt.present ? playedAt.value : this.playedAt,
   );
   DownloadRow copyWithCompanion(DownloadEntriesCompanion data) {
     return DownloadRow(
@@ -4755,6 +4791,7 @@ class DownloadRow extends DataClass implements Insertable<DownloadRow> {
       requestedAt: data.requestedAt.present
           ? data.requestedAt.value
           : this.requestedAt,
+      playedAt: data.playedAt.present ? data.playedAt.value : this.playedAt,
     );
   }
 
@@ -4768,7 +4805,8 @@ class DownloadRow extends DataClass implements Insertable<DownloadRow> {
           ..write('durationSeconds: $durationSeconds, ')
           ..write('artwork: $artwork, ')
           ..write('status: $status, ')
-          ..write('requestedAt: $requestedAt')
+          ..write('requestedAt: $requestedAt, ')
+          ..write('playedAt: $playedAt')
           ..write(')'))
         .toString();
   }
@@ -4783,6 +4821,7 @@ class DownloadRow extends DataClass implements Insertable<DownloadRow> {
     artwork,
     status,
     requestedAt,
+    playedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -4795,7 +4834,8 @@ class DownloadRow extends DataClass implements Insertable<DownloadRow> {
           other.durationSeconds == this.durationSeconds &&
           other.artwork == this.artwork &&
           other.status == this.status &&
-          other.requestedAt == this.requestedAt);
+          other.requestedAt == this.requestedAt &&
+          other.playedAt == this.playedAt);
 }
 
 class DownloadEntriesCompanion extends UpdateCompanion<DownloadRow> {
@@ -4807,6 +4847,7 @@ class DownloadEntriesCompanion extends UpdateCompanion<DownloadRow> {
   final Value<String?> artwork;
   final Value<String> status;
   final Value<String> requestedAt;
+  final Value<String?> playedAt;
   final Value<int> rowid;
   const DownloadEntriesCompanion({
     this.videoId = const Value.absent(),
@@ -4817,6 +4858,7 @@ class DownloadEntriesCompanion extends UpdateCompanion<DownloadRow> {
     this.artwork = const Value.absent(),
     this.status = const Value.absent(),
     this.requestedAt = const Value.absent(),
+    this.playedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   DownloadEntriesCompanion.insert({
@@ -4828,6 +4870,7 @@ class DownloadEntriesCompanion extends UpdateCompanion<DownloadRow> {
     this.artwork = const Value.absent(),
     required String status,
     required String requestedAt,
+    this.playedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : videoId = Value(videoId),
        title = Value(title),
@@ -4843,6 +4886,7 @@ class DownloadEntriesCompanion extends UpdateCompanion<DownloadRow> {
     Expression<String>? artwork,
     Expression<String>? status,
     Expression<String>? requestedAt,
+    Expression<String>? playedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4854,6 +4898,7 @@ class DownloadEntriesCompanion extends UpdateCompanion<DownloadRow> {
       if (artwork != null) 'artwork': artwork,
       if (status != null) 'status': status,
       if (requestedAt != null) 'requested_at': requestedAt,
+      if (playedAt != null) 'played_at': playedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4867,6 +4912,7 @@ class DownloadEntriesCompanion extends UpdateCompanion<DownloadRow> {
     Value<String?>? artwork,
     Value<String>? status,
     Value<String>? requestedAt,
+    Value<String?>? playedAt,
     Value<int>? rowid,
   }) {
     return DownloadEntriesCompanion(
@@ -4878,6 +4924,7 @@ class DownloadEntriesCompanion extends UpdateCompanion<DownloadRow> {
       artwork: artwork ?? this.artwork,
       status: status ?? this.status,
       requestedAt: requestedAt ?? this.requestedAt,
+      playedAt: playedAt ?? this.playedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4909,6 +4956,9 @@ class DownloadEntriesCompanion extends UpdateCompanion<DownloadRow> {
     if (requestedAt.present) {
       map['requested_at'] = Variable<String>(requestedAt.value);
     }
+    if (playedAt.present) {
+      map['played_at'] = Variable<String>(playedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4926,6 +4976,7 @@ class DownloadEntriesCompanion extends UpdateCompanion<DownloadRow> {
           ..write('artwork: $artwork, ')
           ..write('status: $status, ')
           ..write('requestedAt: $requestedAt, ')
+          ..write('playedAt: $playedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7809,6 +7860,7 @@ typedef $$DownloadEntriesTableCreateCompanionBuilder =
       Value<String?> artwork,
       required String status,
       required String requestedAt,
+      Value<String?> playedAt,
       Value<int> rowid,
     });
 typedef $$DownloadEntriesTableUpdateCompanionBuilder =
@@ -7821,6 +7873,7 @@ typedef $$DownloadEntriesTableUpdateCompanionBuilder =
       Value<String?> artwork,
       Value<String> status,
       Value<String> requestedAt,
+      Value<String?> playedAt,
       Value<int> rowid,
     });
 
@@ -7870,6 +7923,11 @@ class $$DownloadEntriesTableFilterComposer
 
   ColumnFilters<String> get requestedAt => $composableBuilder(
     column: $table.requestedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get playedAt => $composableBuilder(
+    column: $table.playedAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -7922,6 +7980,11 @@ class $$DownloadEntriesTableOrderingComposer
     column: $table.requestedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get playedAt => $composableBuilder(
+    column: $table.playedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DownloadEntriesTableAnnotationComposer
@@ -7960,6 +8023,9 @@ class $$DownloadEntriesTableAnnotationComposer
     column: $table.requestedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get playedAt =>
+      $composableBuilder(column: $table.playedAt, builder: (column) => column);
 }
 
 class $$DownloadEntriesTableTableManager
@@ -8003,6 +8069,7 @@ class $$DownloadEntriesTableTableManager
                 Value<String?> artwork = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String> requestedAt = const Value.absent(),
+                Value<String?> playedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DownloadEntriesCompanion(
                 videoId: videoId,
@@ -8013,6 +8080,7 @@ class $$DownloadEntriesTableTableManager
                 artwork: artwork,
                 status: status,
                 requestedAt: requestedAt,
+                playedAt: playedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8025,6 +8093,7 @@ class $$DownloadEntriesTableTableManager
                 Value<String?> artwork = const Value.absent(),
                 required String status,
                 required String requestedAt,
+                Value<String?> playedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DownloadEntriesCompanion.insert(
                 videoId: videoId,
@@ -8035,6 +8104,7 @@ class $$DownloadEntriesTableTableManager
                 artwork: artwork,
                 status: status,
                 requestedAt: requestedAt,
+                playedAt: playedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

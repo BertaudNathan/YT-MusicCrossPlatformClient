@@ -5,6 +5,7 @@ import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/downloads/domain/download.dart';
 import 'package:ytmusic_client/features/downloads/presentation/download_providers.dart';
+import 'package:ytmusic_client/features/downloads/presentation/download_storage_header.dart';
 import 'package:ytmusic_client/features/downloads/presentation/download_track_of.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
 import 'package:ytmusic_client/features/search/presentation/catalog_page_frame.dart';
@@ -12,7 +13,8 @@ import 'package:ytmusic_client/features/search/presentation/track_actions.dart';
 
 /// Tous les téléchargements du compte, ouverts par la notification
 /// d'avancement : en cours, en échec, puis téléchargés, chacun du dernier
-/// demandé au premier. Un titre touché lit sa section depuis lui.
+/// demandé au premier, sous l'espace occupé. Un titre touché lit sa section
+/// depuis lui.
 class DownloadsPage extends ConsumerWidget {
   const new({super.key});
 
@@ -27,16 +29,20 @@ class DownloadsPage extends ConsumerWidget {
           : readableWidth(
               ListView(
                 children: [
-                  for (final (status, title) in [
-                    (DownloadStatus.waiting, l10n.downloadsSectionActive),
-                    (DownloadStatus.failed, l10n.downloadsSectionFailed),
-                    (DownloadStatus.done, l10n.downloadsSectionDone),
+                  DownloadStorageHeader(downloads: downloads),
+                  for (final (statuses, title) in [
+                    ({DownloadStatus.waiting}, l10n.downloadsSectionActive),
+                    (
+                      {DownloadStatus.failed, DownloadStatus.noRoom},
+                      l10n.downloadsSectionFailed,
+                    ),
+                    ({DownloadStatus.done}, l10n.downloadsSectionDone),
                   ])
                     ..._section(
                       context,
                       ref,
                       downloads,
-                      status: status,
+                      statuses: statuses,
                       title: title,
                     ),
                 ],
@@ -45,18 +51,19 @@ class DownloadsPage extends ConsumerWidget {
     );
   }
 
-  /// Titre de section et titres dans l'état [status], rien s'il n'y en a
-  /// aucun.
+  /// Titre de section et titres dans l'un des états [statuses], rien s'il n'y
+  /// en a aucun.
   static List<Widget> _section(
     BuildContext context,
     WidgetRef ref,
     List<Download> downloads, {
-    required DownloadStatus status,
+    required Set<DownloadStatus> statuses,
     required String Function(int count) title,
   }) {
     final tracks = <TrackResult>[
       for (final download in downloads)
-        if (download.status == status) ?resultOfDownload(download.track),
+        if (statuses.contains(download.status))
+          ?resultOfDownload(download.track),
     ];
     if (tracks.isEmpty) return const [];
     final actions = trackActionsOn(context, ref, tracks);

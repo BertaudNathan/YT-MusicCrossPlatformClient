@@ -33,7 +33,7 @@ void main() {
   test('should keep a finished batch until a new track is asked for', () {
     final finished = [
       downloadOf(getLucky, status: DownloadStatus.done),
-      downloadOf(giveLife, status: DownloadStatus.failed),
+      downloadOf(giveLife, status: DownloadStatus.noRoom),
     ];
     final batch = DownloadBatch.empty
         .follow([downloadOf(getLucky), downloadOf(giveLife)])

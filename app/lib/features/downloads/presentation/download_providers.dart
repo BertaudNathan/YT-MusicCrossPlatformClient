@@ -9,6 +9,7 @@ import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/downloads/application/download_manager.dart';
+import 'package:ytmusic_client/features/downloads/application/download_storage.dart';
 import 'package:ytmusic_client/features/downloads/domain/download.dart';
 import 'package:ytmusic_client/features/downloads/domain/download_id.dart';
 import 'package:ytmusic_client/features/downloads/domain/download_store.dart';
@@ -108,18 +109,30 @@ final downloadManagerProvider = FutureProvider<DownloadManager?>((ref) async {
   );
   if (opened == null || !ref.mounted) return null;
   _followWifiChoice(ref, opened.transfers);
-  final manager = DownloadManager(
-    store: store,
-    artworks: artworks,
-    transfers: opened.transfers,
-    vault: opened.vault,
-    clock: ref.read(clockProvider),
-    fetchImage: ref.read(artworkCacheProvider).bytesOf,
-  );
+  final manager = _managerOf(ref, store, artworks, opened);
   ref.onDispose(() => unawaited(manager.close()));
   await manager.open();
   return manager;
 });
+
+DownloadManager _managerOf(
+  Ref ref,
+  DownloadStore store,
+  DownloadArtworks artworks,
+  OpenedDownloads opened,
+) => DownloadManager(
+  store: store,
+  artworks: artworks,
+  transfers: opened.transfers,
+  vault: opened.vault,
+  storage: DownloadStorage(
+    store: store,
+    vault: opened.vault,
+    limit: () => ref.read(downloadSettingsProvider).quota.bytes,
+  ),
+  clock: ref.read(clockProvider),
+  fetchImage: ref.read(artworkCacheProvider).bytesOf,
+);
 
 /// Fait suivre aux transferts le choix « Wi-Fi uniquement », dès leur
 /// ouverture puis à chaque changement (US-OFFLINE-03).

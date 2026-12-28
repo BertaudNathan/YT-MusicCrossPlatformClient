@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:ytmusic_client/core/domain/clock.dart';
+import 'package:ytmusic_client/features/downloads/application/download_progress.dart';
+import 'package:ytmusic_client/features/downloads/application/download_storage.dart';
 import 'package:ytmusic_client/features/downloads/domain/download.dart';
 import 'package:ytmusic_client/features/downloads/domain/download_id.dart';
 import 'package:ytmusic_client/features/downloads/domain/download_store.dart';
@@ -17,6 +19,7 @@ final class DownloadManager {
     required this._artworks,
     required this._transfers,
     required this._vault,
+    required this.storage,
     required this._clock,
     required this._fetchImage,
   });
@@ -27,11 +30,13 @@ final class DownloadManager {
   final DownloadVault _vault;
   final Clock _clock;
 
+  /// Place occupée, tenue sous la limite choisie.
+  final DownloadStorage storage;
+
   /// Image à cette adresse, ou `null` si elle est hors d'atteinte.
   final Future<Uint8List?> Function(Uri uri) _fetchImage;
 
-  final _progress = <DownloadId, double>{};
-  final _progresses = StreamController<Map<DownloadId, double>>.broadcast();
+  final _progress = DownloadProgress();
   StreamSubscription<TransferEvent>? _events;
 
   /// Titres reçus, en train d'être chiffrés : ni à redemander ni à chiffrer
@@ -45,7 +50,7 @@ final class DownloadManager {
   bool _closed = false;
 
   /// Part reçue des titres en cours de téléchargement.
-  Stream<Map<DownloadId, double>> get progress => _progresses.stream;
+  Stream<Map<DownloadId, double>> get progress => _progress.changes;
 
   /// Suit les transferts et rattrape ce qui s'est passé app fermée.
   Future<void> open() async {
@@ -61,7 +66,8 @@ final class DownloadManager {
   Future<void> request(List<DownloadTrack> tracks) => _inTurn(() async {
     final known = {
       for (final download in await _store.all())
-        if (download.status != DownloadStatus.failed) download.id,
+        if (download.status case DownloadStatus.waiting || DownloadStatus.done)
+          download.id,
     };
     final wanted = [
       for (final track in tracks)
@@ -85,7 +91,7 @@ final class DownloadManager {
     await _store.remove(ids);
     await _transfers.cancel(ids);
     await _vault.delete(ids);
-    _forgetProgress(ids);
+    _progress.forget(ids);
   });
 
   /// Redemande ce qui attend sans être en route : au lancement et au retour
@@ -113,7 +119,12 @@ final class DownloadManager {
     if (download?.status != DownloadStatus.done) return null;
     void again() => unawaited(_downloadAgain(id));
     final audio = await _vault.open(id, onCorrupted: again);
-    if (audio == null) again();
+    if (audio == null) {
+      again();
+    } else {
+      // La lecture n'attend pas cette note, et ne dépend pas d'elle.
+      unawaited(_store.markPlayed(id, _clock.now()).onError((_, _) {}));
+    }
     return audio;
   }
 
@@ -122,7 +133,7 @@ final class DownloadManager {
     _closed = true;
     await _events?.cancel();
     await _transfers.close();
-    await _progresses.close();
+    await _progress.close();
   }
 
   Future<void> _downloadAgain(DownloadId id) async {
@@ -134,31 +145,33 @@ final class DownloadManager {
   Future<void> _on(TransferEvent event) async {
     switch (event) {
       case TransferProgress(:final id, :final fraction):
-        _progress[id] = fraction;
-        _tellProgress();
+        _progress.update(id, fraction);
       case TransferReceived(:final id, :final path):
         await _seal(id, path);
       case TransferInterrupted(:final id):
-        _forgetProgress({id});
+        _progress.forget({id});
       case TransferFailed(:final id):
         await _store.mark(id, DownloadStatus.failed);
-        _forgetProgress({id});
+        _progress.forget({id});
     }
   }
 
   Future<void> _seal(DownloadId id, String path) async {
     if (_closed || !_sealing.add(id)) return;
-    final kept = await _vault.seal(id, path);
+    final sealed = await _vault.seal(id, path);
     // Compte changé pendant le chiffrement : sa base est fermée. Au prochain
     // lancement, le titre attend encore et sera redemandé.
     if (_closed) return;
-    await _store.mark(id, kept ? DownloadStatus.done : DownloadStatus.failed);
+    if (!sealed) await _store.mark(id, DownloadStatus.failed);
+    final refused = sealed ? await storage.keep(id) : const <DownloadId>{};
     // Retiré pendant le chiffrement : son audio ne doit pas rester.
     final removed = (await _store.all()).every((d) => d.id != id);
     if (removed) await _vault.delete([id]);
+    // Un titre déjà reçu, en train d'être chiffré, garde sa chance.
+    await _transfers.cancel(refused.difference(_sealing));
     _sealing.remove(id);
-    _forgetProgress({id});
-    if (kept && !removed) keepImages();
+    _progress.forget({id, ...refused});
+    if (sealed && refused.isEmpty && !removed) keepImages();
   }
 
   Future<List<DownloadId>> _waiting() async => [
@@ -186,16 +199,6 @@ final class DownloadManager {
       if (_closed) return;
       if (image != null) await _artworks.keep(uri, image);
     }
-  }
-
-  void _forgetProgress(Set<DownloadId> ids) {
-    final before = _progress.length;
-    ids.forEach(_progress.remove);
-    if (_progress.length != before) _tellProgress();
-  }
-
-  void _tellProgress() {
-    if (!_closed) _progresses.add(Map.unmodifiable(_progress));
   }
 
   Future<void> _inTurn(Future<void> Function() action) {

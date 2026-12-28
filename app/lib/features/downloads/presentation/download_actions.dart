@@ -49,7 +49,7 @@ MenuAction downloadActionOf(
   final l10n = context.l10n;
   void remove() => removeDownloads(context, ref, {track.id});
   return switch (status) {
-    null || DownloadStatus.failed => MenuAction(
+    null || DownloadStatus.failed || DownloadStatus.noRoom => MenuAction(
       label: l10n.trackDownload,
       icon: Icons.download_outlined,
       onSelected: () => downloadTracks(context, ref, [track]),

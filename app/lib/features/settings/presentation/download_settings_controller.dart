@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ytmusic_client/core/domain/audio_quality.dart';
+import 'package:ytmusic_client/core/domain/download_quota.dart';
 import 'package:ytmusic_client/core/domain/download_settings.dart';
 import 'package:ytmusic_client/features/settings/presentation/display_settings_controller.dart';
 
@@ -29,6 +30,10 @@ class DownloadSettingsController extends Notifier<DownloadSettings> {
   /// Qualité des titres téléchargés ensuite.
   Future<void> chooseQuality(AudioQuality quality) =>
       _apply(state.withQuality(quality));
+
+  /// Place que les téléchargements peuvent occuper (US-OFFLINE-04).
+  Future<void> chooseQuota(DownloadQuota quota) =>
+      _apply(state.withQuota(quota));
 
   Future<void> _apply(DownloadSettings settings) async {
     state = settings;
