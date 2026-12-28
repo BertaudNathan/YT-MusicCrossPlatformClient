@@ -23,6 +23,10 @@ en arrière-plan.
 - **Enregistrement** toutes les 10 secondes entendues, à la pause et à la fin, sous le même
   identifiant (UUID v4 aléatoire) : une app tuée perd 10 secondes au plus. Un échec
   d'écriture ne gêne jamais la lecture.
+- **Déconnexion, changement de compte, session expirée** : la base de l'espace se ferme sans
+  attendre l'écoute en cours, qui peut perdre elle aussi ses 10 dernières secondes. Accepté :
+  l'attendre lierait la fermeture de l'espace aux statistiques. Jamais rien n'est écrit dans
+  l'espace d'un autre compte.
 - **Table `listening_events`** (version 15 de la base chiffrée de l'espace) : identifiant,
   titre (identifiant, nom), artistes (nom, page), heure locale de début et décalage avec UTC,
   temps entendu, et `qualified`. L'heure locale donne l'année civile de l'écoute par simple
