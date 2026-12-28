@@ -262,3 +262,34 @@ Résultat attendu :
 - Étape 7 : chaque section est annoncée avec son nombre, chaque titre avec son état.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-OFFLINE-010 — Espace occupé, limite de stockage et suppression
+
+Priorité : moyenne | Plateformes : Android, iOS, Windows, macOS, Linux | Test auto : app/test/features/downloads/domain/download_room_test.dart, app/test/features/downloads/application/download_storage_test.dart, app/test/features/downloads/presentation/download_storage_choices_test.dart, app/test/features/downloads/presentation/downloads_page_test.dart
+
+Préconditions : connecté, en ligne, en Wi-Fi ; plus de 1 Go de titres téléchargés, dont un
+écouté à l'instant.
+
+Étapes :
+
+1. Ouvrir les réglages, section « Téléchargements ».
+2. Choisir la limite « 1 Go », puis « Annuler ».
+3. Choisir de nouveau « 1 Go », puis « Baisser et supprimer ».
+4. Télécharger un autre titre.
+5. Télécharger une playlist de plus de 1 Go.
+6. Toucher « Espace occupé par les téléchargements ».
+7. « Supprimer tous les téléchargements », et confirmer.
+8. Avec TalkBack ou VoiceOver, parcourir la section et la page.
+
+Résultat attendu :
+
+- Étape 1 : l'espace occupé est affiché ; la limite est « Sans limite ».
+- Étape 2 : le nombre de titres à supprimer est annoncé ; après « Annuler », rien ne change.
+- Étape 3 : l'espace occupé passe sous 1 Go ; le titre écouté à l'instant est gardé.
+- Étape 4 : le titre est téléchargé ; l'espace occupé reste sous 1 Go.
+- Étape 5 : le téléchargement s'arrête à la limite ; les titres restants sont « En échec ».
+- Étape 6 : la page montre l'espace occupé et explique les titres refusés.
+- Étape 7 : la page est vide ; la bibliothèque du compte n'a pas changé.
+- Étape 8 : chaque limite est annoncée avec son état, le titre refusé avec sa raison.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur

@@ -516,6 +516,15 @@ Critères d'acceptation :
   distingue pas les réseaux. « Qualité des téléchargements » (basse, normale, haute ; haute
   par défaut) vaut sur tout réseau, pour les téléchargements suivants. Section absente sur
   le web (ADR 0029, `REC-OFFLINE-008`).
+- **US-OFFLINE-04** : dans la section « Téléchargements » des réglages, « Espace occupé par
+  les téléchargements » (« 1,2 Go utilisés sur 5 Go ») ouvre leur page, et « Limite de
+  stockage » propose sans limite (par défaut), 1, 2, 5, 10 ou 20 Go, pour les
+  téléchargements de chaque compte. Limite atteinte, un nouveau titre remplace les moins
+  récemment écoutés, jamais ceux du même lot ; ce qui ne tient pas est refusé et expliqué.
+  Baisser la limite sous l'espace occupé demande confirmation, avec le nombre de titres à
+  supprimer. La page des téléchargements montre l'espace occupé et « Supprimer tous les
+  téléchargements », confirmé ; titre par titre ou par playlist : US-OFFLINE-02 (ADR 0032,
+  `REC-OFFLINE-010`).
 - **US-OFFLINE-05** : bandeau persistant icône + texte, annoncé au lecteur d'écran à chaque
   changement ; contenu indisponible désactivé **et** expliqué (`REC-OFFLINE-004`). Hors
   connexion = pas de réseau, ou serveur qui ne répond pas à sa sonde (ADR 0020). Le bandeau

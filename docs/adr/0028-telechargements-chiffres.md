@@ -60,6 +60,6 @@ pas chiffrer à la volée.
   l'ouverture.
 - Un titre téléchargé pour deux playlists n'est gardé qu'une fois : le supprimer depuis l'une
   le retire aussi de l'autre.
-- Restent à faire : espace occupé et quota (US-OFFLINE-04). Wi-Fi uniquement et qualité
+- Espace occupé et limite de stockage : ADR 0032 (US-OFFLINE-04). Wi-Fi uniquement et qualité
   propre aux téléchargements : ADR 0029 (US-OFFLINE-03). Notification d'avancement et page
   des téléchargements : ADR 0030.
