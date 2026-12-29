@@ -58,3 +58,4 @@ Ni le serveur, ni les mainteneurs, ni un tiers ne doivent pouvoir le faire.
 - `REC-RGPD-003` purge automatique au-delà de la durée de conservation.
 - `REC-RGPD-004` ajout d'un second appareil par QR code et statistiques fusionnées.
 - `REC-RGPD-005` politique de confidentialité accessible sans connexion.
+- `REC-RGPD-006` information et choix pour l'historique d'écoute.

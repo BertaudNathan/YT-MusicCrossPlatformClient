@@ -302,7 +302,7 @@ abstract class AppLocalizations {
   /// Privacy policy: list of the data kept on the device, per account (encrypted space) and for the whole device. Keep the quoted label identical to the sign-out checkbox.
   ///
   /// In en, this message translates to:
-  /// **'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the tracks you downloaded, with the time you asked for them and the time you last played them, used to free up space; their audio is encrypted next to it;\n• your listening history, for your statistics: each track you played, its artists, when and for how long; neither the device nor the place; it is not sent anywhere;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added, removed or moved in them.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion), your audio quality on Wi-Fi and on mobile data, and your download choices (Wi-Fi, quality, storage limit), which say nothing about you.'**
+  /// **'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the tracks you downloaded, with the time you asked for them and the time you last played them, used to free up space; their audio is encrypted next to it;\n• your listening history, if you agreed to it, for your statistics: each track you played, its artists, when and for how long; neither the device nor the place; it is not sent anywhere;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added, removed or moved in them.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion), your audio quality on Wi-Fi and on mobile data, and your download choices (Wi-Fi, quality, storage limit), which say nothing about you.'**
   String get legalPrivacyDeviceBody;
 
   /// Privacy policy: heading of the section about the project's relay server.
@@ -350,7 +350,7 @@ abstract class AppLocalizations {
   /// Privacy policy: GDPR rights, how to revoke access and how to complain. Keep the URLs unchanged.
   ///
   /// In en, this message translates to:
-  /// **'You can access, correct, delete or take away your data, and object to their use. To stop everything at once, remove the app\'s access from your Google account: https://myaccount.google.com/permissions. For any other request, contact us as shown above. You can also complain to the CNIL, the French data protection authority: https://www.cnil.fr.'**
+  /// **'You can access, correct, delete or take away your data, and object to their use. In the settings, you can stop the listening history and delete what is recorded. To stop everything at once, remove the app\'s access from your Google account: https://myaccount.google.com/permissions. For any other request, contact us as shown above. You can also complain to the CNIL, the French data protection authority: https://www.cnil.fr.'**
   String get legalPrivacyRightsBody;
 
   /// Legal notice: heading of the publisher section.
@@ -2248,6 +2248,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Automatic playlist'**
   String get likedPlaylistKind;
+
+  /// Heading of the page shown once per account, before its first use: what is kept on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stay on this device'**
+  String get listeningNoticeTitle;
+
+  /// First paragraph of that page: where the data are kept and who receives some.
+  ///
+  /// In en, this message translates to:
+  /// **'Your library, your recent searches and your downloads are kept here, encrypted, in a space of your account only. The project\'s server keeps none of it. Google only receives what it takes to use your account and play the music.'**
+  String get listeningNoticeDevice;
+
+  /// Second heading of that page: the question the user must answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like a listening history?'**
+  String get listeningNoticeHistoryTitle;
+
+  /// Second paragraph of that page: what is recorded, where, how long, and how to change it.
+  ///
+  /// In en, this message translates to:
+  /// **'To work out your statistics, the app can note each track you play, its artists, when and for how long. This history stays on this device, for this year and the year before: it is sent neither to the project\'s server nor to YouTube. You can change your mind in the settings.'**
+  String get listeningNoticeHistory;
+
+  /// Button: accepts the listening history. Same importance as the refusal.
+  ///
+  /// In en, this message translates to:
+  /// **'Record my history'**
+  String get listeningNoticeAllow;
+
+  /// Button: refuses the listening history.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t record'**
+  String get listeningNoticeRefuse;
+
+  /// Heading of the listening history section of the settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening history'**
+  String get settingsListeningTitle;
+
+  /// Switch: records what the account plays, on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Record my listening history in the app'**
+  String get settingsListeningRecord;
+
+  /// Detail under the listening history switch.
+  ///
+  /// In en, this message translates to:
+  /// **'For your statistics. It stays on this device, for this account: this year and the year before.'**
+  String get settingsListeningRecordDetail;
+
+  /// Title of the dialog shown when turning the listening history off.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording?'**
+  String get listeningStopTitle;
+
+  /// Message of that dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'What you play from now on won\'t count in your statistics.'**
+  String get listeningStopMessage;
+
+  /// Button of that dialog: stops the recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get listeningStopConfirm;
+
+  /// Checkbox of that dialog, unticked by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete the history already recorded'**
+  String get listeningStopErase;
+
+  /// Detail under that checkbox.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be undone.'**
+  String get listeningStopEraseDetail;
+
+  /// Message once the history is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening history deleted'**
+  String get listeningErased;
+
+  /// Error: stopping with deletion partly failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording is off, but part of your request failed. Try again in the settings.'**
+  String get listeningEraseFailed;
+
+  /// Error: the listening history choice applies but was not saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choice couldn\'t be saved: it applies until the app is closed or you sign out.'**
+  String get listeningChoiceNotSaved;
+
+  /// Settings action shown once recording is off, and title of its dialog: deletes the history already recorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the recorded history'**
+  String get listeningEraseTitle;
+
+  /// Message of that dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything kept on this device about what this account played will be deleted. This can\'t be undone.'**
+  String get listeningEraseMessage;
+
+  /// Button of that dialog: deletes the history.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get listeningEraseConfirm;
 }
 
 class _AppLocalizationsDelegate

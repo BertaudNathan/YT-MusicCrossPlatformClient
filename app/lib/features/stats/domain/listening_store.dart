@@ -8,6 +8,9 @@ abstract interface class ListeningStore {
   /// Écoutes de l'année civile [year], de la plus ancienne à la plus récente.
   Future<List<ListeningEvent>> ofYear(int year);
 
+  /// Supprime toutes les écoutes.
+  Future<void> clear();
+
   /// Supprime les écoutes des années avant [year].
   Future<void> removeBefore(int year);
 }

@@ -36,6 +36,9 @@ final class DriftListeningStore implements ListeningStore {
   }
 
   @override
+  Future<void> clear() => _db.delete(_table).go();
+
+  @override
   Future<void> removeBefore(int year) => (_db.delete(
     _table,
   )..where((row) => row.startedAtLocal.isSmallerThanValue('$year'))).go();

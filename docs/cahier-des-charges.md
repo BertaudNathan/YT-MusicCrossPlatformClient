@@ -561,7 +561,7 @@ Critères d'acceptation :
   les pauses, les sauts ni les attentes du réseau ; arrière-plan compris) ; ni appareil, ni
   lieu, ni compte. Un titre répété compte à chaque passage. Une app tuée ou une déconnexion perd
   10 secondes au plus. Année en cours et précédente gardées, le reste supprimé au lancement. Fonctionne
-  hors-ligne ; sur le web, en mémoire (ADR 0034).
+  hors-ligne ; rien sur le web (ADR 0034).
 - **US-STATS-03** : règles de calcul de [stats.md](conventions/stats.md) ; calcul sur
   l'appareil, hors-ligne ; chaque graphique a une alternative textuelle (`REC-STATS-004`).
 - **US-STATS-04** : disponible dès le 1er décembre pour l'année en cours ; générée depuis les
@@ -597,6 +597,13 @@ Critères d'acceptation :
 
 Critères d'acceptation :
 
+- **US-PRIVACY-01** : à la première ouverture de son espace, chaque compte apprend ce qui est
+  gardé sur l'appareil et choisit d'avoir ou non un historique d'écoute ; rien n'est enregistré
+  avant sa réponse, et refuser est aussi simple qu'accepter (`REC-RGPD-006`,
+  [ADR 0035](adr/0035-accord-pour-l-historique-d-ecoute.md)).
+- **US-PRIVACY-02** : réglage par compte dans les paramètres ; l'arrêt est immédiat et propose
+  de supprimer l'existant (`REC-RGPD-006`). Le réglage du partage avec YouTube viendra avec
+  US-STATS-01 : aucun envoi n'existe aujourd'hui.
 - **US-PRIVACY-03 à 05** : `REC-RGPD-001`, `REC-RGPD-002`, `REC-RGPD-003` ; la purge
   automatique est testée.
 - **US-PRIVACY-06** : `REC-RGPD-005` ; textes en langage clair, en français et en anglais.

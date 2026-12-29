@@ -4,8 +4,8 @@ Deux usages distincts de chaque écoute, avec deux réglages indépendants :
 
 | Usage | Réglage | Défaut |
 |---|---|---|
-| Remonter l'écoute dans l'historique du compte YouTube (recommandations, Recap) | « Partager mon historique d'écoute avec YouTube » | activé |
-| Conserver l'écoute en base locale pour les statistiques de l'app | « Enregistrer mon historique d'écoute dans l'app » | activé (information à l'onboarding) |
+| Remonter l'écoute dans l'historique du compte YouTube (recommandations, Recap) | « Partager mon historique d'écoute avec YouTube » | absent tant que l'envoi est impossible (ADR 0018, 0035) |
+| Conserver l'écoute en base locale pour les statistiques de l'app | « Enregistrer mon historique d'écoute dans l'app » | demandé à chaque compte à sa première ouverture ; rien n'est enregistré sans accord (ADR 0035) |
 | Synchroniser l'historique entre mes appareils (chiffré de bout en bout) | « Synchronisation chiffrée des statistiques » | **désactivé** (opt-in) |
 
 ## Règles métier (domaine, Dart pur, 100 % testé)
