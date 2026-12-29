@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/domain/credit.dart';
+import 'package:ytmusic_client/core/ui/contrast.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
 
 import '../../search/presentation/search_page_harness.dart'
@@ -148,6 +149,17 @@ void _accessibilityTests() => group('StatsPage accessibility', () {
       await expectAccessible(tester);
     });
   }
+
+  testWidgets('should tell the bar from its track', (tester) async {
+    await StatsPageHarness(events: [heardOf(1)]).pump(tester);
+
+    final bar = find.byType(LinearProgressIndicator).first;
+    final colors = Theme.of(tester.element(bar)).colorScheme;
+    final track = tester.widget<LinearProgressIndicator>(bar).backgroundColor;
+
+    expect(track, isNotNull);
+    expect(contrastRatio(colors.primary, track!), greaterThanOrEqualTo(3));
+  });
 
   testWidgets('should read each rank as a whole, without the bar', (
     tester,

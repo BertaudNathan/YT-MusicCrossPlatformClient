@@ -5,8 +5,10 @@ import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_consent.dart';
+import 'package:ytmusic_client/features/stats/domain/retrospective.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_consent_controller.dart';
 import 'package:ytmusic_client/features/stats/presentation/stats_providers.dart';
+import 'package:ytmusic_client/features/stats/presentation/stats_states.dart';
 import 'package:ytmusic_client/features/stats/presentation/yearly_stats_view.dart';
 
 /// Statistiques d'une année (US-STATS-03) : celle en cours, ou une autre
@@ -15,12 +17,16 @@ import 'package:ytmusic_client/features/stats/presentation/yearly_stats_view.dar
 class StatsPage extends ConsumerStatefulWidget {
   const new({
     required this.onOpenArtist,
+    required this.onOpenRetrospective,
     required this.onOpenSettings,
     super.key,
   });
 
   /// Ouvre la page d'un artiste, d'après son identifiant.
   final ValueChanged<String> onOpenArtist;
+
+  /// Ouvre la rétrospective d'une année.
+  final ValueChanged<int> onOpenRetrospective;
 
   /// Ouvre les paramètres, pour activer l'historique d'écoute.
   final VoidCallback onOpenSettings;
@@ -41,10 +47,10 @@ class _StatsPageState extends ConsumerState<StatsPage> {
       body: SafeArea(
         child: switch (ref.watch(statsYearsProvider)) {
           AsyncData(:final value) => _content(value),
-          AsyncError() => _Failed(
+          AsyncError() => StatsFailed(
             onRetry: () => ref.invalidate(statsYearsProvider),
           ),
-          _ => const _Loading(),
+          _ => const StatsLoading(),
         },
       ),
     );
@@ -70,6 +76,7 @@ class _StatsPageState extends ConsumerState<StatsPage> {
             year: year,
             current: year == years.current,
             onOpenArtist: widget.onOpenArtist,
+            onOpenRetrospective: widget.onOpenRetrospective,
             onOpenSettings: widget.onOpenSettings,
           ),
         ),
@@ -83,6 +90,7 @@ class _Year extends ConsumerWidget {
     required this.year,
     required this.current,
     required this.onOpenArtist,
+    required this.onOpenRetrospective,
     required this.onOpenSettings,
   });
 
@@ -91,37 +99,28 @@ class _Year extends ConsumerWidget {
   /// Année en cours : les nouvelles écoutes s'y ajoutent.
   final bool current;
   final ValueChanged<String> onOpenArtist;
+  final ValueChanged<int> onOpenRetrospective;
   final VoidCallback onOpenSettings;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = yearlyStatsProvider(year);
     final consent = ref.watch(listeningConsentProvider);
+    final today = ref.watch(statsTodayProvider);
     return switch (ref.watch(stats)) {
       AsyncData(:final value) when !value.isEmpty => YearlyStatsView(
         stats: value,
         recording: !current || consent == ListeningConsent.allowed,
         onOpenArtist: onOpenArtist,
+        onOpenRetrospective: isRetrospectiveReady(year, today: today)
+            ? () => onOpenRetrospective(year)
+            : null,
       ),
       AsyncData() => _NoStats(onOpenSettings: onOpenSettings),
-      AsyncError() => _Failed(onRetry: () => ref.invalidate(stats)),
-      _ => const _Loading(),
+      AsyncError() => StatsFailed(onRetry: () => ref.invalidate(stats)),
+      _ => const StatsLoading(),
     };
   }
-}
-
-class _Failed extends StatelessWidget {
-  const new({required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) => StateMessage(
-    icon: Icons.error_outline,
-    message: context.l10n.statsFailed,
-    actionLabel: context.l10n.searchRetryButton,
-    onAction: onRetry,
-  );
 }
 
 /// Rien à montrer : pas encore d'écoute, enregistrement refusé, ou appareil
@@ -133,7 +132,7 @@ class _NoStats extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(openSpaceProvider).isLoading) return const _Loading();
+    if (ref.watch(openSpaceProvider).isLoading) return const StatsLoading();
     final l10n = context.l10n;
     return switch (ref.watch(listeningConsentProvider)) {
       ListeningConsent.refused => StateMessage(
@@ -154,13 +153,4 @@ class _NoStats extends ConsumerWidget {
       ),
     };
   }
-}
-
-class _Loading extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: CircularProgressIndicator(semanticsLabel: context.l10n.statsLoading),
-  );
 }

@@ -17,7 +17,8 @@ Exigences :
   Ctrl/Cmd + ← / → = titre précédent/suivant ; ↑ / ↓ = volume quand l'app le réglera) ;
   aucun piège au clavier. Un raccourci ne prend jamais une touche à un champ de texte ni
   l'espace au bouton qui a le focus.
-- Gestes tactiles (balayage) : toujours par `SwipeArea`, au doigt ou au stylet seulement,
+- Gestes tactiles (balayage) : par `SwipeArea`, ou par un `PageView` limité à
+  `SwipeArea.devices` quand l'élément voisin doit suivre le doigt ; au doigt ou au stylet seulement,
   jamais seule façon d'agir : un bouton fait la même chose (WCAG 2.5.1). Le geste n'est pas
   exposé au lecteur d'écran, qui passe par ce bouton.
 - Respect de `MediaQuery.disableAnimations` (réduction des animations).

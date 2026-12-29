@@ -1,6 +1,6 @@
 # Cahier de recette — Statistiques
 
-Scénarios de US-STATS-03 et 06 ([cahier des charges](../cahier-des-charges.md), règles de calcul :
+Scénarios de US-STATS-03, 04 et 06 ([cahier des charges](../cahier-des-charges.md), règles de calcul :
 [stats.md](../conventions/stats.md)). Format : [tests.md](../conventions/tests.md).
 
 ## REC-STATS-004 — Minutes, top artistes et top titres de l'année
@@ -34,6 +34,42 @@ Résultat attendu :
 Critères d'accessibilité : le lecteur d'écran lit chaque ligne d'un seul tenant (rang, nom,
 nombre) et ignore les barres ; les intertitres sont annoncés comme des titres ; avec un texte
 agrandi à 200 %, rien n'est coupé.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-STATS-006 — Rétrospective « Mon année en musique »
+
+Priorité : critique | Plateformes : Windows, Android, iOS, macOS, Linux | Test auto : app/test/features/stats/domain/retrospective_test.dart, app/test/features/stats/presentation/retrospective_page_test.dart, app/test/core/routing/retrospective_route_test.dart
+
+Préconditions : utilisateur connecté, historique d'écoute accepté, des écoutes cette année ;
+date de l'appareil en décembre (sur un appareil de test, la changer avant d'ouvrir la page).
+
+Étapes :
+
+1. Ouvrir les statistiques, puis « Mon année en musique ».
+2. Attendre une minute sans rien toucher, puis parcourir les quatre cartes avec les flèches et
+   en balayant ; noter leur contenu.
+3. Se déconnecter en gardant les données de l'appareil, se reconnecter au même compte, couper
+   le réseau et rouvrir la rétrospective.
+4. Réduire les animations dans les paramètres et changer de carte.
+5. Sur un appareil réglé en novembre, ouvrir les statistiques.
+
+Résultat attendu :
+
+- Étape 1 : première carte, avec un éventail de pochettes, les minutes de l'année qui montent
+  jusqu'au bon nombre et la date de la première écoute.
+- Étape 2 : rien n'avance tout seul ; minutes, top artistes, top titres, puis récapitulatif,
+  avec les mêmes chiffres que la page des statistiques. Chaque carte a sa couleur ; chaque
+  artiste a sa photo (ou la pochette de son titre le plus écouté) et chaque titre sa pochette.
+  Les flèches s'arrêtent aux deux bouts.
+- Étape 3 : contenu identique à celui noté à l'étape 2. Les images effacées à la déconnexion
+  sont remplacées par un pictogramme jusqu'au retour du réseau.
+- Étape 4 : la carte change d'un coup, tout y est déjà en place.
+- Étape 5 : aucun bouton « Mon année en musique » pour l'année en cours.
+
+Critères d'accessibilité : chaque changement annonce le numéro et le titre de la carte ; les
+flèches se touchent et s'utilisent au clavier ; textes lisibles en clair, en sombre et en
+contraste élevé ; avec un texte agrandi à 200 %, la carte défile et rien n'est coupé.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
 

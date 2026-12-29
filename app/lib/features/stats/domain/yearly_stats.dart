@@ -5,10 +5,17 @@ import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
 /// Artiste du classement de l'année et temps passé à l'écouter.
 @immutable
 final class RankedArtist {
-  const new({required this.artist, required this.listened});
+  const new({
+    required this.artist,
+    required this.listened,
+    required this.mostHeard,
+  });
 
   final Credit artist;
   final Duration listened;
+
+  /// Son titre écouté le plus longtemps dans l'année.
+  final ListenedTrack mostHeard;
 }
 
 /// Titre du classement de l'année et nombre d'écoutes qui comptent.
@@ -106,7 +113,11 @@ final class YearlyStatsCalculator {
     final ranked = tallies.values.toList()..sort(_byTime);
     return [
       for (final tally in ranked.take(top))
-        RankedArtist(artist: tally.subject, listened: tally.listened),
+        RankedArtist(
+          artist: tally.subject,
+          listened: tally.listened,
+          mostHeard: tally.mostHeard,
+        ),
     ];
   }
 
@@ -155,10 +166,18 @@ final class _Tally<T> {
   int plays = 0;
   Duration listened = Duration.zero;
   DateTime last = DateTime.utc(0);
+  final _tracks = <String, (ListenedTrack, Duration)>{};
+
+  /// Titre écouté le plus longtemps ; à égalité, le premier entendu.
+  ListenedTrack get mostHeard =>
+      _tracks.values.reduce((a, b) => b.$2 > a.$2 ? b : a).$1;
 
   void add(ListeningEvent event) {
     if (event.qualified) plays++;
     listened += event.listened;
     last = event.startedAt;
+    final ListeningEvent(:track, listened: time) = event;
+    final heard = _tracks[track.id.value]?.$2 ?? Duration.zero;
+    _tracks[track.id.value] = (track, heard + time);
   }
 }

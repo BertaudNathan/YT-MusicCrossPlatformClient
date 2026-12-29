@@ -43,6 +43,7 @@ void main() {
   _totalTests();
   _trackTests();
   _artistTests();
+  _mostHeardTests();
 }
 
 void _totalTests() => group('Total', () {
@@ -138,6 +139,22 @@ void _trackTests() => group('Top tracks', () {
 
     expect(track.track.title, 'Song (Remastered)');
     expect(track.plays, 2);
+  });
+});
+
+void _mostHeardTests() => group('Most heard track of an artist', () {
+  test('should be the one listened to for the longest', () {
+    final stats = _statsOf([
+      _heard('a', seconds: 100),
+      _heard('b', day: 2),
+      _heard('b', day: 3),
+      _heard('c', seconds: 500, artists: const [Credit('M83')]),
+    ]);
+
+    expect(
+      {for (final a in stats.topArtists) a.artist.name: a.mostHeard.title},
+      {'M83': 'c', 'Air': 'b'},
+    );
   });
 });
 

@@ -40,14 +40,17 @@ final class StatsPageHarness {
     List<ListeningEvent>? events,
     bool space = true,
     bool opening = false,
+    DateTime? now,
   }) : listening = ListeningWidget(
          space ? FakeListeningConsentStore(allowed) : null,
          events: events,
          opening: opening,
+         now: now,
        );
 
   final ListeningWidget listening;
   final openedArtists = <String>[];
+  final openedRetrospectives = <int>[];
   int settings = 0;
 
   Future<void> pump(
@@ -58,6 +61,7 @@ final class StatsPageHarness {
     tester,
     StatsPage(
       onOpenArtist: openedArtists.add,
+      onOpenRetrospective: openedRetrospectives.add,
       onOpenSettings: () => settings++,
     ),
     theme: theme,

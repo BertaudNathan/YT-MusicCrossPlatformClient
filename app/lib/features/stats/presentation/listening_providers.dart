@@ -71,7 +71,10 @@ Future<void> _removeOldYears(ListeningStore store, Clock clock) {
   return store.removeBefore(firstKeptYear(year)).onError((_, _) {});
 }
 
+/// Date et heure de l'appareil à l'instant [utc].
+DateTime localTimeOf(DateTime utc) => utc.add(_utcOffsetOf(utc));
+
 /// Année civile sur l'appareil à l'instant [utc].
-int localYearOf(DateTime utc) => utc.add(_utcOffsetOf(utc)).year;
+int localYearOf(DateTime utc) => localTimeOf(utc).year;
 
 Duration _utcOffsetOf(DateTime utc) => utc.toLocal().timeZoneOffset;

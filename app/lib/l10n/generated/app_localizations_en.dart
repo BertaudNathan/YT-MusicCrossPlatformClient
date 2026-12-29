@@ -1583,4 +1583,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsYearChoice => 'Year';
+
+  @override
+  String get retrospectiveTitle => 'My year in music';
+
+  @override
+  String retrospectiveYearTitle(String year) {
+    return 'My $year in music';
+  }
+
+  @override
+  String retrospectiveTooSoon(String year) {
+    return 'The $year retrospective will be available from December 1, $year.';
+  }
+
+  @override
+  String retrospectiveEmpty(String year) {
+    return 'No listening kept for $year';
+  }
+
+  @override
+  String get retrospectiveNoArtists =>
+      'The artists of your tracks are not known.';
+
+  @override
+  String retrospectiveRank(int rank, String name) {
+    return '$rank. $name';
+  }
+
+  @override
+  String get retrospectivePrevious => 'Previous card';
+
+  @override
+  String get retrospectiveNext => 'Next card';
+
+  @override
+  String retrospectivePosition(int card, int total) {
+    return '$card of $total';
+  }
+
+  @override
+  String retrospectivePositionLabel(int card, int total, String title) {
+    return 'Card $card of $total: $title';
+  }
 }
