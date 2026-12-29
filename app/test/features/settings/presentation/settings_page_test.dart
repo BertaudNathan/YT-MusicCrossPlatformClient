@@ -15,6 +15,7 @@ import '../settings_fakes.dart';
 final class _Page {
   final store = FakeSettingsStore();
   late ProviderContainer container;
+  int statsOpened = 0;
 
   Future<void> pump(
     WidgetTester tester, {
@@ -36,7 +37,7 @@ final class _Page {
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const SettingsPage(),
+          home: SettingsPage(onOpenStats: () => statsOpened++),
         ),
       ),
     );
@@ -55,6 +56,21 @@ void _expectChosen(
 );
 
 void main() {
+  testWidgets('should end with a button to the statistics', (tester) async {
+    final page = _Page();
+    await page.pump(tester);
+    final button = find.text('See the statistics');
+
+    await tester.scrollUntilVisible(button, 300);
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+
+    expect(page.statsOpened, 1);
+    final list = tester.getRect(find.byType(ListView));
+    expect(list.bottom - tester.getRect(button).bottom, lessThan(64));
+  });
+
   testWidgets('should offer the audio quality of each network', (tester) async {
     await _Page().pump(tester);
 

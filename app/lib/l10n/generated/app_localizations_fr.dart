@@ -1482,4 +1482,110 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get listeningEraseConfirm => 'Supprimer';
+
+  @override
+  String get statsTitle => 'Mes statistiques';
+
+  @override
+  String statsYearTitle(String year) {
+    return 'Mes statistiques de $year';
+  }
+
+  @override
+  String statsMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString minutes écoutées',
+      one: '1 minute écoutée',
+      zero: '0 minute écoutée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsSince(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Enregistré depuis le $dateString';
+  }
+
+  @override
+  String get statsRecordingOff =>
+      'L\'enregistrement est arrêté : vos nouvelles écoutes ne comptent plus.';
+
+  @override
+  String get statsTopArtists => 'Top artistes';
+
+  @override
+  String get statsTopTracks => 'Top titres';
+
+  @override
+  String statsArtistMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString min',
+      zero: 'Moins d\'une minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsTrackPlays(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString écoutes',
+      one: '1 écoute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsNoTopTracks =>
+      'Un titre entre au classement après 30 secondes d\'écoute.';
+
+  @override
+  String get statsEmptyTitle => 'Aucune écoute cette année pour l\'instant';
+
+  @override
+  String get statsEmptyDetail =>
+      'Lancez un titre : vos statistiques apparaîtront ici.';
+
+  @override
+  String get statsOffTitle => 'L\'historique d\'écoute est désactivé';
+
+  @override
+  String get statsOffDetail =>
+      'Activez-le dans les paramètres pour avoir des statistiques. Il reste sur cet appareil.';
+
+  @override
+  String get statsOpenSettings => 'Ouvrir les paramètres';
+
+  @override
+  String get statsUnavailable =>
+      'Les statistiques ne sont pas disponibles ici : rien n\'est gardé sur cet appareil.';
+
+  @override
+  String get statsFailed => 'Les statistiques n\'ont pas pu être lues.';
+
+  @override
+  String get statsLoading => 'Calcul des statistiques';
+
+  @override
+  String get settingsOpenStats => 'Voir les statistiques';
 }

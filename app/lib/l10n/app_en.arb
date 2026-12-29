@@ -2000,5 +2000,110 @@
   "listeningEraseConfirm": "Delete",
   "@listeningEraseConfirm": {
     "description": "Button of that dialog: deletes the history."
+  },
+  "statsTitle": "My statistics",
+  "@statsTitle": {
+    "description": "Title of the listening statistics page."
+  },
+  "statsYearTitle": "My statistics of {year}",
+  "@statsYearTitle": {
+    "description": "Heading: the calendar year the statistics are about.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "statsMinutes": "{count, plural, =1{1 minute listened} other{{count} minutes listened}}",
+  "@statsMinutes": {
+    "description": "Total of the year, in whole minutes, shown large.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "statsSince": "Recorded since {date}",
+  "@statsSince": {
+    "description": "Date of the first known listen: nothing is known before it.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMMd"
+      }
+    }
+  },
+  "statsRecordingOff": "Recording is off: what you play now doesn't count.",
+  "@statsRecordingOff": {
+    "description": "Note under the total when the listening history is off."
+  },
+  "statsTopArtists": "Top artists",
+  "@statsTopArtists": {
+    "description": "Heading of the ranking of the 5 most listened artists."
+  },
+  "statsTopTracks": "Top tracks",
+  "@statsTopTracks": {
+    "description": "Heading of the ranking of the 5 most played tracks."
+  },
+  "statsArtistMinutes": "{count, plural, =0{Less than a minute} other{{count} min}}",
+  "@statsArtistMinutes": {
+    "description": "Time spent listening to an artist, in whole minutes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "statsTrackPlays": "{count, plural, =1{1 play} other{{count} plays}}",
+  "@statsTrackPlays": {
+    "description": "Number of plays of a track that count (30 seconds or more).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "statsNoTopTracks": "A track is ranked after 30 seconds of listening.",
+  "@statsNoTopTracks": {
+    "description": "Shown instead of the ranking of the tracks when none qualifies yet."
+  },
+  "statsEmptyTitle": "Nothing listened to this year yet",
+  "@statsEmptyTitle": {
+    "description": "Empty state of the statistics page."
+  },
+  "statsEmptyDetail": "Play a track: your statistics will show up here.",
+  "@statsEmptyDetail": {
+    "description": "Detail of that empty state."
+  },
+  "statsOffTitle": "The listening history is off",
+  "@statsOffTitle": {
+    "description": "Empty state when the user refused the listening history."
+  },
+  "statsOffDetail": "Turn it on in the settings to get statistics. It stays on this device.",
+  "@statsOffDetail": {
+    "description": "Detail of that state."
+  },
+  "statsOpenSettings": "Open the settings",
+  "@statsOpenSettings": {
+    "description": "Button of that state."
+  },
+  "statsUnavailable": "Statistics are not available here: nothing is kept on this device.",
+  "@statsUnavailable": {
+    "description": "Shown on the web, or when the local data could not be opened."
+  },
+  "statsFailed": "Your statistics couldn't be read.",
+  "@statsFailed": {
+    "description": "Error when reading the listening history fails; a retry button follows."
+  },
+  "statsLoading": "Working out your statistics",
+  "@statsLoading": {
+    "description": "Screen reader label of the progress indicator."
+  },
+  "settingsOpenStats": "See the statistics",
+  "@settingsOpenStats": {
+    "description": "Button at the very bottom of the settings: opens the listening statistics, reachable from there only."
   }
 }

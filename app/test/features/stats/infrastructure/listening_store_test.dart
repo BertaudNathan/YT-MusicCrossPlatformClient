@@ -86,6 +86,23 @@ void _behaviour(String name, ListeningStore Function() open) {
       ]);
     });
 
+    test('should tell every change of a year', () async {
+      final store = open();
+      final counts = <int>[];
+      final watching = store
+          .watchYear(2026)
+          .listen((events) => counts.add(events.length));
+      addTearDown(watching.cancel);
+      await pumpEventQueue();
+
+      await store.save(listeningOf(1, startedAt: DateTime.utc(2026, 6)));
+      await pumpEventQueue();
+      await store.clear();
+      await pumpEventQueue();
+
+      expect(counts, [0, 1, 0]);
+    });
+
     test('should remove every listen', () async {
       final store = open();
       for (final year in [2025, 2026]) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_ids.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_store.dart';
@@ -6,20 +8,38 @@ import 'package:ytmusic_client/features/stats/domain/listening_store.dart';
 /// écrit.
 final class MemoryListeningStore implements ListeningStore {
   final _events = <ListeningEventId, ListeningEvent>{};
+  final _changes = StreamController<void>.broadcast(sync: true);
 
   @override
-  Future<void> save(ListeningEvent event) async => _events[event.id] = event;
+  Future<void> save(ListeningEvent event) async {
+    _events[event.id] = event;
+    _changes.add(null);
+  }
 
   @override
-  Future<List<ListeningEvent>> ofYear(int year) async => [
+  Future<List<ListeningEvent>> ofYear(int year) async => _ofYear(year);
+
+  @override
+  Stream<List<ListeningEvent>> watchYear(int year) => Stream.multi((out) {
+    out.add(_ofYear(year));
+    final changes = _changes.stream.listen((_) => out.add(_ofYear(year)));
+    out.onCancel = changes.cancel;
+  });
+
+  List<ListeningEvent> _ofYear(int year) => [
     for (final event in _events.values)
       if (event.year == year) event,
   ]..sort((a, b) => a.startedAt.compareTo(b.startedAt));
 
   @override
-  Future<void> clear() async => _events.clear();
+  Future<void> clear() async {
+    _events.clear();
+    _changes.add(null);
+  }
 
   @override
-  Future<void> removeBefore(int year) async =>
-      _events.removeWhere((_, event) => event.year < year);
+  Future<void> removeBefore(int year) async {
+    _events.removeWhere((_, event) => event.year < year);
+    _changes.add(null);
+  }
 }

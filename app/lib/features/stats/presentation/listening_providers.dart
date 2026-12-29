@@ -67,9 +67,11 @@ final stopListeningProvider = Provider<StopListening>(
 
 /// Un échec (base fermée entre-temps) attend le prochain lancement.
 Future<void> _removeOldYears(ListeningStore store, Clock clock) {
-  final now = clock.now();
-  final year = now.add(_utcOffsetOf(now)).year;
+  final year = localYearOf(clock.now());
   return store.removeBefore(firstKeptYear(year)).onError((_, _) {});
 }
+
+/// Année civile sur l'appareil à l'instant [utc].
+int localYearOf(DateTime utc) => utc.add(_utcOffsetOf(utc)).year;
 
 Duration _utcOffsetOf(DateTime utc) => utc.toLocal().timeZoneOffset;

@@ -2368,6 +2368,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get listeningEraseConfirm;
+
+  /// Title of the listening statistics page.
+  ///
+  /// In en, this message translates to:
+  /// **'My statistics'**
+  String get statsTitle;
+
+  /// Heading: the calendar year the statistics are about.
+  ///
+  /// In en, this message translates to:
+  /// **'My statistics of {year}'**
+  String statsYearTitle(String year);
+
+  /// Total of the year, in whole minutes, shown large.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute listened} other{{count} minutes listened}}'**
+  String statsMinutes(int count);
+
+  /// Date of the first known listen: nothing is known before it.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded since {date}'**
+  String statsSince(DateTime date);
+
+  /// Note under the total when the listening history is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording is off: what you play now doesn\'t count.'**
+  String get statsRecordingOff;
+
+  /// Heading of the ranking of the 5 most listened artists.
+  ///
+  /// In en, this message translates to:
+  /// **'Top artists'**
+  String get statsTopArtists;
+
+  /// Heading of the ranking of the 5 most played tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Top tracks'**
+  String get statsTopTracks;
+
+  /// Time spent listening to an artist, in whole minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Less than a minute} other{{count} min}}'**
+  String statsArtistMinutes(int count);
+
+  /// Number of plays of a track that count (30 seconds or more).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 play} other{{count} plays}}'**
+  String statsTrackPlays(int count);
+
+  /// Shown instead of the ranking of the tracks when none qualifies yet.
+  ///
+  /// In en, this message translates to:
+  /// **'A track is ranked after 30 seconds of listening.'**
+  String get statsNoTopTracks;
+
+  /// Empty state of the statistics page.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing listened to this year yet'**
+  String get statsEmptyTitle;
+
+  /// Detail of that empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a track: your statistics will show up here.'**
+  String get statsEmptyDetail;
+
+  /// Empty state when the user refused the listening history.
+  ///
+  /// In en, this message translates to:
+  /// **'The listening history is off'**
+  String get statsOffTitle;
+
+  /// Detail of that state.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn it on in the settings to get statistics. It stays on this device.'**
+  String get statsOffDetail;
+
+  /// Button of that state.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the settings'**
+  String get statsOpenSettings;
+
+  /// Shown on the web, or when the local data could not be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics are not available here: nothing is kept on this device.'**
+  String get statsUnavailable;
+
+  /// Error when reading the listening history fails; a retry button follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Your statistics couldn\'t be read.'**
+  String get statsFailed;
+
+  /// Screen reader label of the progress indicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Working out your statistics'**
+  String get statsLoading;
+
+  /// Button at the very bottom of the settings: opens the listening statistics, reachable from there only.
+  ///
+  /// In en, this message translates to:
+  /// **'See the statistics'**
+  String get settingsOpenStats;
 }
 
 class _AppLocalizationsDelegate

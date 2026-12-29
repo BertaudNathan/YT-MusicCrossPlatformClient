@@ -31,9 +31,11 @@ Deux usages distincts de chaque écoute, avec deux réglages indépendants :
 - **Minutes écoutées** = somme des `listenedDuration` de l'année (toutes écoutes), arrondie
   à la minute inférieure.
 - **Top 5 titres** = classés par nombre de `QualifiedPlay`, départage par durée cumulée puis
-  par écoute la plus récente.
+  par écoute la plus récente. Un titre sans aucune `QualifiedPlay` n'y figure pas.
 - **Top 5 artistes** = classés par durée cumulée ; un titre à plusieurs artistes crédite la
-  durée complète à chacun ; départage par nombre de `QualifiedPlay`.
+  durée complète à chacun ; départage par nombre de `QualifiedPlay`. Un artiste est reconnu à
+  sa page ; crédité sans page, il est rattaché à la seule page connue sous ce nom. Deux
+  homonymes ne sont jamais confondus.
 - Disponibles en continu (« depuis le 1er janvier ») et pour les années conservées.
 - Calculées **uniquement sur l'appareil**. Le calcul de référence est dans le domaine
   (`YearlyStatsCalculator`) ; si une requête SQL agrégée est utilisée pour la performance,

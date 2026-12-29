@@ -1475,4 +1475,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listeningEraseConfirm => 'Delete';
+
+  @override
+  String get statsTitle => 'My statistics';
+
+  @override
+  String statsYearTitle(String year) {
+    return 'My statistics of $year';
+  }
+
+  @override
+  String statsMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString minutes listened',
+      one: '1 minute listened',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsSince(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Recorded since $dateString';
+  }
+
+  @override
+  String get statsRecordingOff =>
+      'Recording is off: what you play now doesn\'t count.';
+
+  @override
+  String get statsTopArtists => 'Top artists';
+
+  @override
+  String get statsTopTracks => 'Top tracks';
+
+  @override
+  String statsArtistMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString min',
+      zero: 'Less than a minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsTrackPlays(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString plays',
+      one: '1 play',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsNoTopTracks =>
+      'A track is ranked after 30 seconds of listening.';
+
+  @override
+  String get statsEmptyTitle => 'Nothing listened to this year yet';
+
+  @override
+  String get statsEmptyDetail =>
+      'Play a track: your statistics will show up here.';
+
+  @override
+  String get statsOffTitle => 'The listening history is off';
+
+  @override
+  String get statsOffDetail =>
+      'Turn it on in the settings to get statistics. It stays on this device.';
+
+  @override
+  String get statsOpenSettings => 'Open the settings';
+
+  @override
+  String get statsUnavailable =>
+      'Statistics are not available here: nothing is kept on this device.';
+
+  @override
+  String get statsFailed => 'Your statistics couldn\'t be read.';
+
+  @override
+  String get statsLoading => 'Working out your statistics';
+
+  @override
+  String get settingsOpenStats => 'See the statistics';
 }
