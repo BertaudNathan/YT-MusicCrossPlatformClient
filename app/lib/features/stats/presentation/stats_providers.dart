@@ -4,6 +4,11 @@ import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/stats/domain/yearly_stats.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_providers.dart';
 
+/// Date locale à l'ouverture des statistiques.
+final Provider<DateTime> statsTodayProvider = Provider.autoDispose<DateTime>(
+  (ref) => localTimeOf(ref.watch(clockProvider).now()),
+);
+
 /// Années à consulter : celle en cours, même sans écoute, et les autres
 /// années gardées, de la plus récente à la plus ancienne.
 typedef StatsYears = ({int current, List<int> all});
@@ -11,7 +16,7 @@ typedef StatsYears = ({int current, List<int> all});
 /// [StatsYears] du compte connecté (US-STATS-06).
 final StreamProvider<StatsYears> statsYearsProvider =
     StreamProvider.autoDispose<StatsYears>((ref) {
-      final current = localYearOf(ref.watch(clockProvider).now());
+      final current = ref.watch(statsTodayProvider).year;
       return ref
           .watch(listeningStoreProvider)
           .watchYears()

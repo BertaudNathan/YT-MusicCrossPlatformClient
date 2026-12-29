@@ -1,3 +1,4 @@
+import 'package:ytmusic_client/core/domain/clock.dart';
 import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_consent.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
@@ -27,6 +28,16 @@ ListeningEvent listeningOf(
 ListeningEventId eventIdOf(int number) => ListeningEventId.create(
   '00000000-0000-4000-8000-${'$number'.padLeft(12, '0')}',
 ).fold((id) => id, (f) => throw StateError(f.code));
+
+/// Heure figée.
+final class FixedClock implements Clock {
+  new(this.time);
+
+  final DateTime time;
+
+  @override
+  DateTime now() => time;
+}
 
 /// Choix d'enregistrer ou non, gardé en mémoire.
 final class FakeListeningConsentStore implements ListeningConsentStore {

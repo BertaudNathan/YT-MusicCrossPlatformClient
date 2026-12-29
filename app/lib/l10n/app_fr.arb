@@ -398,5 +398,15 @@
   "statsFailed": "Les statistiques n'ont pas pu être lues.",
   "statsLoading": "Calcul des statistiques",
   "settingsOpenStats": "Voir les statistiques",
-  "statsYearChoice": "Année"
+  "statsYearChoice": "Année",
+  "retrospectiveTitle": "Mon année en musique",
+  "retrospectiveYearTitle": "Mon année {year} en musique",
+  "retrospectiveTooSoon": "La rétrospective de {year} sera disponible à partir du 1er décembre {year}.",
+  "retrospectiveEmpty": "Aucune écoute gardée pour {year}",
+  "retrospectiveNoArtists": "Les artistes de vos titres ne sont pas connus.",
+  "retrospectiveRank": "{rank}. {name}",
+  "retrospectivePrevious": "Carte précédente",
+  "retrospectiveNext": "Carte suivante",
+  "retrospectivePosition": "{card} sur {total}",
+  "retrospectivePositionLabel": "Carte {card} sur {total} : {title}"
 }

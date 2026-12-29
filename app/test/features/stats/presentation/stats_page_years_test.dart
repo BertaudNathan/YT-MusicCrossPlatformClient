@@ -85,4 +85,37 @@ void main() => group('StatsPage year', () {
     expect(find.text('My statistics of $thisYear'), findsOneWidget);
     expect(find.byType(ChoiceChip), findsNothing);
   });
+
+  testWidgets('should offer the retrospective from December', (tester) async {
+    final page = StatsPageHarness(
+      events: [heardOf(1)],
+      now: DateTime.utc(thisYear, 12, 15),
+    );
+    await page.pump(tester);
+    await expectAccessible(tester);
+
+    await tester.tap(find.text('My year in music'));
+
+    expect(page.openedRetrospectives, [thisYear]);
+  });
+
+  testWidgets('should offer the one of a past year only before December', (
+    tester,
+  ) async {
+    final page = StatsPageHarness(
+      events: [
+        heardOf(1),
+        heardOf(2, year: last),
+      ],
+      now: DateTime.utc(thisYear, 6),
+    );
+    await page.pump(tester);
+    expect(find.text('My year in music'), findsNothing);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, '$last'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('My year in music'));
+
+    expect(page.openedRetrospectives, [last]);
+  });
 });

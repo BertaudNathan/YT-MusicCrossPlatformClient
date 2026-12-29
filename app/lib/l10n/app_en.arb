@@ -2109,5 +2109,87 @@
   "statsYearChoice": "Year",
   "@statsYearChoice": {
     "description": "Screen reader label of the row of years to choose from on the statistics page."
+  },
+  "retrospectiveTitle": "My year in music",
+  "@retrospectiveTitle": {
+    "description": "Title of the yearly retrospective page, and button that opens it from the statistics."
+  },
+  "retrospectiveYearTitle": "My {year} in music",
+  "@retrospectiveYearTitle": {
+    "description": "Heading of the first and last retrospective cards.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "retrospectiveTooSoon": "The {year} retrospective will be available from December 1, {year}.",
+  "@retrospectiveTooSoon": {
+    "description": "Shown when the retrospective of a year is opened before December.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "retrospectiveEmpty": "No listening kept for {year}",
+  "@retrospectiveEmpty": {
+    "description": "Shown when no listening of the year is kept on the device.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "retrospectiveNoArtists": "The artists of your tracks are not known.",
+  "@retrospectiveNoArtists": {
+    "description": "On the top artists card, when no track credits an artist."
+  },
+  "retrospectiveRank": "{rank}. {name}",
+  "@retrospectiveRank": {
+    "description": "Line of a ranking on the last card: rank, then artist name or track title.",
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "retrospectivePrevious": "Previous card",
+  "@retrospectivePrevious": {
+    "description": "Button: previous retrospective card."
+  },
+  "retrospectiveNext": "Next card",
+  "@retrospectiveNext": {
+    "description": "Button: next retrospective card."
+  },
+  "retrospectivePosition": "{card} of {total}",
+  "@retrospectivePosition": {
+    "description": "Position among the retrospective cards.",
+    "placeholders": {
+      "card": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "retrospectivePositionLabel": "Card {card} of {total}: {title}",
+  "@retrospectivePositionLabel": {
+    "description": "Position among the retrospective cards, announced by screen readers with the title of the card.",
+    "placeholders": {
+      "card": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
   }
 }

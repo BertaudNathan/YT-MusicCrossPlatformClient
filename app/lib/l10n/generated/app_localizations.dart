@@ -2488,6 +2488,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Year'**
   String get statsYearChoice;
+
+  /// Title of the yearly retrospective page, and button that opens it from the statistics.
+  ///
+  /// In en, this message translates to:
+  /// **'My year in music'**
+  String get retrospectiveTitle;
+
+  /// Heading of the first and last retrospective cards.
+  ///
+  /// In en, this message translates to:
+  /// **'My {year} in music'**
+  String retrospectiveYearTitle(String year);
+
+  /// Shown when the retrospective of a year is opened before December.
+  ///
+  /// In en, this message translates to:
+  /// **'The {year} retrospective will be available from December 1, {year}.'**
+  String retrospectiveTooSoon(String year);
+
+  /// Shown when no listening of the year is kept on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'No listening kept for {year}'**
+  String retrospectiveEmpty(String year);
+
+  /// On the top artists card, when no track credits an artist.
+  ///
+  /// In en, this message translates to:
+  /// **'The artists of your tracks are not known.'**
+  String get retrospectiveNoArtists;
+
+  /// Line of a ranking on the last card: rank, then artist name or track title.
+  ///
+  /// In en, this message translates to:
+  /// **'{rank}. {name}'**
+  String retrospectiveRank(int rank, String name);
+
+  /// Button: previous retrospective card.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous card'**
+  String get retrospectivePrevious;
+
+  /// Button: next retrospective card.
+  ///
+  /// In en, this message translates to:
+  /// **'Next card'**
+  String get retrospectiveNext;
+
+  /// Position among the retrospective cards.
+  ///
+  /// In en, this message translates to:
+  /// **'{card} of {total}'**
+  String retrospectivePosition(int card, int total);
+
+  /// Position among the retrospective cards, announced by screen readers with the title of the card.
+  ///
+  /// In en, this message translates to:
+  /// **'Card {card} of {total}: {title}'**
+  String retrospectivePositionLabel(int card, int total, String title);
 }
 
 class _AppLocalizationsDelegate

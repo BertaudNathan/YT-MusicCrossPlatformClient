@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
+import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_consent.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
@@ -25,7 +26,10 @@ Future<void> tapVisible(WidgetTester tester, String text) async {
 /// Un widget des statistiques, avec [events] déjà gardées : par défaut, une
 /// écoute de cette année.
 final class ListeningWidget {
-  new(this.consent, {this.events, this.opening = false});
+  new(this.consent, {this.events, this.now, this.opening = false});
+
+  /// Heure de l'appareil ; par défaut, en juin de cette année.
+  final DateTime? now;
 
   /// L'espace du compte ne finit pas de s'ouvrir.
   final bool opening;
@@ -55,6 +59,9 @@ final class ListeningWidget {
         ...PlayerDoubles().overrides,
         openSpaceProvider.overrideWith(
           (ref) => opening ? Completer<Never>().future : null,
+        ),
+        clockProvider.overrideWithValue(
+          FixedClock(now ?? DateTime.utc(_year, 6, 15)),
         ),
         listeningStoreProvider.overrideWithValue(store),
         listeningConsentStoreProvider.overrideWithValue(consent),
