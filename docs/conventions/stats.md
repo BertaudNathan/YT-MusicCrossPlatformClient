@@ -59,6 +59,8 @@ Deux usages distincts de chaque écoute, avec deux réglages indépendants :
 - Accessibilité : défilement **manuel** (pas d'avancement automatique imposé, WCAG 2.2.2),
   animations désactivables, chaque carte lisible par lecteur d'écran, contrastes vérifiés
   sur les fonds colorés.
+- Quatre cartes toujours présentes, dans cet ordre ; un classement vide dit pourquoi. Ouverte
+  depuis la page des statistiques, jamais mise en avant ailleurs.
 - Partage facultatif sous forme d'image générée sur l'appareil, à l'initiative de
   l'utilisateur, **sans nom, email ni photo de compte** par défaut.
 

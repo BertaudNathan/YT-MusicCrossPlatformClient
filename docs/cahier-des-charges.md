@@ -572,7 +572,8 @@ Critères d'acceptation :
 - **US-STATS-04** : disponible dès le 1er décembre pour l'année en cours ; générée depuis les
   seules données locales, hors-ligne compris ; réservée au compte concerné connecté ;
   défilement manuel, animations désactivables ; données incomplètes signalées
-  (`REC-STATS-006`).
+  (`REC-STATS-006`). Quatre cartes : minutes, top artistes, top titres, récapitulatif. Ouverte
+  depuis la page des statistiques seulement.
 
 ### SYNC — Synchronisation entre appareils
 
