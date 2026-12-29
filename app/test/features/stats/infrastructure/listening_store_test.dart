@@ -86,6 +86,18 @@ void _behaviour(String name, ListeningStore Function() open) {
       ]);
     });
 
+    test('should remove every listen', () async {
+      final store = open();
+      for (final year in [2025, 2026]) {
+        await store.save(listeningOf(year, startedAt: DateTime.utc(year, 6)));
+      }
+
+      await store.clear();
+
+      expect(await store.ofYear(2025), isEmpty);
+      expect(await store.ofYear(2026), isEmpty);
+    });
+
     test('should remove the years that are over', () async {
       final store = open();
       for (final (number, year) in [2023, 2024, 2025, 2026].indexed) {

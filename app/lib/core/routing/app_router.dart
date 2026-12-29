@@ -24,6 +24,7 @@ import 'package:ytmusic_client/features/player/presentation/queue_page.dart';
 import 'package:ytmusic_client/features/search/presentation/catalog_page_routes.dart';
 import 'package:ytmusic_client/features/search/presentation/search_page.dart';
 import 'package:ytmusic_client/features/settings/presentation/settings_page.dart';
+import 'package:ytmusic_client/features/stats/presentation/listening_notice.dart';
 
 /// Routeur de l'app. Toutes les routes passent par la garde centrale
 /// [authRedirect] (docs/conventions/auth.md) : aucune vérification dans les
@@ -149,13 +150,16 @@ GoRoute _homeRoute(
 );
 
 Widget _playerShell(BuildContext context, GoRouterState state, Widget child) =>
-    PlayerShell(
-      // Sur la file elle-même, le mini-lecteur ne la propose pas.
-      onOpenQueue: state.uri.path == AppRoutes.queue
-          ? null
-          : () => context.push(AppRoutes.queue),
-      onOpenPlayer: () => context.push(AppRoutes.player),
-      child: child,
+    ListeningNoticeGate(
+      onOpenPolicy: () => context.push(AppRoutes.privacyPolicy),
+      child: PlayerShell(
+        // Sur la file elle-même, le mini-lecteur ne la propose pas.
+        onOpenQueue: state.uri.path == AppRoutes.queue
+            ? null
+            : () => context.push(AppRoutes.queue),
+        onOpenPlayer: () => context.push(AppRoutes.player),
+        child: child,
+      ),
     );
 
 GoRoute _welcomeRoute(ValueListenable<AuthState> authState) => GoRoute(

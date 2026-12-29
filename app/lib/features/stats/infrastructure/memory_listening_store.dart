@@ -17,6 +17,9 @@ final class MemoryListeningStore implements ListeningStore {
   ]..sort((a, b) => a.startedAt.compareTo(b.startedAt));
 
   @override
+  Future<void> clear() async => _events.clear();
+
+  @override
   Future<void> removeBefore(int year) async =>
       _events.removeWhere((_, event) => event.year < year);
 }

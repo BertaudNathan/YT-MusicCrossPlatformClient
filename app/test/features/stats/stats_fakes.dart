@@ -1,4 +1,5 @@
 import 'package:ytmusic_client/core/domain/credit.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_consent.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_ids.dart';
 
@@ -26,3 +27,23 @@ ListeningEvent listeningOf(
 ListeningEventId eventIdOf(int number) => ListeningEventId.create(
   '00000000-0000-4000-8000-${'$number'.padLeft(12, '0')}',
 ).fold((id) => id, (f) => throw StateError(f.code));
+
+/// Choix d'enregistrer ou non, gardé en mémoire.
+final class FakeListeningConsentStore implements ListeningConsentStore {
+  new([this.allowed]);
+
+  bool? allowed;
+  bool broken = false;
+
+  @override
+  Future<bool?> load() async {
+    if (broken) throw StateError('closed');
+    return allowed;
+  }
+
+  @override
+  Future<void> save({required bool allowed}) async {
+    if (broken) throw StateError('closed');
+    this.allowed = allowed;
+  }
+}

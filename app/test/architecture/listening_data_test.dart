@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Les données d'écoute ne sortent pas de `features/stats/` (rgpd.md) :
-/// seul le lecteur y touche, pour lancer l'enregistrement.
+/// le lecteur y touche pour lancer l'enregistrement, le routeur pour informer
+/// et les réglages pour laisser le choix.
 void main() {
   final sources = [
     for (final file in Directory('lib').listSync(recursive: true))
@@ -11,7 +12,7 @@ void main() {
         (path: file.path.replaceAll(r'\', '/'), text: file.readAsStringSync()),
   ];
 
-  test('should let only the player start the recording', () {
+  test('should let few files reach the stats', () {
     final importers = {
       for (final (:path, :text) in sources)
         if (!path.startsWith('lib/features/stats/') &&
@@ -20,8 +21,10 @@ void main() {
     };
 
     expect(importers, {
+      'lib/core/routing/app_router.dart',
       'lib/features/player/presentation/full_player_page.dart',
       'lib/features/player/presentation/player_shell.dart',
+      'lib/features/settings/presentation/settings_page.dart',
     });
   });
 

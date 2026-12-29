@@ -6,6 +6,7 @@ import 'package:ytmusic_client/features/player/domain/playback_queue.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
 import 'package:ytmusic_client/features/stats/infrastructure/drift_listening_store.dart';
 import 'package:ytmusic_client/features/stats/infrastructure/memory_listening_store.dart';
+import 'package:ytmusic_client/features/stats/presentation/listening_consent_controller.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_providers.dart';
 
 import '../../auth/presentation/space_switch_harness.dart';
@@ -27,12 +28,16 @@ void main() {
       overrides: [
         ...doubles.overrides,
         listeningStoreProvider.overrideWithValue(store),
+        listeningConsentStoreProvider.overrideWithValue(
+          FakeListeningConsentStore(true),
+        ),
         clockProvider.overrideWithValue(_Clock()),
         listeningTimeProvider.overrideWithValue(() => elapsed),
       ],
     );
     addTearDown(container.dispose);
     container.listen(listeningRecorderProvider, (_, _) {});
+    await pumpEventQueue();
     final session = container.read(playbackSessionProvider);
     await session.start(PlaybackQueue.startingAt([trackOf('one')], 0)!);
     await pumpEventQueue();
@@ -54,6 +59,9 @@ void main() {
       overrides: [
         ...PlayerDoubles().overrides,
         listeningStoreProvider.overrideWithValue(store),
+        listeningConsentStoreProvider.overrideWithValue(
+          FakeListeningConsentStore(true),
+        ),
         clockProvider.overrideWithValue(_Clock()),
       ],
     );
