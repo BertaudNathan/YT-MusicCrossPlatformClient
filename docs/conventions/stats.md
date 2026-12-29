@@ -1,10 +1,10 @@
 # Historique d'écoute, statistiques et rétrospective
 
-Deux usages distincts de chaque écoute, avec deux réglages indépendants :
+Usages possibles de chaque écoute, chacun avec son propre réglage :
 
 | Usage | Réglage | Défaut |
 |---|---|---|
-| Remonter l'écoute dans l'historique du compte YouTube (recommandations, Recap) | « Partager mon historique d'écoute avec YouTube » | absent tant que l'envoi est impossible (ADR 0018, 0035) |
+| Remonter l'écoute dans l'historique du compte YouTube (recommandations, Recap) | « Partager mon historique d'écoute avec YouTube » | absent : envoi exclu de cette version, aucune API officielle ne le permet (US-STATS-01, ADR 0018, 0035) |
 | Conserver l'écoute en base locale pour les statistiques de l'app | « Enregistrer mon historique d'écoute dans l'app » | demandé à chaque compte à sa première ouverture ; rien n'est enregistré sans accord (ADR 0035) |
 | Synchroniser l'historique entre mes appareils (chiffré de bout en bout) | « Synchronisation chiffrée des statistiques » | **désactivé** (opt-in) |
 
@@ -19,11 +19,12 @@ Deux usages distincts de chaque écoute, avec deux réglages indépendants :
   lecture en arrière-plan incluse. Clips vidéo comptés comme des écoutes.
 - `QualifiedPlay` (écoute qui compte) : ≥ 30 s écoutées, ou titre entier (à 1 s près) s'il
   dure moins de 30 s.
-- Envoi à YouTube : uniquement pour une `QualifiedPlay`, via `add_history_item` côté serveur,
-  au travers de l'outbox (hors-ligne → envoyé au retour du réseau). La date réelle est gardée
-  en local même si YouTube enregistre la date d'envoi.
-- Historique YouTube mis en pause dans le compte Google : détecté si possible et signalé
-  dans les paramètres ; les statistiques locales continuent de fonctionner.
+- Envoi à YouTube : **exclu de cette version** (US-STATS-01), rien n'est envoyé. Si une voie
+  officielle s'ouvre : uniquement pour une `QualifiedPlay`, au travers de l'outbox (hors-ligne → envoyé
+  au retour du réseau). La date réelle est gardée en local même si YouTube enregistre la date
+  d'envoi.
+- Dans ce cas, un historique YouTube mis en pause dans le compte Google serait détecté si
+  possible et signalé dans les paramètres ; les statistiques locales continuent de fonctionner.
 
 ## Statistiques annuelles (`YearlyStats`)
 
@@ -92,10 +93,13 @@ But : retrouver ses statistiques sur tous ses appareils **sans que le serveur pu
 
 ## Scénarios de recette obligatoires
 
+- `REC-STATS-004` top 5 artistes/titres et minutes conformes à un jeu d'écoutes connu.
+- `REC-STATS-007` statistiques d'une année précédente gardée.
+- `REC-STATS-006` rétrospective générée hors-ligne après déconnexion/reconnexion, identique à celle d'avant la déconnexion.
+
+Réservés à US-STATS-01, à ne pas dérouler tant qu'elle est exclue :
+
 - `REC-STATS-001` une écoute de plus de 30 s apparaît dans l'historique sur music.youtube.com.
 - `REC-STATS-002` une écoute de moins de 30 s n'y apparaît pas mais compte dans les minutes.
 - `REC-STATS-003` écoutes hors-ligne envoyées au retour du réseau.
-- `REC-STATS-004` top 5 artistes/titres et minutes conformes à un jeu d'écoutes connu.
 - `REC-STATS-005` partage YouTube désactivé → rien n'est envoyé.
-- `REC-STATS-007` statistiques d'une année précédente gardée.
-- `REC-STATS-006` rétrospective générée hors-ligne après déconnexion/reconnexion, identique à celle d'avant la déconnexion.
