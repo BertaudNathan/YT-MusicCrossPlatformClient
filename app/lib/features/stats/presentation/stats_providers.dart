@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
+import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
+import 'package:ytmusic_client/features/stats/domain/stats_artworks.dart';
 import 'package:ytmusic_client/features/stats/domain/yearly_stats.dart';
+import 'package:ytmusic_client/features/stats/infrastructure/drift_stats_artworks.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_providers.dart';
 
 /// Date locale à l'ouverture des statistiques.
@@ -26,6 +29,22 @@ final StreamProvider<StatsYears> statsYearsProvider =
               all: {current, ...years}.toList()..sort((a, b) => b - a),
             ),
           );
+    });
+
+/// Images des classements, cherchées dans l'espace du compte ; sans espace
+/// (web), aucune n'est connue.
+final Provider<StatsArtworkFinder?> statsArtworkFinderProvider =
+    Provider.autoDispose<StatsArtworkFinder?>((ref) {
+      final (:db, account: _) = ref.watch(readySpaceProvider);
+      return db == null ? null : DriftStatsArtworks(db);
+    });
+
+/// Images des classements d'une année (US-STATS-04).
+final FutureProviderFamily<StatsArtworks, int> statsArtworksProvider =
+    FutureProvider.autoDispose.family<StatsArtworks, int>((ref, year) async {
+      final finder = ref.watch(statsArtworkFinderProvider);
+      final stats = await ref.watch(yearlyStatsProvider(year).future);
+      return await finder?.of(stats) ?? const StatsArtworks();
     });
 
 /// Statistiques d'une année pour le compte connecté (US-STATS-03), refaites

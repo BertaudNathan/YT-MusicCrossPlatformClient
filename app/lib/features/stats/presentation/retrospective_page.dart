@@ -5,6 +5,7 @@ import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_consent.dart';
 import 'package:ytmusic_client/features/stats/domain/retrospective.dart';
+import 'package:ytmusic_client/features/stats/domain/stats_artworks.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_consent_controller.dart';
 import 'package:ytmusic_client/features/stats/presentation/retrospective_story.dart';
 import 'package:ytmusic_client/features/stats/presentation/stats_providers.dart';
@@ -38,6 +39,10 @@ class RetrospectivePage extends ConsumerWidget {
     return switch (ref.watch(stats)) {
       AsyncData(:final value) when !value.isEmpty => RetrospectiveStory(
         stats: value,
+        // Sans image tant qu'elles se cherchent, ou si la base échoue.
+        artworks:
+            ref.watch(statsArtworksProvider(year)).value ??
+            const StatsArtworks(),
         recording: year < today.year || consent == ListeningConsent.allowed,
       ),
       AsyncData() => _message(context, l10n.retrospectiveEmpty('$year')),

@@ -8,6 +8,7 @@ class ArtistRankTile extends StatelessWidget {
   const new({
     required this.rank,
     required this.ranked,
+    this.image,
     this.share,
     this.onTap,
     super.key,
@@ -15,6 +16,9 @@ class ArtistRankTile extends StatelessWidget {
 
   final int rank;
   final RankedArtist ranked;
+
+  /// Photo à côté du rang, décorative.
+  final Widget? image;
 
   /// Part du premier du classement, de 0 à 1 ; sans elle, pas de barre.
   final double? share;
@@ -25,6 +29,7 @@ class ArtistRankTile extends StatelessWidget {
     rank: rank,
     title: ranked.artist.name,
     value: context.l10n.statsArtistMinutes(ranked.listened.inMinutes),
+    image: image,
     share: share,
     onTap: onTap,
   );
@@ -32,10 +37,19 @@ class ArtistRankTile extends StatelessWidget {
 
 /// Titre d'un classement et son nombre d'écoutes.
 class TrackRankTile extends StatelessWidget {
-  const new({required this.rank, required this.ranked, this.share, super.key});
+  const new({
+    required this.rank,
+    required this.ranked,
+    this.image,
+    this.share,
+    super.key,
+  });
 
   final int rank;
   final RankedTrack ranked;
+
+  /// Pochette à côté du rang, décorative.
+  final Widget? image;
 
   /// Part du premier du classement, de 0 à 1 ; sans elle, pas de barre.
   final double? share;
@@ -46,6 +60,7 @@ class TrackRankTile extends StatelessWidget {
     title: ranked.track.title,
     subtitle: ranked.track.artists.map((artist) => artist.name).join(', '),
     value: context.l10n.statsTrackPlays(ranked.plays),
+    image: image,
     share: share,
   );
 }
@@ -57,6 +72,7 @@ class _RankTile extends StatelessWidget {
     required this.rank,
     required this.title,
     required this.value,
+    required this.image,
     required this.share,
     this.subtitle = '',
     this.onTap,
@@ -68,13 +84,21 @@ class _RankTile extends StatelessWidget {
 
   /// Nombre qui fait le classement, écrit en toutes lettres.
   final String value;
+  final Widget? image;
   final double? share;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
     child: ListTile(
-      leading: Text('$rank', style: Theme.of(context).textTheme.titleLarge),
+      leading: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: AppSizes.spaceMd,
+        children: [
+          Text('$rank', style: Theme.of(context).textTheme.titleLarge),
+          ?image,
+        ],
+      ),
       title: Text(title),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

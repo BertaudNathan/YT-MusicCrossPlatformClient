@@ -4,6 +4,7 @@ import 'package:ytmusic_client/core/ui/components/swipe_area.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_durations.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
+import 'package:ytmusic_client/features/stats/domain/stats_artworks.dart';
 import 'package:ytmusic_client/features/stats/domain/yearly_stats.dart';
 import 'package:ytmusic_client/features/stats/presentation/retrospective_cards.dart';
 
@@ -11,9 +12,15 @@ import 'package:ytmusic_client/features/stats/presentation/retrospective_cards.d
 /// (WCAG 2.2.2) : on passe d'une carte à l'autre par les boutons, ou en
 /// balayant.
 class RetrospectiveStory extends StatefulWidget {
-  const new({required this.stats, required this.recording, super.key});
+  const new({
+    required this.stats,
+    required this.artworks,
+    required this.recording,
+    super.key,
+  });
 
   final YearlyStats stats;
+  final StatsArtworks artworks;
 
   /// Les nouvelles écoutes comptent, ou l'année est terminée.
   final bool recording;
@@ -27,13 +34,19 @@ class _RetrospectiveStoryState extends State<RetrospectiveStory> {
 
   int _index = 0;
 
+  /// Sens du dernier changement : 1 vers la suite, -1 vers le début.
+  int _way = 1;
+
   VoidCallback? get _next => _to(_index + 1);
 
   VoidCallback? get _previous => _to(_index - 1);
 
   VoidCallback? _to(int index) => index < 0 || index >= _cards.length
       ? null
-      : () => setState(() => _index = index);
+      : () => setState(() {
+          _way = index > _index ? 1 : -1;
+          _index = index;
+        });
 
   @override
   Widget build(BuildContext context) => Center(
@@ -56,15 +69,37 @@ class _RetrospectiveStoryState extends State<RetrospectiveStory> {
     // Aux deux bouts, la carte revient en place.
     onSwipeNext: () => _next?.call(),
     onSwipePrevious: () => _previous?.call(),
-    child: AnimatedSwitcher(
-      duration: AppDurations.of(context, AppDurations.panel),
-      child: RetrospectiveCardView(
-        key: ValueKey(_index),
-        card: _cards[_index],
-        stats: widget.stats,
-        recording: widget.recording,
-      ),
+    child: ClipRect(child: _switcher(context)),
+  );
+
+  Widget _switcher(BuildContext context) => AnimatedSwitcher(
+    duration: AppDurations.of(context, AppDurations.page),
+    transitionBuilder: _slide,
+    child: RetrospectiveCardView(
+      key: ValueKey(_index),
+      card: _cards[_index],
+      stats: widget.stats,
+      artworks: widget.artworks,
+      recording: widget.recording,
     ),
+  );
+
+  /// La nouvelle carte pousse l'ancienne : l'une arrive du côté où l'on va,
+  /// l'autre part à l'opposé. Le côté se lit à chaque image, car l'ancienne
+  /// carte garde la transition de son arrivée.
+  Widget _slide(Widget child, Animation<double> animation) => AnimatedBuilder(
+    animation: animation,
+    builder: (context, child) {
+      final side = child?.key == ValueKey(_index) ? _way : -_way;
+      // Courbe symétrique : les deux cartes restent bord à bord.
+      final away = 1 - Curves.easeInOut.transform(animation.value);
+      final ltr = Directionality.of(context) == TextDirection.ltr;
+      return FractionalTranslation(
+        translation: Offset((ltr ? side : -side) * away, 0),
+        child: child,
+      );
+    },
+    child: child,
   );
 
   Widget _navigation(BuildContext context) {
