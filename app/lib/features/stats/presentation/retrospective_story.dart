@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
 import 'package:ytmusic_client/core/ui/components/swipe_area.dart';
@@ -37,6 +39,9 @@ class _RetrospectiveStoryState extends State<RetrospectiveStory> {
   /// Carte affichée, ou vers laquelle un bouton fait glisser.
   int _index = 0;
 
+  /// Carte vers laquelle un bouton fait glisser, le temps du trajet.
+  int? _heading;
+
   VoidCallback? get _next => _to(_index + 1);
 
   VoidCallback? get _previous => _to(_index - 1);
@@ -48,7 +53,20 @@ class _RetrospectiveStoryState extends State<RetrospectiveStory> {
     setState(() => _index = index);
     final duration = AppDurations.of(context, AppDurations.page);
     if (duration == Duration.zero) return _pages.jumpToPage(index);
-    _pages.animateToPage(index, duration: duration, curve: Curves.easeInOut);
+    _heading = index;
+    unawaited(
+      _pages
+          .animateToPage(index, duration: duration, curve: Curves.easeInOut)
+          .whenComplete(() {
+            if (_heading == index) _heading = null;
+          }),
+    );
+  }
+
+  /// La carte que le doigt amène compte dès la moitié du chemin. Celles que
+  /// traverse un bouton ne comptent pas.
+  void _onReached(int index) {
+    if (_heading == null) setState(() => _index = index);
   }
 
   /// Après un balayage, la carte où il s'est arrêté. Le défilement propre à
@@ -93,6 +111,7 @@ class _RetrospectiveStoryState extends State<RetrospectiveStory> {
       onNotification: _onEnd,
       child: PageView.builder(
         controller: _pages,
+        onPageChanged: _onReached,
         itemCount: _cards.length,
         itemBuilder: (context, index) => RetrospectiveCardView(
           card: _cards[index],

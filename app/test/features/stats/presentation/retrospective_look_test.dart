@@ -1,9 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ytmusic_client/core/domain/artwork_url.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
+import 'package:ytmusic_client/features/stats/domain/stats_artworks.dart';
+import 'package:ytmusic_client/features/stats/domain/yearly_stats.dart';
 import 'package:ytmusic_client/features/stats/presentation/retrospective_cards.dart';
 
 import 'retrospective_harness.dart';
 import 'stats_page_harness.dart';
+
+/// Recherche d'images qui répond quand le test le décide.
+final class _SlowFinder implements StatsArtworkFinder {
+  final answer = Completer<StatsArtworks>();
+
+  @override
+  Future<StatsArtworks> of(YearlyStats stats) => answer.future;
+}
 
 /// Bord gauche de [card] à l'écran.
 double _leftOf(WidgetTester tester, RetrospectiveCard card) => tester
@@ -31,6 +44,44 @@ void main() => group('RetrospectivePage images and motion', () {
 
     await nextCard(tester);
     expect(find.byType(ArtworkImage), findsNWidgets(2));
+  });
+
+  testWidgets('should ask for no image before searching the device', (
+    tester,
+  ) async {
+    final finder = _SlowFinder();
+    final page = RetrospectiveHarness(finder: finder);
+    int? early;
+    // L'attente tourne sans fin : la recherche répond pendant qu'elle dure.
+    Timer(const Duration(seconds: 1), () {
+      early = find.byType(ArtworkImage).evaluate().length;
+      finder.answer.complete(
+        StatsArtworks(
+          tracks: {
+            heardOf(1).track.id: ArtworkUrl.parse(
+              'https://lh3.googleusercontent.com/cover',
+            )!,
+          },
+        ),
+      );
+    });
+    await page.pump(tester);
+
+    expect(early, 0);
+    final cover = tester.widget<ArtworkImage>(find.byType(ArtworkImage));
+    expect(cover.uri?.host, 'lh3.googleusercontent.com');
+  });
+
+  testWidgets('should do without the device when its search fails', (
+    tester,
+  ) async {
+    final finder = _SlowFinder();
+    finder.answer.future.ignore();
+    finder.answer.completeError(StateError('closed'));
+    await RetrospectiveHarness(finder: finder).pump(tester);
+
+    final cover = tester.widget<ArtworkImage>(find.byType(ArtworkImage));
+    expect(cover.uri?.host, 'i.ytimg.com');
   });
 
   testWidgets('should count the minutes up, read out whole', (tester) async {
@@ -127,6 +178,26 @@ void main() => group('RetrospectivePage images and motion', () {
 
     expect(find.text('1 of 4'), findsOneWidget);
     expect(_leftOf(tester, RetrospectiveCard.minutes), start);
+  });
+
+  testWidgets('should go on from the card a swipe is reaching', (tester) async {
+    await RetrospectiveHarness().pump(tester);
+
+    await tester.fling(
+      find.byType(RetrospectiveCardView),
+      const Offset(-300, 0),
+      2000,
+    );
+    while (_leftOf(tester, RetrospectiveCard.artists) > 200) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(tester.hasRunningAnimations, isTrue);
+    await tester.pump();
+    await tester.tap(find.byTooltip('Next card'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('3 of 4'), findsOneWidget);
+    expect(find.text('Top tracks'), findsOneWidget);
   });
 
   testWidgets('should follow quick taps to the last card', (tester) async {

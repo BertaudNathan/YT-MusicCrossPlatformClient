@@ -36,13 +36,16 @@ class RetrospectivePage extends ConsumerWidget {
     if (ref.watch(openSpaceProvider).isLoading) return const StatsLoading();
     final stats = yearlyStatsProvider(year);
     final consent = ref.watch(listeningConsentProvider);
+    final images = ref.watch(statsArtworksProvider(year));
+    // La recherche sur l'appareil d'abord : une miniature n'est demandée que
+    // pour une pochette qu'il ne connaît pas (ADR 0036).
+    final searching = !images.hasValue && !images.hasError;
     return switch (ref.watch(stats)) {
+      AsyncData(:final value) when !value.isEmpty && searching =>
+        const StatsLoading(),
       AsyncData(:final value) when !value.isEmpty => RetrospectiveStory(
         stats: value,
-        // Sans image tant qu'elles se cherchent, ou si la base échoue.
-        artworks:
-            ref.watch(statsArtworksProvider(year)).value ??
-            const StatsArtworks(),
+        artworks: images.value ?? const StatsArtworks(),
         recording: year < today.year || consent == ListeningConsent.allowed,
       ),
       AsyncData() => _message(context, l10n.retrospectiveEmpty('$year')),

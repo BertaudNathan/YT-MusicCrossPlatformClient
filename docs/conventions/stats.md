@@ -64,7 +64,7 @@ Deux usages distincts de chaque écoute, avec deux réglages indépendants :
 - Photos des artistes et pochettes : l'historique n'en garde aucune. Elles viennent de ce que
   l'appareil connaît déjà, sinon de la miniature de la vidéo ; le classement n'est jamais
   envoyé au serveur pour les obtenir ([ADR 0036](../adr/0036-images-de-la-retrospective.md)).
-- Une couleur par carte (`AppGradient`, contraste 7:1). Les éléments entrent une seule fois
+- Une couleur par carte (`AppGradient`, contraste 7:1). Les éléments entrent à l'arrivée sur la carte
   (`Entrance`), en moins de cinq secondes ; aucune animation en boucle (WCAG 2.2.2).
 - Partage facultatif sous forme d'image générée sur l'appareil, à l'initiative de
   l'utilisateur, **sans nom, email ni photo de compte** par défaut.
