@@ -564,6 +564,8 @@ Critères d'acceptation :
   hors-ligne ; rien sur le web (ADR 0034).
 - **US-STATS-03** : règles de calcul de [stats.md](conventions/stats.md) ; calcul sur
   l'appareil, hors-ligne ; chaque graphique a une alternative textuelle (`REC-STATS-004`).
+  Page ouverte depuis l'accueil, à jour pendant l'écoute ; elle indique depuis quand
+  l'historique est connu et si l'enregistrement est arrêté.
 - **US-STATS-04** : disponible dès le 1er décembre pour l'année en cours ; générée depuis les
   seules données locales, hors-ligne compris ; réservée au compte concerné connecté ;
   défilement manuel, animations désactivables ; données incomplètes signalées
