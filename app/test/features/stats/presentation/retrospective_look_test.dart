@@ -5,6 +5,15 @@ import 'package:ytmusic_client/features/stats/presentation/retrospective_cards.d
 import 'retrospective_harness.dart';
 import 'stats_page_harness.dart';
 
+/// Bord gauche de [card] à l'écran.
+double _leftOf(WidgetTester tester, RetrospectiveCard card) => tester
+    .getTopLeft(
+      find.byWidgetPredicate(
+        (w) => w is RetrospectiveCardView && w.card == card,
+      ),
+    )
+    .dx;
+
 void main() => group('RetrospectivePage images and motion', () {
   testWidgets('should show photos and covers on every card', (tester) async {
     await RetrospectiveHarness().pump(tester);
@@ -45,13 +54,7 @@ void main() => group('RetrospectivePage images and motion', () {
     tester,
   ) async {
     await RetrospectiveHarness().pump(tester);
-    double leftOf(RetrospectiveCard card) => tester
-        .getTopLeft(
-          find.byWidgetPredicate(
-            (w) => w is RetrospectiveCardView && w.card == card,
-          ),
-        )
-        .dx;
+    double leftOf(RetrospectiveCard card) => _leftOf(tester, card);
     final width = tester.getSize(find.byType(RetrospectiveCardView)).width;
     final start = leftOf(RetrospectiveCard.minutes);
 
@@ -71,6 +74,73 @@ void main() => group('RetrospectivePage images and motion', () {
     expect(leftOf(RetrospectiveCard.artists), greaterThan(start));
     expect(leftOf(RetrospectiveCard.minutes), lessThan(start));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('should follow the finger, then go on without a jump', (
+    tester,
+  ) async {
+    await RetrospectiveHarness().pump(tester);
+    final width = tester.getSize(find.byType(RetrospectiveCardView)).width;
+    var left = _leftOf(tester, RetrospectiveCard.minutes);
+    final finger = await tester.startGesture(
+      tester.getCenter(find.byType(RetrospectiveCardView)),
+    );
+    for (var step = 0; step < 10; step++) {
+      await finger.moveBy(
+        Offset(-width / 15, 0),
+        timeStamp: Duration(milliseconds: 16 * step),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    // La carte suivante suit déjà le doigt, bord à bord.
+    expect(
+      _leftOf(tester, RetrospectiveCard.artists) -
+          _leftOf(tester, RetrospectiveCard.minutes),
+      closeTo(width, 1),
+    );
+    expect(_leftOf(tester, RetrospectiveCard.minutes), lessThan(left));
+
+    left = _leftOf(tester, RetrospectiveCard.artists);
+    await finger.up(timeStamp: const Duration(milliseconds: 160));
+    while (tester.hasRunningAnimations) {
+      await tester.pump(const Duration(milliseconds: 16));
+      final now = _leftOf(tester, RetrospectiveCard.artists);
+      expect(now, lessThanOrEqualTo(left + 0.01));
+      left = now;
+    }
+
+    expect(find.text('2 of 4'), findsOneWidget);
+  });
+
+  testWidgets('should come back when the finger does not go far', (
+    tester,
+  ) async {
+    await RetrospectiveHarness().pump(tester);
+    final start = _leftOf(tester, RetrospectiveCard.minutes);
+
+    await tester.timedDrag(
+      find.byType(RetrospectiveCardView),
+      const Offset(-60, 0),
+      const Duration(seconds: 1),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 of 4'), findsOneWidget);
+    expect(_leftOf(tester, RetrospectiveCard.minutes), start);
+  });
+
+  testWidgets('should follow quick taps to the last card', (tester) async {
+    await RetrospectiveHarness().pump(tester);
+
+    for (var card = 2; card <= 4; card++) {
+      await tester.tap(find.byTooltip('Next card'));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text('$card of 4'), findsOneWidget);
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.text('4 of 4'), findsOneWidget);
+    expect(find.text('1. Get Lucky'), findsOneWidget);
   });
 
   testWidgets('should change card at once without animations', (tester) async {

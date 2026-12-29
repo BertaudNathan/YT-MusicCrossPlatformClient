@@ -32,21 +32,40 @@ class RetrospectiveStory extends StatefulWidget {
 class _RetrospectiveStoryState extends State<RetrospectiveStory> {
   static const List<RetrospectiveCard> _cards = RetrospectiveCard.values;
 
-  int _index = 0;
+  final PageController _pages = PageController();
 
-  /// Sens du dernier changement : 1 vers la suite, -1 vers le début.
-  int _way = 1;
+  /// Carte affichée, ou vers laquelle un bouton fait glisser.
+  int _index = 0;
 
   VoidCallback? get _next => _to(_index + 1);
 
   VoidCallback? get _previous => _to(_index - 1);
 
-  VoidCallback? _to(int index) => index < 0 || index >= _cards.length
-      ? null
-      : () => setState(() {
-          _way = index > _index ? 1 : -1;
-          _index = index;
-        });
+  VoidCallback? _to(int index) =>
+      index < 0 || index >= _cards.length ? null : () => _slideTo(index);
+
+  void _slideTo(int index) {
+    setState(() => _index = index);
+    final duration = AppDurations.of(context, AppDurations.page);
+    if (duration == Duration.zero) return _pages.jumpToPage(index);
+    _pages.animateToPage(index, duration: duration, curve: Curves.easeInOut);
+  }
+
+  /// Après un balayage, la carte où il s'est arrêté. Le défilement propre à
+  /// une carte trop haute (`depth` 1) ne compte pas.
+  bool _onEnd(ScrollEndNotification notification) {
+    final shown = _pages.page?.round();
+    if (notification.depth == 0 && shown != null && shown != _index) {
+      setState(() => _index = shown);
+    }
+    return false;
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => Center(
@@ -57,7 +76,7 @@ class _RetrospectiveStoryState extends State<RetrospectiveStory> {
         child: Column(
           spacing: AppSizes.spaceSm,
           children: [
-            Expanded(child: _card(context)),
+            Expanded(child: _carousel(context)),
             _navigation(context),
           ],
         ),
@@ -65,41 +84,24 @@ class _RetrospectiveStoryState extends State<RetrospectiveStory> {
     ),
   );
 
-  Widget _card(BuildContext context) => SwipeArea(
-    // Aux deux bouts, la carte revient en place.
-    onSwipeNext: () => _next?.call(),
-    onSwipePrevious: () => _previous?.call(),
-    child: ClipRect(child: _switcher(context)),
-  );
-
-  Widget _switcher(BuildContext context) => AnimatedSwitcher(
-    duration: AppDurations.of(context, AppDurations.page),
-    transitionBuilder: _slide,
-    child: RetrospectiveCardView(
-      key: ValueKey(_index),
-      card: _cards[_index],
-      stats: widget.stats,
-      artworks: widget.artworks,
-      recording: widget.recording,
+  /// Cartes côte à côte : la voisine suit le doigt pendant le geste.
+  Widget _carousel(BuildContext context) => ScrollConfiguration(
+    // Ni souris ni pavé tactile : sur desktop, les boutons suffisent.
+    behavior: ScrollConfiguration.of(context)
+        .copyWith(dragDevices: SwipeArea.devices),
+    child: NotificationListener<ScrollEndNotification>(
+      onNotification: _onEnd,
+      child: PageView.builder(
+        controller: _pages,
+        itemCount: _cards.length,
+        itemBuilder: (context, index) => RetrospectiveCardView(
+          card: _cards[index],
+          stats: widget.stats,
+          artworks: widget.artworks,
+          recording: widget.recording,
+        ),
+      ),
     ),
-  );
-
-  /// La nouvelle carte pousse l'ancienne : l'une arrive du côté où l'on va,
-  /// l'autre part à l'opposé. Le côté se lit à chaque image, car l'ancienne
-  /// carte garde la transition de son arrivée.
-  Widget _slide(Widget child, Animation<double> animation) => AnimatedBuilder(
-    animation: animation,
-    builder: (context, child) {
-      final side = child?.key == ValueKey(_index) ? _way : -_way;
-      // Courbe symétrique : les deux cartes restent bord à bord.
-      final away = 1 - Curves.easeInOut.transform(animation.value);
-      final ltr = Directionality.of(context) == TextDirection.ltr;
-      return FractionalTranslation(
-        translation: Offset((ltr ? side : -side) * away, 0),
-        child: child,
-      );
-    },
-    child: child,
   );
 
   Widget _navigation(BuildContext context) {

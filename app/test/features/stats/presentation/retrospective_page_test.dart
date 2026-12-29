@@ -57,11 +57,15 @@ void _cardTests() => group('RetrospectivePage', () {
   testWidgets('should follow a swipe', (tester) async {
     await RetrospectiveHarness().pump(tester);
 
-    await tester.drag(find.text('3 minutes listened'), const Offset(-200, 0));
+    await tester.fling(
+      find.text('3 minutes listened'),
+      const Offset(-200, 0),
+      1000,
+    );
     await tester.pumpAndSettle();
     expect(find.text('2 of 4'), findsOneWidget);
 
-    await tester.drag(find.text('Top artists'), const Offset(200, 0));
+    await tester.fling(find.text('Top artists'), const Offset(200, 0), 1000);
     await tester.pumpAndSettle();
     expect(find.text('1 of 4'), findsOneWidget);
   });

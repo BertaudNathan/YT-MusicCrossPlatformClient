@@ -26,18 +26,18 @@ class SwipeArea extends StatefulWidget {
   final VoidCallback? onSwipeUp;
   final VoidCallback? onSwipeDown;
 
-  @override
-  State<SwipeArea> createState() => _SwipeAreaState();
-}
-
-class _SwipeAreaState extends State<SwipeArea> {
-  // Ni souris ni pavé tactile : sur desktop, glisser sélectionne ou défile.
-  static const Set<PointerDeviceKind> _devices = {
+  /// Ni souris ni pavé tactile : sur desktop, glisser sélectionne ou défile.
+  static const Set<PointerDeviceKind> devices = {
     PointerDeviceKind.touch,
     PointerDeviceKind.stylus,
     PointerDeviceKind.invertedStylus,
   };
 
+  @override
+  State<SwipeArea> createState() => _SwipeAreaState();
+}
+
+class _SwipeAreaState extends State<SwipeArea> {
   /// Déplacement latéral en cours : le contenu suit le doigt.
   double _dx = 0;
   double _dy = 0;
@@ -49,7 +49,7 @@ class _SwipeAreaState extends State<SwipeArea> {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-    supportedDevices: _devices,
+    supportedDevices: SwipeArea.devices,
     // Toute la zone, vides compris (entre la pochette et le titre).
     behavior: HitTestBehavior.opaque,
     excludeFromSemantics: true,
