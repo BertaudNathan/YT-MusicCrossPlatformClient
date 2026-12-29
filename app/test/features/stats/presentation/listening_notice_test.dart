@@ -61,6 +61,18 @@ void _answerTests() {
     expect(find.textContaining("couldn't be saved"), findsOneWidget);
   });
 
+  testWidgets('should tell when a refusal partly failed', (tester) async {
+    final l = ListeningWidget(FakeListeningConsentStore());
+    await l.pump(tester, _gate());
+    l.consent?.broken = true;
+
+    await tapVisible(tester, _refuse);
+    await tester.pumpAndSettle();
+
+    expect(l.state, ListeningConsent.refused);
+    expect(find.textContaining('Try again in the settings'), findsOneWidget);
+  });
+
   testWidgets('should open the privacy policy', (tester) async {
     var opened = 0;
     await ListeningWidget(FakeListeningConsentStore())

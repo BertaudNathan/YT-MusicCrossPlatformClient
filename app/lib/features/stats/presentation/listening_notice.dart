@@ -125,7 +125,11 @@ class _Answers extends ConsumerWidget {
         AppButton(
           label: l10n.listeningNoticeAllow,
           onPressed: () => unawaited(
-            _answer(context, ref.read(listeningConsentProvider.notifier).allow),
+            _answer(
+              context,
+              ref.read(listeningConsentProvider.notifier).allow,
+              failed: l10n.listeningChoiceNotSaved,
+            ),
           ),
           variant: AppButtonVariant.tonal,
         ),
@@ -136,6 +140,7 @@ class _Answers extends ConsumerWidget {
             _answer(
               context,
               () => ref.read(stopListeningProvider)(erase: true),
+              failed: l10n.listeningEraseFailed,
             ),
           ),
           variant: AppButtonVariant.tonal,
@@ -146,10 +151,10 @@ class _Answers extends ConsumerWidget {
 
   Future<void> _answer(
     BuildContext context,
-    Future<bool> Function() choose,
-  ) async {
+    Future<bool> Function() choose, {
+    required String failed,
+  }) async {
     final messenger = ScaffoldMessenger.of(context);
-    final failed = context.l10n.listeningChoiceNotSaved;
     if (await choose()) return;
     messenger.showSnackBar(SnackBar(content: Text(failed)));
   }

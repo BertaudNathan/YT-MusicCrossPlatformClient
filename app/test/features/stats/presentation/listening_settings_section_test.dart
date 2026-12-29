@@ -59,6 +59,26 @@ void main() {
     expect(find.text('Listening history deleted'), findsOneWidget);
   });
 
+  testWidgets('should still erase the history once turned off', (tester) async {
+    final l = ListeningWidget(FakeListeningConsentStore(false));
+    await l.pump(tester, _page);
+
+    await tester.tap(find.text('Delete the recorded history'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(await l.kept(), 1);
+    await tester.tap(find.text('Delete the recorded history'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(l.state, ListeningConsent.refused);
+    expect(await l.kept(), 0);
+    expect(find.text('Listening history deleted'), findsOneWidget);
+    await expectAccessible(tester);
+  });
+
   testWidgets('should change nothing when cancelled', (tester) async {
     final l = ListeningWidget(FakeListeningConsentStore(true));
     await l.pump(tester, _page);

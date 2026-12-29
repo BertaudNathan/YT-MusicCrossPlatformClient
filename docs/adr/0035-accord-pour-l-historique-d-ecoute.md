@@ -24,7 +24,8 @@ YouTube.
   n'autorise rien.
 - **Réglage** « Enregistrer mon historique d'écoute dans l'app ». L'arrêt est immédiat, après une
   confirmation qui propose de supprimer aussi ce qui est enregistré (décoché par défaut).
-  L'écoute en cours est comptée jusqu'à l'arrêt, ou supprimée avec le reste.
+  Une fois l'enregistrement arrêté, une action supprime l'historique gardé sans avoir à le
+  réactiver. L'écoute en cours est comptée jusqu'à l'arrêt, ou supprimée avec le reste.
 - La suppression des années trop anciennes continue même après un refus.
 - **Pas de réglage « Partager avec YouTube »** : aucune voie officielle n'écrit dans cet
   historique ([ADR 0018](0018-bibliotheque-par-l-api-youtube-data.md)). Un réglage sans effet
@@ -34,5 +35,6 @@ YouTube.
 
 - Écart assumé avec « activé par défaut » : stats.md est mis à jour.
 - Le web ne lit aucun titre : ni page, ni réglage, ni historique.
-- Une réponse qui n'a pas pu être enregistrée vaut jusqu'à la fermeture de l'app ;
+- Une réponse qui n'a pas pu être enregistrée vaut jusqu'à la fermeture de l'app ou à la
+  déconnexion ;
   l'utilisateur en est averti.

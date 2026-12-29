@@ -374,6 +374,9 @@
   "listeningStopErase": "Supprimer aussi l'historique déjà enregistré",
   "listeningStopEraseDetail": "La suppression est définitive.",
   "listeningErased": "Historique d'écoute supprimé",
-  "listeningEraseFailed": "L'enregistrement est arrêté, mais tout n'a pas pu être supprimé ou enregistré. Réactivez-le puis réessayez.",
-  "listeningChoiceNotSaved": "Votre choix n'a pas pu être enregistré : il vaut jusqu'à la fermeture de l'app."
+  "listeningEraseFailed": "L'enregistrement est arrêté, mais une partie de votre demande a échoué. Réessayez dans les paramètres.",
+  "listeningChoiceNotSaved": "Votre choix n'a pas pu être enregistré : il vaut jusqu'à la fermeture de l'app ou à la déconnexion.",
+  "listeningEraseTitle": "Supprimer l'historique enregistré",
+  "listeningEraseMessage": "Toutes les écoutes gardées sur cet appareil pour ce compte seront supprimées. C'est définitif.",
+  "listeningEraseConfirm": "Supprimer"
 }

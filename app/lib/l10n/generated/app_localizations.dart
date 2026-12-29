@@ -2342,14 +2342,32 @@ abstract class AppLocalizations {
   /// Error: stopping with deletion partly failed.
   ///
   /// In en, this message translates to:
-  /// **'Recording is off, but not everything could be deleted or saved. Turn it back on, then try again.'**
+  /// **'Recording is off, but part of your request failed. Try again in the settings.'**
   String get listeningEraseFailed;
 
   /// Error: the listening history choice applies but was not saved.
   ///
   /// In en, this message translates to:
-  /// **'Your choice couldn\'t be saved: it applies until the app is closed.'**
+  /// **'Your choice couldn\'t be saved: it applies until the app is closed or you sign out.'**
   String get listeningChoiceNotSaved;
+
+  /// Settings action shown once recording is off, and title of its dialog: deletes the history already recorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the recorded history'**
+  String get listeningEraseTitle;
+
+  /// Message of that dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything kept on this device about what this account played will be deleted. This can\'t be undone.'**
+  String get listeningEraseMessage;
+
+  /// Button of that dialog: deletes the history.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get listeningEraseConfirm;
 }
 
 class _AppLocalizationsDelegate

@@ -1981,12 +1981,24 @@
   "@listeningErased": {
     "description": "Message once the history is deleted."
   },
-  "listeningEraseFailed": "Recording is off, but not everything could be deleted or saved. Turn it back on, then try again.",
+  "listeningEraseFailed": "Recording is off, but part of your request failed. Try again in the settings.",
   "@listeningEraseFailed": {
     "description": "Error: stopping with deletion partly failed."
   },
-  "listeningChoiceNotSaved": "Your choice couldn't be saved: it applies until the app is closed.",
+  "listeningChoiceNotSaved": "Your choice couldn't be saved: it applies until the app is closed or you sign out.",
   "@listeningChoiceNotSaved": {
     "description": "Error: the listening history choice applies but was not saved."
+  },
+  "listeningEraseTitle": "Delete the recorded history",
+  "@listeningEraseTitle": {
+    "description": "Settings action shown once recording is off, and title of its dialog: deletes the history already recorded."
+  },
+  "listeningEraseMessage": "Everything kept on this device about what this account played will be deleted. This can't be undone.",
+  "@listeningEraseMessage": {
+    "description": "Message of that dialog."
+  },
+  "listeningEraseConfirm": "Delete",
+  "@listeningEraseConfirm": {
+    "description": "Button of that dialog: deletes the history."
   }
 }

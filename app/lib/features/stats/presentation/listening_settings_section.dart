@@ -8,6 +8,7 @@ import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_consent.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_consent_controller.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_providers.dart';
+import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
 /// Enregistrer ou non l'historique d'écoute (US-PRIVACY-02). Absente là où
 /// rien n'est enregistré (web).
@@ -30,6 +31,13 @@ class ListeningSettingsSection extends ConsumerWidget {
           title: Text(l10n.settingsListeningRecord),
           subtitle: Text(l10n.settingsListeningRecordDetail),
         ),
+        // Supprimer ne doit jamais demander de réactiver l'enregistrement.
+        if (consent == ListeningConsent.refused)
+          ListTile(
+            title: Text(l10n.listeningEraseTitle),
+            leading: const Icon(Icons.delete_outline),
+            onTap: () => unawaited(_erase(context, ref)),
+          ),
       ],
     );
   }
@@ -56,7 +64,29 @@ class ListeningSettingsSection extends ConsumerWidget {
       optionDetail: l10n.listeningStopEraseDetail,
     );
     if (choice == null || !context.mounted) return;
-    final erase = choice.option;
+    await _apply(messenger, l10n, ref, erase: choice.option);
+  }
+
+  Future<void> _erase(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n.listeningEraseTitle,
+      message: l10n.listeningEraseMessage,
+      confirmLabel: l10n.listeningEraseConfirm,
+      cancelLabel: l10n.commonCancel,
+    );
+    if (!confirmed || !context.mounted) return;
+    await _apply(messenger, l10n, ref, erase: true);
+  }
+
+  Future<void> _apply(
+    ScaffoldMessengerState messenger,
+    AppLocalizations l10n,
+    WidgetRef ref, {
+    required bool erase,
+  }) async {
     final done = await ref.read(stopListeningProvider)(erase: erase);
     if (done && !erase) return;
     final message = switch ((done, erase)) {

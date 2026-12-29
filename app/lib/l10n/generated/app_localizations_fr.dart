@@ -1467,9 +1467,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get listeningEraseFailed =>
-      'L\'enregistrement est arrêté, mais tout n\'a pas pu être supprimé ou enregistré. Réactivez-le puis réessayez.';
+      'L\'enregistrement est arrêté, mais une partie de votre demande a échoué. Réessayez dans les paramètres.';
 
   @override
   String get listeningChoiceNotSaved =>
-      'Votre choix n\'a pas pu être enregistré : il vaut jusqu\'à la fermeture de l\'app.';
+      'Votre choix n\'a pas pu être enregistré : il vaut jusqu\'à la fermeture de l\'app ou à la déconnexion.';
+
+  @override
+  String get listeningEraseTitle => 'Supprimer l\'historique enregistré';
+
+  @override
+  String get listeningEraseMessage =>
+      'Toutes les écoutes gardées sur cet appareil pour ce compte seront supprimées. C\'est définitif.';
+
+  @override
+  String get listeningEraseConfirm => 'Supprimer';
 }

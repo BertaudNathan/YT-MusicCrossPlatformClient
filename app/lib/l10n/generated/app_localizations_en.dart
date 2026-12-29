@@ -1460,9 +1460,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listeningEraseFailed =>
-      'Recording is off, but not everything could be deleted or saved. Turn it back on, then try again.';
+      'Recording is off, but part of your request failed. Try again in the settings.';
 
   @override
   String get listeningChoiceNotSaved =>
-      'Your choice couldn\'t be saved: it applies until the app is closed.';
+      'Your choice couldn\'t be saved: it applies until the app is closed or you sign out.';
+
+  @override
+  String get listeningEraseTitle => 'Delete the recorded history';
+
+  @override
+  String get listeningEraseMessage =>
+      'Everything kept on this device about what this account played will be deleted. This can\'t be undone.';
+
+  @override
+  String get listeningEraseConfirm => 'Delete';
 }
