@@ -11,6 +11,10 @@ abstract interface class ListeningStore {
   /// Comme [ofYear], puis de nouveau à chaque changement.
   Stream<List<ListeningEvent>> watchYear(int year);
 
+  /// Années civiles qui ont au moins une écoute, la plus récente d'abord,
+  /// puis de nouveau à chaque changement.
+  Stream<List<int>> watchYears();
+
   /// Supprime toutes les écoutes.
   Future<void> clear();
 

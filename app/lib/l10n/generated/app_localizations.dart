@@ -2482,6 +2482,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See the statistics'**
   String get settingsOpenStats;
+
+  /// Screen reader label of the row of years to choose from on the statistics page.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get statsYearChoice;
 }
 
 class _AppLocalizationsDelegate

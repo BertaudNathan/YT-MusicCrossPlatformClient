@@ -1580,4 +1580,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsOpenStats => 'See the statistics';
+
+  @override
+  String get statsYearChoice => 'Year';
 }

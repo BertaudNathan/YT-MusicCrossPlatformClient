@@ -2105,5 +2105,9 @@
   "settingsOpenStats": "See the statistics",
   "@settingsOpenStats": {
     "description": "Button at the very bottom of the settings: opens the listening statistics, reachable from there only."
+  },
+  "statsYearChoice": "Year",
+  "@statsYearChoice": {
+    "description": "Screen reader label of the row of years to choose from on the statistics page."
   }
 }
