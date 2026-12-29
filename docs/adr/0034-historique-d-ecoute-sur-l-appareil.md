@@ -36,13 +36,12 @@ en arrière-plan.
 - **Conservation** : année en cours et année précédente ; le reste est supprimé à l'ouverture de
   l'espace. La durée deviendra réglable avec US-PRIVACY-05.
 - **Cloisonnement** : `features/stats/` est seul à lire la table ; le lecteur ne fait que
-  lancer l'enregistrement. Un test d'architecture le vérifie. Sur le web, tout reste en
+  lancer l'enregistrement. Un test d'architecture le vérifie. Sur le web, tout resterait en
   mémoire.
 
 ## Conséquences
 
 - L'historique commence à cette version : rien n'est repris du passé.
 - Rien n'est encore envoyé à YouTube (US-STATS-01) ni affiché (US-STATS-03).
-- L'enregistrement est actif sans réglage pour l'instant. **La 0.6 ne doit pas être publiée
-  avant US-PRIVACY-01 et 02** : information à la première ouverture et réglage pour
-  désactiver.
+- Depuis l'[ADR 0035](0035-accord-pour-l-historique-d-ecoute.md), rien n'est enregistré sans
+  l'accord du compte.

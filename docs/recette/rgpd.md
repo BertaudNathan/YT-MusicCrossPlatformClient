@@ -37,3 +37,37 @@ permet de naviguer de titre en titre ; avec un texte agrandi à 200 %, rien n'es
 le bouton Retour est annoncé « Retour ».
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-RGPD-006 — Information et choix pour l'historique d'écoute
+
+Priorité : critique | Plateformes : Windows, Android, iOS, macOS, Linux | Test auto : app/test/features/stats/presentation/, app/test/core/routing/listening_notice_route_test.dart
+
+Préconditions : un compte jamais connecté sur l'appareil, un second compte disponible.
+
+Étapes :
+
+1. Se connecter avec le premier compte.
+2. Ouvrir la politique de confidentialité depuis la page affichée, puis revenir.
+3. Choisir « Enregistrer mon historique », écouter un titre une minute, relancer l'app.
+4. Dans les paramètres, désactiver « Enregistrer mon historique d'écoute dans l'app », puis
+   annuler.
+5. Le désactiver de nouveau, cocher « Supprimer aussi l'historique déjà enregistré », puis
+   « Arrêter ».
+6. Changer de compte et choisir « Ne pas enregistrer ».
+
+Résultat attendu :
+
+- Étape 1 : la page « Vos données restent sur cet appareil » s'affiche avant tout contenu ;
+  les deux réponses ont la même importance.
+- Étape 2 : le retour ramène à la question, toujours sans réponse.
+- Étape 3 : l'accueil s'affiche ; la question n'est plus posée après la relance.
+- Étape 4 : le réglage reste activé.
+- Étape 5 : le réglage est désactivé et « Historique d'écoute supprimé » s'affiche ; la
+  lecture en cours continue.
+- Étape 6 : la question est posée au second compte ; son réglage est désactivé, celui du
+  premier est retrouvé tel quel en revenant à lui.
+
+Critères d'accessibilité : le lecteur d'écran annonce les deux titres de la page comme des
+titres ; avec un texte agrandi à 200 %, tout se lit en faisant défiler.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
