@@ -56,11 +56,15 @@ date de l'appareil en décembre (sur un appareil de test, la changer avant d'ouv
 
 Résultat attendu :
 
-- Étape 1 : première carte, avec les minutes de l'année et la date de la première écoute.
+- Étape 1 : première carte, avec un éventail de pochettes, les minutes de l'année qui montent
+  jusqu'au bon nombre et la date de la première écoute.
 - Étape 2 : rien n'avance tout seul ; minutes, top artistes, top titres, puis récapitulatif,
-  avec les mêmes chiffres que la page des statistiques. Les flèches s'arrêtent aux deux bouts.
-- Étape 3 : contenu identique à celui noté à l'étape 2.
-- Étape 4 : la carte change d'un coup.
+  avec les mêmes chiffres que la page des statistiques. Chaque carte a sa couleur ; chaque
+  artiste a sa photo (ou la pochette de son titre le plus écouté) et chaque titre sa pochette.
+  Les flèches s'arrêtent aux deux bouts.
+- Étape 3 : contenu identique à celui noté à l'étape 2. Les images effacées à la déconnexion
+  sont remplacées par un pictogramme jusqu'au retour du réseau.
+- Étape 4 : la carte change d'un coup, tout y est déjà en place.
 - Étape 5 : aucun bouton « Mon année en musique » pour l'année en cours.
 
 Critères d'accessibilité : chaque changement annonce le numéro et le titre de la carte ; les
