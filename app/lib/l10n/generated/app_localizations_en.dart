@@ -1577,4 +1577,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsLoading => 'Working out your statistics';
+
+  @override
+  String get settingsOpenStats => 'See the statistics';
 }

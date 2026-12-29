@@ -114,18 +114,22 @@ ShellRoute _accountShell(
     ),
     GoRoute(
       path: AppRoutes.settings,
-      builder: (context, state) => const SettingsPage(),
+      builder: (context, state) =>
+          SettingsPage(onOpenStats: () => context.push(AppRoutes.stats)),
     ),
     _statsRoute,
     ...catalogPageRoutes,
   ],
 );
 
+/// Statistiques, ouvertes depuis les paramètres : y aller, c'est y revenir,
+/// sauf après un lien direct.
 final GoRoute _statsRoute = GoRoute(
   path: AppRoutes.stats,
   builder: (context, state) => StatsPage(
     onOpenArtist: (id) => openArtistPage(context, id),
-    onOpenSettings: () => context.push(AppRoutes.settings),
+    onOpenSettings: () =>
+        context.canPop() ? context.pop() : context.go(AppRoutes.settings),
   ),
 );
 
@@ -157,7 +161,6 @@ GoRoute _homeRoute(
     onSearch: () => context.push(AppRoutes.search),
     onOpenLibrary: () => context.push(AppRoutes.library),
     onOpenSettings: () => context.push(AppRoutes.settings),
-    onOpenStats: () => context.push(AppRoutes.stats),
   ),
 );
 

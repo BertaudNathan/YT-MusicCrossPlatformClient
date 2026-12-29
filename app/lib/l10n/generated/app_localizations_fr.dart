@@ -1585,4 +1585,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get statsLoading => 'Calcul des statistiques';
+
+  @override
+  String get settingsOpenStats => 'Voir les statistiques';
 }

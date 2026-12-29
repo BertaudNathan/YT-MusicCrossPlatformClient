@@ -11,9 +11,9 @@ Préconditions : utilisateur connecté, historique d'écoute accepté et vide.
 
 Étapes :
 
-1. Depuis l'accueil, ouvrir « Mes statistiques ».
+1. Depuis l'accueil, ouvrir les paramètres, puis « Voir les statistiques » tout en bas.
 2. Écouter un titre A deux fois pendant 1 minute, un titre B d'un autre artiste une fois
-   pendant 3 minutes, et un titre C pendant 10 secondes ; rouvrir « Mes statistiques ».
+   pendant 3 minutes, et un titre C pendant 10 secondes ; rouvrir la page.
 3. Couper le réseau et rouvrir la page.
 4. Toucher un artiste du classement, réseau rétabli.
 5. Dans les paramètres, arrêter l'enregistrement sans supprimer l'historique ; rouvrir la page.
@@ -21,14 +21,15 @@ Préconditions : utilisateur connecté, historique d'écoute accepté et vide.
 
 Résultat attendu :
 
-- Étape 1 : « Aucune écoute cette année pour l'instant ».
+- Étape 1 : rien sur l'accueil ne mène aux statistiques ; la page affiche « Aucune écoute cette année pour l'instant ».
 - Étape 2 : 5 minutes écoutées, et la date de la première écoute. Titres : A (2 écoutes) puis
   B (1 écoute) ; C n'y est pas. Artistes : celui de B, puis celui de A, puis celui de C
   (« Moins d'une minute »).
 - Étape 3 : la page est identique.
 - Étape 4 : la page de l'artiste s'ouvre.
 - Étape 5 : les mêmes chiffres, et la mention que l'enregistrement est arrêté.
-- Étape 6 : « L'historique d'écoute est désactivé » ; le bouton ouvre les paramètres.
+- Étape 6 : « L'historique d'écoute est désactivé » ; le bouton ramène aux
+  paramètres.
 
 Critères d'accessibilité : le lecteur d'écran lit chaque ligne d'un seul tenant (rang, nom,
 nombre) et ignore les barres ; les intertitres sont annoncés comme des titres ; avec un texte

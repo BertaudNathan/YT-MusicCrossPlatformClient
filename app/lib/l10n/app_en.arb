@@ -2003,7 +2003,7 @@
   },
   "statsTitle": "My statistics",
   "@statsTitle": {
-    "description": "Title of the listening statistics page and button that opens it from home."
+    "description": "Title of the listening statistics page."
   },
   "statsYearTitle": "My statistics of {year}",
   "@statsYearTitle": {
@@ -2101,5 +2101,9 @@
   "statsLoading": "Working out your statistics",
   "@statsLoading": {
     "description": "Screen reader label of the progress indicator."
+  },
+  "settingsOpenStats": "See the statistics",
+  "@settingsOpenStats": {
+    "description": "Button at the very bottom of the settings: opens the listening statistics, reachable from there only."
   }
 }

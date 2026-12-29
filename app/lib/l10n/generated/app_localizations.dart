@@ -2369,7 +2369,7 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get listeningEraseConfirm;
 
-  /// Title of the listening statistics page and button that opens it from home.
+  /// Title of the listening statistics page.
   ///
   /// In en, this message translates to:
   /// **'My statistics'**
@@ -2476,6 +2476,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Working out your statistics'**
   String get statsLoading;
+
+  /// Button at the very bottom of the settings: opens the listening statistics, reachable from there only.
+  ///
+  /// In en, this message translates to:
+  /// **'See the statistics'**
+  String get settingsOpenStats;
 }
 
 class _AppLocalizationsDelegate
