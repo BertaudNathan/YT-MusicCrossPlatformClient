@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
+import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_consent.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
 import 'package:ytmusic_client/features/stats/infrastructure/memory_listening_store.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_consent_controller.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_providers.dart';
@@ -18,10 +22,15 @@ Future<void> tapVisible(WidgetTester tester, String text) async {
   await tester.tap(find.text(text));
 }
 
-/// Un widget des statistiques, avec une écoute de cette année déjà gardée.
+/// Un widget des statistiques, avec [events] déjà gardées : par défaut, une
+/// écoute de cette année.
 final class ListeningWidget {
-  new(this.consent);
+  new(this.consent, {this.events, this.opening = false});
 
+  /// L'espace du compte ne finit pas de s'ouvrir.
+  final bool opening;
+
+  final List<ListeningEvent>? events;
   final FakeListeningConsentStore? consent;
   final store = MemoryListeningStore();
   final int _year = DateTime.now().year;
@@ -37,10 +46,16 @@ final class ListeningWidget {
     ThemeData? theme,
     Locale locale = const Locale('en'),
   }) async {
-    await store.save(listeningOf(1, startedAt: DateTime.utc(_year, 6)));
+    final kept = [listeningOf(1, startedAt: DateTime.utc(_year, 6))];
+    for (final event in events ?? kept) {
+      await store.save(event);
+    }
     container = ProviderContainer(
       overrides: [
         ...PlayerDoubles().overrides,
+        openSpaceProvider.overrideWith(
+          (ref) => opening ? Completer<Never>().future : null,
+        ),
         listeningStoreProvider.overrideWithValue(store),
         listeningConsentStoreProvider.overrideWithValue(consent),
       ],
@@ -58,6 +73,8 @@ final class ListeningWidget {
         ),
       ),
     );
+    // Un indicateur d'attente tourne sans fin.
+    if (opening) return await tester.pump();
     await tester.pumpAndSettle();
   }
 }

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/app_button.dart';
 import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
+import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/home/presentation/home_account_actions.dart';
 
 export 'package:ytmusic_client/features/home/presentation/home_account_actions.dart'
@@ -17,6 +19,7 @@ class HomePage extends StatelessWidget {
     required this.onSearch,
     required this.onOpenLibrary,
     required this.onOpenSettings,
+    required this.onOpenStats,
     super.key,
   });
 
@@ -41,6 +44,9 @@ class HomePage extends StatelessWidget {
 
   /// Ouvre les réglages d'affichage (US-SETTINGS-01 à 03).
   final VoidCallback onOpenSettings;
+
+  /// Ouvre les statistiques d'écoute (US-STATS-03).
+  final VoidCallback onOpenStats;
 
   @override
   Widget build(BuildContext context) {
@@ -70,21 +76,37 @@ class HomePage extends StatelessWidget {
           SignOutButton(onSignOut: onSignOut, localDataSize: localDataSize),
         ],
       ),
-      body: const SafeArea(child: _HomeTitle()),
+      body: SafeArea(child: _HomeBody(onOpenStats: onOpenStats)),
     );
   }
 }
 
-class _HomeTitle extends StatelessWidget {
-  const new();
+class _HomeBody extends StatelessWidget {
+  const new({required this.onOpenStats});
+
+  final VoidCallback onOpenStats;
 
   @override
   Widget build(BuildContext context) => Center(
-    child: Semantics(
-      header: true,
-      child: Text(
-        context.l10n.homeTitle,
-        style: Theme.of(context).textTheme.headlineMedium,
+    child: SingleChildScrollView(
+      padding: const EdgeInsetsDirectional.all(AppSizes.spaceLg),
+      child: Column(
+        spacing: AppSizes.spaceLg,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              context.l10n.homeTitle,
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+          ),
+          AppButton(
+            icon: Icons.bar_chart,
+            label: context.l10n.statsTitle,
+            onPressed: onOpenStats,
+            variant: AppButtonVariant.tonal,
+          ),
+        ],
       ),
     ),
   );

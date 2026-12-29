@@ -19,21 +19,28 @@ final class DriftListeningStore implements ListeningStore {
   Future<void> save(ListeningEvent event) =>
       _db.into(_table).insertOnConflictUpdate(_rowOf(event));
 
+  @override
+  Future<List<ListeningEvent>> ofYear(int year) async =>
+      _readAll(await _yearQuery(year).get());
+
+  @override
+  Stream<List<ListeningEvent>> watchYear(int year) =>
+      _yearQuery(year).watch().map(_readAll);
+
   // Les heures locales ISO 8601 se classent comme du texte : « 2026 » vient
   // juste avant « 2026-01-01T00:00:00.000 ».
-  @override
-  Future<List<ListeningEvent>> ofYear(int year) async {
-    final rows =
-        await (_db.select(_table)
-              ..where(
-                (row) =>
-                    row.startedAtLocal.isBiggerOrEqualValue('$year') &
-                    row.startedAtLocal.isSmallerThanValue('${year + 1}'),
-              )
-              ..orderBy([(row) => OrderingTerm.asc(row.startedAtLocal)]))
-            .get();
-    return [...rows.map(_read).nonNulls];
-  }
+  SimpleSelectStatement<$ListeningEventEntriesTable, ListeningEventRow>
+  _yearQuery(int year) => _db.select(_table)
+    ..where(
+      (row) =>
+          row.startedAtLocal.isBiggerOrEqualValue('$year') &
+          row.startedAtLocal.isSmallerThanValue('${year + 1}'),
+    )
+    ..orderBy([(row) => OrderingTerm.asc(row.startedAtLocal)]);
+
+  static List<ListeningEvent> _readAll(List<ListeningEventRow> rows) => [
+    ...rows.map(_read).nonNulls,
+  ];
 
   @override
   Future<void> clear() => _db.delete(_table).go();

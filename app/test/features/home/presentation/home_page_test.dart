@@ -10,6 +10,7 @@ final class _SignOuts {
   int switches = 0;
   int searches = 0;
   int settings = 0;
+  int stats = 0;
   int libraries = 0;
 
   void call({required bool eraseLocalData}) => asked.add(eraseLocalData);
@@ -35,6 +36,7 @@ Future<_SignOuts> _pump(
         onSearch: () => signOuts.searches++,
         onOpenLibrary: () => signOuts.libraries++,
         onOpenSettings: () => signOuts.settings++,
+        onOpenStats: () => signOuts.stats++,
       ),
     ),
   );
@@ -168,6 +170,16 @@ void main() {
       await tester.tap(find.byTooltip('Settings'));
 
       expect(signOuts.settings, 1);
+    });
+  });
+
+  group('HomePage statistics', () {
+    testWidgets('should open the statistics', (tester) async {
+      final signOuts = await _pump(tester);
+
+      await tester.tap(find.text('My statistics'));
+
+      expect(signOuts.stats, 1);
     });
   });
 

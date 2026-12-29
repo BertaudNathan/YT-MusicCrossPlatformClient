@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ytmusic_client/core/routing/app_routes.dart';
 import 'package:ytmusic_client/core/routing/auth_redirect.dart';
+import 'package:ytmusic_client/core/routing/catalog_links.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
 import 'package:ytmusic_client/features/auth/presentation/sign_in_page.dart';
@@ -25,6 +26,7 @@ import 'package:ytmusic_client/features/search/presentation/catalog_page_routes.
 import 'package:ytmusic_client/features/search/presentation/search_page.dart';
 import 'package:ytmusic_client/features/settings/presentation/settings_page.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_notice.dart';
+import 'package:ytmusic_client/features/stats/presentation/stats_page.dart';
 
 /// Routeur de l'app. Toutes les routes passent par la garde centrale
 /// [authRedirect] (docs/conventions/auth.md) : aucune vérification dans les
@@ -114,8 +116,17 @@ ShellRoute _accountShell(
       path: AppRoutes.settings,
       builder: (context, state) => const SettingsPage(),
     ),
+    _statsRoute,
     ...catalogPageRoutes,
   ],
+);
+
+final GoRoute _statsRoute = GoRoute(
+  path: AppRoutes.stats,
+  builder: (context, state) => StatsPage(
+    onOpenArtist: (id) => openArtistPage(context, id),
+    onOpenSettings: () => context.push(AppRoutes.settings),
+  ),
 );
 
 /// Ce qui attend le réseau : modifications à envoyer, téléchargements.
@@ -146,6 +157,7 @@ GoRoute _homeRoute(
     onSearch: () => context.push(AppRoutes.search),
     onOpenLibrary: () => context.push(AppRoutes.library),
     onOpenSettings: () => context.push(AppRoutes.settings),
+    onOpenStats: () => context.push(AppRoutes.stats),
   ),
 );
 

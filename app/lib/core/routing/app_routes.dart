@@ -27,6 +27,9 @@ abstract final class AppRoutes {
   /// Réglages d'affichage (US-SETTINGS-01 à 03).
   static const settings = '/settings';
 
+  /// Statistiques d'écoute de l'année (US-STATS-03).
+  static const stats = '/stats';
+
   /// Page d'un album (US-LIBRARY-05) ; l'identifiant est validé par la page.
   static const album = '/albums/:albumId';
 
