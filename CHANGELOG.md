@@ -3,6 +3,36 @@
 Toutes les versions publiées, générées depuis les messages de commit
 ([Conventional Commits](https://www.conventionalcommits.org/fr/)).
 
+## 0.6.0 — 2026-12-29
+
+### Nouveautés
+
+- **app** : Keep the listening history on the device (US-STATS-02)
+- **app** : Ask before keeping a listening history (US-PRIVACY-01, US-PRIVACY-02)
+- **app** : Show the listening statistics of the year (US-STATS-03)
+- **app** : Open the statistics from the settings only
+- **app** : Show the statistics of the previous years (US-STATS-06)
+- **app** : Add the yearly retrospective (US-STATS-04)
+- **app** : Bring the retrospective to life with photos, colours and motion
+
+### Corrections
+
+- **app** : Play the last track again once the queue has ended
+- **app** : Delete the listening history without recording again
+- **app** : Let the retrospective cards follow the finger
+- **app** : Search the device first, and never lose a tap after a swipe
+
+### Documentation
+
+- Record the listening history on the device (US-STATS-02, ADR 0034)
+- Say what a sign-out can lose of the current listen (ADR 0034)
+- Record the consent to the listening history (ADR 0035)
+- Describe the statistics of the year (US-STATS-03, REC-STATS-004)
+- Describe the statistics of the previous years (US-STATS-06, REC-STATS-007)
+- Describe the yearly retrospective (US-STATS-04, REC-STATS-006)
+- Describe the images and motion of the retrospective (ADR 0036)
+- Take US-STATS-01 out of 0.6
+
 ## 0.5.0 — 2026-12-28
 
 ### Nouveautés
