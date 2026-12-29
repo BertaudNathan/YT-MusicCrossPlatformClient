@@ -17,7 +17,7 @@ class YearlyStatsView extends StatelessWidget {
 
   final YearlyStats stats;
 
-  /// Les nouvelles écoutes comptent.
+  /// Les nouvelles écoutes comptent, ou l'année est terminée.
   final bool recording;
   final ValueChanged<String> onOpenArtist;
 

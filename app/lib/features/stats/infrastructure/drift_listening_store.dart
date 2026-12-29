@@ -27,6 +27,20 @@ final class DriftListeningStore implements ListeningStore {
   Stream<List<ListeningEvent>> watchYear(int year) =>
       _yearQuery(year).watch().map(_readAll);
 
+  // L'heure locale commence par son année : « 2026-01-01T… ».
+  @override
+  Stream<List<int>> watchYears() {
+    final year = _table.startedAtLocal.substr(1, 4);
+    final query = _db.selectOnly(_table, distinct: true)
+      ..addColumns([year])
+      ..orderBy([OrderingTerm.desc(year)]);
+    return query.watch().map(
+      (rows) => [
+        ...rows.map((row) => int.tryParse(row.read(year) ?? '')).nonNulls,
+      ],
+    );
+  }
+
   // Les heures locales ISO 8601 se classent comme du texte : « 2026 » vient
   // juste avant « 2026-01-01T00:00:00.000 ».
   SimpleSelectStatement<$ListeningEventEntriesTable, ListeningEventRow>

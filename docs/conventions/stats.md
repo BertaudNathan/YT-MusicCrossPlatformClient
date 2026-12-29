@@ -90,4 +90,5 @@ But : retrouver ses statistiques sur tous ses appareils **sans que le serveur pu
 - `REC-STATS-003` écoutes hors-ligne envoyées au retour du réseau.
 - `REC-STATS-004` top 5 artistes/titres et minutes conformes à un jeu d'écoutes connu.
 - `REC-STATS-005` partage YouTube désactivé → rien n'est envoyé.
+- `REC-STATS-007` statistiques d'une année précédente gardée.
 - `REC-STATS-006` rétrospective générée hors-ligne après déconnexion/reconnexion, identique à celle d'avant la déconnexion.

@@ -1,6 +1,6 @@
 # Cahier de recette — Statistiques
 
-Scénarios de US-STATS-03 ([cahier des charges](../cahier-des-charges.md), règles de calcul :
+Scénarios de US-STATS-03 et 06 ([cahier des charges](../cahier-des-charges.md), règles de calcul :
 [stats.md](../conventions/stats.md)). Format : [tests.md](../conventions/tests.md).
 
 ## REC-STATS-004 — Minutes, top artistes et top titres de l'année
@@ -34,5 +34,31 @@ Résultat attendu :
 Critères d'accessibilité : le lecteur d'écran lit chaque ligne d'un seul tenant (rang, nom,
 nombre) et ignore les barres ; les intertitres sont annoncés comme des titres ; avec un texte
 agrandi à 200 %, rien n'est coupé.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-STATS-007 — Statistiques d'une année précédente
+
+Priorité : moyenne | Plateformes : Windows, Android, iOS, macOS, Linux | Test auto : app/test/features/stats/presentation/stats_page_years_test.dart, app/test/features/stats/infrastructure/listening_store_test.dart
+
+Préconditions : utilisateur connecté, historique d'écoute accepté, des écoutes l'année
+dernière et cette année (sur un appareil de test, changer la date du système avant d'écouter).
+
+Étapes :
+
+1. Ouvrir les statistiques : relever l'année choisie.
+2. Choisir l'année dernière, puis revenir à l'année en cours.
+3. Arrêter l'enregistrement sans supprimer l'historique ; choisir l'année dernière.
+4. Supprimer l'historique et rouvrir la page.
+
+Résultat attendu :
+
+- Étape 1 : l'année en cours est choisie ; les deux années sont proposées.
+- Étape 2 : chaque année a ses minutes, ses classements et sa date de début.
+- Étape 3 : la mention « L'enregistrement est arrêté » n'apparaît que sur l'année en cours.
+- Étape 4 : plus aucun choix d'année.
+
+Critères d'accessibilité : l'année choisie est annoncée « sélectionnée » et porte une coche ;
+chaque année est une cible d'au moins 48×48 dp.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur

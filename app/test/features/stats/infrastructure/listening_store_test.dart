@@ -103,6 +103,28 @@ void _behaviour(String name, ListeningStore Function() open) {
       expect(counts, [0, 1, 0]);
     });
 
+    test('should tell the local years with a listen, latest first', () async {
+      final store = open();
+      final years = <List<int>>[];
+      final watching = store.watchYears().listen(years.add);
+      addTearDown(watching.cancel);
+      await pumpEventQueue();
+
+      await store.save(listeningOf(1, startedAt: DateTime.utc(2025, 6)));
+      await store.save(listeningOf(2, startedAt: DateTime.utc(2025, 7)));
+      await store.save(
+        listeningOf(
+          3,
+          startedAt: DateTime.utc(2025, 12, 31, 23, 30),
+          utcOffset: const Duration(hours: 1),
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(years.first, isEmpty);
+      expect(years.last, [2026, 2025]);
+    });
+
     test('should remove every listen', () async {
       final store = open();
       for (final year in [2025, 2026]) {

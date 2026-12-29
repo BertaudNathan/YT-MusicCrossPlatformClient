@@ -397,5 +397,6 @@
   "statsUnavailable": "Les statistiques ne sont pas disponibles ici : rien n'est gardé sur cet appareil.",
   "statsFailed": "Les statistiques n'ont pas pu être lues.",
   "statsLoading": "Calcul des statistiques",
-  "settingsOpenStats": "Voir les statistiques"
+  "settingsOpenStats": "Voir les statistiques",
+  "statsYearChoice": "Année"
 }

@@ -567,6 +567,8 @@ Critères d'acceptation :
   Page ouverte par un bouton tout en bas des
   paramètres, et nulle part ailleurs ; à jour pendant l'écoute ; elle indique depuis quand
   l'historique est connu et si l'enregistrement est arrêté.
+- **US-STATS-06** : la page des statistiques propose les années gardées dès qu'il y en a une
+  autre que celle en cours (`REC-STATS-007`).
 - **US-STATS-04** : disponible dès le 1er décembre pour l'année en cours ; générée depuis les
   seules données locales, hors-ligne compris ; réservée au compte concerné connecté ;
   défilement manuel, animations désactivables ; données incomplètes signalées
