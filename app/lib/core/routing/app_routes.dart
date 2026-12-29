@@ -27,6 +27,16 @@ abstract final class AppRoutes {
   /// Réglages d'affichage (US-SETTINGS-01 à 03).
   static const settings = '/settings';
 
+  /// Statistiques d'écoute de l'année (US-STATS-03).
+  static const stats = '/stats';
+
+  /// Rétrospective d'une année (US-STATS-04) ; l'année est validée par la
+  /// route.
+  static const retrospective = '/stats/:year/retrospective';
+
+  /// Chemin de la rétrospective de [year].
+  static String retrospectiveOf(int year) => '/stats/$year/retrospective';
+
   /// Page d'un album (US-LIBRARY-05) ; l'identifiant est validé par la page.
   static const album = '/albums/:albumId';
 

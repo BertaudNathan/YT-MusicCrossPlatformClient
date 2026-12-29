@@ -24,6 +24,7 @@ import 'package:ytmusic_client/features/player/presentation/queue_page.dart';
 import 'package:ytmusic_client/features/player/presentation/queue_panel_controller.dart';
 import 'package:ytmusic_client/features/player/presentation/queued_liked_track.dart';
 import 'package:ytmusic_client/features/player/presentation/track_credits.dart';
+import 'package:ytmusic_client/features/stats/presentation/listening_providers.dart';
 
 /// Lecteur plein écran (US-PLAYER-03), ouvert depuis le mini-lecteur. Il le
 /// remplace : « Réduire » y ramène. La file se déplie à droite (écran large)
@@ -37,7 +38,8 @@ class FullPlayerPage extends ConsumerWidget {
     // Ouvert directement (lien), les contrôles du système suivent aussi.
     ref
       ..watch(systemControlsLinkProvider)
-      ..watch(playbackResumeProvider);
+      ..watch(playbackResumeProvider)
+      ..watch(listeningRecorderProvider);
     final l10n = context.l10n;
     return PlayerShortcuts(
       child: Scaffold(

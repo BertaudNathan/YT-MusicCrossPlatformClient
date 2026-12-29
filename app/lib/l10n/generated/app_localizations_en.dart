@@ -137,7 +137,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyDeviceBody =>
-      'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the tracks you downloaded, with the time you asked for them and the time you last played them, used to free up space; their audio is encrypted next to it;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added, removed or moved in them.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion) your audio quality on Wi-Fi and on mobile data, and your download choices (Wi-Fi, quality, storage limit), which say nothing about you.';
+      'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the tracks you downloaded, with the time you asked for them and the time you last played them, used to free up space; their audio is encrypted next to it;\n• your listening history, if you agreed to it, for your statistics: each track you played, its artists, when and for how long; neither the device nor the place; it is not sent anywhere;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added, removed or moved in them.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion), your audio quality on Wi-Fi and on mobile data, and your download choices (Wi-Fi, quality, storage limit), which say nothing about you.';
 
   @override
   String get legalPrivacyServerHeading => 'The project server';
@@ -158,14 +158,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyRetentionBody =>
-      'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. The other data of your account stay on the device, replaced as you use the app, until you delete them. The server logs, 30 days at most.';
+      'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. Your listening history, this year and the year before. The other data of your account stay on the device, replaced as you use the app, until you delete them. The server logs, 30 days at most.';
 
   @override
   String get legalPrivacyRightsHeading => 'Your rights';
 
   @override
   String get legalPrivacyRightsBody =>
-      'You can access, correct, delete or take away your data, and object to their use. To stop everything at once, remove the app\'s access from your Google account: https://myaccount.google.com/permissions. For any other request, contact us as shown above. You can also complain to the CNIL, the French data protection authority: https://www.cnil.fr.';
+      'You can access, correct, delete or take away your data, and object to their use. In the settings, you can stop the listening history and delete what is recorded. To stop everything at once, remove the app\'s access from your Google account: https://myaccount.google.com/permissions. For any other request, contact us as shown above. You can also complain to the CNIL, the French data protection authority: https://www.cnil.fr.';
 
   @override
   String get legalNoticePublisherHeading => 'Publisher';
@@ -1406,4 +1406,224 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get likedPlaylistKind => 'Automatic playlist';
+
+  @override
+  String get listeningNoticeTitle => 'Your data stay on this device';
+
+  @override
+  String get listeningNoticeDevice =>
+      'Your library, your recent searches and your downloads are kept here, encrypted, in a space of your account only. The project\'s server keeps none of it. Google only receives what it takes to use your account and play the music.';
+
+  @override
+  String get listeningNoticeHistoryTitle =>
+      'Would you like a listening history?';
+
+  @override
+  String get listeningNoticeHistory =>
+      'To work out your statistics, the app can note each track you play, its artists, when and for how long. This history stays on this device, for this year and the year before: it is sent neither to the project\'s server nor to YouTube. You can change your mind in the settings.';
+
+  @override
+  String get listeningNoticeAllow => 'Record my history';
+
+  @override
+  String get listeningNoticeRefuse => 'Don\'t record';
+
+  @override
+  String get settingsListeningTitle => 'Listening history';
+
+  @override
+  String get settingsListeningRecord =>
+      'Record my listening history in the app';
+
+  @override
+  String get settingsListeningRecordDetail =>
+      'For your statistics. It stays on this device, for this account: this year and the year before.';
+
+  @override
+  String get listeningStopTitle => 'Stop recording?';
+
+  @override
+  String get listeningStopMessage =>
+      'What you play from now on won\'t count in your statistics.';
+
+  @override
+  String get listeningStopConfirm => 'Stop';
+
+  @override
+  String get listeningStopErase => 'Also delete the history already recorded';
+
+  @override
+  String get listeningStopEraseDetail => 'This can\'t be undone.';
+
+  @override
+  String get listeningErased => 'Listening history deleted';
+
+  @override
+  String get listeningEraseFailed =>
+      'Recording is off, but part of your request failed. Try again in the settings.';
+
+  @override
+  String get listeningChoiceNotSaved =>
+      'Your choice couldn\'t be saved: it applies until the app is closed or you sign out.';
+
+  @override
+  String get listeningEraseTitle => 'Delete the recorded history';
+
+  @override
+  String get listeningEraseMessage =>
+      'Everything kept on this device about what this account played will be deleted. This can\'t be undone.';
+
+  @override
+  String get listeningEraseConfirm => 'Delete';
+
+  @override
+  String get statsTitle => 'My statistics';
+
+  @override
+  String statsYearTitle(String year) {
+    return 'My statistics of $year';
+  }
+
+  @override
+  String statsMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString minutes listened',
+      one: '1 minute listened',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsSince(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Recorded since $dateString';
+  }
+
+  @override
+  String get statsRecordingOff =>
+      'Recording is off: what you play now doesn\'t count.';
+
+  @override
+  String get statsTopArtists => 'Top artists';
+
+  @override
+  String get statsTopTracks => 'Top tracks';
+
+  @override
+  String statsArtistMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString min',
+      zero: 'Less than a minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsTrackPlays(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString plays',
+      one: '1 play',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsNoTopTracks =>
+      'A track is ranked after 30 seconds of listening.';
+
+  @override
+  String get statsEmptyTitle => 'Nothing listened to this year yet';
+
+  @override
+  String get statsEmptyDetail =>
+      'Play a track: your statistics will show up here.';
+
+  @override
+  String get statsOffTitle => 'The listening history is off';
+
+  @override
+  String get statsOffDetail =>
+      'Turn it on in the settings to get statistics. It stays on this device.';
+
+  @override
+  String get statsOpenSettings => 'Open the settings';
+
+  @override
+  String get statsUnavailable =>
+      'Statistics are not available here: nothing is kept on this device.';
+
+  @override
+  String get statsFailed => 'Your statistics couldn\'t be read.';
+
+  @override
+  String get statsLoading => 'Working out your statistics';
+
+  @override
+  String get settingsOpenStats => 'See the statistics';
+
+  @override
+  String get statsYearChoice => 'Year';
+
+  @override
+  String get retrospectiveTitle => 'My year in music';
+
+  @override
+  String retrospectiveYearTitle(String year) {
+    return 'My $year in music';
+  }
+
+  @override
+  String retrospectiveTooSoon(String year) {
+    return 'The $year retrospective will be available from December 1, $year.';
+  }
+
+  @override
+  String retrospectiveEmpty(String year) {
+    return 'No listening kept for $year';
+  }
+
+  @override
+  String get retrospectiveNoArtists =>
+      'The artists of your tracks are not known.';
+
+  @override
+  String retrospectiveRank(int rank, String name) {
+    return '$rank. $name';
+  }
+
+  @override
+  String get retrospectivePrevious => 'Previous card';
+
+  @override
+  String get retrospectiveNext => 'Next card';
+
+  @override
+  String retrospectivePosition(int card, int total) {
+    return '$card of $total';
+  }
+
+  @override
+  String retrospectivePositionLabel(int card, int total, String title) {
+    return 'Card $card of $total: $title';
+  }
 }

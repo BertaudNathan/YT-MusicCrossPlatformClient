@@ -20,6 +20,10 @@ abstract final class AppSizes {
 
   static const double radiusSm = 4;
   static const double radiusMd = 12;
+  static const double radiusLg = 24;
+
+  /// Côté d'une vignette au fil d'une ligne de texte.
+  static const double artworkXs = 32;
 
   /// Côté d'une pochette dans une liste.
   static const double artworkSm = 56;

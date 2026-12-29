@@ -137,7 +137,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalPrivacyDeviceBody =>
-      'Pour chaque compte, dans une base chiffrée avec une clé qui lui est propre :\n• vos 10 recherches récentes (le texte seul), et leurs résultats pendant 30 minutes, pour les rouvrir sans réseau ;\n• les 10 dernières pages d\'album et d\'artiste ouvertes ;\n• la file d\'écoute et l\'endroit où la lecture s\'est arrêtée, pour la reprendre après un redémarrage ;\n• votre bibliothèque telle qu\'à sa dernière synchronisation : vos playlists (titre, nombre de titres, visibilité), vos titres aimés, la description et les titres des playlists ouvertes ;\n• les images choisies pour vos playlists ;\n• les titres téléchargés, avec l\'heure de leur demande et celle de leur dernière lecture, qui sert à libérer de la place ; leur audio est chiffré à côté ;\n• les modifications pas encore envoyées à votre compte, jusqu\'à leur envoi : titres aimés ou retirés des titres aimés, playlists créées, modifiées ou supprimées, titres ajoutés, retirés ou déplacés.\n\nCette base est illisible depuis un autre compte du même appareil. Elle est gardée à la déconnexion, pour que vous retrouviez tout, et supprimée si vous cochez « Supprimer aussi mes données de cet appareil ». Sur le web, rien n\'est écrit : ces données restent en mémoire jusqu\'à la fermeture de la page.\n\nPour tous les comptes de l\'appareil : vos réglages d\'affichage (langue, thème, animations réduites) la qualité audio en Wi-Fi et en données mobiles, et vos choix de téléchargement (Wi-Fi, qualité, limite de stockage), qui ne disent rien de vous.';
+      'Pour chaque compte, dans une base chiffrée avec une clé qui lui est propre :\n• vos 10 recherches récentes (le texte seul), et leurs résultats pendant 30 minutes, pour les rouvrir sans réseau ;\n• les 10 dernières pages d\'album et d\'artiste ouvertes ;\n• la file d\'écoute et l\'endroit où la lecture s\'est arrêtée, pour la reprendre après un redémarrage ;\n• votre bibliothèque telle qu\'à sa dernière synchronisation : vos playlists (titre, nombre de titres, visibilité), vos titres aimés, la description et les titres des playlists ouvertes ;\n• les images choisies pour vos playlists ;\n• les titres téléchargés, avec l\'heure de leur demande et celle de leur dernière lecture, qui sert à libérer de la place ; leur audio est chiffré à côté ;\n• votre historique d\'écoute, si vous l\'avez accepté, pour vos statistiques : chaque titre écouté, ses artistes, quand et combien de temps ; ni l\'appareil, ni le lieu ; il n\'est envoyé nulle part ;\n• les modifications pas encore envoyées à votre compte, jusqu\'à leur envoi : titres aimés ou retirés des titres aimés, playlists créées, modifiées ou supprimées, titres ajoutés, retirés ou déplacés.\n\nCette base est illisible depuis un autre compte du même appareil. Elle est gardée à la déconnexion, pour que vous retrouviez tout, et supprimée si vous cochez « Supprimer aussi mes données de cet appareil ». Sur le web, rien n\'est écrit : ces données restent en mémoire jusqu\'à la fermeture de la page.\n\nPour tous les comptes de l\'appareil : vos réglages d\'affichage (langue, thème, animations réduites), la qualité audio en Wi-Fi et en données mobiles, et vos choix de téléchargement (Wi-Fi, qualité, limite de stockage), qui ne disent rien de vous.';
 
   @override
   String get legalPrivacyServerHeading => 'Le serveur du projet';
@@ -158,14 +158,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalPrivacyRetentionBody =>
-      'Ces données sont nécessaires au service que vous demandez : c\'est leur base légale. Vos jetons sont conservés jusqu\'à votre déconnexion. Vos recherches récentes jusqu\'à ce que vous les effaciez, et leurs résultats 30 minutes. Les autres données de votre compte restent sur l\'appareil, remplacées au fil de l\'usage, jusqu\'à ce que vous les supprimiez. Les journaux du serveur, 30 jours au plus.';
+      'Ces données sont nécessaires au service que vous demandez : c\'est leur base légale. Vos jetons sont conservés jusqu\'à votre déconnexion. Vos recherches récentes jusqu\'à ce que vous les effaciez, et leurs résultats 30 minutes. Votre historique d\'écoute, l\'année en cours et la précédente. Les autres données de votre compte restent sur l\'appareil, remplacées au fil de l\'usage, jusqu\'à ce que vous les supprimiez. Les journaux du serveur, 30 jours au plus.';
 
   @override
   String get legalPrivacyRightsHeading => 'Vos droits';
 
   @override
   String get legalPrivacyRightsBody =>
-      'Vous pouvez accéder à vos données, les corriger, les effacer, les récupérer et vous opposer à leur utilisation. Pour tout arrêter d\'un coup, retirez l\'accès de l\'app depuis votre compte Google : https://myaccount.google.com/permissions. Pour toute autre demande, contactez-nous comme indiqué plus haut. Vous pouvez aussi adresser une réclamation à la CNIL : https://www.cnil.fr.';
+      'Vous pouvez accéder à vos données, les corriger, les effacer, les récupérer et vous opposer à leur utilisation. Dans les paramètres, vous pouvez arrêter l\'historique d\'écoute et supprimer ce qui est enregistré. Pour tout arrêter d\'un coup, retirez l\'accès de l\'app depuis votre compte Google : https://myaccount.google.com/permissions. Pour toute autre demande, contactez-nous comme indiqué plus haut. Vous pouvez aussi adresser une réclamation à la CNIL : https://www.cnil.fr.';
 
   @override
   String get legalNoticePublisherHeading => 'Éditeur';
@@ -1412,4 +1412,226 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get likedPlaylistKind => 'Playlist automatique';
+
+  @override
+  String get listeningNoticeTitle => 'Vos données restent sur cet appareil';
+
+  @override
+  String get listeningNoticeDevice =>
+      'Votre bibliothèque, vos recherches récentes et vos téléchargements sont gardés ici, chiffrés, dans un espace propre à votre compte. Le serveur du projet n\'en garde rien. Google reçoit seulement ce qu\'il faut pour utiliser votre compte et lire la musique.';
+
+  @override
+  String get listeningNoticeHistoryTitle =>
+      'Voulez-vous un historique d\'écoute ?';
+
+  @override
+  String get listeningNoticeHistory =>
+      'Pour calculer vos statistiques, l\'app peut noter chaque titre écouté, ses artistes, quand et combien de temps. Cet historique reste sur cet appareil, pour l\'année en cours et la précédente : il n\'est envoyé ni au serveur du projet, ni à YouTube. Vous pourrez changer d\'avis dans les paramètres.';
+
+  @override
+  String get listeningNoticeAllow => 'Enregistrer mon historique';
+
+  @override
+  String get listeningNoticeRefuse => 'Ne pas enregistrer';
+
+  @override
+  String get settingsListeningTitle => 'Historique d\'écoute';
+
+  @override
+  String get settingsListeningRecord =>
+      'Enregistrer mon historique d\'écoute dans l\'app';
+
+  @override
+  String get settingsListeningRecordDetail =>
+      'Pour vos statistiques. Il reste sur cet appareil, pour ce compte : l\'année en cours et la précédente.';
+
+  @override
+  String get listeningStopTitle => 'Arrêter l\'enregistrement ?';
+
+  @override
+  String get listeningStopMessage =>
+      'Vos prochaines écoutes ne compteront plus dans vos statistiques.';
+
+  @override
+  String get listeningStopConfirm => 'Arrêter';
+
+  @override
+  String get listeningStopErase =>
+      'Supprimer aussi l\'historique déjà enregistré';
+
+  @override
+  String get listeningStopEraseDetail => 'La suppression est définitive.';
+
+  @override
+  String get listeningErased => 'Historique d\'écoute supprimé';
+
+  @override
+  String get listeningEraseFailed =>
+      'L\'enregistrement est arrêté, mais une partie de votre demande a échoué. Réessayez dans les paramètres.';
+
+  @override
+  String get listeningChoiceNotSaved =>
+      'Votre choix n\'a pas pu être enregistré : il vaut jusqu\'à la fermeture de l\'app ou à la déconnexion.';
+
+  @override
+  String get listeningEraseTitle => 'Supprimer l\'historique enregistré';
+
+  @override
+  String get listeningEraseMessage =>
+      'Toutes les écoutes gardées sur cet appareil pour ce compte seront supprimées. C\'est définitif.';
+
+  @override
+  String get listeningEraseConfirm => 'Supprimer';
+
+  @override
+  String get statsTitle => 'Mes statistiques';
+
+  @override
+  String statsYearTitle(String year) {
+    return 'Mes statistiques de $year';
+  }
+
+  @override
+  String statsMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString minutes écoutées',
+      one: '1 minute écoutée',
+      zero: '0 minute écoutée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsSince(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Enregistré depuis le $dateString';
+  }
+
+  @override
+  String get statsRecordingOff =>
+      'L\'enregistrement est arrêté : vos nouvelles écoutes ne comptent plus.';
+
+  @override
+  String get statsTopArtists => 'Top artistes';
+
+  @override
+  String get statsTopTracks => 'Top titres';
+
+  @override
+  String statsArtistMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString min',
+      zero: 'Moins d\'une minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsTrackPlays(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString écoutes',
+      one: '1 écoute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsNoTopTracks =>
+      'Un titre entre au classement après 30 secondes d\'écoute.';
+
+  @override
+  String get statsEmptyTitle => 'Aucune écoute cette année pour l\'instant';
+
+  @override
+  String get statsEmptyDetail =>
+      'Lancez un titre : vos statistiques apparaîtront ici.';
+
+  @override
+  String get statsOffTitle => 'L\'historique d\'écoute est désactivé';
+
+  @override
+  String get statsOffDetail =>
+      'Activez-le dans les paramètres pour avoir des statistiques. Il reste sur cet appareil.';
+
+  @override
+  String get statsOpenSettings => 'Ouvrir les paramètres';
+
+  @override
+  String get statsUnavailable =>
+      'Les statistiques ne sont pas disponibles ici : rien n\'est gardé sur cet appareil.';
+
+  @override
+  String get statsFailed => 'Les statistiques n\'ont pas pu être lues.';
+
+  @override
+  String get statsLoading => 'Calcul des statistiques';
+
+  @override
+  String get settingsOpenStats => 'Voir les statistiques';
+
+  @override
+  String get statsYearChoice => 'Année';
+
+  @override
+  String get retrospectiveTitle => 'Mon année en musique';
+
+  @override
+  String retrospectiveYearTitle(String year) {
+    return 'Mon année $year en musique';
+  }
+
+  @override
+  String retrospectiveTooSoon(String year) {
+    return 'La rétrospective de $year sera disponible à partir du 1er décembre $year.';
+  }
+
+  @override
+  String retrospectiveEmpty(String year) {
+    return 'Aucune écoute gardée pour $year';
+  }
+
+  @override
+  String get retrospectiveNoArtists =>
+      'Les artistes de vos titres ne sont pas connus.';
+
+  @override
+  String retrospectiveRank(int rank, String name) {
+    return '$rank. $name';
+  }
+
+  @override
+  String get retrospectivePrevious => 'Carte précédente';
+
+  @override
+  String get retrospectiveNext => 'Carte suivante';
+
+  @override
+  String retrospectivePosition(int card, int total) {
+    return '$card sur $total';
+  }
+
+  @override
+  String retrospectivePositionLabel(int card, int total, String title) {
+    return 'Carte $card sur $total : $title';
+  }
 }

@@ -57,7 +57,7 @@ audio sont résolus sur l'appareil ([sources-donnees.md](conventions/sources-don
 | O1 | Écouter son compte YouTube Music sur tous ses appareils avec une seule application | les 6 plateformes construites par la CI ; parcours connexion → lecture validé sur chacune |
 | O2 | Offrir une expérience de lecture comparable à Spotify | file d'attente complète, lecture en arrière-plan et contrôles système sur mobile et desktop |
 | O3 | Rester utilisable sans réseau | tous les scénarios `REC-OFFLINE-*` passent en mode avion |
-| O4 | Garder l'activité cohérente avec le compte YouTube | écoutes, likes et playlists visibles sur music.youtube.com (`REC-STATS-001`) |
+| O4 | Garder l'activité cohérente avec le compte YouTube | likes et playlists visibles sur music.youtube.com ; les écoutes n'y remontent pas (US-STATS-01, exclue) |
 | O5 | Donner à l'utilisateur ses propres statistiques et une rétrospective annuelle | tops et minutes conformes à un jeu d'écoutes connu (`REC-STATS-004`) |
 | O6 | Protéger la vie privée : personne d'autre que l'utilisateur ne peut relier ses écoutes à lui | aucune donnée d'écoute identifiable hors de l'appareil ; revue RGPD sans réserve |
 | O7 | Être accessible | RGAA 4.1 / WCAG 2.2 niveau AA sur les parcours principaux, vérifié par tests et audit manuel |
@@ -89,6 +89,7 @@ audio sont résolus sur l'appareil ([sources-donnees.md](conventions/sources-don
 - Export de fichiers audio hors de l'application.
 - Podcasts, mise en ligne de sa propre musique, fonctions sociales (amis, commentaires).
 - Android Auto, CarPlay, montres connectées, Chromecast et AirPlay (versions ultérieures).
+- Envoi des écoutes à l'historique YouTube (US-STATS-01) : aucune API officielle ne le permet.
 - Publication sur les stores (voir [§7](#7-risques-et-questions-ouvertes), R3).
 
 ### 1.5 Besoins fonctionnels
@@ -105,7 +106,7 @@ audio sont résolus sur l'appareil ([sources-donnees.md](conventions/sources-don
 | BF-08 | Afficher les paroles, synchronisées quand elles existent | LYRICS |
 | BF-09 | Regarder le clip d'un titre et basculer entre audio et vidéo | VIDEO |
 | BF-10 | Utiliser l'application sans réseau et télécharger des titres | OFFLINE |
-| BF-11 | Faire compter ses écoutes dans l'historique YouTube | STATS |
+| BF-11 | Faire compter ses écoutes dans l'historique YouTube (exclu de cette version, US-STATS-01) | STATS |
 | BF-12 | Consulter ses statistiques annuelles et sa rétrospective | STATS |
 | BF-13 | Retrouver sa lecture et ses statistiques sur ses autres appareils | SYNC |
 | BF-14 | Maîtriser ses données : réglages, export, suppression, conservation | PRIVACY |
@@ -544,7 +545,7 @@ Critères d'acceptation :
 
 | ID | Story | Prio | Taille | Version |
 |---|---|---|---|---|
-| US-STATS-01 | En tant qu'utilisateur, je veux que mes écoutes faites dans l'app comptent dans mon historique YouTube, afin que mes recommandations et mon Recap restent justes | M | M | 0.6 |
+| US-STATS-01 | En tant qu'utilisateur, je veux que mes écoutes faites dans l'app comptent dans mon historique YouTube, afin que mes recommandations et mon Recap restent justes | W | M | — |
 | US-STATS-02 | En tant qu'utilisateur, je veux que mon historique d'écoute soit enregistré sur mon appareil, afin de calculer mes statistiques | M | M | 0.6 |
 | US-STATS-03 | En tant qu'utilisateur, je veux voir mes minutes écoutées, mon top 5 artistes et mon top 5 titres de l'année, afin de connaître mes habitudes | M | M | 0.6 |
 | US-STATS-04 | En tant qu'utilisateur, je veux une rétrospective « Mon année en musique » en cartes successives, afin de revivre mon année | M | L | 0.6 |
@@ -553,15 +554,30 @@ Critères d'acceptation :
 
 Critères d'acceptation :
 
-- **US-STATS-01** : seules les écoutes qualifiées (≥ 30 s ou titre entier) sont envoyées,
-  via l'outbox (hors-ligne → au retour du réseau) ; désactivable (`REC-STATS-001`,
+- **US-STATS-01** : exclue de cette version, car aucune API officielle n'écrit dans l'historique
+  YouTube ([ADR 0018](adr/0018-bibliotheque-par-l-api-youtube-data.md)). Si une voie s'ouvre :
+  seules les écoutes qualifiées (≥ 30 s ou titre entier) seraient envoyées, via l'outbox
+  (hors-ligne → au retour du réseau), avec un réglage pour l'arrêter (`REC-STATS-001`,
   `REC-STATS-002`, `REC-STATS-003`, `REC-STATS-005`).
+- **US-STATS-02** : chaque titre écouté au moins une seconde est enregistré dans la base
+  chiffrée du compte : titre, artistes, début, heure locale, temps réellement entendu (sans
+  les pauses, les sauts ni les attentes du réseau ; arrière-plan compris) ; ni appareil, ni
+  lieu, ni compte. Un titre répété compte à chaque passage. Une app tuée ou une déconnexion perd
+  10 secondes au plus. Année en cours et précédente gardées, le reste supprimé au lancement. Fonctionne
+  hors-ligne ; rien sur le web (ADR 0034).
 - **US-STATS-03** : règles de calcul de [stats.md](conventions/stats.md) ; calcul sur
   l'appareil, hors-ligne ; chaque graphique a une alternative textuelle (`REC-STATS-004`).
+  Page ouverte par un bouton tout en bas des
+  paramètres, et nulle part ailleurs ; à jour pendant l'écoute ; elle indique depuis quand
+  l'historique est connu et si l'enregistrement est arrêté.
+- **US-STATS-06** : la page des statistiques propose les années gardées dès qu'il y en a une
+  autre que celle en cours (`REC-STATS-007`).
 - **US-STATS-04** : disponible dès le 1er décembre pour l'année en cours ; générée depuis les
   seules données locales, hors-ligne compris ; réservée au compte concerné connecté ;
   défilement manuel, animations désactivables ; données incomplètes signalées
-  (`REC-STATS-006`).
+  (`REC-STATS-006`). Quatre cartes : minutes, top artistes, top titres, récapitulatif, avec
+  photos des artistes et pochettes, une couleur par carte et des éléments animés à leur arrivée.
+  Ouverte depuis la page des statistiques seulement.
 
 ### SYNC — Synchronisation entre appareils
 
@@ -591,6 +607,13 @@ Critères d'acceptation :
 
 Critères d'acceptation :
 
+- **US-PRIVACY-01** : à la première ouverture de son espace, chaque compte apprend ce qui est
+  gardé sur l'appareil et choisit d'avoir ou non un historique d'écoute ; rien n'est enregistré
+  avant sa réponse, et refuser est aussi simple qu'accepter (`REC-RGPD-006`,
+  [ADR 0035](adr/0035-accord-pour-l-historique-d-ecoute.md)).
+- **US-PRIVACY-02** : réglage par compte dans les paramètres ; l'arrêt est immédiat et propose
+  de supprimer l'existant (`REC-RGPD-006`). Seul l'enregistrement local a un réglage :
+  rien n'est envoyé à YouTube (US-STATS-01, exclue de cette version).
 - **US-PRIVACY-03 à 05** : `REC-RGPD-001`, `REC-RGPD-002`, `REC-RGPD-003` ; la purge
   automatique est testée.
 - **US-PRIVACY-06** : `REC-RGPD-005` ; textes en langage clair, en français et en anglais.
@@ -663,8 +686,8 @@ Socle (0.1) ─► Connexion (0.2) ─► Lecture + recherche (0.3)
 ```
 
 - La **connexion** précède tout écran de contenu (règle 9).
-- La **base locale et l'outbox** précèdent les écritures (likes, playlists) et l'envoi des
-  écoutes à YouTube, qui doivent marcher hors-ligne dès leur première version.
+- La **base locale et l'outbox** précèdent les écritures (likes, playlists), qui doivent
+  marcher hors-ligne dès leur première version.
 - L'**historique** dépend du lecteur, qui mesure le temps réellement écouté.
 
 ### 4.3 Versions
@@ -676,7 +699,7 @@ Socle (0.1) ─► Connexion (0.2) ─► Lecture + recherche (0.3)
 | 0.3 | Écouter | US-PLAYER-01 à 06, 09 et 10, US-QUEUE-01 à 04 et 06, US-SEARCH-01 et 02, US-SETTINGS-01 à 03 | livrée (0.5.0) |
 | 0.4 | Ma bibliothèque | US-LIBRARY-*, US-PLAYLIST-*, US-OFFLINE-01, 05, 06 | livrée (0.5.0) |
 | 0.5 | Hors-ligne complet | US-OFFLINE-02 à 04, US-SEARCH-03, US-PLAYER-11 (**S**) | livrée |
-| 0.6 | Mes statistiques | US-STATS-01 à 04 et 06, US-PRIVACY-01 et 02 | à faire |
+| 0.6 | Mes statistiques | US-STATS-02 à 04 et 06, US-PRIVACY-01 et 02 | livrée |
 | **1.0** | **MVP** | US-PRIVACY-03 à 05 et 07, audit accessibilité, recette complète sur les 6 plateformes | à faire |
 | 1.1 | Découvrir | US-HOME-*, US-LYRICS-*, US-QUEUE-05, US-STATS-05, US-PLAYER-07 (**S/C**) | à faire |
 | 1.2 | Multi-appareils | US-SYNC-*, US-VIDEO-*, US-PLAYER-08 (**C**) | à faire |
@@ -687,10 +710,10 @@ Chaque version suit le flux Gitflow `release/X.Y.Z` ([git.md](conventions/git.md
 
 | Priorité | Stories |
 |---|---|
-| **M** | AUTH 01-03, 05-07 · PLAYER 01-04 · QUEUE 01-04 · SEARCH 01, 03 · LIBRARY 01-03, 05 · PLAYLIST 01-06 · OFFLINE 01-03, 05 · STATS 01-04 · PRIVACY 01-06 · SETTINGS 01-02 · A11Y 01-04 |
+| **M** | AUTH 01-03, 05-07 · PLAYER 01-04 · QUEUE 01-04 · SEARCH 01, 03 · LIBRARY 01-03, 05 · PLAYLIST 01-06 · OFFLINE 01-03, 05 · STATS 02-04 · PRIVACY 01-06 · SETTINGS 01-02 · A11Y 01-04 |
 | **S** | AUTH 04 · PLAYER 05-06, 09-11 · QUEUE 05-06 · SEARCH 02 · LIBRARY 04 · HOME 01-02 · LYRICS 01-03 · OFFLINE 04, 06 · STATS 05-06 · PRIVACY 07 · SETTINGS 03 |
 | **C** | PLAYER 07-08 · HOME 03 · VIDEO 01-02 · SYNC 01-03 |
-| **W** | mode invité ; export de fichiers audio ; podcasts ; mise en ligne de musique ; fonctions sociales ; Android Auto, CarPlay, montres ; Chromecast, AirPlay ; égaliseur |
+| **W** | STATS 01 (envoi des écoutes à YouTube) ; mode invité ; export de fichiers audio ; podcasts ; mise en ligne de musique ; fonctions sociales ; Android Auto, CarPlay, montres ; Chromecast, AirPlay ; égaliseur |
 
 Les stories **S** placées avant 1.0 (AUTH-04, PLAYER-05, 06, 09 et 10, QUEUE-06, SEARCH-02,
 LIBRARY-04, PLAYER-11, OFFLINE-04 et 06, STATS-06, PRIVACY-07, SETTINGS-03) le sont parce qu'elles sont de petite
@@ -786,7 +809,7 @@ ADR dans [docs/adr/](adr/).
 | Besoin | Choix | Justification |
 |---|---|---|
 | Paroles synchronisées | ytmusicapi (LyricFind) puis **LRCLIB** en repli | couverture maximale ; LRCLIB est ouvert et sans clé |
-| Historique YouTube | `add_history_item` de ytmusicapi, pour les écoutes qualifiées | US-STATS-01 ; même seuil de 30 s que les plateformes de streaming |
+| Historique YouTube | aucun envoi | aucune API officielle ne l'écrit (ADR 0018) ; US-STATS-01 exclue de cette version |
 
 ### 5.6 Outillage du projet
 
@@ -933,7 +956,7 @@ Probabilité et impact : **F** (faible), **M** (moyen), **E** (élevé).
 | R2 | **Lecture sur le web** : le navigateur ne peut pas appeler directement les serveurs de YouTube (CORS), donc la résolution des flux sur l'appareil n'y fonctionne pas | E | E | en partie levé : le serveur relaie l'audio (ADR 0011) ; reste à authentifier l'élément audio du navigateur, qui ne peut pas envoyer l'en-tête `Authorization` (voir Q1) |
 | R3 | Publication sur les stores refusée (application tierce reposant sur une API non officielle, lecture en arrière-plan normalement réservée à YouTube Premium) | E | M | cadre pédagogique : distribution par builds signés (GitHub Releases) ; pas de publication sur les stores prévue |
 | R4 | Google restreint ou révoque le client OAuth du projet (quota, validation de l'application) | M | E | client ID propre au projet, périmètres minimaux ; parcours de reconnexion testé ; procédure documentée de remplacement du client ID |
-| R5 | `add_history_item` ne fait pas apparaître les écoutes dans le Recap officiel de YouTube | M | F | la rétrospective de l'app ne dépend que des données locales ; le Recap YouTube n'est jamais promis |
+| R5 | Les écoutes faites dans l'app n'apparaissent ni dans l'historique ni dans le Recap officiel de YouTube (US-STATS-01, exclue) | E | F | la rétrospective de l'app ne dépend que des données locales ; le Recap YouTube n'est jamais promis |
 | R6 | Perte de la clé du coffre de statistiques | M | M | clé de récupération proposée à l'activation ; conséquence expliquée ; les statistiques locales restent intactes |
 | R7 | Performances de la base chiffrée et du calcul des statistiques sur des appareils modestes | M | M | index et requêtes agrégées testées contre le calcul de référence ; calcul hors du fil d'interface ; mesure dans la recette |
 | R8 | Portée du projet trop large pour l'équipe | E | M | MVP limité aux stories **M** ; stories **C** sacrifiables ; versions courtes et livrables |

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/app_button.dart';
 import 'package:ytmusic_client/core/ui/components/section_header.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
@@ -10,13 +11,18 @@ import 'package:ytmusic_client/features/settings/domain/app_locale.dart';
 import 'package:ytmusic_client/features/settings/domain/display_settings.dart';
 import 'package:ytmusic_client/features/settings/presentation/audio_quality_section.dart';
 import 'package:ytmusic_client/features/settings/presentation/display_settings_controller.dart';
+import 'package:ytmusic_client/features/stats/presentation/listening_settings_section.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
 /// Réglages de l'appareil : affichage (US-SETTINGS-01 à 03), qualité audio
-/// (US-PLAYER-05) et téléchargements (US-OFFLINE-03). Chaque choix
-/// s'applique tout de suite et vaut pour tous les comptes de l'appareil.
+/// (US-PLAYER-05) et téléchargements (US-OFFLINE-03), pour tous les comptes ;
+/// historique d'écoute (US-PRIVACY-02), pour le compte connecté. Chaque choix
+/// s'applique tout de suite.
 class SettingsPage extends StatelessWidget {
-  const new({super.key});
+  const new({required this.onOpenStats, super.key});
+
+  /// Ouvre les statistiques d'écoute, accessibles seulement d'ici.
+  final VoidCallback onOpenStats;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +45,8 @@ class SettingsPage extends StatelessWidget {
                 const _MotionSwitch(),
                 const AudioQualitySection(),
                 const DownloadSettingsSection(),
+                const ListeningSettingsSection(),
+                _StatsButton(onPressed: onOpenStats),
               ],
             ),
           ),
@@ -46,6 +54,23 @@ class SettingsPage extends StatelessWidget {
       ),
     );
   }
+}
+
+class _StatsButton extends StatelessWidget {
+  const new({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.all(AppSizes.spaceMd),
+    child: AppButton(
+      icon: Icons.bar_chart,
+      label: context.l10n.settingsOpenStats,
+      onPressed: onPressed,
+      variant: AppButtonVariant.secondary,
+    ),
+  );
 }
 
 /// Langue du système, ou l'une des langues de l'app, chacune écrite dans

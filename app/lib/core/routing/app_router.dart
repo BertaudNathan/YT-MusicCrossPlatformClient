@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ytmusic_client/core/routing/app_routes.dart';
 import 'package:ytmusic_client/core/routing/auth_redirect.dart';
+import 'package:ytmusic_client/core/routing/catalog_links.dart';
 import 'package:ytmusic_client/features/auth/domain/auth_state.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_controller.dart';
 import 'package:ytmusic_client/features/auth/presentation/sign_in_page.dart';
@@ -24,6 +25,9 @@ import 'package:ytmusic_client/features/player/presentation/queue_page.dart';
 import 'package:ytmusic_client/features/search/presentation/catalog_page_routes.dart';
 import 'package:ytmusic_client/features/search/presentation/search_page.dart';
 import 'package:ytmusic_client/features/settings/presentation/settings_page.dart';
+import 'package:ytmusic_client/features/stats/presentation/listening_notice.dart';
+import 'package:ytmusic_client/features/stats/presentation/retrospective_page.dart';
+import 'package:ytmusic_client/features/stats/presentation/stats_page.dart';
 
 /// Routeur de l'app. Toutes les routes passent par la garde centrale
 /// [authRedirect] (docs/conventions/auth.md) : aucune vérification dans les
@@ -111,11 +115,49 @@ ShellRoute _accountShell(
     ),
     GoRoute(
       path: AppRoutes.settings,
-      builder: (context, state) => const SettingsPage(),
+      builder: (context, state) =>
+          SettingsPage(onOpenStats: () => context.push(AppRoutes.stats)),
     ),
+    _statsRoute,
+    _retrospectiveRoute,
     ...catalogPageRoutes,
   ],
 );
+
+/// Statistiques, ouvertes depuis les paramètres : y aller, c'est y revenir,
+/// sauf après un lien direct.
+final GoRoute _statsRoute = GoRoute(
+  path: AppRoutes.stats,
+  builder: (context, state) => StatsPage(
+    onOpenArtist: (id) => openArtistPage(context, id),
+    onOpenRetrospective: (year) =>
+        context.push(AppRoutes.retrospectiveOf(year)),
+    onOpenSettings: () =>
+        context.canPop() ? context.pop() : context.go(AppRoutes.settings),
+  ),
+);
+
+/// Rétrospective d'une année (US-STATS-04). Un chemin peut venir d'un lien :
+/// une année mal écrite mène aux statistiques.
+final GoRoute _retrospectiveRoute = GoRoute(
+  path: AppRoutes.retrospective,
+  redirect: (context, state) => _yearOf(state) == null ? AppRoutes.stats : null,
+  builder: (context, state) => switch (_yearOf(state)) {
+    final year? => RetrospectivePage(
+      year: year,
+      onOpenStats: () =>
+          context.canPop() ? context.pop() : context.go(AppRoutes.stats),
+    ),
+    null => const SizedBox.shrink(),
+  },
+);
+
+final _fourDigits = RegExp(r'^[0-9]{4}$');
+
+int? _yearOf(GoRouterState state) {
+  final raw = state.pathParameters['year'] ?? '';
+  return _fourDigits.hasMatch(raw) ? int.parse(raw) : null;
+}
 
 /// Ce qui attend le réseau : modifications à envoyer, téléchargements.
 final List<GoRoute> _offlineRoutes = [
@@ -149,13 +191,16 @@ GoRoute _homeRoute(
 );
 
 Widget _playerShell(BuildContext context, GoRouterState state, Widget child) =>
-    PlayerShell(
-      // Sur la file elle-même, le mini-lecteur ne la propose pas.
-      onOpenQueue: state.uri.path == AppRoutes.queue
-          ? null
-          : () => context.push(AppRoutes.queue),
-      onOpenPlayer: () => context.push(AppRoutes.player),
-      child: child,
+    ListeningNoticeGate(
+      onOpenPolicy: () => context.push(AppRoutes.privacyPolicy),
+      child: PlayerShell(
+        // Sur la file elle-même, le mini-lecteur ne la propose pas.
+        onOpenQueue: state.uri.path == AppRoutes.queue
+            ? null
+            : () => context.push(AppRoutes.queue),
+        onOpenPlayer: () => context.push(AppRoutes.player),
+        child: child,
+      ),
     );
 
 GoRoute _welcomeRoute(ValueListenable<AuthState> authState) => GoRoute(

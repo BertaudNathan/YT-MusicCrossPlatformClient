@@ -1,6 +1,6 @@
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
+import 'package:ytmusic_client/core/ui/components/swipe_area.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_durations.dart';
 
 /// Pochettes de la file côte à côte (US-PLAYER-09) : balayée, la pochette
@@ -84,13 +84,8 @@ class _ArtworkCarouselState extends State<ArtworkCarousel> {
   Widget build(BuildContext context) => ExcludeSemantics(
     child: ScrollConfiguration(
       // Ni souris ni pavé tactile : sur desktop, les boutons suffisent.
-      behavior: ScrollConfiguration.of(context).copyWith(
-        dragDevices: const {
-          PointerDeviceKind.touch,
-          PointerDeviceKind.stylus,
-          PointerDeviceKind.invertedStylus,
-        },
-      ),
+      behavior: ScrollConfiguration.of(context)
+          .copyWith(dragDevices: SwipeArea.devices),
       child: NotificationListener<ScrollEndNotification>(
         onNotification: _onEnd,
         child: SizedBox(height: widget.side, child: _pages()),

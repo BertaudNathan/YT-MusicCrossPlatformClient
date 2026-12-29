@@ -3,6 +3,7 @@ import 'package:ytmusic_client/core/infrastructure/database/download_tables.dart
 import 'package:ytmusic_client/core/infrastructure/database/kept_catalog_pages_table.dart';
 import 'package:ytmusic_client/core/infrastructure/database/kept_search_results_table.dart';
 import 'package:ytmusic_client/core/infrastructure/database/library_tables.dart';
+import 'package:ytmusic_client/core/infrastructure/database/listening_events_table.dart';
 import 'package:ytmusic_client/core/infrastructure/database/pending_changes_table.dart';
 import 'package:ytmusic_client/core/infrastructure/database/recent_searches_table.dart';
 import 'package:ytmusic_client/core/infrastructure/database/saved_items_table.dart';
@@ -11,6 +12,7 @@ export 'package:ytmusic_client/core/infrastructure/database/download_tables.dart
 export 'package:ytmusic_client/core/infrastructure/database/kept_catalog_pages_table.dart';
 export 'package:ytmusic_client/core/infrastructure/database/kept_search_results_table.dart';
 export 'package:ytmusic_client/core/infrastructure/database/library_tables.dart';
+export 'package:ytmusic_client/core/infrastructure/database/listening_events_table.dart';
 export 'package:ytmusic_client/core/infrastructure/database/pending_changes_table.dart';
 export 'package:ytmusic_client/core/infrastructure/database/recent_searches_table.dart';
 export 'package:ytmusic_client/core/infrastructure/database/saved_items_table.dart';
@@ -46,6 +48,7 @@ class SpaceSettings extends Table {
     SavedItemEntries,
     DownloadEntries,
     DownloadArtworkEntries,
+    ListeningEventEntries,
   ],
 )
 class SpaceDatabase extends _$SpaceDatabase {
@@ -53,7 +56,7 @@ class SpaceDatabase extends _$SpaceDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -110,6 +113,8 @@ class SpaceDatabase extends _$SpaceDatabase {
     if (from == 13) {
       await m.addColumn(downloadEntries, downloadEntries.playedAt);
     }
+    // Version 15 : historique d'écoute (US-STATS-02).
+    if (from < 15) await m.createTable(listeningEventEntries);
   }
 
   /// Version 12 : album des titres aimés et des titres de playlist (ADR 0027) ;

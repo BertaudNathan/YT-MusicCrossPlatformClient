@@ -45,7 +45,8 @@ Préconditions : un titre de la recherche en lecture, au moins deux titres dans 
    moins de 2 secondes.
 4. Après plus de 3 secondes, « Titre précédent » ; puis de nouveau dans les 3 premières
    secondes.
-5. Laisser le dernier titre de la file aller au bout.
+5. Laisser le dernier titre de la file aller au bout ; déplacer la barre de position, puis
+   « Lire ».
 
 Résultat attendu :
 
@@ -56,7 +57,8 @@ Résultat attendu :
   d'avance) ; après les appuis rapides, le titre atteint démarre sans message d'erreur ;
   « Titre suivant » est désactivé au dernier titre.
 - Étape 4 : le premier appui revient au début du titre, le second au titre précédent.
-- Étape 5 : la lecture s'arrête, le mini-lecteur reste sur le dernier titre.
+- Étape 5 : la lecture s'arrête, le mini-lecteur reste sur le dernier titre, revenu à son
+  début ; déplacer la barre ne relance pas le son ; « Lire » reprend à l'endroit choisi.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
 

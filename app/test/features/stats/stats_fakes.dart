@@ -1,0 +1,60 @@
+import 'package:ytmusic_client/core/domain/clock.dart';
+import 'package:ytmusic_client/core/domain/credit.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_consent.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_ids.dart';
+
+/// Écoute de test, commencée à [startedAt] (UTC).
+ListeningEvent listeningOf(
+  int number, {
+  required DateTime startedAt,
+  Duration utcOffset = Duration.zero,
+  Duration listened = const Duration(minutes: 3),
+}) => ListeningEvent(
+  id: eventIdOf(number),
+  track: ListenedTrack(
+    id: ListenedTrackId.create('5NV6Rdv1a3I')
+        .fold((id) => id, (f) => throw StateError(f.code)),
+    title: 'Get Lucky',
+    artists: const [Credit('Daft Punk', pageId: 'UCRr1xG_2WIDs18a6cIiCxeA')],
+  ),
+  startedAt: startedAt,
+  utcOffset: utcOffset,
+  listened: listened,
+  qualified: true,
+);
+
+/// Identifiant d'écoute de test, un UUID v4 par [number].
+ListeningEventId eventIdOf(int number) => ListeningEventId.create(
+  '00000000-0000-4000-8000-${'$number'.padLeft(12, '0')}',
+).fold((id) => id, (f) => throw StateError(f.code));
+
+/// Heure figée.
+final class FixedClock implements Clock {
+  new(this.time);
+
+  final DateTime time;
+
+  @override
+  DateTime now() => time;
+}
+
+/// Choix d'enregistrer ou non, gardé en mémoire.
+final class FakeListeningConsentStore implements ListeningConsentStore {
+  new([this.allowed]);
+
+  bool? allowed;
+  bool broken = false;
+
+  @override
+  Future<bool?> load() async {
+    if (broken) throw StateError('closed');
+    return allowed;
+  }
+
+  @override
+  Future<void> save({required bool allowed}) async {
+    if (broken) throw StateError('closed');
+    this.allowed = allowed;
+  }
+}

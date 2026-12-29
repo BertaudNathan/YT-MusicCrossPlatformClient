@@ -73,6 +73,7 @@ de YouTube Music refuse les jetons OAuth depuis août 2025 ; l'ADR 0010 a laiss�
 - L'envoi des écoutes à l'historique YouTube (US-STATS-01) reste impossible par cette voie :
   aucune API officielle ne l'écrit. Les statistiques s'appuient sur l'historique gardé sur
   l'appareil ([stats.md](../conventions/stats.md)) ; US-STATS-01 est à revoir au jalon 0.6.
+  Revue le 29 décembre 2026 : toujours impossible, la story est exclue de cette version.
 - La bibliothèque (titres de playlists, titres aimés) est une donnée personnelle : chiffrée
   sur l'appareil, invisible des autres comptes, supprimée avec l'espace ; le registre et la
   cartographie RGPD le notent.
