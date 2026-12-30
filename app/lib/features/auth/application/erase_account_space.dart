@@ -27,15 +27,18 @@ final class EraseAccountSpace {
   }
 }
 
-/// Efface la clé de l'espace [id], puis ses fichiers, dans cet ordre.
+/// Efface la clé de l'espace [id], puis ses fichiers, dans cet ordre. S'il en
+/// reste, l'espace est noté à supprimer : la prochaine purge réessaie.
 Future<Result<SpaceId, SpaceFailure>> eraseSpace(
   AccountSpaces spaces,
   SpaceFiles files,
   SpaceId id,
-) async => switch (await spaces.forget(id)) {
-  Err(:final failure) => Err(failure),
-  Success() => await files.delete(id),
-};
+) async {
+  if (await spaces.forget(id) case Err(:final failure)) return Err(failure);
+  final deleted = await files.delete(id);
+  if (deleted is Success) await spaces.release(id);
+  return deleted;
+}
 
 /// Place occupée par l'espace local d'un compte, affichée avant de proposer
 /// de l'effacer ; `null` si elle est inconnue ou sans objet.

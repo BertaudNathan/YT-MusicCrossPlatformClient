@@ -83,6 +83,7 @@ stockage sécurisé et donc les clés ([cahier des charges §6.1](../cahier-des-
 - **Espaces des autres sessions** (US-PRIVACY-07) : jamais ouverts pour être listés ou purgés,
   leurs clés ne sont pas lues. La dernière utilisation est la date de modification de
   `space.sqlite`, où chaque ouverture écrit. La durée de conservation est recopiée dans le stockage
-  sécurisé sous `spaces.kept_years.v1.<SpaceId>`, oubliée avec la clé. L'espace du compte
+  sécurisé sous `spaces.kept_years.v1.<SpaceId>` ; elle passe à 0 quand la clé est effacée et
+  disparaît avec les fichiers, pour qu'une suppression incomplète soit reprise à la purge suivante. L'espace du compte
   connecté est revérifié juste avant chaque suppression ; s'il n'est pas reconnu, rien n'est
   listé ni supprimé.

@@ -28,10 +28,19 @@ final class SecureAccountSpaces implements AccountSpaces {
   Future<Result<SpaceId, SpaceFailure>> forget(SpaceId id) async {
     try {
       await _storage.delete(key: _keyName(id));
-      await _storage.delete(key: _yearsName(id));
-      return Success(id);
     } on Exception {
       return const Err(SpaceFailure.storage);
+    }
+    await keepFor(id, 0);
+    return Success(id);
+  }
+
+  @override
+  Future<void> release(SpaceId id) async {
+    try {
+      await _storage.delete(key: _yearsName(id));
+    } on Exception {
+      return;
     }
   }
 
@@ -41,7 +50,7 @@ final class SecureAccountSpaces implements AccountSpaces {
       final years = int.tryParse(
         await _storage.read(key: _yearsName(id)) ?? '',
       );
-      return years != null && years > 0 ? years : null;
+      return years != null && years >= 0 ? years : null;
     } on Exception {
       return null;
     }

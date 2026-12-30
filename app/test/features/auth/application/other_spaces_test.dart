@@ -98,6 +98,23 @@ void _eraseTests() => group('EraseOtherSpace', () {
 });
 
 void _purgeTests() => group('PurgeUnusedSpaces', () {
+  test('should try again next time when files remained', () async {
+    final now = DateTime.utc(2025, 6, 16);
+    final d = _Device()..spaces.years[_other] = 1;
+    d.files.failure = SpaceFailure.storage;
+    await d.purge(now);
+    expect(d.files.sizes, contains(_other));
+
+    // Ce qui reste vient d'être touché par la suppression manquée.
+    d.files
+      ..usedAt[_other] = now
+      ..failure = null;
+    await d.purge(now.add(const Duration(days: 1)));
+
+    expect(d.files.sizes.keys, [_mine]);
+    expect(d.spaces.years, isEmpty);
+  });
+
   for (final (years, now, kept) in [
     (1, DateTime.utc(2025, 6, 14), true),
     (1, DateTime.utc(2025, 6, 16), false),

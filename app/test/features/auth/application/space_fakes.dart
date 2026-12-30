@@ -42,8 +42,12 @@ final class FakeAccountSpaces implements AccountSpaces {
     journal.add('forget');
     if (failure case final failure?) return Err(failure);
     forgotten.add(id);
+    years[id] = 0;
     return Success(id);
   }
+
+  @override
+  Future<void> release(SpaceId id) async => years.remove(id);
 
   @override
   Future<int?> keptYears(SpaceId id) async => years[id];

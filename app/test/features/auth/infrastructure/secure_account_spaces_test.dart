@@ -158,11 +158,21 @@ void main() {
 
       expect(await spaces.keptYears(lea), 5);
       expect(await spaces.keptYears(sam), isNull);
+    });
+
+    test('should not keep a forgotten space, until it is gone', () async {
+      const spaces = SecureAccountSpaces(FlutterSecureStorage());
+      final lea = (await _spaceOf(_lea)).id;
+      await spaces.keepFor(lea, 5);
+
       await spaces.forget(lea);
+      expect(await spaces.keptYears(lea), 0);
+
+      await spaces.release(lea);
       expect(await spaces.keptYears(lea), isNull);
     });
 
-    for (final value in ['0', '-1', 'soon']) {
+    for (final value in ['-1', 'soon']) {
       test('should not trust a duration of $value', () async {
         const spaces = SecureAccountSpaces(FlutterSecureStorage());
         final lea = (await _spaceOf(_lea)).id;
