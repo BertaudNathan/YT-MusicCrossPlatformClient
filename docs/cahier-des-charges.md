@@ -663,9 +663,12 @@ Critères d'acceptation :
   confirmée, puis supprime aussitôt les années en trop ; ensuite, la purge a lieu à chaque
   ouverture de l'espace, que l'enregistrement soit actif ou arrêté (`REC-RGPD-003`).
 - **US-PRIVACY-06** : `REC-RGPD-005` ; textes en langage clair, en français et en anglais.
-- **US-PRIVACY-07** : comprend la suppression automatique d'un espace qui n'a pas été rouvert
-  pendant la durée de conservation choisie ([auth.md](conventions/auth.md)) : tant qu'il reste
-  fermé, son historique n'est pas purgé.
+- **US-PRIVACY-07** : les paramètres montrent chaque espace d'une autre session, sans dire de qui :
+  date de dernière utilisation, taille, suppression après confirmation. Celui du compte connecté
+  n'y figure pas et ne peut pas y être supprimé. Un espace qui n'a pas été rouvert pendant 1, 2
+  ou 5 ans, selon la durée de conservation choisie par son compte, est supprimé en entier à
+  l'ouverture de l'app par un autre compte (`REC-RGPD-007`,
+  [ADR 0006](adr/0006-espaces-locaux-chiffres-par-compte.md)).
 
 ### SETTINGS — Réglages et personnalisation
 
