@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/routing/app_routes.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
@@ -41,7 +42,7 @@ class PlaylistPage extends ConsumerWidget {
     final gone = sync.failure == LibraryFailure.notFound;
     return Scaffold(
       appBar: AppBar(
-        title: kept == null || gone ? null : Text(kept.playlist.title),
+        title: kept == null || gone ? null : PageHeading(kept.playlist.title),
         actions: [
           if (!gone)
             AppIconButton(

@@ -118,6 +118,7 @@ class _RetrospectiveStoryState extends State<RetrospectiveStory> {
           stats: widget.stats,
           artworks: widget.artworks,
           recording: widget.recording,
+          shown: index == _index,
         ),
       ),
     ),

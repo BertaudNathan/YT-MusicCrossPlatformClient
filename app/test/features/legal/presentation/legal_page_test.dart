@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
@@ -39,6 +40,16 @@ Future<void> _expectAccessible(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('should scroll with the keyboard on desktop', (tester) async {
+    await _pump(tester, LegalDocument.privacyPolicy);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await tester.pumpAndSettle();
+
+    final page = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    expect(page.position.pixels, greaterThan(0));
+  }, variant: TargetPlatformVariant.desktop());
+
   group('LegalPage', () {
     final titles = {
       LegalDocument.privacyPolicy: 'Privacy policy',

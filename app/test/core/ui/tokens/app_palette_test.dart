@@ -5,6 +5,9 @@ import 'package:ytmusic_client/core/ui/tokens/app_palette.dart';
 
 const _minTextContrast = 4.5;
 
+// WCAG 2.2 AA (1.4.11) : ce qui n'est pas du texte.
+const _minShapeContrast = 3.0;
+
 // WCAG 2.2 AAA (1.4.6) : ce que promet le contraste élevé.
 const _highTextContrast = 7.0;
 
@@ -55,5 +58,16 @@ void main() {
         });
       }
     });
+  }
+
+  for (final palette in AppPalette.values) {
+    for (final (pairName, color, background) in palette.shapePairs) {
+      test('should reach 3:1 for $pairName in ${palette.name}', () {
+        expect(
+          contrastRatio(color, background),
+          greaterThanOrEqualTo(_minShapeContrast),
+        );
+      });
+    }
   }
 }

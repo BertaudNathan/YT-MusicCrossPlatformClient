@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 
 /// Titre d'une section de page, annoncé comme titre par les lecteurs
@@ -16,8 +17,7 @@ class SectionHeader extends StatelessWidget {
       AppSizes.spaceMd,
       AppSizes.spaceSm,
     ),
-    child: Semantics(
-      header: true,
+    child: AppHeading(
       child: Text(title, style: Theme.of(context).textTheme.titleMedium),
     ),
   );

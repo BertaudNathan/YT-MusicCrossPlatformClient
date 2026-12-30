@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
@@ -35,7 +36,7 @@ class LibraryPage extends ConsumerWidget {
       length: LibraryTab.values.length,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(l10n.libraryTitle),
+          title: PageHeading(l10n.libraryTitle),
           actions: [
             const CreatePlaylistButton(),
             AppIconButton(

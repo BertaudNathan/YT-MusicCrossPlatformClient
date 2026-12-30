@@ -99,6 +99,50 @@ void main() {
       expect(host.answer, (left: 50, top: 0, side: 100));
     });
 
+    testWidgets('should move the image with the buttons', (tester) async {
+      final host = _Host();
+      await host.open(tester);
+
+      await _press(tester, 'Move the image right');
+      await _press(tester, 'Use this image');
+      final (left: right, top: _, side: _) = host.answer! as SquareCrop;
+
+      await host.open(tester);
+      await _press(tester, 'Move the image left');
+      await _press(tester, 'Use this image');
+      final (:left, top: _, side: _) = host.answer! as SquareCrop;
+
+      // L'image va à droite : le carré gardé montre plus de sa gauche.
+      expect(right, lessThan(50));
+      expect(left, greaterThan(50));
+    });
+
+    testWidgets('should stop at the edges of the image', (tester) async {
+      final host = _Host();
+      await host.open(tester);
+
+      for (var i = 0; i < 12; i++) {
+        await _press(tester, 'Move the image left');
+        await _press(tester, 'Move the image up');
+      }
+      await _press(tester, 'Use this image');
+
+      expect(host.answer, (left: 100, top: 0, side: 100));
+    });
+
+    testWidgets('should fit a small screen in large text', (tester) async {
+      tester.view
+        ..physicalSize = const Size(320, 568)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+      await _Host().open(tester);
+
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('should zoom in and out around the middle', (tester) async {
       final host = _Host();
       await host.open(tester);

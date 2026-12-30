@@ -21,11 +21,13 @@ List<Uri> webLinksIn(String text) => [
 }
 
 /// Texte dont les adresses web sont des liens, ouverts par [onOpenLink] ;
-/// annoncés comme liens par les lecteurs d'écran.
+/// annoncés comme liens par les lecteurs d'écran. Au clavier, Tab va de l'un à
+/// l'autre, Entrée ouvre celui qui est en surbrillance.
 class LinkedText extends StatefulWidget {
   const new(
     this.text, {
     required this.onOpenLink,
+    this.onLinkFocused,
     this.maxLines,
     this.style,
     super.key,
@@ -33,6 +35,9 @@ class LinkedText extends StatefulWidget {
 
   final String text;
   final ValueChanged<Uri> onOpenLink;
+
+  /// Un lien prend le focus : il doit être visible.
+  final VoidCallback? onLinkFocused;
 
   /// `null` : tout le texte.
   final int? maxLines;
@@ -44,6 +49,9 @@ class LinkedText extends StatefulWidget {
 
 class _LinkedTextState extends State<LinkedText> {
   final _recognizers = <TapGestureRecognizer>[];
+
+  /// Rang du lien qui a le focus.
+  int? _focused;
 
   @override
   void dispose() {
@@ -61,39 +69,87 @@ class _LinkedTextState extends State<LinkedText> {
   @override
   Widget build(BuildContext context) {
     _disposeRecognizers();
-    return Text.rich(
-      TextSpan(children: _spans(Theme.of(context).colorScheme.primary)),
+    final text = Text.rich(
+      TextSpan(children: _spans(Theme.of(context).colorScheme)),
       style: widget.style,
       maxLines: widget.maxLines,
       overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
     );
+    return FocusTraversalGroup(
+      policy: OrderedTraversalPolicy(),
+      child: webLinksIn(widget.text).indexed.fold(text, _reachable),
+    );
   }
 
-  List<InlineSpan> _spans(Color linkColor) {
+  /// [text] où Tab s'arrête aussi sur [link] : un morceau de texte ne peut
+  /// pas prendre le focus lui-même.
+  Widget _reachable(Widget text, (int, Uri) link) {
+    final (index, uri) = link;
+    return FocusTraversalOrder(
+      order: NumericFocusOrder(index.toDouble()),
+      child: FocusableActionDetector(
+        includeFocusSemantics: false,
+        onFocusChange: (focused) => _onFocus(index, focused: focused),
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) => widget.onOpenLink(uri),
+          ),
+        },
+        child: text,
+      ),
+    );
+  }
+
+  void _onFocus(int index, {required bool focused}) {
+    setState(() {
+      if (focused) {
+        _focused = index;
+      } else if (_focused == index) {
+        _focused = null;
+      }
+    });
+    if (focused) widget.onLinkFocused?.call();
+  }
+
+  List<InlineSpan> _spans(ColorScheme colors) {
     final text = widget.text;
     final spans = <InlineSpan>[];
     var start = 0;
+    var index = 0;
     for (final match in _webLink.allMatches(text)) {
       final (:uri, :end) = _linkOf(match);
       if (uri == null) continue;
       spans
         ..add(TextSpan(text: text.substring(start, match.start)))
-        ..add(_link(text.substring(match.start, end), uri, linkColor));
+        ..add(
+          _link(
+            text.substring(match.start, end),
+            uri,
+            _linkStyle(colors, focused: index++ == _focused),
+          ),
+        );
       start = end;
     }
     return spans..add(TextSpan(text: text.substring(start)));
   }
 
-  TextSpan _link(String text, Uri uri, Color color) {
+  TextSpan _link(String text, Uri uri, TextStyle style) {
     final recognizer = TapGestureRecognizer()
       ..onTap = () => widget.onOpenLink(uri);
     _recognizers.add(recognizer);
-    // Souligné : un lien ne se distingue pas par la couleur seule.
     return TextSpan(
       text: text,
       recognizer: recognizer,
       mouseCursor: SystemMouseCursors.click,
-      style: TextStyle(color: color, decoration: TextDecoration.underline),
+      style: style,
     );
   }
+
+  /// Souligné : un lien ne se distingue pas par la couleur seule.
+  static TextStyle _linkStyle(ColorScheme colors, {required bool focused}) =>
+      TextStyle(
+        color: focused ? colors.onPrimary : colors.primary,
+        backgroundColor: focused ? colors.primary : null,
+        decoration: TextDecoration.underline,
+      );
 }

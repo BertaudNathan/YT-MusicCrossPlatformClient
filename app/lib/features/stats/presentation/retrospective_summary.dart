@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/domain/artwork_url.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/components/entrance.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
@@ -65,8 +66,7 @@ class _Ranking extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: AppSizes.spaceSm,
     children: [
-      Semantics(
-        header: true,
+      AppHeading(
         child: Text(title, style: Theme.of(context).textTheme.titleMedium),
       ),
       for (final (index, line) in lines.indexed)

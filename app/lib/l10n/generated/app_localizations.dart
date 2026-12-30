@@ -119,6 +119,36 @@ abstract class AppLocalizations {
   /// **'Restoring your session'**
   String get authStartingLabel;
 
+  /// Name of the browser tab: the page, then the app.
+  ///
+  /// In en, this message translates to:
+  /// **'{page} – {app}'**
+  String documentTitle(String page, String app);
+
+  /// Name of the full screen player in the browser tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Player'**
+  String get documentPlayer;
+
+  /// Name of an album page in the browser tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Album'**
+  String get documentAlbum;
+
+  /// Name of an artist page in the browser tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get documentArtist;
+
+  /// Name of a playlist page in the browser tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist'**
+  String get documentPlaylist;
+
   /// Title of the home page, the first content page after signing in.
   ///
   /// In en, this message translates to:
@@ -422,7 +452,7 @@ abstract class AppLocalizations {
   /// Accessibility statement: official compliance status. 'not compliant' / 'non conforme' is the RGAA wording when no audit was done.
   ///
   /// In en, this message translates to:
-  /// **'The app is not compliant with RGAA 4.1 yet, because no accessibility audit has been carried out. An audit of the main journeys is planned before version 1.0; this statement will then give the compliance rate.'**
+  /// **'The app is not compliant with RGAA 4.1. A partial audit of the main journeys, done on 30 December 2026, found ten problems, fixed since. The app still has to be tried with the TalkBack, VoiceOver and NVDA screen readers, and the RGAA criteria assessed one by one, so no compliance rate is given.'**
   String get legalAccessibilityStatusBody;
 
   /// Accessibility statement: heading of the list of automated checks.
@@ -1690,6 +1720,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Image to crop. Drag it to move it; pinch or scroll to zoom.'**
   String get playlistCropArea;
+
+  /// Button that moves the image left inside the crop area.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the image left'**
+  String get playlistCropMoveLeft;
+
+  /// Button that moves the image right inside the crop area.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the image right'**
+  String get playlistCropMoveRight;
+
+  /// Button that moves the image up inside the crop area.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the image up'**
+  String get playlistCropMoveUp;
+
+  /// Button that moves the image down inside the crop area.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the image down'**
+  String get playlistCropMoveDown;
 
   /// Button that zooms into the image being cropped.
   ///

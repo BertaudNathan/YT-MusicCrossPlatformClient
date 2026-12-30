@@ -19,6 +19,7 @@ abstract final class AppTheme {
       colorScheme: _colorScheme(palette),
       scaffoldBackgroundColor: palette.background,
       materialTapTargetSize: MaterialTapTargetSize.padded,
+      sliderTheme: SliderThemeData(inactiveTrackColor: palette.track),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: _minButtonSize,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
 import 'package:ytmusic_client/core/ui/components/choice_bar.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
@@ -36,7 +37,7 @@ class _ListeningHistoryPageState extends ConsumerState<ListeningHistoryPage> {
     final failed = years.hasError || (listens?.hasError ?? false);
     return Scaffold(
       appBar: AppBar(
-        title: Text(context.l10n.listeningHistoryTitle),
+        title: PageHeading(context.l10n.listeningHistoryTitle),
         actions: [
           if (year != null && (listens?.value?.isNotEmpty ?? false))
             _DeleteYearButton(year),

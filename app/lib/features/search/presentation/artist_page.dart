@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/components/expandable_section.dart';
 import 'package:ytmusic_client/core/ui/components/foldable_text.dart';
@@ -103,8 +104,7 @@ class _ArtistHeader extends StatelessWidget {
           round: true,
         ),
         Expanded(
-          child: Semantics(
-            header: true,
+          child: AppHeading(
             child: Text(
               artist.name,
               style: Theme.of(context).textTheme.headlineMedium,

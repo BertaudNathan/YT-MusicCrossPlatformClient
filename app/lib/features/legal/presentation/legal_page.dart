@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/legal/presentation/legal_document.dart';
@@ -19,11 +20,13 @@ class LegalPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: onClose),
-        title: Text(document.title(l10n)),
+        title: PageHeading(document.title(l10n)),
       ),
       body: SafeArea(
         child: SelectionArea(
           child: SingleChildScrollView(
+            // Le clavier la fait défiler aussi sur ordinateur (WCAG 2.1.1).
+            primary: true,
             padding: const EdgeInsetsDirectional.all(AppSizes.spaceLg),
             child: Center(
               child: ConstrainedBox(
@@ -75,8 +78,7 @@ class _LegalSectionView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(
-            header: true,
+          AppHeading(
             child: Text(section.heading, style: textTheme.titleMedium),
           ),
           const SizedBox(height: AppSizes.spaceSm),

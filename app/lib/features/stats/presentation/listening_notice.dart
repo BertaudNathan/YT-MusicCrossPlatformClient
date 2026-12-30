@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/app_button.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_consent.dart';
@@ -100,10 +101,7 @@ class _Part extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(
-            header: true,
-            child: Text(title, style: textTheme.titleLarge),
-          ),
+          AppHeading(child: Text(title, style: textTheme.titleLarge)),
           const SizedBox(height: AppSizes.spaceSm),
           Text(body, style: textTheme.bodyLarge),
         ],

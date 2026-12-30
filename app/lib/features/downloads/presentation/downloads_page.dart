@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/section_header.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
@@ -23,7 +24,7 @@ class DownloadsPage extends ConsumerWidget {
     final l10n = context.l10n;
     final downloads = ref.watch(downloadsProvider).value ?? const <Download>[];
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.libraryDownloadsTab)),
+      appBar: AppBar(title: PageHeading(l10n.libraryDownloadsTab)),
       body: downloads.isEmpty
           ? _Nothing(supported: ref.watch(downloadPlatformProvider).supported)
           : readableWidth(

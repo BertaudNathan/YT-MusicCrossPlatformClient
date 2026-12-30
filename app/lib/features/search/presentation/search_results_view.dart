@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/routing/catalog_links.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
@@ -77,8 +78,7 @@ class _ResultCount extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSizes.spaceXs,
         children: [
-          Semantics(
-            header: true,
+          AppHeading(
             child: Text(
               resultCountOf(count, context.l10n, local),
               style: theme.textTheme.titleMedium,

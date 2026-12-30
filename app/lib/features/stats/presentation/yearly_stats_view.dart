@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/app_button.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/section_header.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
@@ -32,6 +33,8 @@ class YearlyStatsView extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: AppSizes.maxReadingWidth),
         child: ListView(
+          // Le clavier la fait défiler aussi sur ordinateur (WCAG 2.1.1).
+          primary: true,
           children: [
             _Total(stats: stats, recording: recording),
             if (onOpenRetrospective case final open?)
@@ -114,8 +117,7 @@ class _Total extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSizes.spaceSm,
         children: [
-          Semantics(
-            header: true,
+          AppHeading(
             child: Text(
               l10n.statsYearTitle('${stats.year}'),
               style: textTheme.titleMedium,
