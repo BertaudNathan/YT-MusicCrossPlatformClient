@@ -10,7 +10,7 @@ import '../stats_fakes.dart';
 import 'listening_widgets_harness.dart';
 
 final _page = Scaffold(
-  body: ListView(children: const [ListeningSettingsSection()]),
+  body: ListView(children: [ListeningSettingsSection(onOpenHistory: () {})]),
 );
 
 final Finder _switch = find.byType(SwitchListTile);
@@ -77,6 +77,33 @@ void main() {
     expect(await l.kept(), 0);
     expect(find.text('Listening history deleted'), findsOneWidget);
     await expectAccessible(tester);
+  });
+
+  testWidgets('should erase the history and go on recording', (tester) async {
+    final l = ListeningWidget(FakeListeningConsentStore(true));
+    await l.pump(tester, _page);
+
+    await tester.tap(find.text('Delete the recorded history'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(l.state, ListeningConsent.allowed);
+    expect(l.consent?.allowed, isTrue);
+    expect(await l.kept(), 0);
+    expect(find.text('Listening history deleted'), findsOneWidget);
+  });
+
+  testWidgets('should tell when the history was not erased', (tester) async {
+    final l = ListeningWidget(FakeListeningConsentStore(true), closed: true);
+    await l.pump(tester, _page);
+
+    await tester.tap(find.text('Delete the recorded history'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('The deletion failed. Try again.'), findsOneWidget);
   });
 
   testWidgets('should change nothing when cancelled', (tester) async {

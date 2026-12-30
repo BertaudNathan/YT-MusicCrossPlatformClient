@@ -1509,6 +1509,54 @@ class AppLocalizationsEn extends AppLocalizations {
       'The file couldn\'t be saved. Try again, or choose another place.';
 
   @override
+  String get listeningHistoryTitle => 'My listens';
+
+  @override
+  String get listeningHistoryDetail =>
+      'See what is recorded, delete a listen or a year';
+
+  @override
+  String get listeningHistoryEmpty => 'No listens recorded';
+
+  @override
+  String get listeningHistoryFailed => 'Your listens couldn\'t be read.';
+
+  @override
+  String get listeningHistoryLoading => 'Loading your listens';
+
+  @override
+  String get listeningDeleteOne => 'Delete this listen';
+
+  @override
+  String get listeningDeleteOneTitle => 'Delete this listen?';
+
+  @override
+  String listeningDeleteOneMessage(String title, String moment) {
+    return '“$title”, $moment. It will no longer count in your statistics. This can\'t be undone.';
+  }
+
+  @override
+  String get listeningOneDeleted => 'Listen deleted';
+
+  @override
+  String listeningDeleteYear(String year) {
+    return 'Delete the listens of $year';
+  }
+
+  @override
+  String listeningDeleteYearMessage(String year) {
+    return 'Everything you played in $year will leave your history and your statistics. This can\'t be undone.';
+  }
+
+  @override
+  String listeningYearDeleted(String year) {
+    return 'Listens of $year deleted';
+  }
+
+  @override
+  String get listeningDeleteFailed => 'The deletion failed. Try again.';
+
+  @override
   String get listeningEraseTitle => 'Delete the recorded history';
 
   @override

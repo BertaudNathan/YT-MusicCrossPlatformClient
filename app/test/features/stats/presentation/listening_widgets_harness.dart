@@ -29,7 +29,17 @@ Future<void> tapVisible(WidgetTester tester, String text) async {
 /// Un widget des statistiques, avec [events] déjà gardées : par défaut, une
 /// écoute de cette année.
 final class ListeningWidget {
-  new(this.consent, {this.events, this.now, this.opening = false, this.finder});
+  new(
+    this.consent, {
+    this.events,
+    this.now,
+    this.opening = false,
+    this.closed = false,
+    this.finder,
+  });
+
+  /// La base de l'espace est fermée.
+  final bool closed;
 
   /// Images connues de l'appareil ; `null` : aucune.
   final StatsArtworkFinder? finder;
@@ -71,7 +81,9 @@ final class ListeningWidget {
           FixedClock(now ?? DateTime.utc(_year, 6, 15)),
         ),
         statsArtworkFinderProvider.overrideWithValue(finder),
-        listeningStoreProvider.overrideWithValue(store),
+        listeningStoreProvider.overrideWithValue(
+          closed ? ClosedListeningStore() : store,
+        ),
         exportFileSaverProvider.overrideWithValue(saver),
         deviceRegionProvider.overrideWithValue('fr-FR'),
         listeningConsentStoreProvider.overrideWithValue(consent),

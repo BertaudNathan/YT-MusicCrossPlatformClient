@@ -1516,6 +1516,54 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le fichier n\'a pas pu être enregistré. Réessayez, ou choisissez un autre emplacement.';
 
   @override
+  String get listeningHistoryTitle => 'Mes écoutes';
+
+  @override
+  String get listeningHistoryDetail =>
+      'Voir ce qui est enregistré, supprimer une écoute ou une année';
+
+  @override
+  String get listeningHistoryEmpty => 'Aucune écoute enregistrée';
+
+  @override
+  String get listeningHistoryFailed => 'Vos écoutes n\'ont pas pu être lues.';
+
+  @override
+  String get listeningHistoryLoading => 'Chargement de vos écoutes';
+
+  @override
+  String get listeningDeleteOne => 'Supprimer cette écoute';
+
+  @override
+  String get listeningDeleteOneTitle => 'Supprimer cette écoute ?';
+
+  @override
+  String listeningDeleteOneMessage(String title, String moment) {
+    return '« $title », $moment. Elle ne comptera plus dans vos statistiques. C\'est définitif.';
+  }
+
+  @override
+  String get listeningOneDeleted => 'Écoute supprimée';
+
+  @override
+  String listeningDeleteYear(String year) {
+    return 'Supprimer les écoutes de $year';
+  }
+
+  @override
+  String listeningDeleteYearMessage(String year) {
+    return 'Tout ce que vous avez écouté en $year quittera votre historique et vos statistiques. C\'est définitif.';
+  }
+
+  @override
+  String listeningYearDeleted(String year) {
+    return 'Écoutes de $year supprimées';
+  }
+
+  @override
+  String get listeningDeleteFailed => 'La suppression a échoué. Réessayez.';
+
+  @override
   String get listeningEraseTitle => 'Supprimer l\'historique enregistré';
 
   @override

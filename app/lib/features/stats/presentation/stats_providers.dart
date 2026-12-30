@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
 import 'package:ytmusic_client/features/stats/domain/stats_artworks.dart';
 import 'package:ytmusic_client/features/stats/domain/yearly_stats.dart';
 import 'package:ytmusic_client/features/stats/infrastructure/drift_stats_artworks.dart';
@@ -30,6 +31,16 @@ final StreamProvider<StatsYears> statsYearsProvider =
             ),
           );
     });
+
+/// Écoutes d'une année pour le compte connecté, la plus récente d'abord
+/// (US-PRIVACY-04).
+final StreamProviderFamily<List<ListeningEvent>, int> listensProvider =
+    StreamProvider.autoDispose.family<List<ListeningEvent>, int>(
+      (ref, year) => ref
+          .watch(listeningStoreProvider)
+          .watchYear(year)
+          .map((listens) => listens.reversed.toList()),
+    );
 
 /// Images des classements, cherchées dans l'espace du compte ; sans espace
 /// (web), aucune n'est connue.

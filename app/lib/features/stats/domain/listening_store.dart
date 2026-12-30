@@ -1,4 +1,5 @@
 import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_scope.dart';
 
 /// Historique d'écoute d'un compte, sur l'appareil seulement (US-STATS-02).
 abstract interface class ListeningStore {
@@ -17,8 +18,8 @@ abstract interface class ListeningStore {
   /// Comme [years], puis de nouveau à chaque changement.
   Stream<List<int>> watchYears();
 
-  /// Supprime toutes les écoutes.
-  Future<void> clear();
+  /// Supprime les écoutes de [scope].
+  Future<void> erase(ListeningScope scope);
 
   /// Supprime les écoutes des années avant [year].
   Future<void> removeBefore(int year);

@@ -25,6 +25,7 @@ import 'package:ytmusic_client/features/player/presentation/queue_page.dart';
 import 'package:ytmusic_client/features/search/presentation/catalog_page_routes.dart';
 import 'package:ytmusic_client/features/search/presentation/search_page.dart';
 import 'package:ytmusic_client/features/settings/presentation/settings_page.dart';
+import 'package:ytmusic_client/features/stats/presentation/listening_history_page.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_notice.dart';
 import 'package:ytmusic_client/features/stats/presentation/retrospective_page.dart';
 import 'package:ytmusic_client/features/stats/presentation/stats_page.dart';
@@ -113,15 +114,25 @@ ShellRoute _accountShell(
       path: AppRoutes.queue,
       builder: (context, state) => const QueuePage(),
     ),
-    GoRoute(
-      path: AppRoutes.settings,
-      builder: (context, state) =>
-          SettingsPage(onOpenStats: () => context.push(AppRoutes.stats)),
-    ),
+    _settingsRoute,
+    _listeningHistoryRoute,
     _statsRoute,
     _retrospectiveRoute,
     ...catalogPageRoutes,
   ],
+);
+
+final GoRoute _settingsRoute = GoRoute(
+  path: AppRoutes.settings,
+  builder: (context, state) => SettingsPage(
+    onOpenStats: () => context.push(AppRoutes.stats),
+    onOpenHistory: () => context.push(AppRoutes.listeningHistory),
+  ),
+);
+
+final GoRoute _listeningHistoryRoute = GoRoute(
+  path: AppRoutes.listeningHistory,
+  builder: (context, state) => const ListeningHistoryPage(),
 );
 
 /// Statistiques, ouvertes depuis les paramètres : y aller, c'est y revenir,

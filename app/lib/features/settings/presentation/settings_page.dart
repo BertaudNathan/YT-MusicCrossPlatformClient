@@ -19,10 +19,17 @@ import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 /// historique d'écoute (US-PRIVACY-02), pour le compte connecté. Chaque choix
 /// s'applique tout de suite.
 class SettingsPage extends StatelessWidget {
-  const new({required this.onOpenStats, super.key});
+  const new({
+    required this.onOpenStats,
+    required this.onOpenHistory,
+    super.key,
+  });
 
   /// Ouvre les statistiques d'écoute, accessibles seulement d'ici.
   final VoidCallback onOpenStats;
+
+  /// Ouvre la liste des écoutes enregistrées.
+  final VoidCallback onOpenHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +52,7 @@ class SettingsPage extends StatelessWidget {
                 const _MotionSwitch(),
                 const AudioQualitySection(),
                 const DownloadSettingsSection(),
-                const ListeningSettingsSection(),
+                ListeningSettingsSection(onOpenHistory: onOpenHistory),
                 _StatsButton(onPressed: onOpenStats),
               ],
             ),

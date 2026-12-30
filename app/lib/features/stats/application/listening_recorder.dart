@@ -6,6 +6,7 @@ import 'package:ytmusic_client/features/player/application/playback_session.dart
 import 'package:ytmusic_client/features/player/domain/queued_track.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_ids.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_scope.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_store.dart';
 
 /// Enregistre ce qui est écouté (US-STATS-02), sans jamais gêner la lecture.
@@ -56,6 +57,15 @@ final class ListeningRecorder {
     _finish();
     for (final subscription in _subscriptions) {
       await subscription.cancel();
+    }
+  }
+
+  /// Oublie l'écoute en cours si [scope] la couvre : elle n'est plus
+  /// enregistrée, même si le titre continue. La suivante l'est de nouveau.
+  void forget(ListeningScope scope) {
+    final listen = _current;
+    if (listen != null && scope.covers(listen.toEvent())) {
+      listen.forgotten = true;
     }
   }
 
@@ -120,7 +130,7 @@ final class ListeningRecorder {
 
   void _save() {
     final listen = _current;
-    if (listen == null || listen.heard < least) return;
+    if (listen == null || listen.forgotten || listen.heard < least) return;
     if (listen.heard == listen.saved) return;
     listen.saved = listen.heard;
     // Base fermée ou disque plein : l'écoute est perdue, la lecture continue.
@@ -139,6 +149,7 @@ final class _Listen {
   Duration? duration;
   Duration heard = Duration.zero;
   Duration saved = Duration.zero;
+  bool forgotten = false;
 
   ListeningEvent toEvent() => ListeningEvent(
     id: id,

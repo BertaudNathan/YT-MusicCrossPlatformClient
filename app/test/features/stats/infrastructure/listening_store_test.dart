@@ -5,6 +5,7 @@ import 'package:ytmusic_client/core/domain/artwork_url.dart';
 import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/core/infrastructure/database/space_database.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_scope.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_store.dart';
 import 'package:ytmusic_client/features/stats/infrastructure/drift_listening_store.dart';
 import 'package:ytmusic_client/features/stats/infrastructure/memory_listening_store.dart';
@@ -97,7 +98,7 @@ void _behaviour(String name, ListeningStore Function() open) {
 
       await store.save(listeningOf(1, startedAt: DateTime.utc(2026, 6)));
       await pumpEventQueue();
-      await store.clear();
+      await store.erase(const EveryListen());
       await pumpEventQueue();
 
       expect(counts, [0, 1, 0]);
@@ -132,10 +133,36 @@ void _behaviour(String name, ListeningStore Function() open) {
         await store.save(listeningOf(year, startedAt: DateTime.utc(year, 6)));
       }
 
-      await store.clear();
+      await store.erase(const EveryListen());
 
       expect(await store.ofYear(2025), isEmpty);
       expect(await store.ofYear(2026), isEmpty);
+    });
+
+    test('should remove one listen', () async {
+      final store = open();
+      for (final number in [1, 2]) {
+        await store.save(listeningOf(number, startedAt: DateTime.utc(2026)));
+      }
+
+      await store.erase(OneListen(eventIdOf(1)));
+
+      final [kept] = await store.ofYear(2026);
+      expect(kept.id, eventIdOf(2));
+    });
+
+    test('should remove one local year', () async {
+      final store = open();
+      final newYear = DateTime.utc(2025, 12, 31, 23, 30);
+      await store.save(listeningOf(1, startedAt: newYear));
+      await store.save(
+        listeningOf(2, startedAt: newYear, utcOffset: const Duration(hours: 1)),
+      );
+      await store.save(listeningOf(3, startedAt: DateTime.utc(2027)));
+
+      await store.erase(const ListensOfYear(2026));
+
+      expect(await store.years(), [2027, 2025]);
     });
 
     test('should remove the years that are over', () async {

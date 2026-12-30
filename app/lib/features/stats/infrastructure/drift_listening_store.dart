@@ -4,6 +4,7 @@ import 'package:ytmusic_client/core/infrastructure/database/space_database.dart'
 import 'package:ytmusic_client/features/library/infrastructure/account_track_rows.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_ids.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_scope.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_store.dart';
 
 /// Historique dans la base chiffrée de l'espace du compte (ADR 0006) : gardé
@@ -49,19 +50,30 @@ final class DriftListeningStore implements ListeningStore {
   // juste avant « 2026-01-01T00:00:00.000 ».
   SimpleSelectStatement<$ListeningEventEntriesTable, ListeningEventRow>
   _yearQuery(int year) => _db.select(_table)
-    ..where(
-      (row) =>
-          row.startedAtLocal.isBiggerOrEqualValue('$year') &
-          row.startedAtLocal.isSmallerThanValue('${year + 1}'),
-    )
+    ..where((row) => _isIn(row, year))
     ..orderBy([(row) => OrderingTerm.asc(row.startedAtLocal)]);
+
+  static Expression<bool> _isIn($ListeningEventEntriesTable row, int year) =>
+      row.startedAtLocal.isBiggerOrEqualValue('$year') &
+      row.startedAtLocal.isSmallerThanValue('${year + 1}');
 
   static List<ListeningEvent> _readAll(List<ListeningEventRow> rows) => [
     ...rows.map(_read).nonNulls,
   ];
 
   @override
-  Future<void> clear() => _db.delete(_table).go();
+  Future<void> erase(ListeningScope scope) {
+    final erasing = _db.delete(_table);
+    switch (scope) {
+      case OneListen(:final id):
+        erasing.where((row) => row.eventId.equals(id.value));
+      case ListensOfYear(:final year):
+        erasing.where((row) => _isIn(row, year));
+      case EveryListen():
+        break;
+    }
+    return erasing.go();
+  }
 
   @override
   Future<void> removeBefore(int year) => (_db.delete(

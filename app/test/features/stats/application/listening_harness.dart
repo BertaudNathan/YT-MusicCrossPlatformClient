@@ -4,6 +4,7 @@ import 'package:ytmusic_client/features/player/application/playback_session.dart
 import 'package:ytmusic_client/features/player/domain/playback_queue.dart';
 import 'package:ytmusic_client/features/stats/application/listening_recorder.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_scope.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_store.dart';
 import 'package:ytmusic_client/features/stats/infrastructure/memory_listening_store.dart';
 
@@ -39,7 +40,10 @@ final class RecordingListeningStore implements ListeningStore {
   Stream<List<int>> watchYears() => kept.watchYears();
 
   @override
-  Future<void> clear() => kept.clear();
+  Future<void> erase(ListeningScope scope) async {
+    if (broken) throw StateError('closed');
+    await kept.erase(scope);
+  }
 
   @override
   Future<void> removeBefore(int year) => kept.removeBefore(year);
