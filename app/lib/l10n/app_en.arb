@@ -194,7 +194,7 @@
   "@legalPrivacyRightsHeading": {
     "description": "Privacy policy: heading of the data subject rights section."
   },
-  "legalPrivacyRightsBody": "You can access, correct, delete or take away your data, and object to their use. In the settings, you can stop the listening history and delete what is recorded. To stop everything at once, remove the app's access from your Google account: https://myaccount.google.com/permissions. For any other request, contact us as shown above. You can also complain to the CNIL, the French data protection authority: https://www.cnil.fr.",
+  "legalPrivacyRightsBody": "You can access, correct, delete or take away your data, and object to their use. In the settings, you can export your listening history and statistics (JSON or CSV), stop the recording and delete what is recorded. To stop everything at once, remove the app's access from your Google account: https://myaccount.google.com/permissions. For any other request, contact us as shown above. You can also complain to the CNIL, the French data protection authority: https://www.cnil.fr.",
   "@legalPrivacyRightsBody": {
     "description": "Privacy policy: GDPR rights, how to revoke access and how to complain. Keep the URLs unchanged."
   },
@@ -1988,6 +1988,54 @@
   "listeningChoiceNotSaved": "Your choice couldn't be saved: it applies until the app is closed or you sign out.",
   "@listeningChoiceNotSaved": {
     "description": "Error: the listening history choice applies but was not saved."
+  },
+  "listeningExportTitle": "Export my listening data",
+  "@listeningExportTitle": {
+    "description": "Settings action, and title of the dialog, that saves the listening history and statistics to a file."
+  },
+  "listeningExportDetail": "Your history and statistics, in a file you keep",
+  "@listeningExportDetail": {
+    "description": "Explains the export action in the settings."
+  },
+  "listeningExportWarning": "You choose where to save the file. It isn't encrypted: anyone who can open it can read what you played.",
+  "@listeningExportWarning": {
+    "description": "Shown in the export dialog, above the choice of file."
+  },
+  "listeningExportJson": "Everything (JSON)",
+  "@listeningExportJson": {
+    "description": "Export choice: the whole history and the statistics, in JSON."
+  },
+  "listeningExportJsonDetail": "Complete, to keep or use in another app",
+  "@listeningExportJsonDetail": {
+    "description": "Explains the JSON export."
+  },
+  "listeningExportListens": "History (CSV)",
+  "@listeningExportListens": {
+    "description": "Export choice: one line per listen, in CSV."
+  },
+  "listeningExportListensDetail": "One line per listen, for a spreadsheet",
+  "@listeningExportListensDetail": {
+    "description": "Explains the CSV export of the history."
+  },
+  "listeningExportStats": "Statistics (CSV)",
+  "@listeningExportStats": {
+    "description": "Export choice: totals and rankings of each year, in CSV."
+  },
+  "listeningExportStatsDetail": "Minutes and rankings of each year, for a spreadsheet",
+  "@listeningExportStatsDetail": {
+    "description": "Explains the CSV export of the statistics."
+  },
+  "listeningExportSaved": "File saved",
+  "@listeningExportSaved": {
+    "description": "Shown once the exported file is saved."
+  },
+  "listeningExportEmpty": "There is nothing to export yet",
+  "@listeningExportEmpty": {
+    "description": "Shown when the listening history is empty."
+  },
+  "listeningExportFailed": "The file couldn't be saved. Try again, or choose another place.",
+  "@listeningExportFailed": {
+    "description": "Shown when the exported file couldn't be saved."
   },
   "listeningEraseTitle": "Delete the recorded history",
   "@listeningEraseTitle": {

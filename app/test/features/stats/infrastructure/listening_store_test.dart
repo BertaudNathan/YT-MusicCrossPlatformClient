@@ -123,6 +123,7 @@ void _behaviour(String name, ListeningStore Function() open) {
 
       expect(years.first, isEmpty);
       expect(years.last, [2026, 2025]);
+      expect(await store.years(), [2026, 2025]);
     });
 
     test('should remove every listen', () async {

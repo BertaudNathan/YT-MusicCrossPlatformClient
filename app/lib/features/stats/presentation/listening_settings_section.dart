@@ -7,10 +7,12 @@ import 'package:ytmusic_client/core/ui/components/section_header.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_consent.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_consent_controller.dart';
+import 'package:ytmusic_client/features/stats/presentation/listening_export_tile.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_providers.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
-/// Enregistrer ou non l'historique d'écoute (US-PRIVACY-02). Absente là où
+/// Enregistrer ou non l'historique d'écoute (US-PRIVACY-02), et l'exporter
+/// (US-PRIVACY-03). Absente là où
 /// rien n'est enregistré (web).
 class ListeningSettingsSection extends ConsumerWidget {
   const new({super.key});
@@ -31,6 +33,7 @@ class ListeningSettingsSection extends ConsumerWidget {
           title: Text(l10n.settingsListeningRecord),
           subtitle: Text(l10n.settingsListeningRecordDetail),
         ),
+        const ListeningExportTile(),
         // Supprimer ne doit jamais demander de réactiver l'enregistrement.
         if (consent == ListeningConsent.refused)
           ListTile(

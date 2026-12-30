@@ -7,7 +7,7 @@ enum LegalDocument { privacyPolicy, legalNotice, accessibilityStatement }
 typedef LegalSection = ({String heading, String body});
 
 /// Date de la dernière modification des textes : à changer avec eux.
-final legalLastUpdated = DateTime(2026, 12, 29);
+final legalLastUpdated = DateTime(2026, 12, 30);
 
 /// Textes des pages légales, dans la langue de l'app.
 extension LegalContent on LegalDocument {

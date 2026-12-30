@@ -165,7 +165,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyRightsBody =>
-      'You can access, correct, delete or take away your data, and object to their use. In the settings, you can stop the listening history and delete what is recorded. To stop everything at once, remove the app\'s access from your Google account: https://myaccount.google.com/permissions. For any other request, contact us as shown above. You can also complain to the CNIL, the French data protection authority: https://www.cnil.fr.';
+      'You can access, correct, delete or take away your data, and object to their use. In the settings, you can export your listening history and statistics (JSON or CSV), stop the recording and delete what is recorded. To stop everything at once, remove the app\'s access from your Google account: https://myaccount.google.com/permissions. For any other request, contact us as shown above. You can also complain to the CNIL, the French data protection authority: https://www.cnil.fr.';
 
   @override
   String get legalNoticePublisherHeading => 'Publisher';
@@ -1465,6 +1465,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get listeningChoiceNotSaved =>
       'Your choice couldn\'t be saved: it applies until the app is closed or you sign out.';
+
+  @override
+  String get listeningExportTitle => 'Export my listening data';
+
+  @override
+  String get listeningExportDetail =>
+      'Your history and statistics, in a file you keep';
+
+  @override
+  String get listeningExportWarning =>
+      'You choose where to save the file. It isn\'t encrypted: anyone who can open it can read what you played.';
+
+  @override
+  String get listeningExportJson => 'Everything (JSON)';
+
+  @override
+  String get listeningExportJsonDetail =>
+      'Complete, to keep or use in another app';
+
+  @override
+  String get listeningExportListens => 'History (CSV)';
+
+  @override
+  String get listeningExportListensDetail =>
+      'One line per listen, for a spreadsheet';
+
+  @override
+  String get listeningExportStats => 'Statistics (CSV)';
+
+  @override
+  String get listeningExportStatsDetail =>
+      'Minutes and rankings of each year, for a spreadsheet';
+
+  @override
+  String get listeningExportSaved => 'File saved';
+
+  @override
+  String get listeningExportEmpty => 'There is nothing to export yet';
+
+  @override
+  String get listeningExportFailed =>
+      'The file couldn\'t be saved. Try again, or choose another place.';
 
   @override
   String get listeningEraseTitle => 'Delete the recorded history';

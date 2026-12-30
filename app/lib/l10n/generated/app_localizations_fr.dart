@@ -165,7 +165,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalPrivacyRightsBody =>
-      'Vous pouvez accéder à vos données, les corriger, les effacer, les récupérer et vous opposer à leur utilisation. Dans les paramètres, vous pouvez arrêter l\'historique d\'écoute et supprimer ce qui est enregistré. Pour tout arrêter d\'un coup, retirez l\'accès de l\'app depuis votre compte Google : https://myaccount.google.com/permissions. Pour toute autre demande, contactez-nous comme indiqué plus haut. Vous pouvez aussi adresser une réclamation à la CNIL : https://www.cnil.fr.';
+      'Vous pouvez accéder à vos données, les corriger, les effacer, les récupérer et vous opposer à leur utilisation. Dans les paramètres, vous pouvez exporter votre historique d\'écoute et vos statistiques (JSON ou CSV), arrêter l\'enregistrement et supprimer ce qui est enregistré. Pour tout arrêter d\'un coup, retirez l\'accès de l\'app depuis votre compte Google : https://myaccount.google.com/permissions. Pour toute autre demande, contactez-nous comme indiqué plus haut. Vous pouvez aussi adresser une réclamation à la CNIL : https://www.cnil.fr.';
 
   @override
   String get legalNoticePublisherHeading => 'Éditeur';
@@ -1472,6 +1472,48 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get listeningChoiceNotSaved =>
       'Votre choix n\'a pas pu être enregistré : il vaut jusqu\'à la fermeture de l\'app ou à la déconnexion.';
+
+  @override
+  String get listeningExportTitle => 'Exporter mes données d\'écoute';
+
+  @override
+  String get listeningExportDetail =>
+      'Votre historique et vos statistiques, dans un fichier à vous';
+
+  @override
+  String get listeningExportWarning =>
+      'Vous choisissez où enregistrer le fichier. Il n\'est pas chiffré : toute personne qui peut l\'ouvrir y lit vos écoutes.';
+
+  @override
+  String get listeningExportJson => 'Tout (JSON)';
+
+  @override
+  String get listeningExportJsonDetail =>
+      'Complet, à garder ou à utiliser dans une autre application';
+
+  @override
+  String get listeningExportListens => 'Historique (CSV)';
+
+  @override
+  String get listeningExportListensDetail =>
+      'Une ligne par écoute, pour un tableur';
+
+  @override
+  String get listeningExportStats => 'Statistiques (CSV)';
+
+  @override
+  String get listeningExportStatsDetail =>
+      'Minutes et classements de chaque année, pour un tableur';
+
+  @override
+  String get listeningExportSaved => 'Fichier enregistré';
+
+  @override
+  String get listeningExportEmpty => 'Il n\'y a encore rien à exporter';
+
+  @override
+  String get listeningExportFailed =>
+      'Le fichier n\'a pas pu être enregistré. Réessayez, ou choisissez un autre emplacement.';
 
   @override
   String get listeningEraseTitle => 'Supprimer l\'historique enregistré';
