@@ -6,16 +6,21 @@ import 'package:ytmusic_client/core/ui/components/confirm_dialog.dart';
 import 'package:ytmusic_client/core/ui/components/section_header.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_consent.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_scope.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_consent_controller.dart';
+import 'package:ytmusic_client/features/stats/presentation/listening_erasure.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_export_tile.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_providers.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
-/// Enregistrer ou non l'historique d'écoute (US-PRIVACY-02), et l'exporter
-/// (US-PRIVACY-03). Absente là où
+/// Enregistrer ou non l'historique d'écoute (US-PRIVACY-02), le relire,
+/// l'exporter (US-PRIVACY-03) et le supprimer (US-PRIVACY-04). Absente là où
 /// rien n'est enregistré (web).
 class ListeningSettingsSection extends ConsumerWidget {
-  const new({super.key});
+  const new({required this.onOpenHistory, super.key});
+
+  /// Ouvre la liste des écoutes enregistrées.
+  final VoidCallback onOpenHistory;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,14 +38,19 @@ class ListeningSettingsSection extends ConsumerWidget {
           title: Text(l10n.settingsListeningRecord),
           subtitle: Text(l10n.settingsListeningRecordDetail),
         ),
+        ListTile(
+          leading: const Icon(Icons.history),
+          title: Text(l10n.listeningHistoryTitle),
+          subtitle: Text(l10n.listeningHistoryDetail),
+          onTap: onOpenHistory,
+        ),
         const ListeningExportTile(),
-        // Supprimer ne doit jamais demander de réactiver l'enregistrement.
-        if (consent == ListeningConsent.refused)
-          ListTile(
-            title: Text(l10n.listeningEraseTitle),
-            leading: const Icon(Icons.delete_outline),
-            onTap: () => unawaited(_erase(context, ref)),
-          ),
+        // Supprimer ne dépend pas du réglage, et n'y touche pas.
+        ListTile(
+          title: Text(l10n.listeningEraseTitle),
+          leading: const Icon(Icons.delete_outline),
+          onTap: () => unawaited(_erase(context, ref)),
+        ),
       ],
     );
   }
@@ -70,19 +80,14 @@ class ListeningSettingsSection extends ConsumerWidget {
     await _apply(messenger, l10n, ref, erase: choice.option);
   }
 
-  Future<void> _erase(BuildContext context, WidgetRef ref) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    final confirmed = await showConfirmDialog(
-      context,
-      title: l10n.listeningEraseTitle,
-      message: l10n.listeningEraseMessage,
-      confirmLabel: l10n.listeningEraseConfirm,
-      cancelLabel: l10n.commonCancel,
-    );
-    if (!confirmed || !context.mounted) return;
-    await _apply(messenger, l10n, ref, erase: true);
-  }
+  Future<void> _erase(BuildContext context, WidgetRef ref) => confirmErasure(
+    context,
+    ref,
+    const EveryListen(),
+    title: context.l10n.listeningEraseTitle,
+    message: context.l10n.listeningEraseMessage,
+    done: context.l10n.listeningErased,
+  );
 
   Future<void> _apply(
     ScaffoldMessengerState messenger,

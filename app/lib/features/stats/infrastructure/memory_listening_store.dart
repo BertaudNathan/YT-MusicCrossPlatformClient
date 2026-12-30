@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_ids.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_scope.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_store.dart';
 
 /// Historique en mémoire, le temps de la session : sur le web, rien n'est
@@ -45,8 +46,8 @@ final class MemoryListeningStore implements ListeningStore {
   ]..sort((a, b) => a.startedAt.compareTo(b.startedAt));
 
   @override
-  Future<void> clear() async {
-    _events.clear();
+  Future<void> erase(ListeningScope scope) async {
+    _events.removeWhere((_, event) => scope.covers(event));
     _changes.add(null);
   }
 

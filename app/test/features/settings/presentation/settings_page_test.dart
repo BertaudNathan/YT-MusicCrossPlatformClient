@@ -37,7 +37,10 @@ final class _Page {
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: SettingsPage(onOpenStats: () => statsOpened++),
+          home: SettingsPage(
+            onOpenStats: () => statsOpened++,
+            onOpenHistory: () {},
+          ),
         ),
       ),
     );

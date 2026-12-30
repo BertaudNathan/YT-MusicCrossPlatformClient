@@ -1,9 +1,12 @@
+import 'package:flutter_test/flutter_test.dart';
 import 'package:ytmusic_client/core/domain/clock.dart';
 import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_consent.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_export.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_ids.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_scope.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_store.dart';
 
 /// Écoute de test, commencée à [startedAt] (UTC).
 ListeningEvent listeningOf(
@@ -76,4 +79,16 @@ final class FakeExportFileSaver implements ExportFileSaver {
     if (answer) saved.add(file);
     return answer;
   }
+}
+
+/// Historique dont la base est fermée : rien ne se lit ni ne se supprime.
+final class ClosedListeningStore extends Fake implements ListeningStore {
+  @override
+  Stream<List<int>> watchYears() => Stream.error(StateError('closed'));
+
+  @override
+  Future<void> erase(ListeningScope scope) async => throw StateError('closed');
+
+  @override
+  Future<void> removeBefore(int year) async => throw StateError('closed');
 }

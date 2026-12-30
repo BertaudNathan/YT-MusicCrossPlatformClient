@@ -12,7 +12,7 @@ import '../stats_fakes.dart';
 import 'listening_widgets_harness.dart';
 
 final _page = Scaffold(
-  body: ListView(children: const [ListeningSettingsSection()]),
+  body: ListView(children: [ListeningSettingsSection(onOpenHistory: () {})]),
 );
 
 const _export = 'Export my listening data';

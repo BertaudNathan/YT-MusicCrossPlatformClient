@@ -2037,9 +2037,84 @@
   "@listeningExportFailed": {
     "description": "Shown when the exported file couldn't be saved."
   },
+  "listeningHistoryTitle": "My listens",
+  "@listeningHistoryTitle": {
+    "description": "Settings action, and title of the page, listing the recorded listens."
+  },
+  "listeningHistoryDetail": "See what is recorded, delete a listen or a year",
+  "@listeningHistoryDetail": {
+    "description": "Explains that action in the settings."
+  },
+  "listeningHistoryEmpty": "No listens recorded",
+  "@listeningHistoryEmpty": {
+    "description": "Shown when the chosen year has no recorded listen."
+  },
+  "listeningHistoryFailed": "Your listens couldn't be read.",
+  "@listeningHistoryFailed": {
+    "description": "Error on the page of the recorded listens."
+  },
+  "listeningHistoryLoading": "Loading your listens",
+  "@listeningHistoryLoading": {
+    "description": "Screen reader label while the recorded listens load."
+  },
+  "listeningDeleteOne": "Delete this listen",
+  "@listeningDeleteOne": {
+    "description": "Label of the button next to a listen: deletes it, after a confirmation."
+  },
+  "listeningDeleteOneTitle": "Delete this listen?",
+  "@listeningDeleteOneTitle": {
+    "description": "Title of the dialog that confirms deleting one listen."
+  },
+  "listeningDeleteOneMessage": "“{title}”, {moment}. It will no longer count in your statistics. This can't be undone.",
+  "@listeningDeleteOneMessage": {
+    "description": "Message of that dialog: title of the track, date and time of the listen.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "moment": {
+        "type": "String"
+      }
+    }
+  },
+  "listeningOneDeleted": "Listen deleted",
+  "@listeningOneDeleted": {
+    "description": "Shown once one listen is deleted."
+  },
+  "listeningDeleteYear": "Delete the listens of {year}",
+  "@listeningDeleteYear": {
+    "description": "Button, and title of its dialog: deletes every listen of a year.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "listeningDeleteYearMessage": "Everything you played in {year} will leave your history and your statistics. This can't be undone.",
+  "@listeningDeleteYearMessage": {
+    "description": "Message of that dialog.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "listeningYearDeleted": "Listens of {year} deleted",
+  "@listeningYearDeleted": {
+    "description": "Shown once the listens of a year are deleted.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "listeningDeleteFailed": "The deletion failed. Try again.",
+  "@listeningDeleteFailed": {
+    "description": "Shown when listens couldn't be deleted."
+  },
   "listeningEraseTitle": "Delete the recorded history",
   "@listeningEraseTitle": {
-    "description": "Settings action shown once recording is off, and title of its dialog: deletes the history already recorded."
+    "description": "Settings action, and title of its dialog: deletes the history already recorded."
   },
   "listeningEraseMessage": "Everything kept on this device about what this account played will be deleted. This can't be undone.",
   "@listeningEraseMessage": {

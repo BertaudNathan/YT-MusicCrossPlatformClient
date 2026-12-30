@@ -2423,7 +2423,85 @@ abstract class AppLocalizations {
   /// **'The file couldn\'t be saved. Try again, or choose another place.'**
   String get listeningExportFailed;
 
-  /// Settings action shown once recording is off, and title of its dialog: deletes the history already recorded.
+  /// Settings action, and title of the page, listing the recorded listens.
+  ///
+  /// In en, this message translates to:
+  /// **'My listens'**
+  String get listeningHistoryTitle;
+
+  /// Explains that action in the settings.
+  ///
+  /// In en, this message translates to:
+  /// **'See what is recorded, delete a listen or a year'**
+  String get listeningHistoryDetail;
+
+  /// Shown when the chosen year has no recorded listen.
+  ///
+  /// In en, this message translates to:
+  /// **'No listens recorded'**
+  String get listeningHistoryEmpty;
+
+  /// Error on the page of the recorded listens.
+  ///
+  /// In en, this message translates to:
+  /// **'Your listens couldn\'t be read.'**
+  String get listeningHistoryFailed;
+
+  /// Screen reader label while the recorded listens load.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your listens'**
+  String get listeningHistoryLoading;
+
+  /// Label of the button next to a listen: deletes it, after a confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this listen'**
+  String get listeningDeleteOne;
+
+  /// Title of the dialog that confirms deleting one listen.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this listen?'**
+  String get listeningDeleteOneTitle;
+
+  /// Message of that dialog: title of the track, date and time of the listen.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}”, {moment}. It will no longer count in your statistics. This can\'t be undone.'**
+  String listeningDeleteOneMessage(String title, String moment);
+
+  /// Shown once one listen is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen deleted'**
+  String get listeningOneDeleted;
+
+  /// Button, and title of its dialog: deletes every listen of a year.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the listens of {year}'**
+  String listeningDeleteYear(String year);
+
+  /// Message of that dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you played in {year} will leave your history and your statistics. This can\'t be undone.'**
+  String listeningDeleteYearMessage(String year);
+
+  /// Shown once the listens of a year are deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Listens of {year} deleted'**
+  String listeningYearDeleted(String year);
+
+  /// Shown when listens couldn't be deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The deletion failed. Try again.'**
+  String get listeningDeleteFailed;
+
+  /// Settings action, and title of its dialog: deletes the history already recorded.
   ///
   /// In en, this message translates to:
   /// **'Delete the recorded history'**

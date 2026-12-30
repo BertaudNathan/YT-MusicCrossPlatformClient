@@ -30,6 +30,9 @@ abstract final class AppRoutes {
   /// Statistiques d'écoute de l'année (US-STATS-03).
   static const stats = '/stats';
 
+  /// Écoutes enregistrées, à relire ou à supprimer (US-PRIVACY-04).
+  static const listeningHistory = '/listening-history';
+
   /// Rétrospective d'une année (US-STATS-04) ; l'année est validée par la
   /// route.
   static const retrospective = '/stats/:year/retrospective';
