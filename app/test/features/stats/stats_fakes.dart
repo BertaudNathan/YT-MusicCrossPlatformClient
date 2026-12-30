@@ -2,6 +2,7 @@ import 'package:ytmusic_client/core/domain/clock.dart';
 import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_consent.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_export.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_ids.dart';
 
 /// Écoute de test, commencée à [startedAt] (UTC).
@@ -56,5 +57,23 @@ final class FakeListeningConsentStore implements ListeningConsentStore {
   Future<void> save({required bool allowed}) async {
     if (broken) throw StateError('closed');
     this.allowed = allowed;
+  }
+}
+
+/// Garde les fichiers exportés au lieu de les écrire.
+final class FakeExportFileSaver implements ExportFileSaver {
+  final saved = <ExportFile>[];
+  final titles = <String>[];
+
+  /// `false` : l'utilisateur renonce.
+  bool answer = true;
+  bool broken = false;
+
+  @override
+  Future<bool> save(ExportFile file, {required String title}) async {
+    titles.add(title);
+    if (broken) throw StateError('disk full');
+    if (answer) saved.add(file);
+    return answer;
   }
 }

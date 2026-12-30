@@ -648,8 +648,12 @@ Critères d'acceptation :
 - **US-PRIVACY-02** : réglage par compte dans les paramètres ; l'arrêt est immédiat et propose
   de supprimer l'existant (`REC-RGPD-006`). Seul l'enregistrement local a un réglage :
   rien n'est envoyé à YouTube (US-STATS-01, exclue de cette version).
-- **US-PRIVACY-03 à 05** : `REC-RGPD-001`, `REC-RGPD-002`, `REC-RGPD-003` ; la purge
-  automatique est testée.
+- **US-PRIVACY-03** : action des paramètres, que l'enregistrement soit actif ou arrêté ; trois
+  fichiers au choix : tout en JSON, l'historique en CSV, les statistiques en CSV. Hors-ligne
+  compris, là où l'utilisateur le décide ; il est prévenu avant que le fichier n'est pas
+  chiffré. Rien sur le web, où aucun historique n'existe
+  ([ADR 0037](adr/0037-export-des-donnees-d-ecoute.md), `REC-RGPD-001`).
+- **US-PRIVACY-04 et 05** : `REC-RGPD-002`, `REC-RGPD-003` ; la purge automatique est testée.
 - **US-PRIVACY-06** : `REC-RGPD-005` ; textes en langage clair, en français et en anglais.
 
 ### SETTINGS — Réglages et personnalisation
@@ -812,6 +816,7 @@ ADR dans [docs/adr/](adr/).
 | Clips vidéo | **media_kit** | lecture vidéo performante sur desktop et mobile, image dans l'image | video_player : desktop limité |
 | HTTP | **dio** | intercepteurs pour l'authentification, les nouveaux essais et l'expurgation des journaux | `http` : pas d'intercepteurs |
 | Téléchargements | **background_downloader** | reprise, arrière-plan, Wi-Fi uniquement (US-OFFLINE-02, 03) | téléchargement maison : fragile en arrière-plan |
+| Enregistrement de fichiers | **file_picker** | fenêtre d'enregistrement du système sur les 5 plateformes natives, sans permission de stockage (ADR 0037) | `file_selector` : pas d'enregistrement sur mobile |
 | Notifications | **flutter_local_notifications** | avancement des téléchargements sur Android, iOS et Windows (ADR 0030) | notifications de `background_downloader` : ni Windows ni toucher de groupe |
 | Chiffrement | **cryptography** (AES-256-GCM, HKDF) | chiffrement authentifié des téléchargements et du coffre ; détection de fichier altéré | chiffrement sans authentification (CBC) : altération non détectée |
 | Secrets | **flutter_secure_storage** | Keychain / Keystore (MASVS) | shared_preferences : stockage en clair, interdit |

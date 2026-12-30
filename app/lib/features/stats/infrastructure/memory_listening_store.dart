@@ -24,11 +24,14 @@ final class MemoryListeningStore implements ListeningStore {
       _watch(() => _ofYear(year));
 
   @override
-  Stream<List<int>> watchYears() => _watch(
-    () =>
-        {for (final event in _events.values) event.year}.toList()
-          ..sort((a, b) => b - a),
-  );
+  Future<List<int>> years() async => _years();
+
+  @override
+  Stream<List<int>> watchYears() => _watch(_years);
+
+  List<int> _years() =>
+      {for (final event in _events.values) event.year}.toList()
+        ..sort((a, b) => b - a);
 
   Stream<T> _watch<T>(T Function() read) => Stream.multi((out) {
     out.add(read());

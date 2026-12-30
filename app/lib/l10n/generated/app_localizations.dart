@@ -350,7 +350,7 @@ abstract class AppLocalizations {
   /// Privacy policy: GDPR rights, how to revoke access and how to complain. Keep the URLs unchanged.
   ///
   /// In en, this message translates to:
-  /// **'You can access, correct, delete or take away your data, and object to their use. In the settings, you can stop the listening history and delete what is recorded. To stop everything at once, remove the app\'s access from your Google account: https://myaccount.google.com/permissions. For any other request, contact us as shown above. You can also complain to the CNIL, the French data protection authority: https://www.cnil.fr.'**
+  /// **'You can access, correct, delete or take away your data, and object to their use. In the settings, you can export your listening history and statistics (JSON or CSV), stop the recording and delete what is recorded. To stop everything at once, remove the app\'s access from your Google account: https://myaccount.google.com/permissions. For any other request, contact us as shown above. You can also complain to the CNIL, the French data protection authority: https://www.cnil.fr.'**
   String get legalPrivacyRightsBody;
 
   /// Legal notice: heading of the publisher section.
@@ -2350,6 +2350,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your choice couldn\'t be saved: it applies until the app is closed or you sign out.'**
   String get listeningChoiceNotSaved;
+
+  /// Settings action, and title of the dialog, that saves the listening history and statistics to a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Export my listening data'**
+  String get listeningExportTitle;
+
+  /// Explains the export action in the settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Your history and statistics, in a file you keep'**
+  String get listeningExportDetail;
+
+  /// Shown in the export dialog, above the choice of file.
+  ///
+  /// In en, this message translates to:
+  /// **'You choose where to save the file. It isn\'t encrypted: anyone who can open it can read what you played.'**
+  String get listeningExportWarning;
+
+  /// Export choice: the whole history and the statistics, in JSON.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything (JSON)'**
+  String get listeningExportJson;
+
+  /// Explains the JSON export.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete, to keep or use in another app'**
+  String get listeningExportJsonDetail;
+
+  /// Export choice: one line per listen, in CSV.
+  ///
+  /// In en, this message translates to:
+  /// **'History (CSV)'**
+  String get listeningExportListens;
+
+  /// Explains the CSV export of the history.
+  ///
+  /// In en, this message translates to:
+  /// **'One line per listen, for a spreadsheet'**
+  String get listeningExportListensDetail;
+
+  /// Export choice: totals and rankings of each year, in CSV.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics (CSV)'**
+  String get listeningExportStats;
+
+  /// Explains the CSV export of the statistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes and rankings of each year, for a spreadsheet'**
+  String get listeningExportStatsDetail;
+
+  /// Shown once the exported file is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'File saved'**
+  String get listeningExportSaved;
+
+  /// Shown when the listening history is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to export yet'**
+  String get listeningExportEmpty;
+
+  /// Shown when the exported file couldn't be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'The file couldn\'t be saved. Try again, or choose another place.'**
+  String get listeningExportFailed;
 
   /// Settings action shown once recording is off, and title of its dialog: deletes the history already recorded.
   ///

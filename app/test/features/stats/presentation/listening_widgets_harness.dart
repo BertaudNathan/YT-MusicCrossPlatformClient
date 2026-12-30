@@ -11,6 +11,7 @@ import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
 import 'package:ytmusic_client/features/stats/domain/stats_artworks.dart';
 import 'package:ytmusic_client/features/stats/infrastructure/memory_listening_store.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_consent_controller.dart';
+import 'package:ytmusic_client/features/stats/presentation/listening_export_providers.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_providers.dart';
 import 'package:ytmusic_client/features/stats/presentation/stats_providers.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
@@ -42,6 +43,7 @@ final class ListeningWidget {
   final List<ListeningEvent>? events;
   final FakeListeningConsentStore? consent;
   final store = MemoryListeningStore();
+  final saver = FakeExportFileSaver();
   final int _year = DateTime.now().year;
   late final ProviderContainer container;
 
@@ -70,6 +72,8 @@ final class ListeningWidget {
         ),
         statsArtworkFinderProvider.overrideWithValue(finder),
         listeningStoreProvider.overrideWithValue(store),
+        exportFileSaverProvider.overrideWithValue(saver),
+        deviceRegionProvider.overrideWithValue('fr-FR'),
         listeningConsentStoreProvider.overrideWithValue(consent),
       ],
     );

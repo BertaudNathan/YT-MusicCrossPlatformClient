@@ -33,6 +33,9 @@ final class RecordingListeningStore implements ListeningStore {
   Stream<List<ListeningEvent>> watchYear(int year) => kept.watchYear(year);
 
   @override
+  Future<List<int>> years() => kept.years();
+
+  @override
   Stream<List<int>> watchYears() => kept.watchYears();
 
   @override
