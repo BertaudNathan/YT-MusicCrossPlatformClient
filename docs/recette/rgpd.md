@@ -124,8 +124,8 @@ Résultat attendu :
   les durées et les droits, avec un lien vers la CNIL.
 - Les mentions légales nomment l'éditeur, le directeur de la publication, le contact (issues
   GitHub) et les hébergeurs.
-- La déclaration d'accessibilité indique « non conforme » (aucun audit réalisé), ce qui est
-  déjà vérifié et comment signaler un problème.
+- La déclaration d'accessibilité indique « non conforme », la date et les limites de l'audit, ce
+  qui est déjà vérifié et comment signaler un problème.
 - Étape 4 : la page s'ouvre directement ; Retour mène à l'accueil.
 - Étape 5 : tout le texte, y compris la date de mise à jour, est en anglais.
 - Étape 6 : la page reste accessible une fois connecté.

@@ -5,11 +5,12 @@ la 0.6.0 et les stories de vie privée de la 1.0. Référentiels : WCAG 2.2 nive
 
 ## 1. Résultat
 
-**L'app n'est pas conforme.** Dix défauts sont confirmés : quatre majeurs, six mineurs. Aucun
-n'est corrigé à cette date.
+L'audit a confirmé dix défauts : quatre majeurs, six mineurs. **Ils sont corrigés** depuis, chacun
+avec un test ([§4](#4-corrections)). L'app reste **déclarée non conforme** : la vérification est
+partielle.
 
 Cet audit ne donne **pas de taux de conformité RGAA** : les 106 critères n'ont pas été évalués
-un par un, et aucun lecteur d'écran n'a été utilisé ([§5](#5-ce-qui-reste-à-vérifier-par-une-personne)).
+un par un, et aucun lecteur d'écran n'a été utilisé ([§6](#6-ce-qui-reste-à-vérifier-par-une-personne)).
 
 ## 2. Périmètre et méthode
 
@@ -25,6 +26,8 @@ Les pages qui demandent un compte n'ont pas été ouvertes dans l'app réelle : 
 contrôlées par le code et par les tests seulement.
 
 ## 3. Défauts confirmés
+
+Cette partie décrit l'app telle qu'elle était au moment de l'audit.
 
 ### Majeurs
 
@@ -108,14 +111,35 @@ A6 est classé mineur parce que l'image centrée reste utilisable sans la dépla
 
 ### À améliorer, sans défaut de conformité établi
 
-- Le nom affiché par Android, Windows, Linux et le web avant le démarrage est
-  « ytmusic_client », au lieu de « YT Music Client ».
+- Le nom affiché par Android, Windows et Linux est « ytmusic_client », au lieu de
+  « YT Music Client ». Sur le web, c'est corrigé.
 - Le titre d'une page peut être coupé dans la barre du haut (« Politique de confident… » à
   320 px).
-- `accessibilite.md` demande `lang` sur le web : Flutter le pose au démarrage, `index.html` ne
-  le contient pas.
+- `accessibilite.md` demande `lang` sur le web : Flutter le posait au démarrage, `index.html` ne
+  le contenait pas. C'est corrigé.
 
-## 4. Points conformes constatés
+## 4. Corrections
+
+| N° | Correction | Vérifiée par |
+|---|---|---|
+| A1 | Titre et contenu des fenêtres défilent ; les boutons restent en vue | test à 200 % sur 360 × 640 |
+| A2 | `FocusRing` entoure tout élément focalisé d'un contour à deux tons, dès que le clavier sert | tests et navigateur |
+| A3 | Pages légales, statistiques et rétrospective reliées au clavier | tests Windows, macOS, Linux ; navigateur (pages légales) |
+| A4 | Arbre d'accessibilité ouvert au démarrage sur le web | test et navigateur |
+| A5 | Tab va d'un lien à l'autre, Entrée ouvre celui en surbrillance | tests |
+| A6 | Quatre boutons déplacent l'image | tests |
+| A7 | Couleur de piste dédiée, au moins 3:1 sur la page et le mini-lecteur | tests sur les 4 palettes |
+| A8 | Chaque page a son titre d'onglet | tests et navigateur |
+| A9 | L'app web installée suit l'orientation de l'appareil | test du manifeste |
+| A10 | `AppHeading` : niveau 1 pour la page, 2 pour ses parties | tests et navigateur |
+
+Limites connues :
+
+- L'onglet dit « Album », « Artiste » ou « Playlist », sans le nom de l'élément ouvert.
+- Le lecteur plein écran n'a pas de titre de niveau 1.
+- Un champ de texte garde sa propre marque de focus : bordure plus épaisse et curseur.
+
+## 5. Points conformes constatés
 
 - **Langue de la page** : `lang` vaut « fr », puis « en » quand la langue choisie change.
 - **Texte à 200 %** : aucun débordement dans les tests rejoués, hors fenêtres de A1.
@@ -127,7 +151,7 @@ A6 est classé mineur parce que l'image centrée reste utilisable sans la dépla
 - **Formulaire de playlist** : le premier champ refusé reçoit le focus, avec son message.
 - **Tests des pages** : cibles de 48 dp, noms et contraste du texte déjà vérifiés.
 
-## 5. Ce qui reste à vérifier par une personne
+## 6. Ce qui reste à vérifier par une personne
 
 Aucun outil ne remplace ces essais. Ils n'ont pas été faits.
 
@@ -139,10 +163,8 @@ Aucun outil ne remplace ces essais. Ils n'ont pas été faits.
 | Clavier seul sur Windows : tous les parcours | Ordre du focus, retour du focus après une fenêtre |
 | Texte du système au maximum sur un vrai téléphone | Pages réelles, avec de vraies données |
 
-## 6. Suite proposée
+## 7. Suite proposée
 
-1. Corriger A1 à A4, puis A5 à A10, avec un test par défaut.
-2. Faire les essais du §5 pendant la recette complète.
-3. Mettre à jour la déclaration publique. Elle dit encore qu'aucun audit n'a été réalisé ; elle
-   doit rester « non conforme » et lister les défauts restants. Un taux de conformité demande
-   d'évaluer les critères RGAA un par un.
+1. Faire les essais du §6 pendant la recette complète.
+2. Évaluer les critères du RGAA un par un, pour donner un taux de conformité.
+3. Mettre à jour la déclaration publique avec ces résultats.
