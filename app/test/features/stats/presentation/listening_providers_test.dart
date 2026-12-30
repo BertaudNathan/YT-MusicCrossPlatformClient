@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ytmusic_client/core/domain/clock.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
+import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/player/domain/playback_queue.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
 import 'package:ytmusic_client/features/stats/infrastructure/drift_listening_store.dart';
@@ -9,6 +10,7 @@ import 'package:ytmusic_client/features/stats/infrastructure/memory_listening_st
 import 'package:ytmusic_client/features/stats/presentation/listening_consent_controller.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_providers.dart';
 
+import '../../auth/application/space_fakes.dart';
 import '../../auth/presentation/space_switch_harness.dart';
 import '../../player/player_fakes.dart';
 import '../../player/presentation/player_harness.dart';
@@ -27,6 +29,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         ...doubles.overrides,
+        accountSpacesProvider.overrideWithValue(FakeAccountSpaces()),
         listeningStoreProvider.overrideWithValue(store),
         listeningConsentStoreProvider.overrideWithValue(
           FakeListeningConsentStore(true),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ytmusic_client/core/domain/clock.dart';
 import 'package:ytmusic_client/core/infrastructure/outbox/change_ids.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
+import 'package:ytmusic_client/features/auth/presentation/other_spaces_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
 import 'package:ytmusic_client/features/stats/application/erase_listening.dart';
@@ -39,7 +40,10 @@ final listeningRecorderProvider = Provider<ListeningRecorder?>((ref) {
   final clock = ref.watch(clockProvider);
   // Écoutée, pas surveillée : changer de durée ne coupe pas l'écoute en cours.
   ref.listen(listeningRetentionProvider, fireImmediately: true, (before, now) {
-    if (before == null && now != null) unawaited(_purge(store, clock, now));
+    if (now == null) return;
+    if (before == null) unawaited(_purge(store, clock, now));
+    // Vaut aussi pour l'espace entier, s'il n'est plus rouvert.
+    unawaited(ref.read(keepSpaceForProvider)(now.years));
   });
   final consent = ref.watch(listeningConsentProvider);
   if (consent != ListeningConsent.allowed) return null;

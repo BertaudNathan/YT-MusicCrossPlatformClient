@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
+import 'package:ytmusic_client/features/auth/presentation/other_spaces_providers.dart';
 import 'package:ytmusic_client/features/downloads/presentation/download_notice_providers.dart';
 import 'package:ytmusic_client/features/downloads/presentation/download_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/outbox_providers.dart';
@@ -42,6 +43,8 @@ class PlayerShell extends ConsumerWidget {
       ..watch(playbackResumeProvider)
       // Ce qui est écouté entre dans l'historique de l'appareil.
       ..watch(listeningRecorderProvider)
+      // Les données des sessions abandonnées ne restent pas sur l'appareil.
+      ..watch(unusedSpacesPurgeProvider)
       // Lu dès l'accueil : le plein écran s'ouvre avec son panneau tel quel.
       ..listen(queuePanelOpenProvider, (_, _) {})
       // Les modifications en attente partent dès que le serveur répond.

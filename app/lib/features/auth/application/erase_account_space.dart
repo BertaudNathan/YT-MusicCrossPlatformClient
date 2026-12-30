@@ -18,15 +18,24 @@ final class EraseAccountSpace {
     final space = await _spaces.spaceOf(account);
     return switch (space) {
       Err(:final failure) => Err(failure),
-      Success(value: AccountSpace(:final id)) => switch (await _spaces.forget(
+      Success(value: AccountSpace(:final id)) => await eraseSpace(
+        _spaces,
+        _files,
         id,
-      )) {
-        Err(:final failure) => Err(failure),
-        Success() => await _files.delete(id),
-      },
+      ),
     };
   }
 }
+
+/// Efface la clé de l'espace [id], puis ses fichiers, dans cet ordre.
+Future<Result<SpaceId, SpaceFailure>> eraseSpace(
+  AccountSpaces spaces,
+  SpaceFiles files,
+  SpaceId id,
+) async => switch (await spaces.forget(id)) {
+  Err(:final failure) => Err(failure),
+  Success() => await files.delete(id),
+};
 
 /// Place occupée par l'espace local d'un compte, affichée avant de proposer
 /// de l'effacer ; `null` si elle est inconnue ou sans objet.

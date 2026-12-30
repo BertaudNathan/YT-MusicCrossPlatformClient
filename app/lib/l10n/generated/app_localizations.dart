@@ -338,7 +338,7 @@ abstract class AppLocalizations {
   /// Privacy policy: legal basis (performance of the service) and retention periods.
   ///
   /// In en, this message translates to:
-  /// **'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. Your listening history, for the time you choose in the settings: by default, this year and the year before. The other data of your account stay on the device, replaced as you use the app, until you delete them. The server logs, 30 days at most.'**
+  /// **'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. Your listening history, for the time you choose in the settings: by default, this year and the year before. The other data of your account stay on the device, replaced as you use the app, until you delete them, or until you have not opened this account for 1, 2 or 5 years, depending on how long you keep your history: everything is then deleted the next time another account opens the app. The server logs, 30 days at most.'**
   String get legalPrivacyRetentionBody;
 
   /// Privacy policy: heading of the data subject rights section.
@@ -2510,7 +2510,7 @@ abstract class AppLocalizations {
   /// Explains that choice.
   ///
   /// In en, this message translates to:
-  /// **'Older listens are deleted from this device, with their statistics and retrospective.'**
+  /// **'Older listens are deleted from this device, with their statistics and retrospective. If you don\'t come back to this account, all its data on this device, downloads included, is deleted after 1, 2 or 5 years, depending on your choice.'**
   String get listeningRetentionDetail;
 
   /// Duration: the current calendar year.
@@ -2554,6 +2554,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your choice is saved, but the older listens couldn\'t be deleted yet: they will be the next time the app opens.'**
   String get listeningRetentionNotErased;
+
+  /// Settings: heading of the data kept for accounts that are signed out.
+  ///
+  /// In en, this message translates to:
+  /// **'Other sessions on this device'**
+  String get otherSessionsTitle;
+
+  /// Name of such a session: which account it is, is never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Other session'**
+  String get otherSession;
+
+  /// Detail of such a session.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used on {date} · {size}'**
+  String otherSessionDetail(String date, String size);
+
+  /// Label of the delete button of such a session.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the data of the session last used on {date}'**
+  String otherSessionDelete(String date);
+
+  /// Title of the dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this session\'s data?'**
+  String get otherSessionDeleteTitle;
+
+  /// Message of that dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Its history, statistics, downloads and any changes not sent yet will be deleted from this device, whoever they belong to. The YouTube account itself is not touched. This can\'t be undone.'**
+  String get otherSessionDeleteMessage;
+
+  /// Message once deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Session data deleted'**
+  String get otherSessionDeleted;
 
   /// Settings action, and title of its dialog: deletes the history already recorded.
   ///

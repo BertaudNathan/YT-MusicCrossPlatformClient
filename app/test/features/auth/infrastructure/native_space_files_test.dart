@@ -67,6 +67,27 @@ void main() {
       expect(result.fold((id) => id, (_) => null), _lea);
     });
 
+    test('should list the spaces with their last use', () async {
+      fill(_lea, {'space.sqlite': 10, 'downloads/a.enc': 10});
+      fill(_sam, {'downloads/a.enc': 10});
+      final used = DateTime(2024, 3, 12);
+      File('${folderOf(_lea).path}/space.sqlite').setLastModifiedSync(used);
+      Directory('${root.path}/spaces/notes').createSync();
+      File('${root.path}/spaces/${'c3' * 32}').createSync();
+
+      final spaces = {
+        for (final space in await files.list()) space.id: space.lastUsedAt,
+      };
+
+      expect(spaces.keys, unorderedEquals([_lea, _sam]));
+      expect(spaces[_lea], used);
+      expect(spaces[_sam]!.isAfter(used), isTrue);
+    });
+
+    test('should list nothing before the first space', () async {
+      expect(await files.list(), isEmpty);
+    });
+
     test('should count nothing when the folder cannot exist', () async {
       final blocked = File('${root.path}/blocked')..writeAsStringSync('');
 

@@ -28,6 +28,9 @@ final class FakeAccountSpaces implements AccountSpaces {
   SpaceFailure? failure;
   final forgotten = <SpaceId>[];
 
+  /// Durées de conservation notées.
+  final years = <SpaceId, int>{};
+
   @override
   Future<Result<AccountSpace, SpaceFailure>> spaceOf(AccountId account) async {
     if (failure case final failure?) return Err(failure);
@@ -41,6 +44,12 @@ final class FakeAccountSpaces implements AccountSpaces {
     forgotten.add(id);
     return Success(id);
   }
+
+  @override
+  Future<int?> keptYears(SpaceId id) async => years[id];
+
+  @override
+  Future<void> keepFor(SpaceId id, int years) async => this.years[id] = years;
 }
 
 /// Fichiers d'espaces factices : une taille par espace, notée dans [journal]
@@ -50,8 +59,17 @@ final class FakeSpaceFiles implements SpaceFiles {
 
   final List<String> journal;
   final sizes = <SpaceId, int>{};
+
+  /// Dernières utilisations ; par défaut, en 2026.
+  final usedAt = <SpaceId, DateTime>{};
   bool unsupported = false;
   SpaceFailure? failure;
+
+  @override
+  Future<List<StoredSpace>> list() async => [
+    for (final id in sizes.keys)
+      (id: id, lastUsedAt: usedAt[id] ?? DateTime.utc(2026)),
+  ];
 
   @override
   Future<int?> sizeOf(SpaceId id) async => unsupported ? null : sizes[id] ?? 0;

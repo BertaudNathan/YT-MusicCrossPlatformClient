@@ -186,7 +186,7 @@
   "@legalPrivacyRetentionHeading": {
     "description": "Privacy policy: heading of the legal basis and retention section."
   },
-  "legalPrivacyRetentionBody": "These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. Your listening history, for the time you choose in the settings: by default, this year and the year before. The other data of your account stay on the device, replaced as you use the app, until you delete them. The server logs, 30 days at most.",
+  "legalPrivacyRetentionBody": "These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. Your listening history, for the time you choose in the settings: by default, this year and the year before. The other data of your account stay on the device, replaced as you use the app, until you delete them, or until you have not opened this account for 1, 2 or 5 years, depending on how long you keep your history: everything is then deleted the next time another account opens the app. The server logs, 30 days at most.",
   "@legalPrivacyRetentionBody": {
     "description": "Privacy policy: legal basis (performance of the service) and retention periods."
   },
@@ -2116,7 +2116,7 @@
   "@listeningRetentionTitle": {
     "description": "Settings: heading of the choice of how long listens are kept."
   },
-  "listeningRetentionDetail": "Older listens are deleted from this device, with their statistics and retrospective.",
+  "listeningRetentionDetail": "Older listens are deleted from this device, with their statistics and retrospective. If you don't come back to this account, all its data on this device, downloads included, is deleted after 1, 2 or 5 years, depending on your choice.",
   "@listeningRetentionDetail": {
     "description": "Explains that choice."
   },
@@ -2152,6 +2152,47 @@
   "listeningRetentionNotErased": "Your choice is saved, but the older listens couldn't be deleted yet: they will be the next time the app opens.",
   "@listeningRetentionNotErased": {
     "description": "Error: the duration is saved, the deletion failed."
+  },
+  "otherSessionsTitle": "Other sessions on this device",
+  "@otherSessionsTitle": {
+    "description": "Settings: heading of the data kept for accounts that are signed out."
+  },
+  "otherSession": "Other session",
+  "@otherSession": {
+    "description": "Name of such a session: which account it is, is never shown."
+  },
+  "otherSessionDetail": "Last used on {date} · {size}",
+  "@otherSessionDetail": {
+    "description": "Detail of such a session.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "otherSessionDelete": "Delete the data of the session last used on {date}",
+  "@otherSessionDelete": {
+    "description": "Label of the delete button of such a session.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "otherSessionDeleteTitle": "Delete this session's data?",
+  "@otherSessionDeleteTitle": {
+    "description": "Title of the dialog."
+  },
+  "otherSessionDeleteMessage": "Its history, statistics, downloads and any changes not sent yet will be deleted from this device, whoever they belong to. The YouTube account itself is not touched. This can't be undone.",
+  "@otherSessionDeleteMessage": {
+    "description": "Message of that dialog."
+  },
+  "otherSessionDeleted": "Session data deleted",
+  "@otherSessionDeleted": {
+    "description": "Message once deleted."
   },
   "listeningEraseTitle": "Delete the recorded history",
   "@listeningEraseTitle": {

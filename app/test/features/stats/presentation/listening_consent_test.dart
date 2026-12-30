@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ytmusic_client/core/infrastructure/database/space_database.dart';
+import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
 import 'package:ytmusic_client/features/player/domain/playback_queue.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_consent.dart';
@@ -10,6 +11,7 @@ import 'package:ytmusic_client/features/stats/presentation/listening_consent_con
 import 'package:ytmusic_client/features/stats/presentation/listening_providers.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_retention_controller.dart';
 
+import '../../auth/application/space_fakes.dart';
 import '../../auth/presentation/space_switch_harness.dart';
 import '../../player/player_fakes.dart';
 import '../../player/presentation/player_harness.dart';
@@ -21,6 +23,7 @@ final class _Listening {
     container = ProviderContainer(
       overrides: [
         ...doubles.overrides,
+        accountSpacesProvider.overrideWithValue(FakeAccountSpaces()),
         listeningStoreProvider.overrideWithValue(store),
         listeningConsentStoreProvider.overrideWithValue(consent),
         listeningRetentionStoreProvider.overrideWithValue(

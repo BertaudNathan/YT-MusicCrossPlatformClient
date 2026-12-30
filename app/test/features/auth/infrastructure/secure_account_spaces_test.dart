@@ -149,6 +149,41 @@ void main() {
       expect(after.key, isNot(before.key));
     });
 
+    test('should remember how long to keep each space', () async {
+      const spaces = SecureAccountSpaces(FlutterSecureStorage());
+      final lea = (await _spaceOf(_lea)).id;
+      final sam = (await _spaceOf(_sam)).id;
+
+      await spaces.keepFor(lea, 5);
+
+      expect(await spaces.keptYears(lea), 5);
+      expect(await spaces.keptYears(sam), isNull);
+      await spaces.forget(lea);
+      expect(await spaces.keptYears(lea), isNull);
+    });
+
+    for (final value in ['0', '-1', 'soon']) {
+      test('should not trust a duration of $value', () async {
+        const spaces = SecureAccountSpaces(FlutterSecureStorage());
+        final lea = (await _spaceOf(_lea)).id;
+        await const FlutterSecureStorage().write(
+          key: 'spaces.kept_years.v1.${lea.value}',
+          value: value,
+        );
+
+        expect(await spaces.keptYears(lea), isNull);
+      });
+    }
+
+    test('should not know the duration when the keychain fails', () async {
+      final lea = (await _spaceOf(_lea)).id;
+
+      expect(
+        await const SecureAccountSpaces(_BrokenStorage()).keptYears(lea),
+        isNull,
+      );
+    });
+
     test("should keep the other accounts' keys when forgetting one", () async {
       final lea = await _spaceOf(_lea);
       final sam = await _spaceOf(_sam);

@@ -39,6 +39,12 @@ final class _AppSupportFiles implements SpaceFiles {
   const new();
 
   @override
+  Future<List<StoredSpace>> list() async {
+    final root = await _appSupport();
+    return root == null ? const [] : await NativeSpaceFiles(root).list();
+  }
+
+  @override
   Future<int?> sizeOf(SpaceId id) async {
     final root = await _appSupport();
     return root == null ? null : await NativeSpaceFiles(root).sizeOf(id);

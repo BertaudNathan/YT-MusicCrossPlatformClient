@@ -12,4 +12,12 @@ abstract interface class AccountSpaces {
   /// Efface la clé de l'espace [id] : sa base devient illisible pour toujours,
   /// même si ses fichiers restent un temps sur le disque.
   Future<Result<SpaceId, SpaceFailure>> forget(SpaceId id);
+
+  /// Années pendant lesquelles garder l'espace [id] s'il n'est pas rouvert,
+  /// ou `null` si ce n'est pas connu. Se lit sans ouvrir l'espace.
+  Future<int?> keptYears(SpaceId id);
+
+  /// Note qu'il faut garder l'espace [id] [years] années sans être rouvert ;
+  /// un échec est sans conséquence, il sera noté à la prochaine ouverture.
+  Future<void> keepFor(SpaceId id, int years);
 }
