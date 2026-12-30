@@ -6,7 +6,8 @@ Scénarios obligatoires de [rgpd.md](../conventions/rgpd.md). Format : [tests.md
 
 Priorité : critique | Plateformes : Windows, Android, iOS, macOS, Linux | Test auto : app/test/features/stats/application/export_listening_test.dart, app/test/features/stats/infrastructure/listening_export_files_test.dart, app/test/features/stats/presentation/listening_export_test.dart
 
-Préconditions : connecté, enregistrement activé, plusieurs titres écoutés, app en français.
+Préconditions : connecté, enregistrement activé, plusieurs titres écoutés, app en français ;
+sur ordinateur, recommencer l'étape 3 avec l'app en anglais.
 
 Étapes :
 
@@ -24,7 +25,7 @@ Résultat attendu :
 - Étape 1 : la fenêtre prévient que le fichier n'est pas chiffré ; rien n'est enregistré.
 - Étape 2 : « Fichier enregistré » s'affiche ; le fichier contient chaque écoute gardée et les
   statistiques de chaque année, identiques à celles de l'app.
-- Étape 3 : une ligne par écoute, à l'heure locale ; les colonnes sont séparées et les accents
+- Étape 3 : quelle que soit la langue de l'app, une ligne par écoute, à l'heure locale ; les colonnes sont séparées et les accents
   corrects ; minutes et classements identiques à ceux de l'app.
 - Étape 4 : aucun message, aucun fichier.
 - Étapes 5 et 6 : l'export fonctionne.

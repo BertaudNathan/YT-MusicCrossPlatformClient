@@ -41,10 +41,11 @@ void main() {
   test('should export every kept year, oldest first', () async {
     await hear();
 
-    final outcome = await export(ListeningExportFormat.json);
+    final outcome = await export(ListeningExportFormat.json, title: 'Export');
 
     expect(outcome, ListeningExportOutcome.saved);
     expect(saver.saved.single.name, 'json');
+    expect(saver.titles, ['Export']);
     expect(encoder.export?.exportedAt, now);
     expect(encoder.export?.events.map((e) => e.id), [
       eventIdOf(1),
@@ -58,7 +59,7 @@ void main() {
 
   test('should save nothing without a listen', () async {
     expect(
-      await export(ListeningExportFormat.json),
+      await export(ListeningExportFormat.json, title: 'Export'),
       ListeningExportOutcome.empty,
     );
     expect(saver.saved, isEmpty);
@@ -69,12 +70,12 @@ void main() {
 
     saver.answer = false;
     expect(
-      await export(ListeningExportFormat.statsCsv),
+      await export(ListeningExportFormat.statsCsv, title: 'Export'),
       ListeningExportOutcome.cancelled,
     );
     saver.broken = true;
     expect(
-      await export(ListeningExportFormat.statsCsv),
+      await export(ListeningExportFormat.statsCsv, title: 'Export'),
       ListeningExportOutcome.failed,
     );
   });

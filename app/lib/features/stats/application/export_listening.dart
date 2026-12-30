@@ -17,11 +17,15 @@ final class ExportListening {
   final ExportFileSaver _saver;
   final Clock _clock;
 
-  Future<ListeningExportOutcome> call(ListeningExportFormat format) async {
+  /// Exporte en [format] ; [title] est celui de la fenêtre d'enregistrement.
+  Future<ListeningExportOutcome> call(
+    ListeningExportFormat format, {
+    required String title,
+  }) async {
     try {
       final export = await _collect();
       if (export.events.isEmpty) return ListeningExportOutcome.empty;
-      return await _saver.save(_encoder.encode(export, format))
+      return await _saver.save(_encoder.encode(export, format), title: title)
           ? ListeningExportOutcome.saved
           : ListeningExportOutcome.cancelled;
       // Une base fermée lève une StateError, pas une Exception.

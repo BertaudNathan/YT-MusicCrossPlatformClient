@@ -63,13 +63,15 @@ final class FakeListeningConsentStore implements ListeningConsentStore {
 /// Garde les fichiers exportés au lieu de les écrire.
 final class FakeExportFileSaver implements ExportFileSaver {
   final saved = <ExportFile>[];
+  final titles = <String>[];
 
   /// `false` : l'utilisateur renonce.
   bool answer = true;
   bool broken = false;
 
   @override
-  Future<bool> save(ExportFile file) async {
+  Future<bool> save(ExportFile file, {required String title}) async {
+    titles.add(title);
     if (broken) throw StateError('disk full');
     if (answer) saved.add(file);
     return answer;

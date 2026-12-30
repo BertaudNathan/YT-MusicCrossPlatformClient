@@ -30,8 +30,9 @@ class ListeningExportTile extends ConsumerWidget {
       builder: (context) => const _FormatDialog(),
     );
     if (format == null || !context.mounted) return;
-    final outcome = await ref.read(exportListeningProvider(l10n.localeName))(
+    final outcome = await ref.read(exportListeningProvider)(
       format,
+      title: l10n.listeningExportTitle,
     );
     final message = switch (outcome) {
       ListeningExportOutcome.saved => l10n.listeningExportSaved,

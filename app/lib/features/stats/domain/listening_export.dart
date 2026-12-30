@@ -50,7 +50,8 @@ abstract interface class ListeningExportEncoder {
 
 /// Enregistre un fichier là où l'utilisateur le choisit.
 abstract interface class ExportFileSaver {
-  /// Rend `false` si l'utilisateur renonce ; lève une erreur si le fichier
-  /// n'a pas pu être écrit.
-  Future<bool> save(ExportFile file);
+  /// Demande où, dans une fenêtre intitulée [title]. Rend `false` si
+  /// l'utilisateur renonce ; lève une erreur si le fichier n'a pas pu être
+  /// écrit.
+  Future<bool> save(ExportFile file, {required String title});
 }

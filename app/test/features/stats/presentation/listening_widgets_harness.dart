@@ -73,6 +73,7 @@ final class ListeningWidget {
         statsArtworkFinderProvider.overrideWithValue(finder),
         listeningStoreProvider.overrideWithValue(store),
         exportFileSaverProvider.overrideWithValue(saver),
+        deviceRegionProvider.overrideWithValue('fr-FR'),
         listeningConsentStoreProvider.overrideWithValue(consent),
       ],
     );

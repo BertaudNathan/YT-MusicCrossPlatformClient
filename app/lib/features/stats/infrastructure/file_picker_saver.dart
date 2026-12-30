@@ -9,6 +9,9 @@ typedef SaveDialog = Future<Uri?> Function({
   required String fileName,
   required Uint8List bytes,
   required String mimeType,
+  String? dialogTitle,
+  WindowsOptions windowsOptions,
+  LinuxOptions linuxOptions,
 });
 
 /// Enregistre là où l'utilisateur le choisit, avec `file_picker` (ADR 0037) :
@@ -19,11 +22,16 @@ final class FilePickerSaver implements ExportFileSaver {
   final SaveDialog _open;
 
   @override
-  Future<bool> save(ExportFile file) async {
+  Future<bool> save(ExportFile file, {required String title}) async {
     final place = await _open(
       fileName: file.name,
       bytes: Uint8List.fromList(file.bytes),
       mimeType: file.mimeType,
+      dialogTitle: title,
+      // Comme sur mobile, l'app attend la réponse : sans cela, on pourrait
+      // changer de compte pendant que la fenêtre reste ouverte.
+      windowsOptions: const WindowsOptions(lockParentWindow: true),
+      linuxOptions: const LinuxOptions(lockParentWindow: true),
     );
     return place != null;
   }

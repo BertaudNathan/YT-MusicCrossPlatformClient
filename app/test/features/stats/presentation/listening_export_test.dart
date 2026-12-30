@@ -38,6 +38,7 @@ void main() {
 
       expect(l.saver.saved.single.name, matches(name));
       expect(utf8.decode(l.saver.saved.single.bytes), contains('Get Lucky'));
+      expect(l.saver.titles, [_export]);
       expect(find.text('File saved'), findsOneWidget);
     });
   }
@@ -118,8 +119,23 @@ void main() {
     expect(utf8.decode(l.saver.saved.single.bytes), contains('year;type;rank'));
   });
 
-  test('should separate cells as spreadsheets of the language do', () {
-    expect(csvSeparatorOf('en'), ',');
-    expect(csvSeparatorOf('fr'), ';');
+  testWidgets('should follow the region, not the language of the app', (
+    tester,
+  ) async {
+    final l = ListeningWidget(FakeListeningConsentStore(true));
+    await l.pump(tester, _page);
+
+    await _choose(tester, 'Statistics (CSV)');
+
+    expect(utf8.decode(l.saver.saved.single.bytes), contains('year;type;rank'));
+  });
+
+  test('should separate cells as spreadsheets of the region do', () {
+    for (final region in ['en-US', 'en_GB.UTF-8', 'C', 'POSIX', '']) {
+      expect(csvSeparatorOf(region), ',', reason: region);
+    }
+    for (final region in ['fr-FR', 'fr_FR.UTF-8', 'fr-BE', 'de_DE@euro']) {
+      expect(csvSeparatorOf(region), ';', reason: region);
+    }
   });
 }

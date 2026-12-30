@@ -13,13 +13,13 @@ const _site = 'https://music.youtube.com';
 final class ListeningExportFiles implements ListeningExportEncoder {
   const new({required this.separator});
 
-  /// Séparateur attendu par les tableurs de la langue : « ; » là où la
+  /// Séparateur attendu par les tableurs de l'appareil : « ; » là où la
   /// virgule sert aux décimales.
   final String separator;
 
   @override
   ExportFile encode(ListeningExport export, ListeningExportFormat format) {
-    final day = export.exportedAt.toIso8601String().substring(0, 10);
+    final day = export.exportedAt.toLocal().toIso8601String().substring(0, 10);
     return switch (format) {
       .json => ExportFile(
         name: 'listening-history-$day.json',

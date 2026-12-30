@@ -165,6 +165,24 @@ void main() {
     );
   });
 
+  test('should leave an ordinary title alone', () {
+    for (final title in ['One More Time - Live', 'A=B', '50+50', 'me@home']) {
+      expect(
+        _text(_encode(_listen(title: title), ListeningExportFormat.listensCsv)),
+        contains(',$title,'),
+      );
+    }
+  });
+
+  test('should not let the second artist be a formula', () {
+    final event = _listen(artists: const [Credit('A'), Credit('=1')]);
+
+    expect(
+      _text(_encode(event, ListeningExportFormat.listensCsv, separator: ';')),
+      contains(";A, '=1;"),
+    );
+  });
+
   test('should follow the separator of the spreadsheet', () {
     final file = _encode(
       _listen(title: 'One; two, three'),
@@ -176,15 +194,32 @@ void main() {
     expect(_lines(file)[1], contains(';"One; two, three";Daft Punk;'));
   });
 
-  // Un titre vient de YouTube : un tableur ne doit pas l'exécuter.
-  for (final title in ['=1+1', '+1', '-1', '@SUM(A1)', '\t=1', '\r=1']) {
+  // Un titre vient de YouTube : un tableur ne doit pas l'exécuter, même s'il
+  // attend un autre séparateur que celui du fichier.
+  for (final (title, safe) in [
+    ('=1+1', "'=1+1"),
+    ('+1', "'+1"),
+    ('-1', "'-1"),
+    ('@SUM(A1)', "'@SUM(A1)"),
+    (' =1', " '=1"),
+    ('\t=1', "\t'=1"),
+    ('\r=1', "\r'=1"),
+    ('x;=1', "x;'=1"),
+    ('x, =1', "x, '=1"),
+    ('x\n=1', "x\n'=1"),
+    ('x;"=1"', 'x;""\'=1""'),
+  ]) {
     test('should not let a title be a formula: ${jsonEncode(title)}', () {
       final event = _listen(title: title);
 
-      expect(
-        _text(_encode(event, ListeningExportFormat.listensCsv)),
-        contains("'$title"),
-      );
+      for (final separator in [',', ';']) {
+        final file = _encode(
+          event,
+          ListeningExportFormat.listensCsv,
+          separator: separator,
+        );
+        expect(_text(file), contains(safe));
+      }
       expect(
         _text(_encode(event, ListeningExportFormat.json)),
         contains('"title": ${jsonEncode(title)}'),

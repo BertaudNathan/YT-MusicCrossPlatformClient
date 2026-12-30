@@ -1,5 +1,6 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart';
 import 'package:intl/intl.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
 import 'package:ytmusic_client/features/stats/application/export_listening.dart';
@@ -13,19 +14,31 @@ final exportFileSaverProvider = Provider<ExportFileSaver>(
   (ref) => const FilePickerSaver(),
 );
 
-/// Export des données d'écoute du compte connecté (US-PRIVACY-03), pour les
-/// tableurs de la langue donnée.
-final ProviderFamily<ExportListening, String> exportListeningProvider = Provider
-    .autoDispose
-    .family<ExportListening, String>(
-      (ref, locale) => ExportListening(
+/// Région de l'appareil (« fr-FR », « fr_FR.UTF-8 »), que suivent les
+/// tableurs ; la langue de l'app peut être différente.
+final deviceRegionProvider = Provider<String>((ref) => Platform.localeName);
+
+/// Export des données d'écoute du compte connecté (US-PRIVACY-03).
+final Provider<ExportListening> exportListeningProvider =
+    Provider.autoDispose<ExportListening>(
+      (ref) => ExportListening(
         ref.watch(listeningStoreProvider),
-        ListeningExportFiles(separator: csvSeparatorOf(locale)),
+        ListeningExportFiles(
+          separator: csvSeparatorOf(ref.watch(deviceRegionProvider)),
+        ),
         ref.watch(exportFileSaverProvider),
         clock: ref.watch(clockProvider),
       ),
     );
 
-/// Un tableur français attend « ; » : la virgule y sert aux décimales.
-String csvSeparatorOf(String locale) =>
-    NumberFormat.decimalPattern(locale).symbols.DECIMAL_SEP == ',' ? ';' : ',';
+/// Un tableur français attend « ; » : la virgule y sert aux décimales. Une
+/// [region] inconnue garde la virgule.
+String csvSeparatorOf(String region) {
+  final name = region.split(RegExp('[.@]')).first.replaceAll('-', '_');
+  final known = [
+    name,
+    name.split('_').first,
+  ].where(NumberFormat.localeExists).firstOrNull;
+  final symbols = NumberFormat.decimalPattern(known ?? 'en').symbols;
+  return symbols.DECIMAL_SEP == ',' ? ';' : ',';
+}
