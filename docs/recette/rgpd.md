@@ -36,6 +36,39 @@ un texte agrandi à 200 %, tout se lit en faisant défiler.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
 
+## REC-RGPD-002 — Suppression d'une écoute, d'une année ou de tout
+
+Priorité : critique | Plateformes : Windows, Android, iOS, macOS, Linux | Test auto : app/test/features/stats/application/erase_listening_test.dart, app/test/features/stats/presentation/listening_history_test.dart, app/test/features/stats/presentation/listening_settings_section_test.dart
+
+Préconditions : connecté, enregistrement activé, plusieurs titres écoutés.
+
+Étapes :
+
+1. Dans les paramètres, ouvrir « Mes écoutes » et comparer la liste avec ce qui a été écouté.
+2. Toucher la corbeille d'une écoute, annuler ; recommencer et confirmer.
+3. Lancer un titre, attendre 15 secondes, supprimer son écoute, puis laisser jouer 30 secondes.
+4. Passer au titre suivant et l'écouter 15 secondes.
+5. Passer en mode avion, supprimer les écoutes de l'année et ouvrir les statistiques.
+6. Écouter un titre, puis toucher « Supprimer l'historique enregistré » dans les paramètres et
+   confirmer.
+7. Se connecter avec un autre compte qui a un historique.
+
+Résultat attendu :
+
+- Étape 1 : titre, artistes, date, heure locale et temps entendu, la plus récente d'abord.
+- Étape 2 : rien ne change après l'annulation ; ensuite, l'écoute disparaît de la liste et des
+  statistiques, et « Écoute supprimée » s'affiche.
+- Étape 3 : la lecture continue ; l'écoute supprimée ne revient pas.
+- Étape 4 : le titre suivant apparaît dans la liste.
+- Étape 5 : l'année est vide dans la liste et dans les statistiques.
+- Étape 6 : « Historique d'écoute supprimé » s'affiche ; l'enregistrement reste activé.
+- Étape 7 : l'historique de l'autre compte est intact.
+
+Critères d'accessibilité : le lecteur d'écran annonce chaque corbeille « Supprimer cette
+écoute » ; avec un texte agrandi à 200 %, tout se lit en faisant défiler.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
 ## REC-RGPD-005 — Pages légales accessibles sans connexion
 
 Priorité : critique | Plateformes : toutes | Test auto : app/test/core/routing/app_router_test.dart, app/test/core/routing/auth_redirect_test.dart, app/test/features/legal/presentation/legal_page_test.dart
@@ -99,7 +132,7 @@ Résultat attendu :
 - Étape 5 : le réglage est désactivé et « Historique d'écoute supprimé » s'affiche ; la
   lecture en cours continue.
 - Étape 6 : la question est posée au second compte ; son réglage est désactivé, et
-  « Supprimer l'historique enregistré » est proposé sans avoir à le réactiver ; celui du
+  « Supprimer l'historique enregistré » reste proposé ; celui du
   premier est retrouvé tel quel en revenant à lui.
 
 Critères d'accessibilité : le lecteur d'écran annonce les deux titres de la page comme des

@@ -653,7 +653,12 @@ Critères d'acceptation :
   compris, là où l'utilisateur le décide ; il est prévenu avant que le fichier n'est pas
   chiffré. Rien sur le web, où aucun historique n'existe
   ([ADR 0037](adr/0037-export-des-donnees-d-ecoute.md), `REC-RGPD-001`).
-- **US-PRIVACY-04 et 05** : `REC-RGPD-002`, `REC-RGPD-003` ; la purge automatique est testée.
+- **US-PRIVACY-04** : la page « Mes écoutes », ouverte depuis les paramètres, montre les écoutes de
+  chaque année gardée et en supprime une, ou toute l'année ; « Supprimer l'historique enregistré »
+  efface tout, sans arrêter l'enregistrement. Chaque suppression est confirmée, définitive, et
+  possible hors connexion. Une écoute en cours supprimée ne revient pas : le reste du titre
+  n'est pas compté (`REC-RGPD-002`).
+- **US-PRIVACY-05** : `REC-RGPD-003` ; la purge automatique est testée.
 - **US-PRIVACY-06** : `REC-RGPD-005` ; textes en langage clair, en français et en anglais.
 
 ### SETTINGS — Réglages et personnalisation
