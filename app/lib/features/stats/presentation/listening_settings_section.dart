@@ -11,11 +11,13 @@ import 'package:ytmusic_client/features/stats/presentation/listening_consent_con
 import 'package:ytmusic_client/features/stats/presentation/listening_erasure.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_export_tile.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_providers.dart';
+import 'package:ytmusic_client/features/stats/presentation/listening_retention_choices.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
 /// Enregistrer ou non l'historique d'écoute (US-PRIVACY-02), le relire,
-/// l'exporter (US-PRIVACY-03) et le supprimer (US-PRIVACY-04). Absente là où
-/// rien n'est enregistré (web).
+/// l'exporter (US-PRIVACY-03), le supprimer (US-PRIVACY-04) et choisir combien
+/// de temps il est gardé (US-PRIVACY-05). Absente là où rien n'est enregistré
+/// (web).
 class ListeningSettingsSection extends ConsumerWidget {
   const new({required this.onOpenHistory, super.key});
 
@@ -51,6 +53,7 @@ class ListeningSettingsSection extends ConsumerWidget {
           leading: const Icon(Icons.delete_outline),
           onTap: () => unawaited(_erase(context, ref)),
         ),
+        const ListeningRetentionChoices(),
       ],
     );
   }

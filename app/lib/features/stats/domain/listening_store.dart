@@ -20,11 +20,4 @@ abstract interface class ListeningStore {
 
   /// Supprime les écoutes de [scope].
   Future<void> erase(ListeningScope scope);
-
-  /// Supprime les écoutes des années avant [year].
-  Future<void> removeBefore(int year);
 }
-
-/// Première année gardée en [currentYear] : l'année en cours et la
-/// précédente (rgpd.md).
-int firstKeptYear(int currentYear) => currentYear - 1;

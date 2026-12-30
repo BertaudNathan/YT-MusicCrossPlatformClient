@@ -69,16 +69,13 @@ final class DriftListeningStore implements ListeningStore {
         erasing.where((row) => row.eventId.equals(id.value));
       case ListensOfYear(:final year):
         erasing.where((row) => _isIn(row, year));
+      case ListensBefore(:final year):
+        erasing.where((row) => row.startedAtLocal.isSmallerThanValue('$year'));
       case EveryListen():
         break;
     }
     return erasing.go();
   }
-
-  @override
-  Future<void> removeBefore(int year) => (_db.delete(
-    _table,
-  )..where((row) => row.startedAtLocal.isSmallerThanValue('$year'))).go();
 
   static ListeningEventEntriesCompanion _rowOf(ListeningEvent event) {
     final local = event.startedAt.toUtc().add(event.utcOffset);

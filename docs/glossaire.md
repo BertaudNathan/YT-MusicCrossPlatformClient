@@ -23,7 +23,8 @@ ajouté ici dans la PR qui l'introduit ([CLAUDE.md](../CLAUDE.md) §4).
 | **SpaceId** | Identifiant d'un `AccountSpace` : HMAC-SHA256 de l'identifiant de chaîne avec un sel propre à l'appareil ; nom du dossier de l'espace, ne révèle pas le compte. |
 | **SpaceKey** | Clé de 256 bits qui chiffre la base d'un `AccountSpace`, gardée dans le stockage sécurisé du système. |
 | **ListeningEvent** | Une écoute enregistrée localement : titre, artistes, début, durée réellement écoutée. Aucune donnée d'appareil, de lieu ou de compte. |
-| **ListeningScope** | Écoutes visées par une suppression : une seule, celles d'une année, ou toutes. |
+| **ListeningScope** | Écoutes visées par une suppression : une seule, celles d'une année, celles d'avant une année, ou toutes. |
+| **ListeningRetention** | Durée de conservation des écoutes d'un compte, en années civiles, celle en cours comprise : 1, 2 (par défaut) ou 5 (US-PRIVACY-05). |
 | **PlaylistEdit** | Modification ou suppression d'une playlist du compte, ou titre ajouté, retiré ou déplacé, sur l'appareil, appliqués tout de suite et en attente d'envoi (`PendingChange` ; US-PLAYLIST-02 à 04, ADR 0023 à 0025). |
 | **PlaylistRearrangement** | Brouillon des titres d'une playlist en mode édition : lignes choisies, déplacées et retirées, enregistrées d'un coup (US-PLAYLIST-03, ADR 0025). |
 | **PlaylistRow** | Ligne d'une playlist : un titre et, s'il est connu, l'identifiant que YouTube donne à sa ligne, qui distingue les copies d'un même titre (US-PLAYLIST-03, ADR 0025). |

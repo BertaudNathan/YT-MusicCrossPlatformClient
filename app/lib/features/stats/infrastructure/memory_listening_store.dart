@@ -50,10 +50,4 @@ final class MemoryListeningStore implements ListeningStore {
     _events.removeWhere((_, event) => scope.covers(event));
     _changes.add(null);
   }
-
-  @override
-  Future<void> removeBefore(int year) async {
-    _events.removeWhere((_, event) => event.year < year);
-    _changes.add(null);
-  }
 }

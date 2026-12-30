@@ -8,6 +8,7 @@ import 'package:ytmusic_client/features/stats/domain/listening_consent.dart';
 import 'package:ytmusic_client/features/stats/infrastructure/drift_listening_store.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_consent_controller.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_providers.dart';
+import 'package:ytmusic_client/features/stats/presentation/listening_retention_controller.dart';
 
 import '../../auth/presentation/space_switch_harness.dart';
 import '../../player/player_fakes.dart';
@@ -22,6 +23,9 @@ final class _Listening {
         ...doubles.overrides,
         listeningStoreProvider.overrideWithValue(store),
         listeningConsentStoreProvider.overrideWithValue(consent),
+        listeningRetentionStoreProvider.overrideWithValue(
+          FakeListeningRetentionStore(),
+        ),
         listeningTimeProvider.overrideWithValue(() => _elapsed),
       ],
     );

@@ -158,7 +158,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalPrivacyRetentionBody =>
-      'Ces données sont nécessaires au service que vous demandez : c\'est leur base légale. Vos jetons sont conservés jusqu\'à votre déconnexion. Vos recherches récentes jusqu\'à ce que vous les effaciez, et leurs résultats 30 minutes. Votre historique d\'écoute, l\'année en cours et la précédente. Les autres données de votre compte restent sur l\'appareil, remplacées au fil de l\'usage, jusqu\'à ce que vous les supprimiez. Les journaux du serveur, 30 jours au plus.';
+      'Ces données sont nécessaires au service que vous demandez : c\'est leur base légale. Vos jetons sont conservés jusqu\'à votre déconnexion. Vos recherches récentes jusqu\'à ce que vous les effaciez, et leurs résultats 30 minutes. Votre historique d\'écoute, le temps que vous choisissez dans les paramètres : par défaut, l\'année en cours et la précédente. Les autres données de votre compte restent sur l\'appareil, remplacées au fil de l\'usage, jusqu\'à ce que vous les supprimiez. Les journaux du serveur, 30 jours au plus.';
 
   @override
   String get legalPrivacyRightsHeading => 'Vos droits';
@@ -1426,7 +1426,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get listeningNoticeHistory =>
-      'Pour calculer vos statistiques, l\'app peut noter chaque titre écouté, ses artistes, quand et combien de temps. Cet historique reste sur cet appareil, pour l\'année en cours et la précédente : il n\'est envoyé ni au serveur du projet, ni à YouTube. Vous pourrez changer d\'avis dans les paramètres.';
+      'Pour calculer vos statistiques, l\'app peut noter chaque titre écouté, ses artistes, quand et combien de temps. Cet historique reste sur cet appareil, par défaut pour l\'année en cours et la précédente : il n\'est envoyé ni au serveur du projet, ni à YouTube. Vous pourrez changer d\'avis dans les paramètres.';
 
   @override
   String get listeningNoticeAllow => 'Enregistrer mon historique';
@@ -1443,7 +1443,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsListeningRecordDetail =>
-      'Pour vos statistiques. Il reste sur cet appareil, pour ce compte : l\'année en cours et la précédente.';
+      'Pour vos statistiques. Il reste sur cet appareil, pour ce compte.';
 
   @override
   String get listeningStopTitle => 'Arrêter l\'enregistrement ?';
@@ -1562,6 +1562,40 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get listeningDeleteFailed => 'La suppression a échoué. Réessayez.';
+
+  @override
+  String get listeningRetentionTitle =>
+      'Durée de conservation de l\'historique';
+
+  @override
+  String get listeningRetentionDetail =>
+      'Les écoutes plus anciennes sont supprimées de cet appareil, avec leurs statistiques et leur rétrospective.';
+
+  @override
+  String get listeningRetentionOne => 'L\'année en cours seulement';
+
+  @override
+  String get listeningRetentionTwo => 'L\'année en cours et la précédente';
+
+  @override
+  String get listeningRetentionFive =>
+      'L\'année en cours et les quatre précédentes';
+
+  @override
+  String get listeningRetentionShorter => 'Garder moins d\'historique ?';
+
+  @override
+  String listeningRetentionShorterMessage(String year) {
+    return 'Les écoutes d\'avant $year seront supprimées de cet appareil, avec leurs statistiques et leur rétrospective. C\'est définitif.';
+  }
+
+  @override
+  String get listeningRetentionNotSaved =>
+      'Votre choix n\'a pas pu être enregistré. Réessayez.';
+
+  @override
+  String get listeningRetentionNotErased =>
+      'Votre choix est enregistré, mais les écoutes plus anciennes n\'ont pas encore pu être supprimées : elles le seront à la prochaine ouverture de l\'app.';
 
   @override
   String get listeningEraseTitle => 'Supprimer l\'historique enregistré';

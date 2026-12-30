@@ -44,9 +44,6 @@ final class RecordingListeningStore implements ListeningStore {
     if (broken) throw StateError('closed');
     await kept.erase(scope);
   }
-
-  @override
-  Future<void> removeBefore(int year) => kept.removeBefore(year);
 }
 
 /// Lecture pilotée par le test, dont les écoutes sont enregistrées.
