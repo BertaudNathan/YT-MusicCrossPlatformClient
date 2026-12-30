@@ -20,7 +20,7 @@ Ni le serveur, ni les mainteneurs, ni un tiers ne doivent pouvoir le faire.
 
 | Donnée | Lieu | Durée |
 |---|---|---|
-| Historique d'écoute | appareil | année en cours + année précédente par défaut (réglable : 1, 2 ou 5 ans) |
+| Historique d'écoute | appareil | année en cours + année précédente par défaut (réglable : 1, 2 ou 5 années civiles, celle en cours comprise) |
 | Coffre chiffré | serveur | même réglage ; supprimé à la désactivation ; coffre inactif > 2 ans supprimé |
 | Jetons Google | appareil | jusqu'à déconnexion |
 | Espace local d'un compte (historique, téléchargements, cache) | appareil | conservé à la déconnexion ; supprimé à la demande ou s'il n'est pas rouvert pendant la durée de conservation choisie |

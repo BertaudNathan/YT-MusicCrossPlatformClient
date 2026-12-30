@@ -658,8 +658,14 @@ Critères d'acceptation :
   efface tout, sans arrêter l'enregistrement. Chaque suppression est confirmée, définitive, et
   possible hors connexion. Une écoute en cours supprimée ne revient pas : le reste du titre
   n'est pas compté (`REC-RGPD-002`).
-- **US-PRIVACY-05** : `REC-RGPD-003` ; la purge automatique est testée.
+- **US-PRIVACY-05** : réglage par compte dans les paramètres : l'année civile en cours seulement,
+  avec la précédente (par défaut), ou avec les quatre précédentes. Une durée plus courte est
+  confirmée, puis supprime aussitôt les années en trop ; ensuite, la purge a lieu à chaque
+  ouverture de l'espace, que l'enregistrement soit actif ou arrêté (`REC-RGPD-003`).
 - **US-PRIVACY-06** : `REC-RGPD-005` ; textes en langage clair, en français et en anglais.
+- **US-PRIVACY-07** : comprend la suppression automatique d'un espace qui n'a pas été rouvert
+  pendant la durée de conservation choisie ([auth.md](conventions/auth.md)) : tant qu'il reste
+  fermé, son historique n'est pas purgé.
 
 ### SETTINGS — Réglages et personnalisation
 
@@ -879,7 +885,7 @@ serveur, ni les mainteneurs, ni un tiers.
 | Donnée | Finalité | Base légale | Lieu | Conservation |
 |---|---|---|---|---|
 | Jetons OAuth Google | accéder au compte YouTube Music | exécution du service demandé | appareil (stockage sécurisé) | jusqu'à la déconnexion |
-| Historique d'écoute local | statistiques et rétrospective | exécution du service (fonction demandée ; données qui ne quittent pas l'appareil ; information à l'installation, désactivable) | appareil (base chiffrée) | année en cours + précédente par défaut (1, 2 ou 5 ans) |
+| Historique d'écoute local | statistiques et rétrospective | exécution du service (fonction demandée ; données qui ne quittent pas l'appareil ; information à l'installation, désactivable) | appareil (base chiffrée) | année en cours + précédente par défaut (1, 2 ou 5 années civiles, celle en cours comprise) |
 | Écoutes envoyées à YouTube | historique et recommandations du compte | exécution du service (comportement attendu d'un client YouTube Music ; désactivable) | Google | règles du compte Google |
 | Bibliothèque et playlists en cache | consultation hors-ligne | exécution du service | appareil | tant que l'espace du compte existe |
 | Coffre de statistiques (opt-in) | synchronisation entre appareils | consentement explicite | serveur, chiffré de bout en bout | même durée que l'historique ; supprimé après 2 ans d'inactivité |

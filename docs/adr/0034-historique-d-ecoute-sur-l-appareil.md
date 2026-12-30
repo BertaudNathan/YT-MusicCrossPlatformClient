@@ -33,8 +33,10 @@ en arrière-plan.
   comparaison de texte.
 - **`qualified`** est décidé à l'écoute : 30 secondes, ou le titre entier s'il est plus court (à
   une seconde près, les positions arrivant par à-coups). Il évite de garder la durée du titre.
-- **Conservation** : année en cours et année précédente ; le reste est supprimé à l'ouverture de
-  l'espace. La durée deviendra réglable avec US-PRIVACY-05.
+- **Conservation** : année en cours et année précédente par défaut ; le reste est supprimé à
+  l'ouverture de l'espace. Réglable par compte (US-PRIVACY-05) : 1, 2 ou 5 années civiles, celle
+  en cours comprise, car les statistiques se lisent par année entière. Rien n'est supprimé
+  tant que la durée choisie n'a pas pu être lue, ni si elle n'a pas pu être enregistrée.
 - **Cloisonnement** : `features/stats/` est seul à lire la table ; le lecteur ne fait que
   lancer l'enregistrement. Un test d'architecture le vérifie. Sur le web, tout resterait en
   mémoire.

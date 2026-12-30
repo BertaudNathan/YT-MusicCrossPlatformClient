@@ -69,6 +69,38 @@ Critères d'accessibilité : le lecteur d'écran annonce chaque corbeille « Sup
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
 
+## REC-RGPD-003 — Durée de conservation et purge automatique
+
+Priorité : critique | Plateformes : Windows, Android, iOS, macOS, Linux | Test auto : app/test/features/stats/presentation/listening_retention_test.dart, app/test/features/stats/presentation/listening_retention_choices_test.dart, app/test/features/stats/infrastructure/drift_listening_retention_store_test.dart
+
+Préconditions : connecté sur un appareil de test, enregistrement activé ; un titre écouté en
+réglant la date du système deux ans en arrière, un autre un an en arrière, un dernier cette
+année. Choisir « L'année en cours et les quatre précédentes » avant de commencer.
+
+Étapes :
+
+1. Relancer l'app à la date du jour et ouvrir « Mes écoutes ».
+2. Dans les paramètres, choisir « L'année en cours et la précédente », puis annuler.
+3. Recommencer et confirmer, en mode avion ; ouvrir « Mes écoutes », puis les statistiques.
+4. Arrêter l'enregistrement sans supprimer l'historique, avancer la date du système d'un an et
+   relancer l'app.
+5. Choisir « L'année en cours et les quatre précédentes ».
+6. Se connecter avec un autre compte et ouvrir les paramètres.
+
+Résultat attendu :
+
+- Étape 1 : les trois années sont proposées.
+- Étape 2 : la fenêtre nomme la première année gardée ; rien ne change après l'annulation.
+- Étape 3 : l'année la plus ancienne a disparu des deux pages ; les deux autres sont intactes.
+- Étape 4 : l'écoute la plus ancienne qui restait a été supprimée sans rien demander.
+- Étape 5 : aucune question ; ce qui a été supprimé ne revient pas.
+- Étape 6 : l'autre compte a sa propre durée, par défaut « L'année en cours et la précédente ».
+
+Critères d'accessibilité : le lecteur d'écran annonce chaque durée et celle qui est choisie ;
+avec un texte agrandi à 200 %, tout se lit en faisant défiler.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
 ## REC-RGPD-005 — Pages légales accessibles sans connexion
 
 Priorité : critique | Plateformes : toutes | Test auto : app/test/core/routing/app_router_test.dart, app/test/core/routing/auth_redirect_test.dart, app/test/features/legal/presentation/legal_page_test.dart
