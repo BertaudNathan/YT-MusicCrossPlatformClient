@@ -80,7 +80,9 @@ audio sont résolus sur l'appareil ([sources-donnees.md](conventions/sources-don
 - Mode hors-ligne : consultation, écritures différées, téléchargements chiffrés.
 - Paroles synchronisées, clips vidéo.
 - Historique d'écoute local, statistiques annuelles, rétrospective « Mon année en musique ».
-- Synchronisation entre appareils (lecture en cours, statistiques chiffrées de bout en bout).
+- Synchronisation entre appareils (lecture en cours ; statistiques et données propres à l'app
+  chiffrées de bout en bout).
+- Widgets Android et iOS, notification des nouvelles sorties, statut Discord facultatif.
 - Français et anglais, thèmes clair et sombre, contraste élevé.
 
 **Exclus** (voir aussi les stories **W**)
@@ -98,19 +100,20 @@ audio sont résolus sur l'appareil ([sources-donnees.md](conventions/sources-don
 |---|---|---|
 | BF-01 | Se connecter avec son compte YouTube Music ; aucun contenu sans session valide | AUTH |
 | BF-02 | Rechercher titres, albums, artistes, playlists et clips | SEARCH |
-| BF-03 | Écouter un titre, un album, une playlist ou une radio, en arrière-plan, avec les contrôles du système | PLAYER |
+| BF-03 | Écouter un titre, un album, une playlist ou une radio, en arrière-plan, avec les contrôles du système et un widget sur mobile | PLAYER |
 | BF-04 | Gérer la file d'attente : ajouter, lire ensuite, réordonner, retirer, aléatoire, répétition | QUEUE |
 | BF-05 | Consulter et modifier sa bibliothèque et ses titres aimés, synchronisés avec le compte | LIBRARY |
 | BF-06 | Ouvrir et écouter ses playlists ; les créer, modifier, réordonner et supprimer | PLAYLIST |
-| BF-07 | Découvrir de la musique : accueil personnalisé, radios, titres similaires | HOME |
+| BF-07 | Découvrir de la musique : accueil personnalisé, radios, titres similaires, nouvelles sorties | HOME |
 | BF-08 | Afficher les paroles, synchronisées quand elles existent | LYRICS |
 | BF-09 | Regarder le clip d'un titre et basculer entre audio et vidéo | VIDEO |
 | BF-10 | Utiliser l'application sans réseau et télécharger des titres | OFFLINE |
 | BF-11 | Faire compter ses écoutes dans l'historique YouTube (exclu de cette version, US-STATS-01) | STATS |
-| BF-12 | Consulter ses statistiques annuelles et sa rétrospective | STATS |
-| BF-13 | Retrouver sa lecture et ses statistiques sur ses autres appareils | SYNC |
+| BF-12 | Consulter ses statistiques annuelles et sa rétrospective, et partager celle-ci | STATS |
+| BF-13 | Retrouver sur ses autres appareils sa lecture, ses statistiques et ce que YouTube ne garde pas | SYNC |
 | BF-14 | Maîtriser ses données : réglages, export, suppression, conservation | PRIVACY |
 | BF-15 | Choisir langue, thème, qualité audio, stockage | SETTINGS |
+| BF-16 | Montrer, si on le veut, le titre écouté sur son profil Discord | PLAYER |
 
 ### 1.6 Besoins non fonctionnels
 
@@ -179,6 +182,8 @@ Critères d'acceptation :
 | US-PLAYER-09 | En tant qu'auditeur sur écran tactile, je veux balayer la pochette du lecteur plein écran sur les côtés pour changer de titre, et vers le bas pour le réduire, afin de le piloter d'une main comme dans les applications de musique courantes | S | S | 0.3 |
 | US-PLAYER-10 | En tant qu'auditeur sur écran tactile, je veux balayer le mini-lecteur vers le haut pour ouvrir le plein écran, et sur les côtés pour changer de titre, afin de ne pas viser de petits boutons | S | S | 0.3 |
 | US-PLAYER-11 | En tant que personne qui héberge son propre serveur, je veux qu'il garde l'audio des titres déjà lus, dans une limite de taille que je choisis, afin que ces titres démarrent sans attendre YouTube | S | M | 0.5 |
+| US-PLAYER-12 | En tant qu'auditeur mobile, je veux un widget sur l'écran d'accueil avec le titre en cours et les boutons de lecture, afin de piloter la musique sans ouvrir l'app | C | M | 1.1 |
+| US-PLAYER-13 | En tant qu'auditeur sur ordinateur, je veux afficher le titre que j'écoute sur mon profil Discord, si je l'active, afin de le montrer à mes amis | C | S | 1.2 |
 
 Critères d'acceptation :
 
@@ -237,6 +242,16 @@ Critères d'acceptation :
   plein, abîmé ou illisible : le titre est relayé comme sans cache. Aucun lien avec un
   compte ; jeton toujours vérifié ; rien à changer dans l'app (ADR 0033, qui revient sur
   « rien n'est conservé » de l'ADR 0011 ; `REC-PLAYER-011`).
+- **US-PLAYER-12** : Android et iOS ; pochette, titre, artiste, précédent, lecture/pause,
+  suivant ; toucher le widget ouvre le lecteur. Sans lecture en cours, il propose de reprendre
+  la dernière ; sans session, il invite à se connecter et ne montre aucun titre. Son contenu
+  est effacé à la déconnexion. Lisible au lecteur d'écran, en thèmes clair et sombre.
+- **US-PLAYER-13** : Windows, macOS et Linux, avec l'application Discord ouverte sur le même
+  ordinateur ; ailleurs, le réglage n'apparaît pas. **Désactivé par défaut** : l'activation
+  explique que le titre écouté sera transmis à Discord et visible d'autres personnes. Seuls
+  titre, artiste, pochette et avancement sont transmis, jamais le compte ni l'historique ; le
+  statut disparaît en pause, à l'arrêt et dès la désactivation. Exception à la règle 10 de
+  [CLAUDE.md](../CLAUDE.md) : ADR et registre RGPD avant tout code (Q5).
 
 ### QUEUE — File d'attente
 
@@ -447,10 +462,19 @@ Critères d'acceptation :
 | US-HOME-01 | En tant qu'utilisateur, je veux un accueil avec mes recommandations et mes écoutes récentes, afin de lancer de la musique en un geste | S | M | 1.1 |
 | US-HOME-02 | En tant qu'utilisateur, je veux lancer une radio à partir d'un titre ou d'un artiste, afin de découvrir des titres proches | S | S | 1.1 |
 | US-HOME-03 | En tant qu'utilisateur, je veux parcourir les ambiances et genres, afin de trouver de la musique selon le moment | C | S | 1.1 |
+| US-HOME-04 | En tant qu'utilisateur, je veux être averti des nouvelles sorties des artistes que j'ai enregistrés, afin de ne pas les manquer | S | M | 1.1 |
 
 Critères d'acceptation :
 
 - **US-HOME-01** : hors-ligne, l'accueil affiche la dernière version en cache, datée.
+- **US-HOME-04** : notifications désactivées tant que l'utilisateur ne les a pas demandées.
+  Artistes enregistrés dans la bibliothèque par défaut ; ceux des playlists en option. L'app
+  vérifie elle-même, environ une fois par jour, et compare avec ce qu'elle a déjà vu : le
+  serveur ne garde pas la liste des artistes. Une seule notification regroupe les sorties
+  d'une vérification, jamais deux fois la même ; la toucher ouvre l'album, ou la liste s'il y
+  en a plusieurs. La première vérification n'annonce rien. Une liste des sorties récentes
+  reste consultable dans l'app, y compris là où les notifications n'existent pas ou sont
+  refusées. Sur iOS, le système choisit le moment de la vérification.
 
 ### LYRICS — Paroles
 
@@ -549,7 +573,7 @@ Critères d'acceptation :
 | US-STATS-02 | En tant qu'utilisateur, je veux que mon historique d'écoute soit enregistré sur mon appareil, afin de calculer mes statistiques | M | M | 0.6 |
 | US-STATS-03 | En tant qu'utilisateur, je veux voir mes minutes écoutées, mon top 5 artistes et mon top 5 titres de l'année, afin de connaître mes habitudes | M | M | 0.6 |
 | US-STATS-04 | En tant qu'utilisateur, je veux une rétrospective « Mon année en musique » en cartes successives, afin de revivre mon année | M | L | 0.6 |
-| US-STATS-05 | En tant qu'utilisateur, je veux partager une image de ma rétrospective sans mon nom ni ma photo, afin de la montrer sans m'exposer | S | S | 1.1 |
+| US-STATS-05 | En tant qu'utilisateur, je veux partager une image de ma rétrospective sans mon nom ni ma photo, afin de la montrer sans m'exposer | S | M | 1.1 |
 | US-STATS-06 | En tant qu'utilisateur, je veux consulter les statistiques des années précédentes conservées, afin de comparer | S | S | 0.6 |
 
 Critères d'acceptation :
@@ -578,6 +602,11 @@ Critères d'acceptation :
   (`REC-STATS-006`). Quatre cartes : minutes, top artistes, top titres, récapitulatif, avec
   photos des artistes et pochettes, une couleur par carte et des éléments animés à leur arrivée.
   Ouverte depuis la page des statistiques seulement.
+- **US-STATS-05** : image créée sur l'appareil, au format story (9:16) ou carré, avec aperçu
+  avant tout envoi. Deux actions : l'enregistrer sur l'appareil, ou ouvrir le partage du
+  système (Instagram, X, messageries selon les apps installées) ; là où ce partage n'existe
+  pas, l'enregistrement suffit. Aucun SDK de réseau social ; ni nom, ni email, ni photo du
+  compte, y compris dans les métadonnées de l'image.
 
 ### SYNC — Synchronisation entre appareils
 
@@ -586,12 +615,17 @@ Critères d'acceptation :
 | US-SYNC-01 | En tant qu'utilisateur multi-appareils, je veux reprendre sur un appareil la lecture commencée sur un autre (titre, position, file), afin de continuer sans chercher | C | L | 1.2 |
 | US-SYNC-02 | En tant qu'utilisateur multi-appareils, je veux piloter la lecture d'un appareil depuis un autre, afin de m'en servir comme télécommande | C | L | 1.2 |
 | US-SYNC-03 | En tant qu'utilisateur multi-appareils, je veux retrouver mes statistiques sur tous mes appareils sans que le serveur sache qu'elles sont à moi, afin d'avoir des tops complets sans être pisté | C | L | 1.2 |
+| US-SYNC-04 | En tant qu'utilisateur multi-appareils, je veux retrouver sur tous mes appareils ce que YouTube ne garde pas (albums et artistes enregistrés, images de playlists choisies dans l'app, réglages), afin d'avoir la même bibliothèque partout | C | L | 1.2 |
 
 Critères d'acceptation :
 
 - **US-SYNC-03** : opt-in, chiffrement de bout en bout, clé transférée par QR code ou clé de
   récupération, jamais par le serveur ; aucune requête du coffre ne porte le jeton Google
   (`REC-RGPD-004`).
+- **US-SYNC-04** : même coffre chiffré et même activation que US-SYNC-03, avec un choix séparé
+  des statistiques. Des changements faits hors-ligne sur deux appareils sont fusionnés sans
+  perte ; un retrait l'est aussi. Les réglages liés à l'appareil (qualité audio, Wi-Fi
+  uniquement, limite de stockage) et les téléchargements ne sont pas synchronisés.
 
 ### PRIVACY — Vie privée et droits RGPD
 
@@ -701,8 +735,8 @@ Socle (0.1) ─► Connexion (0.2) ─► Lecture + recherche (0.3)
 | 0.5 | Hors-ligne complet | US-OFFLINE-02 à 04, US-SEARCH-03, US-PLAYER-11 (**S**) | livrée |
 | 0.6 | Mes statistiques | US-STATS-02 à 04 et 06, US-PRIVACY-01 et 02 | livrée |
 | **1.0** | **MVP** | US-PRIVACY-03 à 05 et 07, audit accessibilité, recette complète sur les 6 plateformes | à faire |
-| 1.1 | Découvrir | US-HOME-*, US-LYRICS-*, US-QUEUE-05, US-STATS-05, US-PLAYER-07 (**S/C**) | à faire |
-| 1.2 | Multi-appareils | US-SYNC-*, US-VIDEO-*, US-PLAYER-08 (**C**) | à faire |
+| 1.1 | Découvrir | US-HOME-*, US-LYRICS-*, US-QUEUE-05, US-STATS-05, US-PLAYER-07 et 12 (**S/C**) | à faire |
+| 1.2 | Multi-appareils | US-SYNC-*, US-VIDEO-*, US-PLAYER-08 et 13 (**C**) | à faire |
 
 Chaque version suit le flux Gitflow `release/X.Y.Z` ([git.md](conventions/git.md)).
 
@@ -711,8 +745,8 @@ Chaque version suit le flux Gitflow `release/X.Y.Z` ([git.md](conventions/git.md
 | Priorité | Stories |
 |---|---|
 | **M** | AUTH 01-03, 05-07 · PLAYER 01-04 · QUEUE 01-04 · SEARCH 01, 03 · LIBRARY 01-03, 05 · PLAYLIST 01-06 · OFFLINE 01-03, 05 · STATS 02-04 · PRIVACY 01-06 · SETTINGS 01-02 · A11Y 01-04 |
-| **S** | AUTH 04 · PLAYER 05-06, 09-11 · QUEUE 05-06 · SEARCH 02 · LIBRARY 04 · HOME 01-02 · LYRICS 01-03 · OFFLINE 04, 06 · STATS 05-06 · PRIVACY 07 · SETTINGS 03 |
-| **C** | PLAYER 07-08 · HOME 03 · VIDEO 01-02 · SYNC 01-03 |
+| **S** | AUTH 04 · PLAYER 05-06, 09-11 · QUEUE 05-06 · SEARCH 02 · LIBRARY 04 · HOME 01-02, 04 · LYRICS 01-03 · OFFLINE 04, 06 · STATS 05-06 · PRIVACY 07 · SETTINGS 03 |
+| **C** | PLAYER 07-08, 12-13 · HOME 03 · VIDEO 01-02 · SYNC 01-04 |
 | **W** | STATS 01 (envoi des écoutes à YouTube) ; mode invité ; export de fichiers audio ; podcasts ; mise en ligne de musique ; fonctions sociales ; Android Auto, CarPlay, montres ; Chromecast, AirPlay ; égaliseur |
 
 Les stories **S** placées avant 1.0 (AUTH-04, PLAYER-05, 06, 09 et 10, QUEUE-06, SEARCH-02,
@@ -961,6 +995,7 @@ Probabilité et impact : **F** (faible), **M** (moyen), **E** (élevé).
 | R7 | Performances de la base chiffrée et du calcul des statistiques sur des appareils modestes | M | M | index et requêtes agrégées testées contre le calcul de référence ; calcul hors du fil d'interface ; mesure dans la recette |
 | R8 | Portée du projet trop large pour l'équipe | E | M | MVP limité aux stories **M** ; stories **C** sacrifiables ; versions courtes et livrables |
 | R9 | Écarts entre plateformes (audio en arrière-plan, téléchargements, stockage sécurisé sur le web) | M | M | builds des 6 plateformes en CI ; recette multi-plateformes avant chaque version ; limites du web affichées |
+| R10 | Widget et vérification en arrière-plan sur iOS non testables sans Mac ni compte développeur Apple | E | M | Android d'abord ; construction iOS en CI ; limite indiquée dans les notes de version |
 
 ### 7.2 Questions ouvertes
 
@@ -970,3 +1005,4 @@ Probabilité et impact : **F** (faible), **M** (moyen), **E** (élevé).
 | Q2 | Hébergement du serveur dans l'UE : quel fournisseur, quel budget ? | conteneur chez un hébergeur européen ; offre gratuite ou étudiante | version 0.2 |
 | Q3 | Nom et identité visuelle de l'application | à proposer, sans reprise des marques YouTube et Spotify | version 1.0 |
 | Q4 | Les cibles de performance BNF-02 à BNF-04 et les versions minimales de BNF-01 sont des propositions : sont-elles validées ? | valider ou ajuster après les premières mesures | version 0.3 |
+| Q5 | Transmettre le titre écouté à Discord (US-PLAYER-13) est-il compatible avec la règle de vie privée ? | **a.** oui, désactivé par défaut et sur accord explicite ; **b.** non, story exclue | version 1.2 |

@@ -68,7 +68,8 @@ Usages possibles de chaque écoute, chacun avec son propre réglage :
 - Une couleur par carte (`AppGradient`, contraste 7:1). Les éléments entrent à l'arrivée sur la carte
   (`Entrance`), en moins de cinq secondes ; aucune animation en boucle (WCAG 2.2.2).
 - Partage facultatif sous forme d'image générée sur l'appareil, à l'initiative de
-  l'utilisateur, **sans nom, email ni photo de compte** par défaut.
+  l'utilisateur, **sans nom, email ni photo de compte** : enregistrée ou passée au partage du
+  système, sans SDK de réseau social (US-STATS-05).
 
 ## Synchronisation chiffrée de bout en bout (opt-in)
 
