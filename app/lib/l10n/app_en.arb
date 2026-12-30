@@ -186,7 +186,7 @@
   "@legalPrivacyRetentionHeading": {
     "description": "Privacy policy: heading of the legal basis and retention section."
   },
-  "legalPrivacyRetentionBody": "These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. Your listening history, this year and the year before. The other data of your account stay on the device, replaced as you use the app, until you delete them. The server logs, 30 days at most.",
+  "legalPrivacyRetentionBody": "These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. Your listening history, for the time you choose in the settings: by default, this year and the year before. The other data of your account stay on the device, replaced as you use the app, until you delete them. The server logs, 30 days at most.",
   "@legalPrivacyRetentionBody": {
     "description": "Privacy policy: legal basis (performance of the service) and retention periods."
   },
@@ -1933,7 +1933,7 @@
   "@listeningNoticeHistoryTitle": {
     "description": "Second heading of that page: the question the user must answer."
   },
-  "listeningNoticeHistory": "To work out your statistics, the app can note each track you play, its artists, when and for how long. This history stays on this device, for this year and the year before: it is sent neither to the project's server nor to YouTube. You can change your mind in the settings.",
+  "listeningNoticeHistory": "To work out your statistics, the app can note each track you play, its artists, when and for how long. This history stays on this device, by default for this year and the year before: it is sent neither to the project's server nor to YouTube. You can change your mind in the settings.",
   "@listeningNoticeHistory": {
     "description": "Second paragraph of that page: what is recorded, where, how long, and how to change it."
   },
@@ -1953,7 +1953,7 @@
   "@settingsListeningRecord": {
     "description": "Switch: records what the account plays, on the device."
   },
-  "settingsListeningRecordDetail": "For your statistics. It stays on this device, for this account: this year and the year before.",
+  "settingsListeningRecordDetail": "For your statistics. It stays on this device, for this account.",
   "@settingsListeningRecordDetail": {
     "description": "Detail under the listening history switch."
   },
@@ -2111,6 +2111,47 @@
   "listeningDeleteFailed": "The deletion failed. Try again.",
   "@listeningDeleteFailed": {
     "description": "Shown when listens couldn't be deleted."
+  },
+  "listeningRetentionTitle": "How long to keep the history",
+  "@listeningRetentionTitle": {
+    "description": "Settings: heading of the choice of how long listens are kept."
+  },
+  "listeningRetentionDetail": "Older listens are deleted from this device, with their statistics and retrospective.",
+  "@listeningRetentionDetail": {
+    "description": "Explains that choice."
+  },
+  "listeningRetentionOne": "This year only",
+  "@listeningRetentionOne": {
+    "description": "Duration: the current calendar year."
+  },
+  "listeningRetentionTwo": "This year and the year before",
+  "@listeningRetentionTwo": {
+    "description": "Duration: two calendar years, the default."
+  },
+  "listeningRetentionFive": "This year and the four before",
+  "@listeningRetentionFive": {
+    "description": "Duration: five calendar years."
+  },
+  "listeningRetentionShorter": "Keep less history?",
+  "@listeningRetentionShorter": {
+    "description": "Title of the dialog before choosing a shorter duration."
+  },
+  "listeningRetentionShorterMessage": "Any listens from before {year} will be deleted from this device, with their statistics and retrospective. This can't be undone.",
+  "@listeningRetentionShorterMessage": {
+    "description": "Message of that dialog: year is the first calendar year kept.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "listeningRetentionNotSaved": "Your choice couldn't be saved. Try again.",
+  "@listeningRetentionNotSaved": {
+    "description": "Error: the duration is unchanged."
+  },
+  "listeningRetentionNotErased": "Your choice is saved, but the older listens couldn't be deleted yet: they will be the next time the app opens.",
+  "@listeningRetentionNotErased": {
+    "description": "Error: the duration is saved, the deletion failed."
   },
   "listeningEraseTitle": "Delete the recorded history",
   "@listeningEraseTitle": {

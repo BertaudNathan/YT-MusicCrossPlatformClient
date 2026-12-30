@@ -338,7 +338,7 @@ abstract class AppLocalizations {
   /// Privacy policy: legal basis (performance of the service) and retention periods.
   ///
   /// In en, this message translates to:
-  /// **'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. Your listening history, this year and the year before. The other data of your account stay on the device, replaced as you use the app, until you delete them. The server logs, 30 days at most.'**
+  /// **'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. Your listening history, for the time you choose in the settings: by default, this year and the year before. The other data of your account stay on the device, replaced as you use the app, until you delete them. The server logs, 30 days at most.'**
   String get legalPrivacyRetentionBody;
 
   /// Privacy policy: heading of the data subject rights section.
@@ -2270,7 +2270,7 @@ abstract class AppLocalizations {
   /// Second paragraph of that page: what is recorded, where, how long, and how to change it.
   ///
   /// In en, this message translates to:
-  /// **'To work out your statistics, the app can note each track you play, its artists, when and for how long. This history stays on this device, for this year and the year before: it is sent neither to the project\'s server nor to YouTube. You can change your mind in the settings.'**
+  /// **'To work out your statistics, the app can note each track you play, its artists, when and for how long. This history stays on this device, by default for this year and the year before: it is sent neither to the project\'s server nor to YouTube. You can change your mind in the settings.'**
   String get listeningNoticeHistory;
 
   /// Button: accepts the listening history. Same importance as the refusal.
@@ -2300,7 +2300,7 @@ abstract class AppLocalizations {
   /// Detail under the listening history switch.
   ///
   /// In en, this message translates to:
-  /// **'For your statistics. It stays on this device, for this account: this year and the year before.'**
+  /// **'For your statistics. It stays on this device, for this account.'**
   String get settingsListeningRecordDetail;
 
   /// Title of the dialog shown when turning the listening history off.
@@ -2500,6 +2500,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The deletion failed. Try again.'**
   String get listeningDeleteFailed;
+
+  /// Settings: heading of the choice of how long listens are kept.
+  ///
+  /// In en, this message translates to:
+  /// **'How long to keep the history'**
+  String get listeningRetentionTitle;
+
+  /// Explains that choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Older listens are deleted from this device, with their statistics and retrospective.'**
+  String get listeningRetentionDetail;
+
+  /// Duration: the current calendar year.
+  ///
+  /// In en, this message translates to:
+  /// **'This year only'**
+  String get listeningRetentionOne;
+
+  /// Duration: two calendar years, the default.
+  ///
+  /// In en, this message translates to:
+  /// **'This year and the year before'**
+  String get listeningRetentionTwo;
+
+  /// Duration: five calendar years.
+  ///
+  /// In en, this message translates to:
+  /// **'This year and the four before'**
+  String get listeningRetentionFive;
+
+  /// Title of the dialog before choosing a shorter duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep less history?'**
+  String get listeningRetentionShorter;
+
+  /// Message of that dialog: year is the first calendar year kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Any listens from before {year} will be deleted from this device, with their statistics and retrospective. This can\'t be undone.'**
+  String listeningRetentionShorterMessage(String year);
+
+  /// Error: the duration is unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choice couldn\'t be saved. Try again.'**
+  String get listeningRetentionNotSaved;
+
+  /// Error: the duration is saved, the deletion failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choice is saved, but the older listens couldn\'t be deleted yet: they will be the next time the app opens.'**
+  String get listeningRetentionNotErased;
 
   /// Settings action, and title of its dialog: deletes the history already recorded.
   ///

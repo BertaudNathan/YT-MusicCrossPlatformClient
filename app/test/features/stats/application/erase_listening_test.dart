@@ -33,6 +33,7 @@ void main() {
   for (final (name, scopeOf) in [
     ('it', (Listener l) => OneListen(l.store.saved.last.id)),
     ('its year', (Listener _) => const ListensOfYear(2026)),
+    ('the years before', (Listener _) => const ListensBefore(2027)),
     ('everything', (Listener _) => const EveryListen()),
   ]) {
     test('should not bring back the current listen after $name', () async {

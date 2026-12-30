@@ -158,7 +158,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyRetentionBody =>
-      'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. Your listening history, this year and the year before. The other data of your account stay on the device, replaced as you use the app, until you delete them. The server logs, 30 days at most.';
+      'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. Your listening history, for the time you choose in the settings: by default, this year and the year before. The other data of your account stay on the device, replaced as you use the app, until you delete them. The server logs, 30 days at most.';
 
   @override
   String get legalPrivacyRightsHeading => 'Your rights';
@@ -1420,7 +1420,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listeningNoticeHistory =>
-      'To work out your statistics, the app can note each track you play, its artists, when and for how long. This history stays on this device, for this year and the year before: it is sent neither to the project\'s server nor to YouTube. You can change your mind in the settings.';
+      'To work out your statistics, the app can note each track you play, its artists, when and for how long. This history stays on this device, by default for this year and the year before: it is sent neither to the project\'s server nor to YouTube. You can change your mind in the settings.';
 
   @override
   String get listeningNoticeAllow => 'Record my history';
@@ -1437,7 +1437,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsListeningRecordDetail =>
-      'For your statistics. It stays on this device, for this account: this year and the year before.';
+      'For your statistics. It stays on this device, for this account.';
 
   @override
   String get listeningStopTitle => 'Stop recording?';
@@ -1555,6 +1555,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listeningDeleteFailed => 'The deletion failed. Try again.';
+
+  @override
+  String get listeningRetentionTitle => 'How long to keep the history';
+
+  @override
+  String get listeningRetentionDetail =>
+      'Older listens are deleted from this device, with their statistics and retrospective.';
+
+  @override
+  String get listeningRetentionOne => 'This year only';
+
+  @override
+  String get listeningRetentionTwo => 'This year and the year before';
+
+  @override
+  String get listeningRetentionFive => 'This year and the four before';
+
+  @override
+  String get listeningRetentionShorter => 'Keep less history?';
+
+  @override
+  String listeningRetentionShorterMessage(String year) {
+    return 'Any listens from before $year will be deleted from this device, with their statistics and retrospective. This can\'t be undone.';
+  }
+
+  @override
+  String get listeningRetentionNotSaved =>
+      'Your choice couldn\'t be saved. Try again.';
+
+  @override
+  String get listeningRetentionNotErased =>
+      'Your choice is saved, but the older listens couldn\'t be deleted yet: they will be the next time the app opens.';
 
   @override
   String get listeningEraseTitle => 'Delete the recorded history';

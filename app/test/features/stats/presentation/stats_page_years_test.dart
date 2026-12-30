@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_scope.dart';
 
 import '../../search/presentation/search_page_harness.dart'
     show expectAccessible;
@@ -79,7 +80,7 @@ void main() => group('StatsPage year', () {
     await tester.tap(find.widgetWithText(ChoiceChip, '$last'));
     await tester.pumpAndSettle();
 
-    await page.listening.store.removeBefore(thisYear);
+    await page.listening.store.erase(ListensBefore(thisYear));
     await tester.pumpAndSettle();
 
     expect(find.text('My statistics of $thisYear'), findsOneWidget);

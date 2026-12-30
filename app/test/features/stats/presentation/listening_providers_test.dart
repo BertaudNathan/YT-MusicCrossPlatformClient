@@ -50,31 +50,6 @@ void main() {
     expect(event.listened, elapsed);
   });
 
-  test('should keep this year and the one before', () async {
-    final store = MemoryListeningStore();
-    for (final (number, year) in [2024, 2025, 2026].indexed) {
-      await store.save(listeningOf(number, startedAt: DateTime.utc(year, 6)));
-    }
-    final container = ProviderContainer(
-      overrides: [
-        ...PlayerDoubles().overrides,
-        listeningStoreProvider.overrideWithValue(store),
-        listeningConsentStoreProvider.overrideWithValue(
-          FakeListeningConsentStore(true),
-        ),
-        clockProvider.overrideWithValue(_Clock()),
-      ],
-    );
-    addTearDown(container.dispose);
-
-    container.listen(listeningRecorderProvider, (_, _) {});
-    await pumpEventQueue();
-
-    expect(await store.ofYear(2024), isEmpty);
-    expect(await store.ofYear(2025), hasLength(1));
-    expect(await store.ofYear(2026), hasLength(1));
-  });
-
   test('should never write in the space of the last account', () async {
     final switching = SpaceSwitch();
     final container = ProviderContainer(overrides: switching.overrides);

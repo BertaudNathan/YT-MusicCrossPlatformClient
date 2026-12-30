@@ -13,6 +13,7 @@ import 'package:ytmusic_client/features/stats/infrastructure/memory_listening_st
 import 'package:ytmusic_client/features/stats/presentation/listening_consent_controller.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_export_providers.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_providers.dart';
+import 'package:ytmusic_client/features/stats/presentation/listening_retention_controller.dart';
 import 'package:ytmusic_client/features/stats/presentation/stats_providers.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
@@ -52,6 +53,11 @@ final class ListeningWidget {
 
   final List<ListeningEvent>? events;
   final FakeListeningConsentStore? consent;
+
+  /// Durée de conservation : sans espace, il n'y en a pas.
+  late final FakeListeningRetentionStore? retention = consent == null
+      ? null
+      : FakeListeningRetentionStore();
   final store = MemoryListeningStore();
   final saver = FakeExportFileSaver();
   final int _year = DateTime.now().year;
@@ -87,6 +93,7 @@ final class ListeningWidget {
         exportFileSaverProvider.overrideWithValue(saver),
         deviceRegionProvider.overrideWithValue('fr-FR'),
         listeningConsentStoreProvider.overrideWithValue(consent),
+        listeningRetentionStoreProvider.overrideWithValue(retention),
       ],
     );
     addTearDown(container.dispose);

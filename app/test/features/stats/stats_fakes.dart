@@ -5,6 +5,7 @@ import 'package:ytmusic_client/features/stats/domain/listening_consent.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_event.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_export.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_ids.dart';
+import 'package:ytmusic_client/features/stats/domain/listening_retention.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_scope.dart';
 import 'package:ytmusic_client/features/stats/domain/listening_store.dart';
 
@@ -63,6 +64,26 @@ final class FakeListeningConsentStore implements ListeningConsentStore {
   }
 }
 
+/// Durée de conservation, gardée en mémoire.
+final class FakeListeningRetentionStore implements ListeningRetentionStore {
+  new([this.kept = ListeningRetention.standard]);
+
+  ListeningRetention kept;
+  bool broken = false;
+
+  @override
+  Future<ListeningRetention> load() async {
+    if (broken) throw StateError('closed');
+    return kept;
+  }
+
+  @override
+  Future<void> save(ListeningRetention retention) async {
+    if (broken) throw StateError('closed');
+    kept = retention;
+  }
+}
+
 /// Garde les fichiers exportés au lieu de les écrire.
 final class FakeExportFileSaver implements ExportFileSaver {
   final saved = <ExportFile>[];
@@ -88,7 +109,4 @@ final class ClosedListeningStore extends Fake implements ListeningStore {
 
   @override
   Future<void> erase(ListeningScope scope) async => throw StateError('closed');
-
-  @override
-  Future<void> removeBefore(int year) async => throw StateError('closed');
 }

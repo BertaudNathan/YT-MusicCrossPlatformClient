@@ -171,7 +171,7 @@ void _behaviour(String name, ListeningStore Function() open) {
         await store.save(listeningOf(number, startedAt: DateTime.utc(year, 6)));
       }
 
-      await store.removeBefore(2025);
+      await store.erase(const ListensBefore(2025));
 
       final kept = [
         for (final year in [2023, 2024, 2025, 2026])

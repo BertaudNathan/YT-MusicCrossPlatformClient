@@ -31,6 +31,16 @@ final class ListensOfYear extends ListeningScope {
   bool covers(ListeningEvent event) => event.year == year;
 }
 
+/// Les écoutes des années civiles avant [year] (US-PRIVACY-05).
+final class ListensBefore extends ListeningScope {
+  const new(this.year);
+
+  final int year;
+
+  @override
+  bool covers(ListeningEvent event) => event.year < year;
+}
+
 /// Tout l'historique du compte.
 final class EveryListen extends ListeningScope {
   const new();
