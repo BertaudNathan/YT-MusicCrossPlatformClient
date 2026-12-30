@@ -22,14 +22,46 @@ final class SecureAccountSpaces implements AccountSpaces {
 
   static const _saltName = 'spaces.salt.v1';
   static String _keyName(SpaceId id) => 'spaces.key.v1.${id.value}';
+  static String _yearsName(SpaceId id) => 'spaces.kept_years.v1.${id.value}';
 
   @override
   Future<Result<SpaceId, SpaceFailure>> forget(SpaceId id) async {
     try {
       await _storage.delete(key: _keyName(id));
-      return Success(id);
     } on Exception {
       return const Err(SpaceFailure.storage);
+    }
+    await keepFor(id, 0);
+    return Success(id);
+  }
+
+  @override
+  Future<void> release(SpaceId id) async {
+    try {
+      await _storage.delete(key: _yearsName(id));
+    } on Exception {
+      return;
+    }
+  }
+
+  @override
+  Future<int?> keptYears(SpaceId id) async {
+    try {
+      final years = int.tryParse(
+        await _storage.read(key: _yearsName(id)) ?? '',
+      );
+      return years != null && years >= 0 ? years : null;
+    } on Exception {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> keepFor(SpaceId id, int years) async {
+    try {
+      await _storage.write(key: _yearsName(id), value: '$years');
+    } on Exception {
+      return;
     }
   }
 

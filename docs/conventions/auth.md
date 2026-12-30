@@ -57,11 +57,13 @@ déclaration d'accessibilité sont publics.
   décochée par défaut, avec la taille occupée (droit à l'effacement). Cochée : la base de
   l'espace est fermée, sa clé effacée (données illisibles même si un fichier résiste), puis
   son dossier supprimé. Pas de case sur le web en 0.2 (aucune donnée d'espace).
-- Paramètres → Stockage : liste des espaces verrouillés présents sur l'appareil, affichés
+- Paramètres → « Autres sessions sur cet appareil » : liste des espaces verrouillés présents sur l'appareil, affichés
   **sans identité** (« Autre session — dernière utilisation : `<date>` — `<taille>` ») et
   supprimables pour libérer de la place.
 - Espace non ouvert depuis plus longtemps que la durée de conservation choisie → supprimé
-  automatiquement ([rgpd.md](rgpd.md)).
+  automatiquement ([rgpd.md](rgpd.md)), à l'ouverture de l'espace d'un autre compte. Cette durée
+  se lit dans le stockage sécurisé, sans ouvrir l'espace ; inconnue, la plus longue (5 ans)
+  s'applique.
 - Limite assumée et documentée : la protection entre comptes d'un même appareil est
   applicative ; une personne ayant le contrôle total de l'appareil déverrouillé pourrait en
   théorie extraire les clés du stockage sécurisé.

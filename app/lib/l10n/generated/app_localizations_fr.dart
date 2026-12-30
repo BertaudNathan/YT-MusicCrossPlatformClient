@@ -158,7 +158,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalPrivacyRetentionBody =>
-      'Ces données sont nécessaires au service que vous demandez : c\'est leur base légale. Vos jetons sont conservés jusqu\'à votre déconnexion. Vos recherches récentes jusqu\'à ce que vous les effaciez, et leurs résultats 30 minutes. Votre historique d\'écoute, le temps que vous choisissez dans les paramètres : par défaut, l\'année en cours et la précédente. Les autres données de votre compte restent sur l\'appareil, remplacées au fil de l\'usage, jusqu\'à ce que vous les supprimiez. Les journaux du serveur, 30 jours au plus.';
+      'Ces données sont nécessaires au service que vous demandez : c\'est leur base légale. Vos jetons sont conservés jusqu\'à votre déconnexion. Vos recherches récentes jusqu\'à ce que vous les effaciez, et leurs résultats 30 minutes. Votre historique d\'écoute, le temps que vous choisissez dans les paramètres : par défaut, l\'année en cours et la précédente. Les autres données de votre compte restent sur l\'appareil, remplacées au fil de l\'usage, jusqu\'à ce que vous les supprimiez, ou que vous n\'ayez pas ouvert ce compte pendant 1, 2 ou 5 ans, selon la durée choisie pour l\'historique : tout est alors supprimé à la prochaine ouverture de l\'app par un autre compte. Les journaux du serveur, 30 jours au plus.';
 
   @override
   String get legalPrivacyRightsHeading => 'Vos droits';
@@ -1569,7 +1569,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get listeningRetentionDetail =>
-      'Les écoutes plus anciennes sont supprimées de cet appareil, avec leurs statistiques et leur rétrospective.';
+      'Les écoutes plus anciennes sont supprimées de cet appareil, avec leurs statistiques et leur rétrospective. Si vous ne revenez plus sur ce compte, toutes ses données sur cet appareil, téléchargements compris, sont supprimées après 1, 2 ou 5 ans, selon votre choix.';
 
   @override
   String get listeningRetentionOne => 'L\'année en cours seulement';
@@ -1596,6 +1596,33 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get listeningRetentionNotErased =>
       'Votre choix est enregistré, mais les écoutes plus anciennes n\'ont pas encore pu être supprimées : elles le seront à la prochaine ouverture de l\'app.';
+
+  @override
+  String get otherSessionsTitle => 'Autres sessions sur cet appareil';
+
+  @override
+  String get otherSession => 'Autre session';
+
+  @override
+  String otherSessionDetail(String date, String size) {
+    return 'Dernière utilisation : $date · $size';
+  }
+
+  @override
+  String otherSessionDelete(String date) {
+    return 'Supprimer les données de la session utilisée le $date';
+  }
+
+  @override
+  String get otherSessionDeleteTitle =>
+      'Supprimer les données de cette session ?';
+
+  @override
+  String get otherSessionDeleteMessage =>
+      'Son historique, ses statistiques, ses téléchargements et ses modifications pas encore envoyées seront supprimés de cet appareil, quel que soit leur propriétaire. Le compte YouTube n\'est pas touché. C\'est définitif.';
+
+  @override
+  String get otherSessionDeleted => 'Données de la session supprimées';
 
   @override
   String get listeningEraseTitle => 'Supprimer l\'historique enregistré';

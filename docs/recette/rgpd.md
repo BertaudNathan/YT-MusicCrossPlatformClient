@@ -171,3 +171,34 @@ Critères d'accessibilité : le lecteur d'écran annonce les deux titres de la p
 titres ; avec un texte agrandi à 200 %, tout se lit en faisant défiler.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-RGPD-007 — Données des autres sessions
+
+Priorité : haute | Plateformes : Windows, Android, iOS, macOS, Linux | Test auto : app/test/features/auth/application/other_spaces_test.dart, app/test/features/auth/presentation/other_spaces_section_test.dart, app/test/features/auth/presentation/other_spaces_providers_test.dart
+
+Préconditions : appareil de test, deux comptes A et B ; A a un historique et un titre téléchargé,
+et a choisi « L'année en cours seulement » comme durée de conservation.
+
+Étapes :
+
+1. Connecté à A, seul compte utilisé sur l'appareil, ouvrir les paramètres.
+2. Se déconnecter sans supprimer les données, se connecter à B et ouvrir les paramètres.
+3. Toucher la corbeille de l'autre session, annuler, puis revenir à A.
+4. Revenir à B, supprimer l'autre session en confirmant, puis se reconnecter à A.
+5. Écouter un titre avec A, revenir à B, fermer l'app, avancer la date du système de treize
+   mois et relancer l'app.
+
+Résultat attendu :
+
+- Étape 1 : aucune partie « Autres sessions sur cet appareil ».
+- Étape 2 : une « Autre session », avec la date du jour et sa taille ; ni nom, ni photo.
+- Étape 3 : l'historique et le téléchargement de A sont intacts.
+- Étape 4 : « Données de la session supprimées » s'affiche et la ligne disparaît ; les données de
+  B sont intactes ; A retrouve sa bibliothèque depuis YouTube, sans historique ni téléchargement,
+  et l'app lui redemande s'il veut un historique.
+- Étape 5 : l'autre session a disparu sans rien demander.
+
+Critères d'accessibilité : le lecteur d'écran annonce chaque corbeille avec la date de la session
+concernée ; avec un texte agrandi à 200 %, tout se lit en faisant défiler.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur

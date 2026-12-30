@@ -23,7 +23,7 @@ Ni le serveur, ni les mainteneurs, ni un tiers ne doivent pouvoir le faire.
 | Historique d'écoute | appareil | année en cours + année précédente par défaut (réglable : 1, 2 ou 5 années civiles, celle en cours comprise) |
 | Coffre chiffré | serveur | même réglage ; supprimé à la désactivation ; coffre inactif > 2 ans supprimé |
 | Jetons Google | appareil | jusqu'à déconnexion |
-| Espace local d'un compte (historique, téléchargements, cache) | appareil | conservé à la déconnexion ; supprimé à la demande ou s'il n'est pas rouvert pendant la durée de conservation choisie |
+| Espace local d'un compte (historique, téléchargements, cache) | appareil | conservé à la déconnexion ; supprimé à la demande ou s'il n'est pas rouvert pendant la durée de conservation choisie (1, 2 ou 5 ans depuis la dernière utilisation) |
 | Journaux serveur | serveur | 30 jours |
 | État de synchronisation temps réel | serveur | durée de la session |
 
@@ -59,3 +59,4 @@ Ni le serveur, ni les mainteneurs, ni un tiers ne doivent pouvoir le faire.
 - `REC-RGPD-004` ajout d'un second appareil par QR code et statistiques fusionnées.
 - `REC-RGPD-005` politique de confidentialité accessible sans connexion.
 - `REC-RGPD-006` information et choix pour l'historique d'écoute.
+- `REC-RGPD-007` espaces des autres sessions : liste, suppression, purge.

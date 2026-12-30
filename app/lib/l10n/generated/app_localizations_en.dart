@@ -158,7 +158,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyRetentionBody =>
-      'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. Your listening history, for the time you choose in the settings: by default, this year and the year before. The other data of your account stay on the device, replaced as you use the app, until you delete them. The server logs, 30 days at most.';
+      'These data are needed to provide the service you ask for: that is their legal basis. Your tokens are kept until you sign out. Your recent searches until you clear them, and their results 30 minutes. Your listening history, for the time you choose in the settings: by default, this year and the year before. The other data of your account stay on the device, replaced as you use the app, until you delete them, or until you have not opened this account for 1, 2 or 5 years, depending on how long you keep your history: everything is then deleted the next time another account opens the app. The server logs, 30 days at most.';
 
   @override
   String get legalPrivacyRightsHeading => 'Your rights';
@@ -1561,7 +1561,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listeningRetentionDetail =>
-      'Older listens are deleted from this device, with their statistics and retrospective.';
+      'Older listens are deleted from this device, with their statistics and retrospective. If you don\'t come back to this account, all its data on this device, downloads included, is deleted after 1, 2 or 5 years, depending on your choice.';
 
   @override
   String get listeningRetentionOne => 'This year only';
@@ -1587,6 +1587,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get listeningRetentionNotErased =>
       'Your choice is saved, but the older listens couldn\'t be deleted yet: they will be the next time the app opens.';
+
+  @override
+  String get otherSessionsTitle => 'Other sessions on this device';
+
+  @override
+  String get otherSession => 'Other session';
+
+  @override
+  String otherSessionDetail(String date, String size) {
+    return 'Last used on $date · $size';
+  }
+
+  @override
+  String otherSessionDelete(String date) {
+    return 'Delete the data of the session last used on $date';
+  }
+
+  @override
+  String get otherSessionDeleteTitle => 'Delete this session\'s data?';
+
+  @override
+  String get otherSessionDeleteMessage =>
+      'Its history, statistics, downloads and any changes not sent yet will be deleted from this device, whoever they belong to. The YouTube account itself is not touched. This can\'t be undone.';
+
+  @override
+  String get otherSessionDeleted => 'Session data deleted';
 
   @override
   String get listeningEraseTitle => 'Delete the recorded history';

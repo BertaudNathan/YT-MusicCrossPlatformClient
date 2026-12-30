@@ -16,6 +16,31 @@ final class NativeSpaceFiles implements SpaceFiles {
   final Directory _root;
 
   @override
+  Future<List<StoredSpace>> list() async {
+    final folder = Directory('${_root.path}/spaces');
+    try {
+      if (!folder.existsSync()) return const [];
+      return [
+        await for (final entity in folder.list(followLinks: false))
+          if (entity is Directory) ?_read(entity),
+      ];
+    } on FileSystemException {
+      return const [];
+    }
+  }
+
+  /// Chaque ouverture écrit dans la base : sa date est celle de la dernière
+  /// utilisation. Sans base, celle du dossier.
+  static StoredSpace? _read(Directory folder) {
+    final name = folder.uri.pathSegments.lastWhere((s) => s.isNotEmpty);
+    final id = SpaceId.create(name).fold<SpaceId?>((id) => id, (_) => null);
+    if (id == null) return null;
+    final base = File('${folder.path}/space.sqlite');
+    final stat = base.existsSync() ? base.statSync() : folder.statSync();
+    return (id: id, lastUsedAt: stat.modified);
+  }
+
+  @override
   Future<int?> sizeOf(SpaceId id) async {
     final folder = spaceDirectory(_root, id);
     try {

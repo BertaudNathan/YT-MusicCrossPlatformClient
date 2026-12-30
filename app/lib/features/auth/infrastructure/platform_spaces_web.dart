@@ -25,6 +25,9 @@ final class _NoSpaceFiles implements SpaceFiles {
   const new();
 
   @override
+  Future<List<StoredSpace>> list() async => const [];
+
+  @override
   Future<int?> sizeOf(SpaceId id) async => null;
 
   @override
