@@ -2,6 +2,39 @@
 
 Scénarios obligatoires de [rgpd.md](../conventions/rgpd.md). Format : [tests.md](../conventions/tests.md).
 
+## REC-RGPD-001 — Export de l'historique et des statistiques
+
+Priorité : critique | Plateformes : Windows, Android, iOS, macOS, Linux | Test auto : app/test/features/stats/application/export_listening_test.dart, app/test/features/stats/infrastructure/listening_export_files_test.dart, app/test/features/stats/presentation/listening_export_test.dart
+
+Préconditions : connecté, enregistrement activé, plusieurs titres écoutés, app en français.
+
+Étapes :
+
+1. Dans les paramètres, toucher « Exporter mes données d'écoute », lire la fenêtre, annuler.
+2. Recommencer, choisir « Tout (JSON) » et un dossier ; ouvrir le fichier.
+3. Faire de même avec « Historique (CSV) », puis « Statistiques (CSV) » ; ouvrir les deux dans
+   un tableur.
+4. Choisir un fichier, puis fermer la fenêtre du système sans enregistrer.
+5. Passer en mode avion et exporter de nouveau.
+6. Arrêter l'enregistrement sans supprimer l'historique, puis exporter de nouveau.
+7. Avec un compte qui n'a rien écouté, exporter.
+
+Résultat attendu :
+
+- Étape 1 : la fenêtre prévient que le fichier n'est pas chiffré ; rien n'est enregistré.
+- Étape 2 : « Fichier enregistré » s'affiche ; le fichier contient chaque écoute gardée et les
+  statistiques de chaque année, identiques à celles de l'app.
+- Étape 3 : une ligne par écoute, à l'heure locale ; les colonnes sont séparées et les accents
+  corrects ; minutes et classements identiques à ceux de l'app.
+- Étape 4 : aucun message, aucun fichier.
+- Étapes 5 et 6 : l'export fonctionne.
+- Étape 7 : « Il n'y a encore rien à exporter » s'affiche.
+
+Critères d'accessibilité : le lecteur d'écran annonce chaque choix avec son explication ; avec
+un texte agrandi à 200 %, tout se lit en faisant défiler.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
 ## REC-RGPD-005 — Pages légales accessibles sans connexion
 
 Priorité : critique | Plateformes : toutes | Test auto : app/test/core/routing/app_router_test.dart, app/test/core/routing/auth_redirect_test.dart, app/test/features/legal/presentation/legal_page_test.dart
