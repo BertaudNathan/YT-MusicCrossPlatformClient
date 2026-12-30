@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/entrance.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_gradients.dart';
@@ -37,6 +38,7 @@ class RetrospectiveCardView extends StatelessWidget {
     required this.stats,
     required this.artworks,
     required this.recording,
+    required this.shown,
     super.key,
   });
 
@@ -46,6 +48,9 @@ class RetrospectiveCardView extends StatelessWidget {
 
   /// Les nouvelles écoutes comptent, ou l'année est terminée.
   final bool recording;
+
+  /// Carte affichée : la seule que le clavier fait défiler.
+  final bool shown;
 
   @override
   Widget build(BuildContext context) => Theme(
@@ -62,6 +67,7 @@ class RetrospectiveCardView extends StatelessWidget {
               type: MaterialType.transparency,
               child: Center(
                 child: SingleChildScrollView(
+                  primary: shown,
                   padding: const EdgeInsetsDirectional.all(AppSizes.spaceLg),
                   child: _CardContent(this),
                 ),
@@ -135,8 +141,7 @@ class _CardContent extends StatelessWidget {
       spacing: AppSizes.spaceMd,
       children: [
         Entrance(
-          child: Semantics(
-            header: true,
+          child: AppHeading(
             child: Text(
               card.titleOf(context.l10n, stats.year),
               style: Theme.of(context).textTheme.headlineMedium,

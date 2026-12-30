@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/queue_track_tile.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
@@ -110,8 +111,7 @@ class _Heading extends StatelessWidget {
         AppSizes.spaceMd,
         AppSizes.spaceSm,
       ),
-      child: Semantics(
-        header: true,
+      child: AppHeading(
         child: Text(text, style: Theme.of(context).textTheme.titleMedium),
       ),
     );

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
@@ -40,7 +41,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
   Widget build(BuildContext context) {
     final state = ref.watch(signInControllerProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.signInTitle)),
+      appBar: AppBar(title: PageHeading(context.l10n.signInTitle)),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

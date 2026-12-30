@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' hide SearchController;
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/search/domain/search_filter.dart';
@@ -48,7 +49,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       _announceCount,
     );
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.searchTitle)),
+      appBar: AppBar(title: PageHeading(context.l10n.searchTitle)),
       body: SafeArea(
         child: Column(
           spacing: AppSizes.spaceSm,

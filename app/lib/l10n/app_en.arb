@@ -16,6 +16,34 @@
   "@authStartingLabel": {
     "description": "Screen reader label of the progress indicator shown at launch while the saved session is restored."
   },
+  "documentTitle": "{page} – {app}",
+  "@documentTitle": {
+    "description": "Name of the browser tab: the page, then the app.",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "documentPlayer": "Player",
+  "@documentPlayer": {
+    "description": "Name of the full screen player in the browser tab."
+  },
+  "documentAlbum": "Album",
+  "@documentAlbum": {
+    "description": "Name of an album page in the browser tab."
+  },
+  "documentArtist": "Artist",
+  "@documentArtist": {
+    "description": "Name of an artist page in the browser tab."
+  },
+  "documentPlaylist": "Playlist",
+  "@documentPlaylist": {
+    "description": "Name of a playlist page in the browser tab."
+  },
   "homeTitle": "Home",
   "@homeTitle": {
     "description": "Title of the home page, the first content page after signing in."
@@ -242,7 +270,7 @@
   "@legalAccessibilityStatusHeading": {
     "description": "Accessibility statement: heading of the compliance status section."
   },
-  "legalAccessibilityStatusBody": "The app is not compliant with RGAA 4.1 yet, because no accessibility audit has been carried out. An audit of the main journeys is planned before version 1.0; this statement will then give the compliance rate.",
+  "legalAccessibilityStatusBody": "The app is not compliant with RGAA 4.1. A partial audit of the main journeys, done on 30 December 2026, found ten problems, fixed since. The app still has to be tried with the TalkBack, VoiceOver and NVDA screen readers, and the RGAA criteria assessed one by one, so no compliance rate is given.",
   "@legalAccessibilityStatusBody": {
     "description": "Accessibility statement: official compliance status. 'not compliant' / 'non conforme' is the RGAA wording when no audit was done."
   },
@@ -1303,6 +1331,22 @@
   "playlistCropArea": "Image to crop. Drag it to move it; pinch or scroll to zoom.",
   "@playlistCropArea": {
     "description": "Screen reader label of the square area showing the part of the image that is kept."
+  },
+  "playlistCropMoveLeft": "Move the image left",
+  "@playlistCropMoveLeft": {
+    "description": "Button that moves the image left inside the crop area."
+  },
+  "playlistCropMoveRight": "Move the image right",
+  "@playlistCropMoveRight": {
+    "description": "Button that moves the image right inside the crop area."
+  },
+  "playlistCropMoveUp": "Move the image up",
+  "@playlistCropMoveUp": {
+    "description": "Button that moves the image up inside the crop area."
+  },
+  "playlistCropMoveDown": "Move the image down",
+  "@playlistCropMoveDown": {
+    "description": "Button that moves the image down inside the crop area."
   },
   "playlistCropZoomIn": "Zoom in",
   "@playlistCropZoomIn": {

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ytmusic_client/app.dart';
 import 'package:ytmusic_client/core/infrastructure/artwork_cache.dart';
+import 'package:ytmusic_client/core/ui/web_semantics.dart';
 import 'package:ytmusic_client/features/auth/presentation/artwork_cache_providers.dart';
 import 'package:ytmusic_client/features/downloads/infrastructure/platform_downloads.dart';
 import 'package:ytmusic_client/features/downloads/presentation/download_notice_platform.dart';
@@ -19,7 +20,7 @@ import 'package:ytmusic_client/features/settings/presentation/display_settings_c
 import 'package:ytmusic_client/features/settings/presentation/download_settings_controller.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  keepWebSemantics(WidgetsFlutterBinding.ensureInitialized(), isWeb: kIsWeb);
   preparePlayback();
   // Lus avant la première image : elle a déjà la bonne langue et le bon thème,
   // et le premier titre la bonne qualité.

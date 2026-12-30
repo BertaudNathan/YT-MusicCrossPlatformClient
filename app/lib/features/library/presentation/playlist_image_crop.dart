@@ -67,6 +67,9 @@ class _SquareCropViewState extends State<_SquareCropView> {
   static const double _maxScale = 4;
   static const double _zoomStep = 1.25;
 
+  /// Part de la zone parcourue par un déplacement au bouton.
+  static const double _moveStep = 0.1;
+
   final _transform = TransformationController();
   double _viewport = 0;
 
@@ -106,6 +109,15 @@ class _SquareCropViewState extends State<_SquareCropView> {
     setState(() => _transform.value = _inside(zoomed, scale));
   }
 
+  /// Déplace l'image sans la faire glisser (WCAG 2.5.7), vers [way].
+  void _move(Offset way) {
+    final by = way * _viewport * _moveStep;
+    final moved = Matrix4.translationValues(by.dx, by.dy, 0)
+      ..multiply(_transform.value);
+    final scale = _transform.value.getMaxScaleOnAxis();
+    setState(() => _transform.value = _inside(moved, scale));
+  }
+
   /// [matrix], déplacée pour que l'image couvre toujours la zone.
   Matrix4 _inside(Matrix4 matrix, double scale) {
     final cover = _cover * scale;
@@ -130,14 +142,14 @@ class _SquareCropViewState extends State<_SquareCropView> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       _fit(_viewportFor(constraints));
-      return Padding(
+      return SingleChildScrollView(
         padding: const EdgeInsetsDirectional.all(AppSizes.spaceMd),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           spacing: AppSizes.spaceSm,
           children: [
             _viewer(context),
-            _ZoomButtons(onZoom: _zoom),
+            _ViewButtons(onZoom: _zoom, onMove: _move),
             _Actions(onConfirm: _confirm),
           ],
         ),
@@ -147,7 +159,7 @@ class _SquareCropViewState extends State<_SquareCropView> {
 
   /// Côté de la zone : la place qui reste une fois les boutons posés.
   static double _viewportFor(BoxConstraints constraints) {
-    const reserved = AppSizes.minTapTarget * 2 + AppSizes.spaceXl * 2;
+    const reserved = AppSizes.minTapTarget * 3 + AppSizes.spaceXl * 2;
     return [
       AppSizes.cropViewport,
       constraints.maxWidth - AppSizes.spaceMd * 2,
@@ -181,27 +193,39 @@ class _SquareCropViewState extends State<_SquareCropView> {
   );
 }
 
-class _ZoomButtons extends StatelessWidget {
-  const new({required this.onZoom});
+/// Déplacer et zoomer, à la ligne quand la largeur manque.
+class _ViewButtons extends StatelessWidget {
+  const new({required this.onZoom, required this.onMove});
 
   final ValueChanged<double> onZoom;
+  final ValueChanged<Offset> onMove;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      AppIconButton(
-        icon: Icons.zoom_out,
-        label: context.l10n.playlistCropZoomOut,
-        onPressed: () => onZoom(1 / _SquareCropViewState._zoomStep),
-      ),
-      AppIconButton(
-        icon: Icons.zoom_in,
-        label: context.l10n.playlistCropZoomIn,
-        onPressed: () => onZoom(_SquareCropViewState._zoomStep),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      children: [
+        for (final (icon, label, way) in [
+          (Icons.arrow_back, l10n.playlistCropMoveLeft, const Offset(-1, 0)),
+          (Icons.arrow_forward, l10n.playlistCropMoveRight, const Offset(1, 0)),
+          (Icons.arrow_upward, l10n.playlistCropMoveUp, const Offset(0, -1)),
+          (Icons.arrow_downward, l10n.playlistCropMoveDown, const Offset(0, 1)),
+        ])
+          AppIconButton(icon: icon, label: label, onPressed: () => onMove(way)),
+        AppIconButton(
+          icon: Icons.zoom_out,
+          label: l10n.playlistCropZoomOut,
+          onPressed: () => onZoom(1 / _SquareCropViewState._zoomStep),
+        ),
+        AppIconButton(
+          icon: Icons.zoom_in,
+          label: l10n.playlistCropZoomIn,
+          onPressed: () => onZoom(_SquareCropViewState._zoomStep),
+        ),
+      ],
+    );
+  }
 }
 
 class _Actions extends StatelessWidget {

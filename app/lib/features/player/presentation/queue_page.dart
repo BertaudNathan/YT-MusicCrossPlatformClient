@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/library/presentation/add_to_playlist.dart';
@@ -20,7 +21,7 @@ class QueuePage extends ConsumerWidget {
     final queue = ref.watch(playerControllerProvider).queue;
     return Scaffold(
       // Aléatoire et répétition sont dans le mini-lecteur, dessous.
-      appBar: AppBar(title: Text(context.l10n.queueTitle)),
+      appBar: AppBar(title: PageHeading(context.l10n.queueTitle)),
       body: queue == null
           ? StateMessage(
               icon: Icons.queue_music,

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
@@ -23,7 +24,7 @@ class RetrospectivePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: Text(context.l10n.retrospectiveTitle)),
+    appBar: AppBar(title: PageHeading(context.l10n.retrospectiveTitle)),
     body: SafeArea(child: _body(context, ref)),
   );
 

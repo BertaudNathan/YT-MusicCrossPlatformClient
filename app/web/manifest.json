@@ -1,12 +1,12 @@
 {
-    "name": "ytmusic_client",
-    "short_name": "ytmusic_client",
+    "name": "YT Music Client",
+    "short_name": "YT Music",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
     "description": "Client YouTube Music multiplateforme",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

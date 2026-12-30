@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/app_button.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
@@ -58,8 +59,7 @@ class _RecentHeader extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Semantics(
-              header: true,
+            child: AppHeading(
               child: Text(
                 l10n.searchRecentTitle,
                 style: Theme.of(context).textTheme.titleMedium,

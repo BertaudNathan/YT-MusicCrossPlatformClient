@@ -23,6 +23,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authStartingLabel => 'Restoring your session';
 
   @override
+  String documentTitle(String page, String app) {
+    return '$page – $app';
+  }
+
+  @override
+  String get documentPlayer => 'Player';
+
+  @override
+  String get documentAlbum => 'Album';
+
+  @override
+  String get documentArtist => 'Artist';
+
+  @override
+  String get documentPlaylist => 'Playlist';
+
+  @override
   String get homeTitle => 'Home';
 
   @override
@@ -207,7 +224,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalAccessibilityStatusBody =>
-      'The app is not compliant with RGAA 4.1 yet, because no accessibility audit has been carried out. An audit of the main journeys is planned before version 1.0; this statement will then give the compliance rate.';
+      'The app is not compliant with RGAA 4.1. A partial audit of the main journeys, done on 30 December 2026, found ten problems, fixed since. The app still has to be tried with the TalkBack, VoiceOver and NVDA screen readers, and the RGAA criteria assessed one by one, so no compliance rate is given.';
 
   @override
   String get legalAccessibilityCheckedHeading => 'What is already checked';
@@ -964,6 +981,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get playlistCropArea =>
       'Image to crop. Drag it to move it; pinch or scroll to zoom.';
+
+  @override
+  String get playlistCropMoveLeft => 'Move the image left';
+
+  @override
+  String get playlistCropMoveRight => 'Move the image right';
+
+  @override
+  String get playlistCropMoveUp => 'Move the image up';
+
+  @override
+  String get playlistCropMoveDown => 'Move the image down';
 
   @override
   String get playlistCropZoomIn => 'Zoom in';

@@ -25,6 +25,14 @@ Exigences :
 - L'information n'est jamais portée par la couleur seule.
 - Annonces lecteur d'écran (`SemanticsService.announce`) pour les changements d'état
   (piste suivante, ajout à la playlist, erreurs).
+- Focus clavier : `FocusRing`, autour de toute l'app, entoure l'élément qui a le focus. Ne pas
+  s'en remettre à la teinte de Material (contraste sous 3:1).
+- Titres : `PageHeading` dans la barre du haut (niveau 1), `AppHeading` ailleurs (niveau 2).
+  Jamais `Semantics(header: true)` directement ; un test le refuse.
+- Page faite surtout de texte : `primary: true` sur sa zone qui défile, sinon le clavier ne la
+  fait pas défiler sur ordinateur.
+- Fenêtre (`AlertDialog`) : `scrollable: true`, sinon un texte agrandi est coupé sans signe.
+- Route nouvelle : son nom dans `pageNameOf` (`core/routing/document_title.dart`).
 - Web : sémantique activée (`SemanticsBinding.instance.ensureSemantics()`), `lang` défini.
 
 Test obligatoire pour chaque page :
@@ -37,3 +45,5 @@ await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 await expectLater(tester, meetsGuideline(textContrastGuideline));
 handle.dispose();
 ```
+
+**Audits** : [audit avant la 1.0](../accessibilite/audit-1.0.md) (30 décembre 2026 : dix défauts, corrigés ; essais au lecteur d'écran à faire).

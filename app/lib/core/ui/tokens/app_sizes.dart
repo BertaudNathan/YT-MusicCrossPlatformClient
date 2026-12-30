@@ -18,6 +18,9 @@ abstract final class AppSizes {
   /// Ombre de ce qui flotte au-dessus de la page.
   static const double elevationRaised = 6;
 
+  /// Épaisseur de chaque ton du contour de focus (WCAG 2.4.13 : 2 au moins).
+  static const double focusRingWidth = 2;
+
   static const double radiusSm = 4;
   static const double radiusMd = 12;
   static const double radiusLg = 24;

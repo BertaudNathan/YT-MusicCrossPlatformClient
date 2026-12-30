@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/domain/connectivity.dart';
 import 'package:ytmusic_client/core/domain/pending_change.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
@@ -24,7 +25,7 @@ class PendingChangesPage extends ConsumerWidget {
         ref.watch(connectivityStatusProvider).value ==
         ConnectivityStatus.offline;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.pendingChangesTitle)),
+      appBar: AppBar(title: PageHeading(context.l10n.pendingChangesTitle)),
       body: SafeArea(
         child: changes.isEmpty
             ? StateMessage(

@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/routing/app_router.dart';
+import 'package:ytmusic_client/core/routing/document_title.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_images.dart';
+import 'package:ytmusic_client/core/ui/components/focus_ring.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/auth/presentation/artwork_cache_providers.dart';
 import 'package:ytmusic_client/features/auth/presentation/space_providers.dart';
@@ -56,7 +58,8 @@ void _keepAppServices(WidgetRef ref) => ref
   ..listen(downloadSweepProvider, (_, _) {})
   ..listen(downloadNoticeTapsProvider, (_, _) {});
 
-/// Autour de chaque page : les pochettes de l'app et les animations réduites.
+/// Autour de chaque page : les pochettes de l'app, les animations réduites, le
+/// titre de la page et le contour du focus.
 class _AppFrame extends ConsumerWidget {
   const new({required this.reduceMotion, required this.child});
 
@@ -68,7 +71,10 @@ class _AppFrame extends ConsumerWidget {
     imageOf: ref.watch(artworkImageOfProvider),
     child: ReducedMotion(
       chosen: reduceMotion,
-      child: child ?? const SizedBox.shrink(),
+      child: DocumentTitle(
+        router: ref.watch(appRouterProvider),
+        child: FocusRing(child: child ?? const SizedBox.shrink()),
+      ),
     ),
   );
 }

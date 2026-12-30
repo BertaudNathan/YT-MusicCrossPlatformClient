@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/app_button.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 
@@ -67,8 +68,8 @@ class _WelcomeContent extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Semantics(
-          header: true,
+        AppHeading(
+          level: 1,
           child: Text(context.l10n.appTitle, style: textTheme.headlineMedium),
         ),
         const SizedBox(height: AppSizes.spaceMd),

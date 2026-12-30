@@ -30,6 +30,8 @@ class _FoldableTextState extends State<FoldableText> {
           LinkedText(
             widget.text,
             onOpenLink: widget.onOpenLink,
+            // Le lien est peut-être dans la partie repliée.
+            onLinkFocused: () => setState(() => _expanded = true),
             maxLines: _expanded ? null : widget.folded,
           ),
           if (foldable)

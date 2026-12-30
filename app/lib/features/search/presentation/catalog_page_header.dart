@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 
@@ -41,8 +42,7 @@ class CatalogPageHeader extends StatelessWidget {
           size: AppSizes.artworkMd,
           round: round,
         ),
-        Semantics(
-          header: true,
+        AppHeading(
           child: Text(
             title,
             textAlign: TextAlign.center,

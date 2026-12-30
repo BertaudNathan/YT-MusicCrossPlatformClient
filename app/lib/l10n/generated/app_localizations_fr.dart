@@ -23,6 +23,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authStartingLabel => 'Restauration de votre session';
 
   @override
+  String documentTitle(String page, String app) {
+    return '$page – $app';
+  }
+
+  @override
+  String get documentPlayer => 'Lecteur';
+
+  @override
+  String get documentAlbum => 'Album';
+
+  @override
+  String get documentArtist => 'Artiste';
+
+  @override
+  String get documentPlaylist => 'Playlist';
+
+  @override
   String get homeTitle => 'Accueil';
 
   @override
@@ -207,7 +224,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalAccessibilityStatusBody =>
-      'L\'app est non conforme au RGAA 4.1 : aucun audit d\'accessibilité n\'a encore été réalisé. Un audit des parcours principaux est prévu avant la version 1.0 ; cette déclaration donnera alors le taux de conformité.';
+      'L\'app est non conforme au RGAA 4.1. Un audit partiel des parcours principaux, fait le 30 décembre 2026, a trouvé dix défauts, corrigés depuis. Il reste à essayer l\'app avec les lecteurs d\'écran TalkBack, VoiceOver et NVDA, et à évaluer les critères du RGAA un par un : aucun taux de conformité n\'est donc donné.';
 
   @override
   String get legalAccessibilityCheckedHeading => 'Ce qui est déjà vérifié';
@@ -969,6 +986,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get playlistCropArea =>
       'Image à recadrer. Faites-la glisser pour la déplacer ; pincez ou faites défiler pour zoomer.';
+
+  @override
+  String get playlistCropMoveLeft => 'Déplacer l\'image vers la gauche';
+
+  @override
+  String get playlistCropMoveRight => 'Déplacer l\'image vers la droite';
+
+  @override
+  String get playlistCropMoveUp => 'Déplacer l\'image vers le haut';
+
+  @override
+  String get playlistCropMoveDown => 'Déplacer l\'image vers le bas';
 
   @override
   String get playlistCropZoomIn => 'Agrandir';

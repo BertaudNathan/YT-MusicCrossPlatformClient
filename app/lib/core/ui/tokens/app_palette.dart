@@ -11,6 +11,7 @@ enum AppPalette {
     onSurface: Color(0xFF121212),
     textSecondary: Color(0xFF5C5C5C),
     primary: Color(0xFFC4000F),
+    track: Color(0xFF858585),
     onPrimary: Color(0xFFFFFFFF),
     error: Color(0xFFB00020),
     onError: Color(0xFFFFFFFF),
@@ -25,6 +26,7 @@ enum AppPalette {
     onSurface: Color(0xFFFFFFFF),
     textSecondary: Color(0xFFB3B3B3),
     primary: Color(0xFFFF6B63),
+    track: Color(0xFF7D7D7D),
     onPrimary: Color(0xFF000000),
     error: Color(0xFFFF8A80),
     onError: Color(0xFF000000),
@@ -41,6 +43,7 @@ enum AppPalette {
     onSurface: Color(0xFF000000),
     textSecondary: Color(0xFF2E2E2E),
     primary: Color(0xFF8A0008),
+    track: Color(0xFF6B6B6B),
     onPrimary: Color(0xFFFFFFFF),
     error: Color(0xFF8B0000),
     onError: Color(0xFFFFFFFF),
@@ -55,6 +58,7 @@ enum AppPalette {
     onSurface: Color(0xFFFFFFFF),
     textSecondary: Color(0xFFE0E0E0),
     primary: Color(0xFFFF9A94),
+    track: Color(0xFF949494),
     onPrimary: Color(0xFF000000),
     error: Color(0xFFFFB4AB),
     onError: Color(0xFF000000),
@@ -70,6 +74,7 @@ enum AppPalette {
     required this.onSurface,
     required this.textSecondary,
     required this.primary,
+    required this.track,
     required this.onPrimary,
     required this.error,
     required this.onError,
@@ -84,6 +89,9 @@ enum AppPalette {
   final Color onSurface;
   final Color textSecondary;
   final Color primary;
+
+  /// Partie d'une piste (curseur) qui n'est pas encore remplie.
+  final Color track;
   final Color onPrimary;
   final Color error;
   final Color onError;
@@ -103,5 +111,15 @@ enum AppPalette {
     ('onError/error', onError, error),
     ('onDanger/danger', onDanger, danger),
     ('danger/background', danger, background),
+  ];
+
+  /// Paires (nom, forme, fond) sans texte : au moins 3:1 (WCAG 1.4.11).
+  List<(String, Color, Color)> get shapePairs => [
+    ('track/background', track, background),
+    ('track/surface', track, surface),
+    ('primary/surface', primary, surface),
+    // Les deux tons du contour de focus : l'un des deux tranche toujours.
+    ('onBackground/background', onBackground, background),
+    ('onBackground/surface', onBackground, surface),
   ];
 }

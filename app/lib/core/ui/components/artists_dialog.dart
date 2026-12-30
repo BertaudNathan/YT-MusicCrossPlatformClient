@@ -19,20 +19,19 @@ Future<void> showArtistsDialog(
   builder: (context) => AlertDialog(
     title: Text(context.l10n.trackArtistsTitle),
     contentPadding: const EdgeInsets.symmetric(vertical: AppSizes.spaceSm),
-    content: SingleChildScrollView(
-      child: ListBody(
-        children: [
-          for (final artist in artists)
-            if (artist.pageId case final id?)
-              _ArtistRow(
-                artist: artist,
-                onTap: () {
-                  Navigator.of(context).pop();
-                  onOpen(id);
-                },
-              ),
-        ],
-      ),
+    scrollable: true,
+    content: ListBody(
+      children: [
+        for (final artist in artists)
+          if (artist.pageId case final id?)
+            _ArtistRow(
+              artist: artist,
+              onTap: () {
+                Navigator.of(context).pop();
+                onOpen(id);
+              },
+            ),
+      ],
     ),
     actions: [
       AppButton(

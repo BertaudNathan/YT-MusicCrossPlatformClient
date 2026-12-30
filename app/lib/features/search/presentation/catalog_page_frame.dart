@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
@@ -32,7 +33,9 @@ class CatalogPageFrame<P> extends StatelessWidget {
       _ => null,
     };
     return Scaffold(
-      appBar: AppBar(title: loaded == null ? null : Text(titleOf(loaded))),
+      appBar: AppBar(
+        title: loaded == null ? null : PageHeading(titleOf(loaded)),
+      ),
       body: SafeArea(child: _body(context, loaded)),
     );
   }
