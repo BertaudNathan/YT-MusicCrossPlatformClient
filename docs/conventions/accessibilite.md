@@ -37,3 +37,5 @@ await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 await expectLater(tester, meetsGuideline(textContrastGuideline));
 handle.dispose();
 ```
+
+**Audits** : [audit avant la 1.0](../accessibilite/audit-1.0.md) (30 décembre 2026, non conforme).
