@@ -111,8 +111,8 @@ A6 est classé mineur parce que l'image centrée reste utilisable sans la dépla
 
 ### À améliorer, sans défaut de conformité établi
 
-- Le nom affiché par Android, Windows et Linux est « ytmusic_client », au lieu de
-  « YT Music Client ». Sur le web, c'est corrigé.
+- Le nom affiché était « ytmusic_client », au lieu de « YT Music Client ». C'est corrigé sur
+  les six plateformes.
 - Le titre d'une page peut être coupé dans la barre du haut (« Politique de confident… » à
   320 px).
 - `accessibilite.md` demande `lang` sur le web : Flutter le posait au démarrage, `index.html` ne
@@ -136,7 +136,6 @@ A6 est classé mineur parce que l'image centrée reste utilisable sans la dépla
 Limites connues :
 
 - L'onglet dit « Album », « Artiste » ou « Playlist », sans le nom de l'élément ouvert.
-- Le lecteur plein écran n'a pas de titre de niveau 1.
 - Un champ de texte garde sa propre marque de focus : bordure plus épaisse et curseur.
 
 ## 5. Points conformes constatés

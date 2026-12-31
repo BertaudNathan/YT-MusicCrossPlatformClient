@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_carousel.dart';
 import 'package:ytmusic_client/core/ui/components/credits_text.dart';
 import 'package:ytmusic_client/core/ui/components/playback_controls.dart';
@@ -103,7 +104,11 @@ class FullPlayer extends StatelessWidget {
       ),
       Semantics(
         customSemanticsActions: creditSemanticsActions(credits),
-        child: TrackText(title: title, credits: credits, large: true),
+        // Titre de la page : la barre du haut n'en a pas.
+        child: AppHeading(
+          level: 1,
+          child: TrackText(title: title, credits: credits, large: true),
+        ),
       ),
       SeekBar(position: position, duration: duration, onSeek: onSeek),
       _controls(),

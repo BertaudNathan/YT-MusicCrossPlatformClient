@@ -99,6 +99,15 @@ void main() {
     );
   });
 
+  testWidgets('should title the page with the track', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pumpAt(tester, phone);
+    final title = tester.getSemantics(find.text('Instant Crush'));
+
+    expect(title.getSemanticsData().headingLevel, 1);
+    handle.dispose();
+  });
+
   testWidgets('should open the album from its name', (tester) async {
     final calls = <String>[];
     await pumpComponent(tester, _player(on: calls.add));
