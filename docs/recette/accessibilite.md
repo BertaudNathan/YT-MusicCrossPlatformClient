@@ -25,6 +25,8 @@ Résultat attendu :
 - Étape 4 : le lien est en surbrillance, puis s'ouvre dans le navigateur.
 - Étape 5 : l'image bouge dans le sens demandé et s'arrête à ses bords.
 
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
 ## REC-A11Y-002 — Lire une confirmation en texte agrandi
 
 Priorité : haute | Plateformes : Android, iOS | Test auto : app/test/core/ui/components/confirm_dialog_test.dart
@@ -43,6 +45,8 @@ Résultat attendu :
 - La case s'atteint et se coche ; les deux boutons restent toujours visibles.
 - Étape 3 : rien n'est supprimé.
 
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
 ## REC-A11Y-003 — Utiliser l'app web avec un lecteur d'écran
 
 Priorité : haute | Plateformes : web | Test auto : app/test/core/ui/web_semantics_test.dart, app/test/core/routing/document_title_test.dart, app/test/core/ui/components/app_heading_test.dart
@@ -60,3 +64,5 @@ Résultat attendu :
 - Étape 1 : le contenu est lu tout de suite, sans activer de bouton caché.
 - Étape 2 : le titre de la page est de niveau 1, ses parties de niveau 2.
 - Étape 3 : l'onglet porte le nom de la page, puis de nouveau celui de l'app.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur

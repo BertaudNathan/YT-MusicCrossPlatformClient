@@ -49,3 +49,6 @@ Statut : ☐ OK ☐ KO — Version / date / testeur
 Les scénarios obligatoires de chaque thème sont listés en fin de fichier de convention
 correspondant ([offline.md](offline.md), [auth.md](auth.md), [stats.md](stats.md),
 [rgpd.md](rgpd.md), [i18n.md](i18n.md)).
+
+Les résultats par plateforme se notent dans le fichier de campagne de la version
+(ex. [campagne-1.0.md](../recette/campagne-1.0.md)). Un nouveau scénario y ajoute sa ligne.
