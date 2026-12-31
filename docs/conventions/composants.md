@@ -25,3 +25,10 @@
   secondaires d'une barre de sélection, après ses vrais boutons.
 - Une action momentanément impossible est désactivée, pas cachée. Une action qui n'a pas de sens
   ici (modifier la playlist d'un autre) est absente.
+
+## Icône de l'app
+
+L'original est `app/tool/icon/logo.webp`. Les icônes des six plateformes en sont générées et ne se
+modifient pas à la main : remplacer l'original, puis lancer `uv run app/tool/icon/generate.py`.
+Le script respecte la zone visible de chaque système (masque d'Android, icône opaque d'iOS,
+gabarit de macOS).
