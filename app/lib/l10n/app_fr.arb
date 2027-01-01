@@ -458,5 +458,11 @@
   "retrospectivePrevious": "Carte précédente",
   "retrospectiveNext": "Carte suivante",
   "retrospectivePosition": "{card} sur {total}",
-  "retrospectivePositionLabel": "Carte {card} sur {total} : {title}"
+  "retrospectivePositionLabel": "Carte {card} sur {total} : {title}",
+  "radioStart": "Lancer la radio",
+  "radioStarting": "Radio à partir de {name}…",
+  "radioOffline": "Vous êtes hors connexion. Lancer une radio nécessite une connexion.",
+  "radioNone": "Il n'y a pas de radio pour {name}.",
+  "radioSignedOut": "Votre session a pris fin. Reconnectez-vous pour lancer une radio.",
+  "radioUnexpected": "La radio n'a pas pu être lancée. Réessayez."
 }
