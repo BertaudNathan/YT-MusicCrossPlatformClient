@@ -1803,4 +1803,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String retrospectivePositionLabel(int card, int total, String title) {
     return 'Card $card of $total: $title';
   }
+
+  @override
+  String get radioStart => 'Start radio';
+
+  @override
+  String radioStarting(String name) {
+    return 'Starting a radio from $name…';
+  }
+
+  @override
+  String get radioOffline =>
+      'You\'re offline. Starting a radio needs a connection.';
+
+  @override
+  String radioNone(String name) {
+    return 'There is no radio for $name.';
+  }
+
+  @override
+  String get radioSignedOut =>
+      'Your session has ended. Sign in again to start a radio.';
+
+  @override
+  String get radioUnexpected => 'The radio couldn\'t start. Try again.';
 }

@@ -18,6 +18,7 @@ import 'package:ytmusic_client/features/player/presentation/player_controller.da
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
 import 'package:ytmusic_client/features/search/presentation/play_results.dart';
 import 'package:ytmusic_client/features/search/presentation/search_result_tile.dart';
+import 'package:ytmusic_client/features/search/presentation/start_radio.dart';
 
 // Lecture des titres d'une liste du catalogue (recherche, album, artiste).
 
@@ -27,6 +28,7 @@ typedef TrackResultActions = ({
   ValueChanged<TrackResult> playNext,
   ValueChanged<TrackResult> addToQueue,
   ValueChanged<TrackResult> addToPlaylist,
+  ValueChanged<TrackResult> startRadio,
 
   /// Télécharger, annuler ou supprimer le téléchargement du titre.
   MenuAction? Function(TrackResult) download,
@@ -61,6 +63,10 @@ TrackResultActions trackActionsOn(
       closeKeyboard();
       final track = _playlistTrackOf(chosen);
       if (track != null) unawaited(addToPlaylist(context, ref, track));
+    },
+    startRadio: (chosen) {
+      closeKeyboard();
+      unawaited(startRadio(context, ref, chosen.id, chosen.title));
     },
     download: (chosen) => _downloadAction(context, ref, chosen, downloads),
     downloadBadge: (chosen) => _downloadBadge(chosen, downloads),
@@ -132,8 +138,8 @@ void _play(WidgetRef ref, List<SearchResult> results, TrackResult chosen) {
 }
 
 /// Menu d'un titre : lire ensuite, ajouter à la file ou à une playlist,
-/// télécharger (US-OFFLINE-02), voir son album et ses artistes, puis les
-/// actions [more] propres à la liste.
+/// lancer sa radio (US-HOME-02), télécharger (US-OFFLINE-02), voir son album
+/// et ses artistes, puis les actions [more] propres à la liste.
 List<MenuAction> trackMenuOf(
   BuildContext context,
   TrackResultActions actions,
@@ -155,6 +161,11 @@ List<MenuAction> trackMenuOf(
     label: context.l10n.trackAddToPlaylist,
     icon: Icons.playlist_add,
     onSelected: () => actions.addToPlaylist(result),
+  ),
+  MenuAction(
+    label: context.l10n.radioStart,
+    icon: Icons.radio,
+    onSelected: () => actions.startRadio(result),
   ),
   ?actions.download(result),
   ...trackPageActions(

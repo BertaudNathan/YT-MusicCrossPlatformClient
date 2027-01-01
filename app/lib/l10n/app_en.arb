@@ -2440,5 +2440,39 @@
         "type": "String"
       }
     }
+  },
+  "radioStart": "Start radio",
+  "@radioStart": {
+    "description": "Action on a track or an artist: plays similar tracks."
+  },
+  "radioStarting": "Starting a radio from {name}…",
+  "@radioStarting": {
+    "description": "Shown while the radio of a track or an artist is being prepared.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "radioOffline": "You're offline. Starting a radio needs a connection.",
+  "@radioOffline": {
+    "description": "Shown when a radio is asked for without a connection."
+  },
+  "radioNone": "There is no radio for {name}.",
+  "@radioNone": {
+    "description": "Shown when YouTube Music has no radio for this track or artist.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "radioSignedOut": "Your session has ended. Sign in again to start a radio.",
+  "@radioSignedOut": {
+    "description": "Shown when the session was refused while asking for a radio."
+  },
+  "radioUnexpected": "The radio couldn't start. Try again.",
+  "@radioUnexpected": {
+    "description": "Shown when a radio fails for an unexpected reason."
   }
 }

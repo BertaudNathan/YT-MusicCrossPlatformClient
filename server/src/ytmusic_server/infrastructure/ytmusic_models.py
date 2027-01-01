@@ -9,10 +9,12 @@ from typing import Annotated, Final
 
 from pydantic import BaseModel, BeforeValidator, Field
 
-from ytmusic_server.domain.catalog import AlbumResult, ArtistCredit, Artwork
+from ytmusic_server.domain.catalog import AlbumResult, ArtistCredit, Artwork, TrackResult
 
 CHANNEL_ID: Final = r"^UC[A-Za-z0-9_-]{22}$"
 ALBUM_ID: Final = r"^MPREb_[A-Za-z0-9_-]{1,64}$"
+# Clip officiel ou vidéo mise en ligne : un clip, pas un titre audio.
+_VIDEO_TYPES: Final = ("MUSIC_VIDEO_TYPE_OMV", "MUSIC_VIDEO_TYPE_UGC")
 _ALBUM_ID: Final = re.compile(ALBUM_ID)
 # Taille demandée à Google : nette pour la pochette du lecteur plein écran sur un
 # téléphone dense ; YouTube Music n'en donne souvent que de 60 à 120 pixels.
@@ -38,7 +40,7 @@ type Year = Annotated[int | None, BeforeValidator(_year)]
 type Seconds = Annotated[int, Field(ge=0)] | None
 
 
-class _Thumbnail(BaseModel):
+class Thumbnail(BaseModel):
     url: str
     width: int = 0
 
@@ -71,7 +73,7 @@ class AlbumRef(Named):
 class Illustrated(BaseModel):
     """Élément avec pochette : la plus grande servie, demandée en grand."""
 
-    thumbnails: list[_Thumbnail] | None = None
+    thumbnails: list[Thumbnail] | None = None
 
     def artwork(self) -> Artwork | None:
         best = max(self.thumbnails or (), key=lambda thumbnail: thumbnail.width, default=None)
@@ -101,6 +103,31 @@ class AlbumItem(Illustrated):
             title=self.title,
             artists=credits_of(self.artists),
             year=self.year,
+            explicit=self.isExplicit,
+            artwork=self.artwork(),
+        )
+
+
+class TrackItem(Illustrated):
+    """Titre ou clip d'une liste : page d'un artiste ou radio."""
+
+    videoId: VideoId  # noqa: N815
+    title: Text
+    videoType: str | None = None  # noqa: N815
+    artists: list[Credit] | None = None
+    album: AlbumRef | None = None
+    duration_seconds: Seconds = None
+    isExplicit: bool = False  # noqa: N815
+
+    def result(self) -> TrackResult:
+        return TrackResult(
+            video_id=self.videoId,
+            title=self.title,
+            type="video" if self.videoType in _VIDEO_TYPES else "song",
+            artists=credits_of(self.artists),
+            album_title=None if self.album is None else self.album.name,
+            album_id=None if self.album is None else self.album.album_id(),
+            duration_seconds=self.duration_seconds,
             explicit=self.isExplicit,
             artwork=self.artwork(),
         )

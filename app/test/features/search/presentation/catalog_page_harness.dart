@@ -11,16 +11,19 @@ import 'package:ytmusic_client/features/player/application/playback_state.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 import 'package:ytmusic_client/features/search/presentation/catalog_page_providers.dart';
 import 'package:ytmusic_client/features/search/presentation/catalog_page_routes.dart';
+import 'package:ytmusic_client/features/search/presentation/radio_launcher.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
 import '../../downloads/presentation/download_doubles.dart';
 import '../../player/presentation/player_harness.dart';
 import '../application/catalog_page_fakes.dart';
+import '../application/radio_fakes.dart';
 
 /// Pages album et artiste, routées comme dans l'app, branchées sur des
 /// doubles.
 final class CatalogPageHarness {
   final pages = FakeCatalogPages();
+  final radios = FakeRadios();
   final player = PlayerDoubles();
 
   /// Albums et artistes enregistrés dans la bibliothèque.
@@ -44,6 +47,7 @@ final class CatalogPageHarness {
       ProviderScope(
         overrides: [
           catalogPagesProvider.overrideWithValue(pages),
+          radiosProvider.overrideWithValue(radios),
           savedItemsStoreProvider.overrideWithValue(saved),
           savedItemsWritableProvider.overrideWithValue(spaceOpen),
           urlOpenerProvider.overrideWithValue((uri) async {

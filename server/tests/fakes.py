@@ -29,6 +29,7 @@ from ytmusic_server.domain.playlist_edits import (
     PlaylistDraft,
     PlaylistImage,
 )
+from ytmusic_server.domain.radio import RadioLookup
 from ytmusic_server.domain.semantic_version import SemanticVersion
 from ytmusic_server.domain.streams import (
     AudioFormat,
@@ -145,6 +146,26 @@ class FakeCatalog:
         if self._artist is None:
             raise OAuthUnavailableError("YouTube Music unreachable")
         return self._artist
+
+
+class FakeRadios:
+    """Radios factices : la même pour tous, ou YouTube Music injoignable (None)."""
+
+    def __init__(self, outcome: RadioLookup | None) -> None:
+        self._outcome = outcome
+        self.started: list[tuple[str, str, str]] = []
+
+    def of_track(self, video_id: str, language: str) -> RadioLookup:
+        return self._start("track", video_id, language)
+
+    def of_artist(self, artist_id: str, language: str) -> RadioLookup:
+        return self._start("artist", artist_id, language)
+
+    def _start(self, kind: str, seed: str, language: str) -> RadioLookup:
+        self.started.append((kind, seed, language))
+        if self._outcome is None:
+            raise OAuthUnavailableError("YouTube Music unreachable")
+        return self._outcome
 
 
 class FakeVerifier:

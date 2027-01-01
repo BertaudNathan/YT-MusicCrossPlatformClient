@@ -18,6 +18,7 @@ import 'package:ytmusic_client/features/search/presentation/catalog_page_frame.d
 import 'package:ytmusic_client/features/search/presentation/catalog_page_providers.dart';
 import 'package:ytmusic_client/features/search/presentation/catalog_page_routes.dart';
 import 'package:ytmusic_client/features/search/presentation/search_result_tile.dart';
+import 'package:ytmusic_client/features/search/presentation/start_radio.dart';
 import 'package:ytmusic_client/features/search/presentation/track_actions.dart';
 
 /// Page d'un artiste (US-LIBRARY-05) : nom et photo, titres populaires,
@@ -84,8 +85,8 @@ class _ArtistView extends ConsumerWidget {
   );
 }
 
-/// Photo ronde, nom annoncé comme titre de la page, puis « Enregistrer dans
-/// la bibliothèque ».
+/// Photo ronde et, à côté, le nom annoncé comme titre de la page, puis
+/// « Lancer la radio » et « Enregistrer dans la bibliothèque ».
 class _ArtistHeader extends StatelessWidget {
   const new({required this.artist});
 
@@ -104,20 +105,42 @@ class _ArtistHeader extends StatelessWidget {
           round: true,
         ),
         Expanded(
-          child: AppHeading(
-            child: Text(
-              artist.name,
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSizes.spaceSm,
+            children: [
+              AppHeading(
+                child: Text(
+                  artist.name,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+              ),
+              _ArtistActions(artist: artist),
+            ],
           ),
-        ),
-        SaveToLibraryButton.artist(
-          id: artist.id.value,
-          name: artist.name,
-          photo: artist.artwork,
         ),
       ],
     ),
+  );
+}
+
+class _ArtistActions extends StatelessWidget {
+  const new({required this.artist});
+
+  final ArtistDetails artist;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: AppSizes.spaceSm,
+    runSpacing: AppSizes.spaceSm,
+    children: [
+      StartRadioButton(seed: artist.id, name: artist.name),
+      SaveToLibraryButton.artist(
+        id: artist.id.value,
+        name: artist.name,
+        photo: artist.artwork,
+      ),
+    ],
   );
 }
 

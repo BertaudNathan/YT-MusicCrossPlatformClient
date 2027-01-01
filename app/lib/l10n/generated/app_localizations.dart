@@ -2848,6 +2848,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Card {card} of {total}: {title}'**
   String retrospectivePositionLabel(int card, int total, String title);
+
+  /// Action on a track or an artist: plays similar tracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Start radio'**
+  String get radioStart;
+
+  /// Shown while the radio of a track or an artist is being prepared.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting a radio from {name}…'**
+  String radioStarting(String name);
+
+  /// Shown when a radio is asked for without a connection.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Starting a radio needs a connection.'**
+  String get radioOffline;
+
+  /// Shown when YouTube Music has no radio for this track or artist.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no radio for {name}.'**
+  String radioNone(String name);
+
+  /// Shown when the session was refused while asking for a radio.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Sign in again to start a radio.'**
+  String get radioSignedOut;
+
+  /// Shown when a radio fails for an unexpected reason.
+  ///
+  /// In en, this message translates to:
+  /// **'The radio couldn\'t start. Try again.'**
+  String get radioUnexpected;
 }
 
 class _AppLocalizationsDelegate
