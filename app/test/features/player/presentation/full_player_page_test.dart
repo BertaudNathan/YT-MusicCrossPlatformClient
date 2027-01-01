@@ -85,6 +85,34 @@ void main() {
     expect(visiblePath(container), AppRoutes.home);
   });
 
+  testWidgets('should keep the controls while the queue is shown', (
+    tester,
+  ) async {
+    await _playing(tester);
+
+    await tester.tap(find.byTooltip('Queue'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Next up').hitTestable(), findsOneWidget);
+    for (final tooltip in ['Previous track', 'Next track', 'Repeat: off']) {
+      expect(find.byTooltip(tooltip).hitTestable(), findsOneWidget);
+    }
+  });
+
+  testWidgets('should fold the queue when its list is pulled down', (
+    tester,
+  ) async {
+    final container = await _playing(tester);
+    await tester.tap(find.byTooltip('Queue'));
+    await tester.pumpAndSettle();
+
+    await tester.fling(find.text('Next up'), const Offset(0, 200), 1000);
+    await tester.pumpAndSettle();
+
+    expect(visiblePath(container), AppRoutes.player);
+    expect(find.text('Next up').hitTestable(), findsNothing);
+  });
+
   testWidgets('should play the next track when swiped to the left', (
     tester,
   ) async {

@@ -31,11 +31,12 @@ String? _names(List<String> artists) =>
     artists.isEmpty ? null : artists.join(', ');
 
 /// Détails d'un titre, ses artistes et son album liés à leur page : genre,
-/// artistes, album (sauf [showAlbum] faux), durée.
+/// artistes, album (sauf [showAlbum] faux), durée (sauf [showDuration] faux).
 List<List<CreditLink>> trackDetails(
   BuildContext context,
   TrackResult track, {
   bool showAlbum = true,
+  bool showDuration = true,
 }) {
   final l10n = context.l10n;
   final credits = trackCredits(
@@ -46,7 +47,7 @@ List<List<CreditLink>> trackDetails(
   return [
     [CreditLink(track.isVideo ? l10n.searchKindVideo : l10n.searchKindSong)],
     ...credits,
-    if (track.duration case final duration?)
+    if (track.duration case final duration? when showDuration)
       [CreditLink(durationText(duration, l10n))],
   ];
 }

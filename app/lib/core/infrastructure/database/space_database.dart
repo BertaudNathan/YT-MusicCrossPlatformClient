@@ -160,5 +160,10 @@ class SpaceDatabase extends _$SpaceDatabase {
         SpaceSettingsCompanion.insert(name: name, value: value),
       );
 
+  /// Oublie le réglage [name].
+  Future<void> removeSetting(String name) => (delete(
+    spaceSettings,
+  )..where((setting) => setting.name.equals(name))).go();
+
   static const _lastOpenedAt = 'last_opened_at';
 }

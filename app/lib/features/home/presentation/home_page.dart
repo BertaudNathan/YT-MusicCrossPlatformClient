@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
+import 'package:ytmusic_client/core/ui/components/side_navigation.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/home/presentation/home_account_actions.dart';
 
@@ -49,21 +50,8 @@ class HomePage extends StatelessWidget {
       appBar: AppBar(
         title: AccountTitle(accountName),
         actions: [
-          AppIconButton(
-            icon: Icons.search,
-            label: context.l10n.searchOpenButton,
-            onPressed: onSearch,
-          ),
-          AppIconButton(
-            icon: Icons.library_music_outlined,
-            label: context.l10n.libraryOpenButton,
-            onPressed: onOpenLibrary,
-          ),
-          AppIconButton(
-            icon: Icons.settings_outlined,
-            label: context.l10n.settingsOpenButton,
-            onPressed: onOpenSettings,
-          ),
+          // Déjà dans la barre latérale sur un écran large.
+          if (!hasSideNavigation(context)) ..._pages(context),
           SwitchAccountButton(
             accountName: accountName,
             onSwitch: onSwitchAccount,
@@ -74,6 +62,24 @@ class HomePage extends StatelessWidget {
       body: const SafeArea(child: _HomeTitle()),
     );
   }
+
+  List<Widget> _pages(BuildContext context) => [
+    AppIconButton(
+      icon: Icons.search,
+      label: context.l10n.searchOpenButton,
+      onPressed: onSearch,
+    ),
+    AppIconButton(
+      icon: Icons.library_music_outlined,
+      label: context.l10n.libraryOpenButton,
+      onPressed: onOpenLibrary,
+    ),
+    AppIconButton(
+      icon: Icons.settings_outlined,
+      label: context.l10n.settingsOpenButton,
+      onPressed: onOpenSettings,
+    ),
+  ];
 }
 
 class _HomeTitle extends StatelessWidget {

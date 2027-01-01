@@ -4,13 +4,13 @@ import 'package:ytmusic_client/core/routing/catalog_links.dart';
 import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
+import 'package:ytmusic_client/core/ui/components/tile_columns.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/domain/saved_items.dart';
 import 'package:ytmusic_client/features/library/presentation/library_arrangement_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/library_toolbar.dart';
 import 'package:ytmusic_client/features/library/presentation/saved_items_providers.dart';
-import 'package:ytmusic_client/features/search/presentation/catalog_page_frame.dart';
 
 /// Albums ou artistes enregistrés sur l'appareil (US-LIBRARY-03), du
 /// dernier au premier ou dans l'ordre choisi (US-LIBRARY-04) ; toucher
@@ -43,11 +43,9 @@ class LibrarySavedList extends ConsumerWidget {
       return LibraryNoMatch(arrangement: arrangement);
     }
     if (items.isEmpty) return _NothingSaved(artist: artist);
-    return readableWidth(
-      ListView.builder(
-        itemCount: shown.length,
-        itemBuilder: (context, index) => _SavedTile(item: shown[index]),
-      ),
+    return TileColumnsList(
+      itemCount: shown.length,
+      itemBuilder: (context, index) => _SavedTile(item: shown[index]),
     );
   }
 }

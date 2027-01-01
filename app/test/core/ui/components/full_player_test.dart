@@ -125,12 +125,58 @@ void main() {
     expect(_artworkSide(tester), greaterThan(phone.width * 0.7));
   });
 
-  testWidgets('should keep the artwork reasonable on a desktop', (
+  testWidgets('should fill a landscape screen without scrolling', (
     tester,
   ) async {
-    await _pumpAt(tester, const Size(1600, 1000));
+    for (final size in const [
+      Size(1600, 1000),
+      Size(1280, 744),
+      Size(780, 300),
+    ]) {
+      await _pumpAt(tester, size);
+      await tester.pumpAndSettle();
 
-    expect(_artworkSide(tester), lessThanOrEqualTo(480));
+      expect(find.byTooltip('Repeat: off').hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      expect(
+        _artworkSide(tester),
+        inInclusiveRange(size.height * 0.3, 720),
+        reason: '$size',
+      );
+      // Titre à gauche des commandes, sous la pochette.
+      final title = tester.getRect(find.text('Instant Crush'));
+      final play = tester.getRect(find.byTooltip('Pause'));
+      expect(title.right, lessThan(play.left));
+      expect(
+        title.top,
+        greaterThan(tester.getRect(find.byType(ArtworkImage)).bottom),
+      );
+    }
+  });
+
+  testWidgets('should keep every control in the half left by the queue', (
+    tester,
+  ) async {
+    await _pumpAt(tester, const Size(360, 270));
+
+    for (final tooltip in ['Shuffle', 'Previous track', 'Pause']) {
+      expect(find.byTooltip(tooltip).hitTestable(), findsOneWidget);
+    }
+    expect(find.byTooltip('Next track').hitTestable(), findsOneWidget);
+    expect(find.byTooltip('Repeat: off').hitTestable(), findsOneWidget);
+    expect(find.byType(SeekBar).hitTestable(), findsOneWidget);
+    expect(find.text('Instant Crush').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('should pass swipes from anywhere on the player', (tester) async {
+    final calls = <String>[];
+    await _pumpAt(tester, phone, on: calls.add);
+
+    await tester.fling(find.text('Instant Crush'), const Offset(0, -150), 1000);
+    await tester.fling(find.text('Instant Crush'), const Offset(0, 150), 1000);
+
+    expect(calls, ['up', 'down']);
   });
 
   testWidgets('should frame the controls with shuffle and repeat', (
@@ -192,7 +238,7 @@ void main() {
     'should scroll from outside the artwork when the player scrolls',
     (tester) async {
       final calls = <String>[];
-      await _pumpAt(tester, const Size(780, 360), on: calls.add);
+      await _pumpAt(tester, const Size(360, 480), scale: 2, on: calls.add);
 
       await tester.fling(
         find.text('Instant Crush'),
@@ -215,7 +261,7 @@ void main() {
   });
 
   testWidgets('should scroll on a phone held sideways', (tester) async {
-    await _pumpAt(tester, const Size(780, 360), scale: 1.5);
+    await _pumpAt(tester, const Size(780, 200), scale: 2);
 
     expect(tester.takeException(), isNull);
     // La page, pas le carrousel des pochettes.

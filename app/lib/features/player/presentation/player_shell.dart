@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ytmusic_client/core/ui/components/side_navigation.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/auth/presentation/other_spaces_providers.dart';
 import 'package:ytmusic_client/features/downloads/presentation/download_notice_providers.dart';
@@ -22,12 +23,16 @@ import 'package:ytmusic_client/features/stats/presentation/listening_providers.d
 class PlayerShell extends ConsumerWidget {
   const new({
     required this.child,
+    this.navigation,
     this.onOpenQueue,
     this.onOpenPlayer,
     super.key,
   });
 
   final Widget child;
+
+  /// Barre latérale, montrée à côté des pages quand l'écran a la place.
+  final Widget? navigation;
 
   /// Ouvre la file d'attente ; `null` quand on y est déjà.
   final VoidCallback? onOpenQueue;
@@ -60,7 +65,7 @@ class PlayerShell extends ConsumerWidget {
     return PlayerShortcuts(
       child: Column(
         children: [
-          Expanded(child: child),
+          Expanded(child: _pages(context)),
           const OfflineBanner(),
           const PendingChangesBar(),
           PlayerBar(onOpenQueue: onOpenQueue, onOpenPlayer: onOpenPlayer),
@@ -68,4 +73,13 @@ class PlayerShell extends ConsumerWidget {
       ),
     );
   }
+
+  Widget _pages(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (hasSideNavigation(context)) ?navigation,
+      // Gardée quand la barre apparaît ou disparaît.
+      Expanded(key: const ValueKey('pages'), child: child),
+    ],
+  );
 }

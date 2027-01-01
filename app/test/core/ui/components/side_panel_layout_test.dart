@@ -13,6 +13,7 @@ Future<void> _pumpAt(
   Size size, {
   required bool open,
   bool reduceMotion = false,
+  VoidCallback? onFold,
 }) {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -25,11 +26,13 @@ Future<void> _pumpAt(
         child: Scaffold(
           body: SidePanelLayout(
             open: open,
+            onFold: onFold,
             body: const SizedBox.expand(key: _body),
             panel: ListView(
               key: _panel,
               children: [
                 TextButton(onPressed: () {}, child: const Text('Up next')),
+                const SizedBox(height: 2000),
               ],
             ),
           ),
@@ -86,6 +89,67 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.getSize(find.byKey(_body)).height, phone.height);
+  });
+
+  testWidgets('should slide the panel over the body on a phone', (
+    tester,
+  ) async {
+    await _pumpAt(tester, phone, open: true);
+    await tester.pumpAndSettle();
+    await _pumpAt(tester, phone, open: false);
+    await tester.pump(const Duration(milliseconds: 50));
+
+    // Le contenu a déjà toute sa place : le panneau le découvre en glissant.
+    expect(tester.getSize(find.byKey(_body)).height, phone.height);
+    expect(tester.getRect(find.byKey(_panel)).top, lessThan(phone.height));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('should fold when the list is pulled down from its top', (
+    tester,
+  ) async {
+    var folds = 0;
+    await _pumpAt(tester, phone, open: true, onFold: () => folds++);
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byKey(_panel), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byKey(_panel), const Offset(0, 120));
+    await tester.pumpAndSettle();
+    expect(folds, 0, reason: 'only scrolls back');
+
+    await tester.drag(find.byKey(_panel), const Offset(0, 180));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byKey(_panel), const Offset(0, 200));
+    await tester.pumpAndSettle();
+    expect(folds, 1);
+  });
+
+  testWidgets('should not fold a panel beside the body by pulling it', (
+    tester,
+  ) async {
+    var folds = 0;
+    await _pumpAt(tester, desktop, open: true, onFold: () => folds++);
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byKey(_panel), const Offset(0, 300));
+    await tester.pumpAndSettle();
+
+    expect(folds, 0);
+  });
+
+  testWidgets('should put the panel beside the body on a phone held sideways', (
+    tester,
+  ) async {
+    await _pumpAt(tester, const Size(780, 340), open: true);
+    await tester.pumpAndSettle();
+
+    final body = tester.getRect(find.byKey(_body));
+    expect(body.height, 340);
+    expect(
+      tester.getRect(find.byKey(_panel)).left,
+      greaterThanOrEqualTo(body.right),
+    );
   });
 
   testWidgets('should unfold from the bottom on a phone', (tester) async {

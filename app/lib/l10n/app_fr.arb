@@ -464,5 +464,6 @@
   "radioOffline": "Vous êtes hors connexion. Lancer une radio nécessite une connexion.",
   "radioNone": "Il n'y a pas de radio pour {name}.",
   "radioSignedOut": "Votre session a pris fin. Reconnectez-vous pour lancer une radio.",
-  "radioUnexpected": "La radio n'a pas pu être lancée. Réessayez."
+  "radioUnexpected": "La radio n'a pas pu être lancée. Réessayez.",
+  "sideNavigationLabel": "Navigation"
 }

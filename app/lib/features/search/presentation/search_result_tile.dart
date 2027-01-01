@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/components/credits_text.dart';
+import 'package:ytmusic_client/core/ui/components/split_page.dart';
+import 'package:ytmusic_client/core/ui/duration_text.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
@@ -55,6 +57,8 @@ class SearchResultTile extends StatelessWidget {
 
   Widget _tile(BuildContext context) {
     final l10n = context.l10n;
+    // Liste large : les durées s'alignent au bout des lignes.
+    final wide = SplitPage.isSplit(context);
     return MergeSemantics(
       child: ListTile(
         onTap: onTap,
@@ -66,27 +70,37 @@ class SearchResultTile extends StatelessWidget {
               round: result is ArtistResult,
             ),
         title: Text(result.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-        subtitle: switch (result) {
-          final TrackResult track => CreditsText(
-            trackDetails(context, track, showAlbum: showAlbum),
-            maxLines: 2,
-          ),
-          _ => Text(
-            resultDetails(result, l10n),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        },
-        trailing: _trailing(l10n),
+        subtitle: _subtitle(context, showDuration: !wide),
+        trailing: _trailing(l10n, showDuration: wide),
       ),
     );
   }
 
-  Widget? _trailing(AppLocalizations l10n) {
+  Widget _subtitle(BuildContext context, {required bool showDuration}) =>
+      switch (result) {
+        final TrackResult track => CreditsText(
+          trackDetails(
+            context,
+            track,
+            showAlbum: showAlbum,
+            showDuration: showDuration,
+          ),
+          maxLines: 2,
+        ),
+        _ => Text(
+          resultDetails(result, context.l10n),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      };
+
+  Widget? _trailing(AppLocalizations l10n, {required bool showDuration}) {
     final marks = [
       if (_isExplicit(result))
         Icon(Icons.explicit, semanticLabel: l10n.searchExplicitLabel),
       ?badge,
+      if (result case TrackResult(:final duration?) when showDuration)
+        Text(durationText(duration, l10n)),
     ];
     if (marks.isEmpty) return null;
     return Row(

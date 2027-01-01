@@ -1,4 +1,6 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/credits_text.dart';
 
 import 'component_harness.dart';
@@ -46,6 +48,66 @@ void main() {
       await tester.tapOnText(find.textRange.ofSubstring('Julian'));
 
       expect(opened, ['ram', 'daft']);
+    });
+
+    Future<TestGesture> hover(WidgetTester tester) async {
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(
+        tester.getTopLeft(find.byType(CreditsText)) + const Offset(8, 8),
+      );
+      return mouse;
+    }
+
+    bool underlined(WidgetTester tester) {
+      var found = false;
+      tester
+          .widget<RichText>(
+            find.descendant(
+              of: find.byType(CreditsText),
+              matching: find.byType(RichText),
+            ),
+          )
+          .text
+          .visitChildren((span) {
+            found |= span.style?.decoration == TextDecoration.underline;
+            return true;
+          });
+      return found;
+    }
+
+    testWidgets('should underline a hovered name, then settle', (tester) async {
+      await pumpComponent(tester, CreditsText(_credits([])));
+
+      final mouse = await hover(tester);
+      // Échoue si le survol redessine le texte sans fin.
+      await tester.pumpAndSettle(
+        const Duration(milliseconds: 100),
+        EnginePhase.sendSemanticsUpdate,
+        const Duration(seconds: 2),
+      );
+      expect(underlined(tester), isTrue);
+
+      await mouse.moveTo(Offset.zero);
+      await tester.pumpAndSettle();
+      expect(underlined(tester), isFalse);
+    });
+
+    testWidgets('should let go of the mouse when it disappears under it', (
+      tester,
+    ) async {
+      await pumpComponent(tester, CreditsText(_credits([])));
+      final mouse = await hover(tester);
+      await tester.pump();
+
+      await pumpComponent(tester, const SizedBox());
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+
+      await mouse.moveTo(const Offset(20, 20));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('should be read as plain text', (tester) async {

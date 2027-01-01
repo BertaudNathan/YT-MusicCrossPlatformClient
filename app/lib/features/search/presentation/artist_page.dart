@@ -6,7 +6,9 @@ import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/components/expandable_section.dart';
 import 'package:ytmusic_client/core/ui/components/foldable_text.dart';
+import 'package:ytmusic_client/core/ui/components/page_actions.dart';
 import 'package:ytmusic_client/core/ui/components/section_header.dart';
+import 'package:ytmusic_client/core/ui/components/split_page.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/auth/presentation/auth_providers.dart';
@@ -15,6 +17,7 @@ import 'package:ytmusic_client/features/search/domain/catalog_id.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_pages.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
 import 'package:ytmusic_client/features/search/presentation/catalog_page_frame.dart';
+import 'package:ytmusic_client/features/search/presentation/catalog_page_header.dart';
 import 'package:ytmusic_client/features/search/presentation/catalog_page_providers.dart';
 import 'package:ytmusic_client/features/search/presentation/catalog_page_routes.dart';
 import 'package:ytmusic_client/features/search/presentation/search_result_tile.dart';
@@ -53,10 +56,11 @@ class _ArtistView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final actions = trackActionsOn(context, ref, artist.topTracks);
-    return readableWidth(
-      ListView(
+    return SplitPage(
+      header: _ArtistHeader(artist: artist),
+      list: (header) => ListView(
         children: [
-          _ArtistHeader(artist: artist),
+          ?header,
           ExpandableSection(
             title: l10n.artistTopTracksTitle,
             children: [
@@ -86,14 +90,25 @@ class _ArtistView extends ConsumerWidget {
 }
 
 /// Photo ronde et, à côté, le nom annoncé comme titre de la page, puis
-/// « Lancer la radio » et « Enregistrer dans la bibliothèque ».
+/// « Lancer la radio » et « Enregistrer dans la bibliothèque ». En colonne sur
+/// un écran large, la photo au-dessus.
 class _ArtistHeader extends StatelessWidget {
   const new({required this.artist});
 
   final ArtistDetails artist;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => SplitPage.isSplit(context)
+      ? CatalogPageHeader(
+          title: artist.name,
+          artwork: artist.artwork?.uri,
+          placeholder: Icons.person,
+          round: true,
+          details: [_ArtistActions(artist: artist)],
+        )
+      : _besidePhoto(context);
+
+  Widget _besidePhoto(BuildContext context) => Padding(
     padding: const EdgeInsetsDirectional.all(AppSizes.spaceMd),
     child: Row(
       spacing: AppSizes.spaceMd,
@@ -130,10 +145,9 @@ class _ArtistActions extends StatelessWidget {
   final ArtistDetails artist;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: AppSizes.spaceSm,
-    runSpacing: AppSizes.spaceSm,
-    children: [
+  Widget build(BuildContext context) => PageActions(
+    alignment: WrapAlignment.start,
+    actions: [
       StartRadioButton(seed: artist.id, name: artist.name),
       SaveToLibraryButton.artist(
         id: artist.id.value,

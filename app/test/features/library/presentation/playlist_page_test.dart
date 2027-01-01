@@ -116,6 +116,8 @@ void main() {
       final page = PlaylistPageHarness(_kept());
       await page.pump(tester);
 
+      await tester.ensureVisible(find.text('Give Life Back to Music'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Give Life Back to Music'));
       await tester.pumpAndSettle();
 
@@ -138,16 +140,47 @@ void main() {
       expect(page.playerOf(tester).queue?.shuffled, isFalse);
     });
 
-    testWidgets('should play the whole playlist shuffled', (tester) async {
+    testWidgets('should only choose how Play plays with Shuffle', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
       final page = PlaylistPageHarness(_kept());
       await page.pump(tester);
+      bool? on() => tester
+          .getSemantics(find.text('Shuffle'))
+          .flagsCollection
+          .isToggled
+          .toBoolOrNull();
+      expect(on(), isFalse);
 
       await tester.tap(find.text('Shuffle'));
       await tester.pumpAndSettle();
+      expect(on(), isTrue);
+      expect(page.playerOf(tester).queue, isNull);
 
+      await tester.tap(find.text('Play'));
+      await tester.pumpAndSettle();
       final queue = page.playerOf(tester).queue;
       expect(queue?.shuffled, isTrue);
       expect(queue?.tracks, hasLength(2));
+      handle.dispose();
+    });
+
+    testWidgets('should find the choice again for this playlist only', (
+      tester,
+    ) async {
+      final page = PlaylistPageHarness(_kept());
+      await page.shuffled.setShuffled(running.id, shuffled: true);
+      await page.pump(tester);
+
+      await tester.tap(find.text('Play'));
+      await tester.pumpAndSettle();
+      expect(page.playerOf(tester).queue?.shuffled, isTrue);
+
+      await tester.tap(find.text('Shuffle'));
+      await tester.pumpAndSettle();
+      expect(await page.shuffled.isShuffled(running.id), isFalse);
+      expect(await page.shuffled.isShuffled(party.id), isFalse);
     });
 
     testWidgets('should say when the playlist has no tracks', (tester) async {

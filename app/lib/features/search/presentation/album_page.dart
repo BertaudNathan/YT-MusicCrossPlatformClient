@@ -4,6 +4,8 @@ import 'package:ytmusic_client/core/domain/credit.dart';
 import 'package:ytmusic_client/core/routing/catalog_links.dart';
 import 'package:ytmusic_client/core/ui/components/adaptive_action_button.dart';
 import 'package:ytmusic_client/core/ui/components/app_button.dart';
+import 'package:ytmusic_client/core/ui/components/page_actions.dart';
+import 'package:ytmusic_client/core/ui/components/split_page.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/downloads/presentation/download_all_button.dart';
@@ -47,14 +49,19 @@ class _AlbumView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tracks = [for (final entry in album.tracks) entry.track];
     final actions = trackActionsOn(context, ref, tracks);
-    return readableWidth(
-      ListView(
+    return SplitPage(
+      header: Column(
         children: [
           _AlbumHeader(album: album),
           _AlbumActions(
             album: album,
             onPlay: tracks.isEmpty ? null : () => actions.play(tracks.first),
           ),
+        ],
+      ),
+      list: (header) => ListView(
+        children: [
+          ?header,
           for (final entry in album.tracks)
             trackTileOf(
               context,
@@ -82,18 +89,16 @@ class _AlbumActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsetsDirectional.only(bottom: AppSizes.spaceSm),
-    child: Wrap(
-      alignment: WrapAlignment.center,
-      spacing: AppSizes.spaceSm,
-      runSpacing: AppSizes.spaceSm,
-      children: [
-        if (onPlay != null)
-          AdaptiveActionButton(
-            icon: Icons.play_arrow,
-            label: context.l10n.albumPlayButton,
-            onPressed: onPlay,
-            variant: AppButtonVariant.primary,
-          ),
+    child: PageActions(
+      primary: onPlay == null
+          ? null
+          : AdaptiveActionButton(
+              icon: Icons.play_arrow,
+              label: context.l10n.albumPlayButton,
+              onPressed: onPlay,
+              variant: AppButtonVariant.primary,
+            ),
+      actions: [
         SaveToLibraryButton.album(
           id: album.id.value,
           title: album.title,

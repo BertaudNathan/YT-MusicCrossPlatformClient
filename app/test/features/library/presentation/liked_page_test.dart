@@ -48,6 +48,9 @@ void main() {
       }
       await tester.tap(find.text('Shuffle'));
       await tester.pumpAndSettle();
+      expect(page.playerOf(tester).queue, isNull);
+      await tester.tap(find.text('Play'));
+      await tester.pumpAndSettle();
 
       final queue = page.playerOf(tester).queue;
       expect(queue?.tracks, hasLength(2));
@@ -60,6 +63,7 @@ void main() {
 
       for (final action in ['Edit', 'Edit tracks', 'Delete']) {
         expect(find.text(action), findsNothing);
+        expect(find.byTooltip(action), findsNothing);
       }
       await _openMenu(tester, 'Give Life Back to Music');
       expect(find.text('Move up'), findsNothing);

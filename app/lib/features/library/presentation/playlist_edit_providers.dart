@@ -10,6 +10,7 @@ import 'package:ytmusic_client/features/library/domain/playlist_edits.dart';
 import 'package:ytmusic_client/features/library/infrastructure/outbox_playlist_edits.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/outbox_providers.dart';
+import 'package:ytmusic_client/features/library/presentation/shuffled_playlists_providers.dart';
 
 /// Playlists modifiées ou supprimées : appliquées à ce que l'appareil garde
 /// et mises en file d'envoi.
@@ -42,7 +43,9 @@ Future<void> updatePlaylist(
 Future<void> deletePlaylist(WidgetRef ref, LibraryPlaylist playlist) async {
   // Lu avant : supprimer la playlist retire de l'écran qui l'a demandé.
   final replay = ref.read(outboxReplayProvider.notifier);
+  final shuffled = ref.read(shuffledPlaylistsProvider);
   await DeletePlaylist(ref.read(playlistEditsProvider))(playlist);
+  await shuffled.setShuffled(playlist.id, shuffled: false);
   unawaited(replay.replay());
 }
 

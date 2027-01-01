@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,7 +46,10 @@ class CreditsText extends StatefulWidget {
 
 class _CreditsTextState extends State<CreditsText> {
   final _recognizers = <TapGestureRecognizer>[];
+
+  /// Nom sous la souris, et celui qui est souligné.
   CreditLink? _hovered;
+  CreditLink? _underlined;
 
   @override
   void dispose() {
@@ -57,6 +62,17 @@ class _CreditsTextState extends State<CreditsText> {
       recognizer.dispose();
     }
     _recognizers.clear();
+  }
+
+  /// Redessiné, le texte fait sortir puis rentrer la souris : seul le dernier
+  /// de ces appels compte, sinon il se redessinerait sans fin. La souris sort
+  /// aussi d'un texte retiré de l'écran, qui n'a plus rien à souligner.
+  void _hover(CreditLink? link) {
+    _hovered = link;
+    scheduleMicrotask(() {
+      if (!mounted || identical(_hovered, _underlined)) return;
+      setState(() => _underlined = _hovered);
+    });
   }
 
   @override
@@ -93,9 +109,9 @@ class _CreditsTextState extends State<CreditsText> {
       text: link.text,
       recognizer: recognizer,
       mouseCursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = link),
-      onExit: (_) => setState(() => _hovered = null),
-      style: identical(_hovered, link)
+      onEnter: (_) => _hover(link),
+      onExit: (_) => _hover(null),
+      style: identical(_underlined, link)
           ? const TextStyle(decoration: TextDecoration.underline)
           : null,
     );
@@ -107,6 +123,11 @@ String creditsPlainText(List<List<CreditLink>> groups, String separator) => [
   for (final group in groups)
     if (group.isNotEmpty) [for (final link in group) link.text].join(', '),
 ].join(separator);
+
+/// Les mêmes crédits, sans lien.
+List<List<CreditLink>> creditsWithoutLinks(List<List<CreditLink>> groups) => [
+  for (final group in groups) [for (final link in group) CreditLink(link.text)],
+];
 
 /// Liens des crédits, en actions du lecteur d'écran.
 Map<CustomSemanticsAction, VoidCallback> creditSemanticsActions(

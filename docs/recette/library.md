@@ -182,7 +182,8 @@ une vidéo supprimée ; réseau disponible ; lecteur d'écran actif pour l'étap
 
 1. Ouvrir la bibliothèque et toucher la playlist.
 2. Toucher « Lire ».
-3. Revenir à la playlist et toucher « Aléatoire ».
+3. Revenir à la playlist, toucher « Aléatoire », puis « Lire ». Relancer l'app, rouvrir la
+   playlist, puis une autre.
 4. Toucher le deuxième titre.
 5. Avec le lecteur d'écran, parcourir la page.
 
@@ -192,7 +193,10 @@ Résultat attendu :
   « Aléatoire », puis les titres dans l'ordre de la playlist ; la vidéo supprimée n'y est
   pas. « Synchronisée le *date* à *heure* » est affiché et annoncé.
 - Étape 2 : le premier titre se lance ; la file contient tous les titres de la playlist.
-- Étape 3 : un titre au hasard se lance ; l'aléatoire du lecteur est activé.
+- Étape 3 : rien ne se lance ; le bouton devient plein et est annoncé « activé ». « Lire » lance
+  alors un titre au hasard, aléatoire du lecteur activé. Après une relance de l'app, le bouton est
+  toujours activé pour cette playlist, et pas pour les autres ; le toucher de nouveau rend
+  « Lire » à l'ordre de la playlist.
 - Étape 4 : le deuxième titre se lance ; la file reprend la playlist dans son ordre.
 - Étape 5 : le titre de la playlist est annoncé comme titre de page ; chaque bouton est
   nommé ; le menu « ⋮ » d'un titre propose « Lire ensuite » et « Ajouter à la file ».
@@ -365,7 +369,8 @@ Préconditions : connecté, une playlist du compte avec une description.
 
 Résultat attendu :
 
-- Étape 1 : « Lire », « Aléatoire », « Modifier » et « Supprimer » sont côte à côte, en
+- Étape 1 : « Modifier », un crayon, est à côté du nom. « Lire », « Aléatoire », « Modifier les
+  titres » et « Supprimer » sont côte à côte, en
   pictogrammes sur le téléphone, avec leur texte dans la fenêtre large. Le formulaire est
   rempli avec le nom, la description, la visibilité et l'image
   de la playlist.
@@ -681,7 +686,7 @@ playlist du compte ; lecteur d'écran actif pour l'étape 6.
 
 1. Ouvrir la bibliothèque, onglet « Playlists ».
 2. Toucher « Titres aimés ».
-3. Toucher « Aléatoire ».
+3. Toucher « Aléatoire », puis « Lire ».
 4. Toucher « Télécharger ».
 5. Ouvrir le menu « ⋮ » d'un titre, choisir « Ajouter à une playlist » et une playlist.
 6. Parcourir la page avec le lecteur d'écran.
@@ -698,5 +703,47 @@ Résultat attendu :
 - Étape 4 : les titres se téléchargent, avec l'avancement ; ils se lisent hors connexion.
 - Étape 5 : le titre rejoint la playlist choisie et reste dans les titres aimés.
 - Étape 6 : chaque action est nommée ; la ligne de la playlist se lit d'un seul tenant.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LIBRARY-025 — Naviguer sur un écran large
+
+Priorité : haute | Plateformes : Windows, macOS, Linux, web, tablette couchée | Test auto :
+app/test/core/routing/side_navigation_route_test.dart,
+app/test/core/routing/wide_pages_route_test.dart, app/test/core/ui/components/split_page_test.dart
+
+Préconditions : utilisateur connecté, au moins deux playlists et un titre aimé ; fenêtre d'au
+moins 1100 × 700.
+
+Étapes :
+
+1. Ouvrir l'accueil.
+2. Dans la barre de gauche, choisir une playlist, puis une autre, puis « Paramètres ». Toucher
+   « Retour ».
+3. Ouvrir une playlist ; faire défiler ses titres.
+4. Toucher « Modifier les titres », choisir un titre, ouvrir « Paramètres » dans la barre, puis
+   « Retour ».
+5. Toucher « Créer une playlist » dans la barre et la créer.
+6. Ouvrir « Titres aimés », un album, un artiste et la bibliothèque.
+7. Rétrécir la fenêtre jusqu'à la largeur d'un téléphone.
+8. Parcourir la barre au clavier, puis avec un lecteur d'écran ; agrandir le texte à 200 %.
+
+Résultat attendu :
+
+- Étape 1 : à gauche, Accueil, Rechercher, Bibliothèque, Paramètres, « Créer une playlist », puis
+  « Titres aimés » et les playlists. L'accueil ne répète pas ces boutons.
+- Étape 2 : la page change à côté de la barre, qui montre la page affichée ; « Retour » ramène à
+  l'accueil, sans repasser par chaque playlist.
+- Étape 3 : pochette, titre et actions restent à gauche ; les actions sont des boutons ronds sans
+  texte, « Lire » plus grand au milieu, chacun nommé au survol ; seuls les titres défilent, leur durée au
+  bout de la ligne.
+- Étape 4 : les modifications en cours sont toujours là.
+- Étape 5 : la playlist apparaît dans la barre.
+- Étape 6 : les pages occupent la largeur ; la bibliothèque range ses lignes sur plusieurs
+  colonnes.
+- Étape 7 : la barre disparaît, l'accueil retrouve ses boutons et l'en-tête repasse au-dessus des
+  titres.
+- Étape 8 : chaque ligne est atteinte et nommée, la page affichée est annoncée « sélectionnée » ;
+  rien ne déborde, la barre défile.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur

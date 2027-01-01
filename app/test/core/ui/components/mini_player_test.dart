@@ -56,7 +56,12 @@ MiniPlayer _player({void Function(String)? on, bool queue = true}) =>
       ),
     );
 
-Future<void> _pumpAt(WidgetTester tester, double width, {double scale = 1}) {
+Future<void> _pumpAt(
+  WidgetTester tester,
+  double width, {
+  double scale = 1,
+  void Function(String)? on,
+}) {
   tester.view.physicalSize = Size(width, 800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -67,7 +72,7 @@ Future<void> _pumpAt(WidgetTester tester, double width, {double scale = 1}) {
         size: Size(width, 800),
         textScaler: TextScaler.linear(scale),
       ),
-      child: _player(),
+      child: _player(on: on),
     ),
   );
 }
@@ -209,6 +214,34 @@ void main() {
     expect(_top(tester, 'Shuffle'), greaterThan(_top(tester, 'Queue')));
     expect(_top(tester, 'Shuffle'), _top(tester, 'Repeat: off'));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('should open the player, not a page, from a name on a phone', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final calls = <String>[];
+    await _pumpAt(tester, 360, on: calls.add);
+
+    await tester.tapOnText(find.textRange.ofSubstring('Daft Punk'));
+
+    expect(calls, ['player']);
+    final node = tester.getSemantics(
+      find.bySemanticsLabel(RegExp('^Open the player')),
+    );
+    expect(node.getSemanticsData().customSemanticsActionIds ?? [], isEmpty);
+    handle.dispose();
+  });
+
+  testWidgets('should open the artist from the name on a wide screen', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    await _pumpAt(tester, 1200, on: calls.add);
+
+    await tester.tapOnText(find.textRange.ofSubstring('Daft Punk'));
+
+    expect(calls, ['artist']);
   });
 
   testWidgets('should hide the queue button where it leads nowhere', (
