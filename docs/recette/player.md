@@ -138,7 +138,7 @@ titres dans la file.
 3. Toucher « File d'attente » ; y toucher un titre. « Réduire le lecteur », rouvrir le
    lecteur ; fermer l'app, la relancer et rouvrir le lecteur. Toucher de nouveau « File
    d'attente ».
-4. Sur téléphone, tourner l'écran ; agrandir le texte du système à 200 %.
+4. Sur téléphone, tourner l'écran ; sur ordinateur, agrandir la fenêtre ; agrandir le texte du système à 200 %.
 5. Avec un lecteur d'écran, parcourir le mini-lecteur puis le plein écran.
 
 Résultat attendu :
@@ -148,11 +148,13 @@ Résultat attendu :
   répétition, plus grands que dans le mini-lecteur.
 - Étape 2 : chaque commande agit comme dans le mini-lecteur ; l'écran suit la lecture.
 - Étape 3 : la file se déplie à côté du lecteur, à droite, sur grand écran, et sous le
-  lecteur sur téléphone (moitié basse de l'écran), sans quitter le lecteur ; le titre touché se lance. « Réduire le lecteur »
+  lecteur sur téléphone, où la pochette se réduit : titre, position et toutes les commandes
+  restent visibles au-dessus d'elle, sans quitter le lecteur ; le titre touché se lance. « Réduire le lecteur »
   ramène à la page d'où on venait, avec le mini-lecteur. Le lecteur se rouvre avec la file
   dépliée, y compris après la relance. Le second appui la replie, et le lecteur se rouvre
   ensuite sans elle. Le bouton est annoncé « sélectionné » quand la file est dépliée.
-- Étape 4 : tout reste lisible et atteignable en défilant ; rien ne déborde. Animations
+- Étape 4 : en paysage, grande pochette, barre de position sur toute la largeur, titre à gauche
+  des commandes. Tout reste lisible et atteignable, en défilant si besoin ; rien ne déborde. Animations
   réduites dans le système : la file apparaît sans glisser.
 - Étape 5 : la zone du titre du mini-lecteur est annoncée « Ouvrir le lecteur, bouton » avec
   le titre et l'artiste ; chaque bouton du plein écran a son nom.
@@ -279,8 +281,9 @@ trois titres aux pochettes différentes, lecteur plein écran ouvert, file repli
    Toucher ensuite « Titre suivant ».
 4. Faire glisser le curseur de la barre de position ; faire défiler la page en la faisant
    glisser sous la pochette (téléphone couché, texte du système à 200 % ou file dépliée).
-5. Balayer la pochette vers le haut. Fermer le lecteur et le rouvrir.
-6. Balayer la pochette vers le bas, deux fois.
+5. Balayer le lecteur vers le haut, depuis la pochette puis depuis le titre ou un espace vide.
+   Fermer le lecteur et le rouvrir.
+6. Balayer le lecteur vers le bas, deux fois. Rouvrir la file, tirer sa liste vers le bas.
 7. Mettre l'appareil en arabe ; balayer la pochette vers la droite.
 8. Sur desktop, faire glisser la pochette à la souris.
 9. Avec TalkBack ou VoiceOver, parcourir le lecteur.
@@ -295,10 +298,12 @@ Résultat attendu :
 - Étape 3 : la pochette revient en place ; le titre ne change pas. Au bouton, le carrousel
   glisse jusqu'à la pochette du titre suivant.
 - Étape 4 : la position change et la page défile ; le titre ne change pas.
-- Étape 5 : la file se déplie (sous le lecteur sur téléphone) ; elle est toujours dépliée
+- Étape 5 : la file se déplie comme avec le bouton, par-dessus le bas du lecteur sur téléphone ;
+  les commandes restent visibles ; elle est toujours dépliée
   à la réouverture, et le bouton « File d'attente » est annoncé « sélectionné ».
 - Étape 6 : le premier geste replie la file, le second réduit le lecteur et ramène à la page
-  d'où on venait, avec le mini-lecteur.
+  d'où on venait, avec le mini-lecteur. Tirer la liste de la file la fait défiler ; déjà en haut,
+  la replie.
 - Étape 7 : le titre suivant commence (sens inversé).
 - Étape 8 : rien ne se passe ; les boutons restent les seules commandes.
 - Étape 9 : aucune action de geste n'est proposée ; « Titre suivant », « Titre précédent »,
@@ -320,14 +325,15 @@ trois titres, mini-lecteur visible sous une page.
 1. Balayer la pochette ou le titre du mini-lecteur vers la gauche, puis vers la droite.
 2. Balayer la pochette ou le titre vers le haut.
 3. Revenir ; faire glisser le curseur de la barre de position du mini-lecteur.
-4. Toucher la pochette.
+4. Toucher la pochette ; revenir, toucher le nom de l'artiste.
 
 Résultat attendu :
 
 - Étape 1 : le titre suivant commence, puis le précédent.
 - Étape 2 : le lecteur plein écran s'ouvre.
 - Étape 3 : seule la position change.
-- Étape 4 : le lecteur plein écran s'ouvre, comme avant.
+- Étape 4 : le lecteur plein écran s'ouvre les deux fois, jamais la page de l'artiste ni de
+  l'album.
 
 Critères d'accessibilité : le lecteur d'écran annonce toujours « Ouvrir le lecteur,
 bouton », sans action de geste ; les boutons du mini-lecteur font la même chose.

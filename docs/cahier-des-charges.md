@@ -194,7 +194,9 @@ Critères d'acceptation :
   ([ADR 0011](adr/0011-lecture-relayee-par-le-serveur.md)). Recette :
   [REC-PLAYER-001 à 003](recette/player.md).
 - **US-PLAYER-03** : la pochette ou le titre du mini-lecteur ouvrent le lecteur plein écran
-  (route `/player`, protégée) ; « Réduire le lecteur » y ramène. Recette :
+  (route `/player`, protégée) ; « Réduire le lecteur » y ramène. Sur un téléphone, les noms
+  d'artiste et d'album du mini-lecteur ne sont pas des liens ; ils le restent sur un écran
+  large. En paysage, le plein écran met le titre à côté des commandes, sous la pochette. Recette :
   [REC-PLAYER-005](recette/player.md).
 - **US-PLAYER-04** : Espace = lecture/pause, ← / → = reculer/avancer de 5 s,
   Ctrl (Cmd sur macOS) + ← / → = titre précédent/suivant, sur les pages du compte et dans le
@@ -220,8 +222,8 @@ Critères d'acceptation :
   [REC-PLAYER-007](recette/player.md).
 - **US-PLAYER-09 et 10** (gestes tactiles) : au doigt ou au stylet seulement, jamais à la
   souris ni au pavé tactile. Un geste compte au-delà de 64 dp ou s'il est rapide (≥ 300 dp/s).
-  Dans le plein écran, seule la pochette reçoit les gestes (au plus la moitié de la hauteur) :
-  la barre de position et le défilement du reste de la page gardent les leurs. Sur les
+  Dans le plein écran, la pochette reçoit les gestes de côté et tout le lecteur ceux vers le
+  haut et le bas ; la barre de position garde les siens, et la page aussi quand elle défile. Sur les
   côtés, les pochettes de la file défilent comme un carrousel : la pochette voisine glisse à
   l'écran pendant le geste, et le titre dont la pochette s'arrête au centre est joué — vers
   la droite, toujours le titre précédent, même après 3 s. Rien au-delà du premier ou du
@@ -269,7 +271,9 @@ Critères d'acceptation :
 - **US-QUEUE-03** : le glisser-déposer a une alternative accessible (boutons « monter » /
   « descendre » ou actions du lecteur d'écran) ; hors-ligne, la file n'affiche que les titres
   disponibles (à venir avec les téléchargements et la sonde de connectivité).
-- **US-QUEUE-06** : mêmes règles de geste que US-PLAYER-09 ; la file dépliée au geste est
+- **US-QUEUE-06** : mêmes règles de geste que US-PLAYER-09, partout sur le lecteur ; sur un
+  téléphone, la file passe par-dessus le bas du lecteur, qui garde son titre, sa position et ses
+  commandes ; la tirer vers le bas la replie ; la file dépliée au geste est
   gardée comme avec le bouton « File d'attente » (dépliée à la réouverture). Recette :
   [REC-PLAYER-009](recette/player.md).
 - **US-QUEUE-01 à 04** : recette [REC-QUEUE-001 à 004](recette/queue.md).
@@ -334,6 +338,9 @@ Critères d'acceptation :
   artistes comme ailleurs (US-LIBRARY-05) dès que YouTube Music les donne au serveur,
   au fil des synchronisations (ADR 0027). Recette :
   [REC-LIBRARY-005, 006, 023 et 024](recette/library.md).
+  Sur un écran large, une barre latérale donne les pages de l'app et les playlists depuis toutes
+  les pages du compte ([ADR 0038](adr/0038-ecrans-larges.md)). Recette :
+  [REC-LIBRARY-025](recette/library.md).
 - **US-LIBRARY-02** : appliqué immédiatement, même hors-ligne, puis envoyé au compte via
   l'outbox ; visible sur music.youtube.com une fois synchronisé. « J'aime » dans le lecteur
   plein écran, annoncé sélectionné quand le titre est aimé ; « Retirer des titres aimés »
@@ -399,8 +406,9 @@ Critères d'acceptation :
   réaliser. Une playlist touchée dans la bibliothèque ouvre sa page : pochette, titre,
   visibilité, nombre de titres et titres dans l'ordre de la playlist, lus par l'API YouTube
   Data v3 (`playlistItems.list`, avec le compte, ADR 0018) ; les vidéos supprimées ou
-  privées sont omises. « Lire » lit la playlist depuis le début, « Aléatoire » dans un ordre
-  mélangé ; un titre touché la lit depuis lui ; chaque titre peut être lu ensuite ou ajouté
+  privées sont omises. « Lire » lit la playlist depuis le début, ou dans un ordre mélangé si
+  « Aléatoire » est activé : un interrupteur, qui ne lance rien, gardé pour chaque playlist (et pour
+  les titres aimés) dans l'espace chiffré du compte ; un titre touché la lit depuis lui ; chaque titre peut être lu ensuite ou ajouté
   à la file, et ses artistes ouvrent leur page quand ils sont connus. Ouvrir la page la
   synchronise si elle ne l'a pas été depuis 24 heures ; son bouton, le geste « tirer pour
   actualiser » et l'envoi d'une modification la synchronisent toujours (ADR 0025). Chaque playlist ouverte est
@@ -439,9 +447,9 @@ Critères d'acceptation :
   rester juste si la playlist a changé ailleurs. Les copies d'un même titre se retirent et se
   déplacent séparément (ADR 0025). Recette :
   [REC-LIBRARY-016](recette/library.md).
-- **US-PLAYLIST-04** : sur la page d'une playlist du compte, deux boutons à côté de « Lire » et
-  « Aléatoire » la modifient ou la suppriment (pictogramme et texte, ou pictogramme seul sur
-  petit écran).
+- **US-PLAYLIST-04** : sur la page d'une playlist du compte, « Modifier » est un crayon à côté de
+  son nom, et « Supprimer » un bouton parmi ceux de la page (pictogramme et texte, ou pictogramme
+  seul sur petit écran et dans la colonne d'un écran large).
   « Modifier » ouvre le formulaire de US-PLAYLIST-01, rempli : nom, description, visibilité,
   image. « Supprimer » demande confirmation en nommant la playlist, puis revient à la
   bibliothèque. Les deux s'appliquent tout de suite sur l'appareil, même hors-ligne, puis sont
