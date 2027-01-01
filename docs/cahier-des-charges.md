@@ -467,6 +467,12 @@ Critères d'acceptation :
 Critères d'acceptation :
 
 - **US-HOME-01** : hors-ligne, l'accueil affiche la dernière version en cache, datée.
+- **US-HOME-02** : « Lancer la radio » est dans le menu de chaque titre et sur la page d'un
+  artiste. La radio, 50 titres au plus et chacun une fois, remplace la file ; celle d'un titre
+  commence par lui. La musique en cours continue tant que la radio n'est pas prête, et si elle
+  échoue. Hors-ligne, un message dit qu'il faut une connexion ; les titres de la radio, une fois
+  dans la file, suivent les mêmes règles que les autres. Recette :
+  [REC-HOME-001](recette/home.md).
 - **US-HOME-04** : notifications désactivées tant que l'utilisateur ne les a pas demandées.
   Artistes enregistrés dans la bibliothèque par défaut ; ceux des playlists en option. L'app
   vérifie elle-même, environ une fois par jour, et compare avec ce qu'elle a déjà vu : le

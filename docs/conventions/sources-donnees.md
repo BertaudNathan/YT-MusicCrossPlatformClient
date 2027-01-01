@@ -4,7 +4,7 @@ YouTube Music n'a **pas d'API publique officielle**. Choix retenu (ADR 0001) :
 
 ```text
 app/ (Flutter) ──HTTPS──► server/ (FastAPI)
-   │                    ├─ ytmusicapi : catalogue (recherche et pages anonymes, ADR 0010),
+   │                    ├─ ytmusicapi : catalogue (recherche, pages et radios anonymes, ADR 0010),
    │                    │               album et artistes des titres du compte (ADR 0027),
    │                    │               paroles, recommandations
    │                    ├─ API YouTube Data v3 : compte, bibliothèque, likes, playlists,
