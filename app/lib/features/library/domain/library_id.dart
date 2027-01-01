@@ -38,6 +38,9 @@ final class LibraryId {
       ? Success(LibraryId._(kind, raw))
       : const Err(LibraryFailure.unexpected);
 
+  /// Playlist automatique des titres aimés, telle que la nomme YouTube Music.
+  static const likedPlaylist = LibraryId._(LibraryItemKind.playlist, 'LM');
+
   /// Genre de l'élément identifié.
   final LibraryItemKind kind;
 
