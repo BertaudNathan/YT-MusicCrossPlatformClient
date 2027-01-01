@@ -7,7 +7,8 @@
        une fenêtre séparée, sauf s'il répond déjà sur /v1/health.
     2. Attend qu'il réponde.
     3. Lance `flutter run` en debug (hot reload) sur la plateforme demandée, Windows par
-       défaut, avec l'adresse du serveur local.
+       défaut, avec l'adresse du serveur local. Sur Android, le script installe l'app
+       lui-même : une installation refusée s'arrête là, sans rien effacer du téléphone.
     4. Arrête le serveur à la fermeture de l'app, s'il a été démarré par ce script.
 
 .EXAMPLE
@@ -34,6 +35,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $healthUrl = "http://127.0.0.1:$Port/v1/health"
+$androidAppId = 'io.github.bertaudnathan.ytmusic_client'
 
 function Get-TargetPlatform {
     $chosen = @{
@@ -123,15 +125,63 @@ function Get-DeviceId([string]$Platform) {
     }
 }
 
+function Get-AdbPath {
+    # Écrit par Flutter à la compilation : le SDK qu'il vient d'utiliser.
+    $properties = Join-Path $root 'app/android/local.properties'
+    $line = Get-Content $properties | Where-Object { $_ -like 'sdk.dir=*' } |
+        Select-Object -First 1
+    if (-not $line) { throw "SDK Android introuvable dans $properties." }
+    $sdk = $line.Substring('sdk.dir='.Length) -replace '\\(.)', '$1'
+    $name = if ($env:OS -eq 'Windows_NT') { 'adb.exe' } else { 'adb' }
+    return Join-Path (Join-Path $sdk 'platform-tools') $name
+}
+
+function Install-AndroidApp([string]$Adb, [string]$Device, [string]$Apk) {
+    Write-Host "Installation de l'app..." -ForegroundColor Cyan
+    # PowerShell 5.1 ferait une exception de ce qu'adb écrit sur sa sortie d'erreur.
+    $ErrorActionPreference = 'Continue'
+    $output = (& $Adb -s $Device install -t -r $Apk 2>&1 | ForEach-Object { "$_" }) -join "`n"
+    # Certaines versions d'adb rendent 0 même en cas d'échec.
+    if ($LASTEXITCODE -eq 0 -and $output -notmatch 'Failure|failed') { return }
+    if ($output -match 'INSTALL_FAILED_UPDATE_INCOMPATIBLE') {
+        throw ("Installation arrêtée, rien n'a été effacé : l'app du téléphone est signée " +
+            "avec la clé d'un autre ordinateur. Utiliser la même clé sur les deux " +
+            '(voir README.md, « Démarrer »).')
+    }
+    throw "Installation impossible, rien n'a été effacé du téléphone :`n$output"
+}
+
+function Invoke-AndroidApp([string]$Device, [string]$Mode, [string]$Define) {
+    # Pas de `flutter run` : après tout échec d'installation, il désinstalle l'app
+    # en place, avec ses données (historique d'écoute, téléchargements).
+    & flutter build apk "--$Mode" $Define
+    if ($LASTEXITCODE -ne 0) { throw "La compilation a échoué (code $LASTEXITCODE)." }
+    $adb = Get-AdbPath
+    Install-AndroidApp $adb $Device "build/app/outputs/flutter-apk/app-$Mode.apk"
+    & $adb -s $Device shell am start -n "$androidAppId/.MainActivity" | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "L'app est installée mais n'a pas pu être lancée." }
+    if ($Mode -eq 'release') {
+        Write-Host 'App lancée. Ctrl+C pour arrêter le suivi.' -ForegroundColor Green
+        & $adb -s $Device logcat -T 1 -s flutter
+    } else {
+        & flutter attach -d $Device $Define
+        if ($LASTEXITCODE -ne 0) { throw "flutter attach a échoué (code $LASTEXITCODE)." }
+    }
+}
+
 function Invoke-FlutterRun([string]$Platform) {
     $device = Get-DeviceId $Platform
     # Valeur par défaut de l'app : http://127.0.0.1:8000 (api_client.dart).
-    $arguments = @('run', '-d', $device, "--dart-define=API_BASE_URL=http://127.0.0.1:$Port")
-    if ($Release) { $arguments += '--release' }
+    $define = "--dart-define=API_BASE_URL=http://127.0.0.1:$Port"
+    $mode = if ($Release) { 'release' } else { 'debug' }
     Write-Host "Lancement de l'app ($Platform, appareil '$device')..." -ForegroundColor Cyan
     Push-Location (Join-Path $root 'app')
     try {
-        & flutter @arguments
+        if ($Platform -eq 'android') {
+            Invoke-AndroidApp $device $mode $define
+            return
+        }
+        & flutter run -d $device "--$mode" $define
         if ($LASTEXITCODE -ne 0) { throw "flutter run a échoué (code $LASTEXITCODE)." }
     } finally {
         Pop-Location
