@@ -22,6 +22,7 @@ from tests.fakes import (
     FakePlaylists,
     FakePlaylistWriter,
     FakePortraits,
+    FakeRadios,
     FakeRatings,
     FakeStreamFetcher,
     FakeStreamResolver,
@@ -60,6 +61,7 @@ from ytmusic_server.domain.playlist_edits import (
     PlaylistEdited,
     PlaylistRefused,
 )
+from ytmusic_server.domain.radio import Radio, RadioLookup
 from ytmusic_server.domain.streams import Resolution, TrackUnavailable
 
 _CREATED = LibraryPlaylist("PLGfGJFH5ltY8xQ3", "Road trip", 0, "private")
@@ -158,6 +160,12 @@ def _pages(*, found: bool = True, accepted: bool | None = True) -> Callable[[], 
     )
 
 
+def _radio(outcome: RadioLookup | None, *, accepted: bool | None = True) -> Callable[[], FastAPI]:
+    return lambda: create_app(
+        radios=FakeRadios(outcome), token_verifier=FakeVerifier(accepted=accepted), env={}
+    )
+
+
 def _streams(
     outcome: Resolution | None = AUDIO,
     *,
@@ -237,6 +245,7 @@ _ARTIST_PAGE = ArtistPage(
     top_tracks=(TrackResult(video_id="khnokW3Mw24", title="Instant Crush", type="song"),),
     albums=(AlbumResult(album_id="MPREb_K8qWMWVqXGi", title="RAM", year=2013, artwork=_ART),),
 )
+_RADIO = Radio((TrackResult(video_id="khnokW3Mw24", title="Instant Crush", type="song"),))
 _ALBUM = {"albumId": "MPREb_K8qWMWVqXGi"}
 _ARTIST = {"artistId": "UCRr1xG_2WIDs18a6cIiCxeA"}
 _SUGGEST = "suggestSearches"
@@ -408,6 +417,22 @@ SCENARIOS = [
         "unlikeTrack", 422, _ratings(Rated()), headers=_BEARER, path_params={"videoId": "short"}
     ),
     Scenario("unlikeTrack", 502, _ratings(None), headers=_BEARER, path_params=_TRACK),
+    *[
+        Scenario(operation, status, app, headers=headers, path_params={name: seed or known})
+        for operation, name, known in [
+            ("getTrackRadio", "videoId", "khnokW3Mw24"),
+            ("getArtistRadio", "artistId", "UCRr1xG_2WIDs18a6cIiCxeA"),
+        ]
+        for status, app, headers, seed in [
+            (200, _radio(_RADIO), _BEARER, None),
+            (401, _radio(_RADIO), {}, None),
+            (401, _radio(_RADIO, accepted=False), _BEARER, None),
+            (404, _radio(CatalogItemNotFound()), _BEARER, None),
+            (422, _radio(_RADIO), _BEARER, "x"),
+            (502, _radio(None), _BEARER, None),
+            (503, _UNCONFIGURED, _BEARER, None),
+        ]
+    ],
     Scenario("searchCatalog", 200, _catalog(_FOUND), headers=_BEARER, params=_Q),
     Scenario("searchCatalog", 200, _catalog(SearchResults(())), headers=_BEARER, params=_Q),
     Scenario("searchCatalog", 401, _catalog(_FOUND), headers={}, params=_Q),

@@ -13,15 +13,14 @@ from ytmusic_server.domain.catalog import (
     AlbumResult,
     AlbumTrack,
     ArtistPage,
-    TrackResult,
 )
 from ytmusic_server.infrastructure.ytmusic_models import (
     AlbumItem,
-    AlbumRef,
     Credit,
     Illustrated,
     Seconds,
     Text,
+    TrackItem,
     VideoId,
     Year,
     credits_of,
@@ -30,8 +29,6 @@ from ytmusic_server.infrastructure.ytmusic_models import (
 _MAX_DESCRIPTION: Final = 5000
 _MAX_TOP_TRACKS: Final = 10
 _MAX_ALBUMS: Final = 50
-# Clip officiel ou vidéo mise en ligne : un clip, pas un titre audio.
-_VIDEO_TYPES: Final = ("MUSIC_VIDEO_TYPE_OMV", "MUSIC_VIDEO_TYPE_UGC")
 
 
 class _AlbumTrack(BaseModel):
@@ -63,29 +60,6 @@ class _Album(Illustrated):
     isExplicit: bool = False  # noqa: N815
 
 
-class _TopTrack(Illustrated):
-    videoId: VideoId  # noqa: N815
-    title: Text
-    videoType: str | None = None  # noqa: N815
-    artists: list[Credit] | None = None
-    album: AlbumRef | None = None
-    duration_seconds: Seconds = None
-    isExplicit: bool = False  # noqa: N815
-
-    def result(self) -> TrackResult:
-        return TrackResult(
-            video_id=self.videoId,
-            title=self.title,
-            type="video" if self.videoType in _VIDEO_TYPES else "song",
-            artists=credits_of(self.artists),
-            album_title=None if self.album is None else self.album.name,
-            album_id=None if self.album is None else self.album.album_id(),
-            duration_seconds=self.duration_seconds,
-            explicit=self.isExplicit,
-            artwork=self.artwork(),
-        )
-
-
 class _Artist(Illustrated):
     name: Text
     description: str | None = None
@@ -103,7 +77,7 @@ def parse_album(raw: object, album_id: str) -> AlbumPage | None:
         year=album.year,
         explicit=album.isExplicit,
         artwork=album.artwork(),
-        tracks=tuple(_each(raw.get("tracks"), _AlbumTrack, _AlbumTrack.track)),
+        tracks=tuple(each_valid(raw.get("tracks"), _AlbumTrack, _AlbumTrack.track)),
     )
 
 
@@ -118,7 +92,7 @@ def parse_artist(raw: object, artist_id: str) -> ArtistPage | None:
         name=artist.name,
         description=description or None,
         artwork=artist.artwork(),
-        top_tracks=_section(raw, "songs", _TopTrack, _TopTrack.result)[:_MAX_TOP_TRACKS],
+        top_tracks=_section(raw, "songs", TrackItem, TrackItem.result)[:_MAX_TOP_TRACKS],
         albums=_albums(raw, "albums"),
         singles=_albums(raw, "singles"),
     )
@@ -133,12 +107,13 @@ def _section[M: BaseModel, T](
 ) -> tuple[T, ...]:
     section = raw.get(key)
     items = section.get("results") if isinstance(section, dict) else None
-    return tuple(_each(items, model, convert))
+    return tuple(each_valid(items, model, convert))
 
 
-def _each[M: BaseModel, T](
+def each_valid[M: BaseModel, T](
     items: object, model: type[M], convert: Callable[[M], T | None]
 ) -> Iterable[T]:
+    """Éléments valides de la liste `items`, convertis ; les autres sont écartés."""
     for item in items if isinstance(items, list) else ():
         parsed = _model(model, item)
         converted = None if parsed is None else convert(parsed)

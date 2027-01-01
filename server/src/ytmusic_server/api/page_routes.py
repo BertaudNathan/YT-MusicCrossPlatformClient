@@ -24,7 +24,7 @@ from ytmusic_server.domain.catalog import AlbumPage, AlbumTrack, CatalogItemNotF
 
 router = APIRouter(prefix="/v1", tags=["catalog"])
 _ALBUM_ID: Final = r"^MPREb_[A-Za-z0-9_-]{1,64}$"
-_ARTIST_ID: Final = r"^UC[A-Za-z0-9_-]{22}$"
+ARTIST_ID: Final = r"^UC[A-Za-z0-9_-]{22}$"
 
 
 class AlbumTrackBody(CamelModel):
@@ -56,7 +56,7 @@ class ArtistPageBody(CamelModel):
     singles: list[AlbumBody]
 
 
-def _use_case[U](request: Request, name: str, kind: type[U]) -> U:
+def use_case_of[U](request: Request, name: str, kind: type[U]) -> U:
     """Sans client OAuth configuré, aucun jeton ne peut être vérifié : 503."""
     use_case = getattr(request.app.state, name)
     if not isinstance(use_case, kind):
@@ -65,14 +65,15 @@ def _use_case[U](request: Request, name: str, kind: type[U]) -> U:
 
 
 def get_open_album(request: Request) -> OpenAlbum:
-    return _use_case(request, "open_album", OpenAlbum)
+    return use_case_of(request, "open_album", OpenAlbum)
 
 
 def get_open_artist(request: Request) -> OpenArtist:
-    return _use_case(request, "open_artist", OpenArtist)
+    return use_case_of(request, "open_artist", OpenArtist)
 
 
-def _found[P](outcome: P | CatalogItemNotFound | TokenRejected) -> P:
+def found[P](outcome: P | CatalogItemNotFound | TokenRejected) -> P:
+    """Élément trouvé, sinon l'erreur du contrat."""
     if isinstance(outcome, TokenRejected):
         raise ApiProblemError(ProblemCode.TOKEN_REJECTED)
     if isinstance(outcome, CatalogItemNotFound):
@@ -88,18 +89,18 @@ def get_album(
     accept_language: Annotated[str, Header(max_length=256)] = "",
 ) -> AlbumPageBody:
     """Bloquant (ytmusicapi) : FastAPI l'exécute hors de la boucle d'évènements."""
-    return _album(_found(use_case(token, album_id, language_of(accept_language))))
+    return _album(found(use_case(token, album_id, language_of(accept_language))))
 
 
 @router.get("/artists/{artistId}", response_model_by_alias=True)
 def get_artist(
     token: Annotated[str, Depends(access_token)],
-    artist_id: Annotated[str, Path(alias="artistId", pattern=_ARTIST_ID)],
+    artist_id: Annotated[str, Path(alias="artistId", pattern=ARTIST_ID)],
     use_case: Annotated[OpenArtist, Depends(get_open_artist)],
     accept_language: Annotated[str, Header(max_length=256)] = "",
 ) -> ArtistPageBody:
     """Bloquant (ytmusicapi) : FastAPI l'exécute hors de la boucle d'évènements."""
-    page = _found(use_case(token, artist_id, language_of(accept_language)))
+    page = found(use_case(token, artist_id, language_of(accept_language)))
     return ArtistPageBody(
         artist_id=page.artist_id,
         name=page.name,

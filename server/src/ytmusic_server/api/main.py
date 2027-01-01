@@ -27,6 +27,7 @@ from ytmusic_server.api.problems import (
     unexpected_error_handler,
     validation_error_handler,
 )
+from ytmusic_server.api.radio_routes import router as radio_router
 from ytmusic_server.api.routes import router
 from ytmusic_server.api.search_routes import router as search_router
 from ytmusic_server.api.security_headers import add_security_headers
@@ -50,6 +51,7 @@ from ytmusic_server.application.rate_track import RateTrack
 from ytmusic_server.application.relay_audio import RelayAudio
 from ytmusic_server.application.search_catalog import SearchCatalog
 from ytmusic_server.application.set_playlist_image import SetPlaylistImage
+from ytmusic_server.application.start_radio import StartArtistRadio, StartTrackRadio
 from ytmusic_server.application.stream_track import StreamTrack
 from ytmusic_server.application.suggest_searches import SuggestSearches
 from ytmusic_server.domain.account import AccountDirectory, TokenVerifier
@@ -58,6 +60,7 @@ from ytmusic_server.domain.catalog import Catalog
 from ytmusic_server.domain.library import AccountLibrary, AccountPlaylists, AccountRatings
 from ytmusic_server.domain.oauth import OAuthGateway, OAuthUnavailableError
 from ytmusic_server.domain.playlist_edits import PlaylistTracks, PlaylistWriter
+from ytmusic_server.domain.radio import RadioSource
 from ytmusic_server.domain.service_info import VersionProvider
 from ytmusic_server.domain.streams import StreamFetcher, StreamResolver, YouTubeUnavailableError
 from ytmusic_server.domain.track_credits import ArtistPortraitSource, TrackCreditsSource
@@ -80,6 +83,7 @@ from ytmusic_server.infrastructure.ytdlp_stream_resolver import YtDlpStreamResol
 from ytmusic_server.infrastructure.ytmusic_catalog import YTMusicCatalog
 from ytmusic_server.infrastructure.ytmusic_credits import YTMusicCredits
 from ytmusic_server.infrastructure.ytmusic_portraits import YTMusicPortraits
+from ytmusic_server.infrastructure.ytmusic_radios import YTMusicRadios
 
 logger = logging.getLogger(__name__)
 
@@ -95,6 +99,7 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     playlist_writer: PlaylistWriter | None = None,
     playlist_tracks: PlaylistTracks | None = None,
     catalog: Catalog | None = None,
+    radios: RadioSource | None = None,
     track_credits: TrackCreditsSource | None = None,
     artist_portraits: ArtistPortraitSource | None = None,
     token_verifier: TokenVerifier | None = None,
@@ -134,7 +139,7 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     app.state.delete_playlist = DeletePlaylist(writer)
     app.state.set_playlist_image = SetPlaylistImage(writer)
     _add_track_use_cases(app, playlist_tracks or YouTubePlaylistTracks(http))
-    _add_catalog_use_cases(app, verifier, catalog)
+    _add_catalog_use_cases(app, verifier, catalog, radios)
     app.state.stream_track = _stream_track(verifier, stream_resolver, audio_cache)
     app.state.relay_audio = RelayAudio(stream_fetcher or GoogleVideoFetcher(http), audio_cache)
     app.middleware("http")(add_security_headers)
@@ -150,6 +155,7 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
         playlist_track_router,
         search_router,
         page_router,
+        radio_router,
         stream_router,
     ):
         app.include_router(routes)
@@ -194,6 +200,8 @@ _CATALOG_USE_CASES: Final = (
     "suggest_searches",
     "open_album",
     "open_artist",
+    "start_track_radio",
+    "start_artist_radio",
 )
 
 
@@ -201,8 +209,9 @@ def _add_catalog_use_cases(
     app: FastAPI,
     verifier: TokenVerifier | None,
     catalog: Catalog | None,
+    radios: RadioSource | None,
 ) -> None:
-    """Recherche, suggestions et pages vérifient le jeton auprès de Google : sans
+    """Recherche, suggestions, pages et radios vérifient le jeton auprès de Google : sans
     vérificateur, elles restent absentes (503)."""
     if verifier is None:
         for name in _CATALOG_USE_CASES:
@@ -213,6 +222,9 @@ def _add_catalog_use_cases(
     app.state.suggest_searches = SuggestSearches(verifier, catalog)
     app.state.open_album = OpenAlbum(verifier, catalog)
     app.state.open_artist = OpenArtist(verifier, catalog)
+    radios = radios or YTMusicRadios()
+    app.state.start_track_radio = StartTrackRadio(verifier, radios)
+    app.state.start_artist_radio = StartArtistRadio(verifier, radios)
 
 
 def _stream_track(

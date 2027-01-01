@@ -60,7 +60,14 @@ class YTMusicClient(Protocol):
 
     def get_artist(self, channelId: str) -> dict[str, Any]: ...  # noqa: N803
 
-    def get_watch_playlist(self, *, videoId: str, limit: int) -> Mapping[str, object]: ...  # noqa: N803
+    def get_watch_playlist(
+        self,
+        *,
+        videoId: str | None = None,  # noqa: N803
+        playlistId: str | None = None,  # noqa: N803
+        limit: int = 25,
+        radio: bool = False,
+    ) -> Mapping[str, object]: ...
 
 
 type ClientFactory = Callable[[str], AbstractContextManager[YTMusicClient]]
