@@ -3,17 +3,16 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
+import 'package:ytmusic_client/core/ui/components/split_page.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/downloads/presentation/download_track_of.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
+import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_actions.dart';
-import 'package:ytmusic_client/features/library/presentation/playlist_track_list.dart'
-    show shuffleAll;
 import 'package:ytmusic_client/features/library/presentation/rating_providers.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_id.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
-import 'package:ytmusic_client/features/search/presentation/catalog_page_frame.dart';
 import 'package:ytmusic_client/features/search/presentation/catalog_page_header.dart';
 import 'package:ytmusic_client/features/search/presentation/track_actions.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
@@ -36,15 +35,19 @@ class LibraryLikedList extends ConsumerWidget {
     ];
     final results = [for (final (_, result) in liked) result];
     final actions = trackActionsOn(context, ref, results);
-    return readableWidth(
-      ListView.builder(
-        // Toujours défilable : « tirer pour actualiser » marche aussi vide.
-        physics: const AlwaysScrollableScrollPhysics(),
-        itemCount: liked.length + 1,
-        itemBuilder: (context, index) => index == 0
-            ? _LikedHeader(results: results, actions: actions)
-            : _tileOf(context, ref, actions, liked[index - 1]),
-      ),
+    return SplitPage(
+      header: _LikedHeader(results: results, actions: actions),
+      list: (header) {
+        final top = [?header, if (liked.isEmpty) const _NothingLiked()];
+        return ListView.builder(
+          // Toujours défilable : « tirer pour actualiser » marche aussi vide.
+          physics: const AlwaysScrollableScrollPhysics(),
+          itemCount: top.length + liked.length,
+          itemBuilder: (context, index) => index < top.length
+              ? top[index]
+              : _tileOf(context, ref, actions, liked[index - top.length]),
+        );
+      },
     );
   }
 }
@@ -59,7 +62,6 @@ class _LikedHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final empty = results.isEmpty;
     return Column(
       children: [
         CatalogPageHeader(
@@ -75,18 +77,24 @@ class _LikedHeader extends ConsumerWidget {
         ),
         ListenActions(
           title: l10n.likedPlaylistTitle,
-          onPlay: empty ? null : () => actions.play(results.first),
-          onShuffle: empty ? null : () => shuffleAll(ref, results),
+          playlist: LibraryId.likedPlaylist,
+          tracks: results,
+          onPlayInOrder: () => actions.play(results.first),
           downloads: [for (final result in results) ?downloadTrackOf(result)],
         ),
-        if (empty)
-          StateMessage(
-            icon: Icons.favorite_border,
-            message: l10n.libraryNoLikedTracks,
-          ),
       ],
     );
   }
+}
+
+class _NothingLiked extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => StateMessage(
+    icon: Icons.favorite_border,
+    message: context.l10n.libraryNoLikedTracks,
+  );
 }
 
 /// Nombre de titres aimés, puis la mention d'une playlist automatique.

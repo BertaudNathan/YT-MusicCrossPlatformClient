@@ -1827,4 +1827,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get radioUnexpected => 'The radio couldn\'t start. Try again.';
+
+  @override
+  String get sideNavigationLabel => 'Navigation';
 }

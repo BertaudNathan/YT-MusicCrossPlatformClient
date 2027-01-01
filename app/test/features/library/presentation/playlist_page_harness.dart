@@ -9,11 +9,13 @@ import 'package:ytmusic_client/core/routing/app_routes.dart';
 import 'package:ytmusic_client/core/ui/theme/app_theme.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/infrastructure/memory_kept_playlist_images.dart';
+import 'package:ytmusic_client/features/library/infrastructure/memory_shuffled_playlists.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/outbox_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_edit_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_page.dart';
 import 'package:ytmusic_client/features/library/presentation/rating_providers.dart';
+import 'package:ytmusic_client/features/library/presentation/shuffled_playlists_providers.dart';
 import 'package:ytmusic_client/features/offline/presentation/connectivity_providers.dart';
 import 'package:ytmusic_client/features/player/application/playback_state.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
@@ -31,6 +33,7 @@ final class PlaylistPageHarness {
   final FakePlaylistRepository repository;
   final player = PlayerDoubles();
   final images = MemoryKeptPlaylistImages();
+  final shuffled = MemoryShuffledPlaylists();
   final edits = FakePlaylistEdits();
   final ratings = FakeTrackRatings();
   final library = FakeLibraryRepository(kept: sampleLibrary);
@@ -54,6 +57,7 @@ final class PlaylistPageHarness {
           playlistRepositoryProvider.overrideWithValue(repository),
           keptPlaylistImagesProvider.overrideWithValue(images),
           libraryRepositoryProvider.overrideWithValue(library),
+          shuffledPlaylistsProvider.overrideWithValue(shuffled),
           playlistEditsProvider.overrideWithValue(edits),
           trackRatingsProvider.overrideWithValue(ratings),
           // Rejeu de la file après une modification : rien à envoyer ici.

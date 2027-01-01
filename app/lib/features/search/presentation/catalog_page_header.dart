@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
+import 'package:ytmusic_client/core/ui/components/split_page.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 
 /// En-tête d'une page album ou artiste : pochette, titre annoncé comme
@@ -13,6 +14,7 @@ class CatalogPageHeader extends StatelessWidget {
     required this.artwork,
     required this.placeholder,
     this.artworkBytes,
+    this.titleAction,
     this.round = false,
     this.details = const [],
     super.key,
@@ -29,6 +31,9 @@ class CatalogPageHeader extends StatelessWidget {
   final bool round;
   final List<Widget> details;
 
+  /// Bouton à côté du titre : le modifier.
+  final Widget? titleAction;
+
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsetsDirectional.all(AppSizes.spaceMd),
@@ -39,18 +44,30 @@ class CatalogPageHeader extends StatelessWidget {
           uri: artwork,
           bytes: artworkBytes,
           placeholder: placeholder,
-          size: AppSizes.artworkMd,
+          size: SplitPage.isSplit(context)
+              ? AppSizes.artworkWide
+              : AppSizes.artworkMd,
           round: round,
         ),
-        AppHeading(
+        _title(context),
+        ...details,
+      ],
+    ),
+  );
+
+  Widget _title(BuildContext context) => Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      Flexible(
+        child: AppHeading(
           child: Text(
             title,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
         ),
-        ...details,
-      ],
-    ),
+      ),
+      ?titleAction,
+    ],
   );
 }

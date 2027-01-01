@@ -1,26 +1,24 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/actions_menu_button.dart';
+import 'package:ytmusic_client/core/ui/components/split_page.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/downloads/presentation/download_track_of.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_details.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_rearrangement.dart';
+import 'package:ytmusic_client/features/library/presentation/edit_playlist_button.dart';
 import 'package:ytmusic_client/features/library/presentation/library_playlist_list.dart';
 import 'package:ytmusic_client/features/library/presentation/library_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_actions.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_edit_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_editor.dart';
 import 'package:ytmusic_client/features/library/presentation/playlist_editor_rows.dart';
-import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
 import 'package:ytmusic_client/features/search/domain/catalog_id.dart';
 import 'package:ytmusic_client/features/search/domain/search_result.dart';
-import 'package:ytmusic_client/features/search/presentation/catalog_page_frame.dart';
 import 'package:ytmusic_client/features/search/presentation/catalog_page_header.dart';
-import 'package:ytmusic_client/features/search/presentation/play_results.dart';
 import 'package:ytmusic_client/features/search/presentation/track_actions.dart';
 
 /// En-tête d'une playlist et ses actions, puis ses titres dans
@@ -58,16 +56,7 @@ class _PlaylistTrackListState extends ConsumerState<PlaylistTrackList> {
 
   @override
   Widget build(BuildContext context) {
-    if (_editing) {
-      return PlaylistEditor(
-        details: widget.details,
-        header: _PlaylistHeader(details: widget.details),
-        onClose: (saved) => setState(() {
-          _editing = false;
-          _changed = saved ?? _changed;
-        }),
-      );
-    }
+    if (_editing) return _editor();
     final playable = [
       for (final (index, track) in _tracks.indexed)
         if (trackResultOf(track) case final result?) (index, result),
@@ -75,38 +64,49 @@ class _PlaylistTrackListState extends ConsumerState<PlaylistTrackList> {
     final results = [for (final (_, result) in playable) result];
     final actions = trackActionsOn(context, ref, results);
     final editable = watchEditable(ref, widget.details.playlist.id);
-    return readableWidth(
-      ListView.builder(
-        physics: _physics,
-        itemCount: playable.length + 1,
-        itemBuilder: (context, row) {
-          if (row == 0) return _header(results, actions);
-          final (index, result) = playable[row - 1];
-          final more = editable ? _menuOf(index) : const <MenuAction>[];
-          return trackTileOf(context, actions, result, more: more);
-        },
-      ),
+    return SplitPage(
+      header: _header(results, actions),
+      list: (header) {
+        final top = [?header, if (playable.isEmpty) const _NoTracks()];
+        return ListView.builder(
+          physics: _physics,
+          itemCount: top.length + playable.length,
+          itemBuilder: (context, row) {
+            if (row < top.length) return top[row];
+            final (index, result) = playable[row - top.length];
+            final more = editable ? _menuOf(index) : const <MenuAction>[];
+            return trackTileOf(context, actions, result, more: more);
+          },
+        );
+      },
     );
   }
+
+  Widget _editor() => SplitPage(
+    header: _PlaylistHeader(details: widget.details),
+    list: (header) => PlaylistEditor(
+      details: widget.details,
+      header: header ?? const SizedBox.shrink(),
+      onClose: (saved) => setState(() {
+        _editing = false;
+        _changed = saved ?? _changed;
+      }),
+    ),
+  );
 
   Widget _header(List<TrackResult> results, TrackResultActions actions) =>
       Column(
         children: [
-          _PlaylistHeader(details: widget.details),
+          _PlaylistHeader(details: widget.details, editable: true),
           PlaylistActions(
             details: widget.details,
-            onPlay: results.isEmpty ? null : () => actions.play(results.first),
-            onShuffle: results.isEmpty ? null : () => shuffleAll(ref, results),
+            tracks: results,
+            onPlayInOrder: () => actions.play(results.first),
             downloads: [for (final result in results) ?downloadTrackOf(result)],
             onArrange: _tracks.isEmpty
                 ? null
                 : () => setState(() => _editing = true),
           ),
-          if (results.isEmpty)
-            StateMessage(
-              icon: Icons.queue_music,
-              message: context.l10n.playlistNoTracks,
-            ),
         ],
       );
 
@@ -163,11 +163,24 @@ class _PlaylistTrackListState extends ConsumerState<PlaylistTrackList> {
   }
 }
 
+class _NoTracks extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => StateMessage(
+    icon: Icons.queue_music,
+    message: context.l10n.playlistNoTracks,
+  );
+}
+
 /// Pochette de YouTube, ou l'image choisie sur l'appareil s'il y en a une.
 class _PlaylistHeader extends ConsumerWidget {
-  const new({required this.details});
+  const new({required this.details, this.editable = false});
 
   final PlaylistDetails details;
+
+  /// Propose « Modifier » à côté du nom.
+  final bool editable;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -176,6 +189,7 @@ class _PlaylistHeader extends ConsumerWidget {
     final kept = ref.watch(playlistImagesProvider).value?[playlist.id];
     return CatalogPageHeader(
       title: playlist.title,
+      titleAction: editable ? EditPlaylistButton(details: details) : null,
       artwork: playlist.artwork?.uri,
       artworkBytes: kept?.bytes,
       placeholder: Icons.queue_music,
@@ -190,19 +204,6 @@ class _PlaylistHeader extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// Lit toute la playlist dans un ordre mélangé : un titre au hasard d'abord,
-/// puis l'aléatoire du lecteur, qu'on peut désactiver ensuite.
-void shuffleAll(WidgetRef ref, List<TrackResult> results) {
-  final queue = queueFrom(results, results[Random().nextInt(results.length)]);
-  final player = ref.read(playerControllerProvider.notifier);
-  unawaited(
-    player.playAll(queue.tracks, queue.index).then((_) {
-      if (ref.read(playerControllerProvider).queue?.shuffled ?? true) return;
-      player.toggleShuffle();
-    }),
-  );
 }
 
 /// Titre de playlist, lisible comme un résultat du catalogue. L'API YouTube

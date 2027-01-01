@@ -1116,7 +1116,7 @@
   },
   "playlistShuffleButton": "Shuffle",
   "@playlistShuffleButton": {
-    "description": "Button that plays the whole open playlist in a random order."
+    "description": "Toggle button: when on, the playlist's Play button plays it in a random order. Saved for each playlist; its on/off state is read separately."
   },
   "offlineBanner": "You're offline. Only what's kept on this device is available.",
   "@offlineBanner": {
@@ -2474,5 +2474,9 @@
   "radioUnexpected": "The radio couldn't start. Try again.",
   "@radioUnexpected": {
     "description": "Shown when a radio fails for an unexpected reason."
+  },
+  "sideNavigationLabel": "Navigation",
+  "@sideNavigationLabel": {
+    "description": "Name of the side bar read by screen readers: home, search, library, settings and playlists."
   }
 }

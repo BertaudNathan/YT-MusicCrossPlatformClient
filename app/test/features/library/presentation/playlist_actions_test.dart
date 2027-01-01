@@ -31,14 +31,16 @@ void _onScreen(WidgetTester tester, double width) {
 }
 
 Future<void> _choose(WidgetTester tester, String action) async {
-  await tester.tap(find.text(action));
+  // « Modifier » est un pictogramme, à côté du nom.
+  final byName = find.text(action);
+  await tester.tap(action == 'Edit' ? find.byTooltip(action) : byName);
   await tester.pumpAndSettle();
 }
 
 const List<(String, IconData)> _actions = [
   ('Play', Icons.play_arrow),
   ('Shuffle', Icons.shuffle),
-  ('Edit', Icons.edit_outlined),
+  ('Edit tracks', Icons.checklist),
   ('Delete', Icons.delete_outline),
 ];
 
@@ -58,7 +60,7 @@ void main() {
 
   group('The actions of a playlist', () {
     testWidgets('should have icons and words, with room', (tester) async {
-      _onScreen(tester, 1200);
+      _onScreen(tester, 800);
       await _harness().pump(tester);
 
       for (final (label, icon) in _actions) {
@@ -67,16 +69,33 @@ void main() {
       }
     });
 
-    testWidgets('should sit on one line, icons only, on a phone', (
+    for (final (screen, width) in [('phone', 360.0), ('computer', 1200.0)]) {
+      testWidgets('should sit on one line, icons only, on a $screen', (
+        tester,
+      ) async {
+        _onScreen(tester, width);
+        await _harness().pump(tester);
+
+        final line = tester.getCenter(find.byTooltip('Play')).dy;
+        for (final (label, _) in _actions) {
+          expect(find.text(label), findsNothing);
+          expect(tester.getCenter(find.byTooltip(label)).dy, line);
+        }
+      });
+    }
+
+    testWidgets('should have Edit beside the name, at any width', (
       tester,
     ) async {
-      _onScreen(tester, 360);
-      await _harness().pump(tester);
+      for (final width in [360.0, 800.0, 1200.0]) {
+        _onScreen(tester, width);
+        await _harness().pump(tester);
 
-      final line = tester.getCenter(find.byTooltip('Play')).dy;
-      for (final (label, _) in _actions) {
-        expect(find.text(label), findsNothing);
-        expect(tester.getCenter(find.byTooltip(label)).dy, line);
+        final name = tester.getRect(find.text('Pour courir').first);
+        final edit = tester.getRect(find.byTooltip('Edit'));
+        expect(edit.center.dy, closeTo(name.center.dy, 1));
+        expect(edit.left, greaterThanOrEqualTo(name.right));
+        await tester.pumpWidget(const SizedBox());
       }
     });
 
@@ -92,7 +111,7 @@ void main() {
 
       expect(find.text('Play'), findsNothing);
       expect(find.text('Shuffle'), findsNothing);
-      expect(find.text('Edit'), findsOneWidget);
+      expect(find.byTooltip('Edit'), findsOneWidget);
       expect(find.text('Delete'), findsOneWidget);
       expect(find.text('This playlist has no tracks.'), findsOneWidget);
     });
@@ -135,7 +154,7 @@ void main() {
     });
 
     testWidgets('should save nothing on a tap outside', (tester) async {
-      _onScreen(tester, 1200);
+      _onScreen(tester, 800);
       final harness = _harness();
       await harness.pump(tester);
       await _choose(tester, 'Edit');
@@ -200,7 +219,7 @@ void main() {
     await harness.pump(tester);
 
     expect(find.text('Play'), findsOneWidget);
-    expect(find.text('Edit'), findsNothing);
+    expect(find.byTooltip('Edit'), findsNothing);
     expect(find.text('Delete'), findsNothing);
   });
 

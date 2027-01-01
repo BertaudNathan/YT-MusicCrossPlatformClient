@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/section_header.dart';
+import 'package:ytmusic_client/core/ui/components/tile_columns.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 
@@ -34,7 +35,11 @@ class _ExpandableSectionState extends State<ExpandableSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(widget.title),
-        ...(_expanded || !foldable) ? items : items.take(widget.folded),
+        TileColumns(
+          children: [
+            ...(_expanded || !foldable) ? items : items.take(widget.folded),
+          ],
+        ),
         if (foldable)
           Padding(
             padding: const EdgeInsetsDirectional.symmetric(

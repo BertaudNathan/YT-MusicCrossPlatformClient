@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ytmusic_client/core/routing/account_navigation.dart';
 import 'package:ytmusic_client/core/routing/app_routes.dart';
 import 'package:ytmusic_client/core/routing/auth_redirect.dart';
 import 'package:ytmusic_client/core/routing/catalog_links.dart';
@@ -91,36 +92,42 @@ List<RouteBase> _routes(
   for (final document in LegalDocument.values) _legalRoute(document),
 ];
 
-/// Pages du compte connecté : le mini-lecteur reste sous elles.
+/// Pages du compte connecté : le mini-lecteur reste sous elles, et la barre
+/// latérale à côté sur un écran large.
 ShellRoute _accountShell(
   ValueListenable<AuthState> authState,
   _AccountActions actions,
-) => ShellRoute(
-  builder: _playerShell,
-  routes: [
-    _homeRoute(authState, actions),
-    GoRoute(
-      path: AppRoutes.search,
-      builder: (context, state) => const SearchPage(),
-    ),
-    GoRoute(
-      path: AppRoutes.library,
-      builder: (context, state) => const LibraryPage(),
-    ),
-    playlistRoute,
-    likedRoute,
-    ..._offlineRoutes,
-    GoRoute(
-      path: AppRoutes.queue,
-      builder: (context, state) => const QueuePage(),
-    ),
-    _settingsRoute,
-    _listeningHistoryRoute,
-    _statsRoute,
-    _retrospectiveRoute,
-    ...catalogPageRoutes,
-  ],
-);
+) {
+  final pages = GlobalKey<NavigatorState>();
+  return ShellRoute(
+    navigatorKey: pages,
+    builder: (context, state, child) =>
+        _playerShell(context, state, pages, child),
+    routes: [
+      _homeRoute(authState, actions),
+      GoRoute(
+        path: AppRoutes.search,
+        builder: (context, state) => const SearchPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.library,
+        builder: (context, state) => const LibraryPage(),
+      ),
+      playlistRoute,
+      likedRoute,
+      ..._offlineRoutes,
+      GoRoute(
+        path: AppRoutes.queue,
+        builder: (context, state) => const QueuePage(),
+      ),
+      _settingsRoute,
+      _listeningHistoryRoute,
+      _statsRoute,
+      _retrospectiveRoute,
+      ...catalogPageRoutes,
+    ],
+  );
+}
 
 final GoRoute _settingsRoute = GoRoute(
   path: AppRoutes.settings,
@@ -201,18 +208,23 @@ GoRoute _homeRoute(
   ),
 );
 
-Widget _playerShell(BuildContext context, GoRouterState state, Widget child) =>
-    ListeningNoticeGate(
-      onOpenPolicy: () => context.push(AppRoutes.privacyPolicy),
-      child: PlayerShell(
-        // Sur la file elle-même, le mini-lecteur ne la propose pas.
-        onOpenQueue: state.uri.path == AppRoutes.queue
-            ? null
-            : () => context.push(AppRoutes.queue),
-        onOpenPlayer: () => context.push(AppRoutes.player),
-        child: child,
-      ),
-    );
+Widget _playerShell(
+  BuildContext context,
+  GoRouterState state,
+  GlobalKey<NavigatorState> pages,
+  Widget child,
+) => ListeningNoticeGate(
+  onOpenPolicy: () => context.push(AppRoutes.privacyPolicy),
+  child: PlayerShell(
+    navigation: AccountNavigation(path: state.uri.path, pages: pages),
+    // Sur la file elle-même, le mini-lecteur ne la propose pas.
+    onOpenQueue: state.uri.path == AppRoutes.queue
+        ? null
+        : () => context.push(AppRoutes.queue),
+    onOpenPlayer: () => context.push(AppRoutes.player),
+    child: child,
+  ),
+);
 
 GoRoute _welcomeRoute(ValueListenable<AuthState> authState) => GoRoute(
   path: AppRoutes.welcome,

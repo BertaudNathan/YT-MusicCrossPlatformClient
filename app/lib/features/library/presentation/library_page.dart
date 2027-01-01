@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/app_heading.dart';
 import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
+import 'package:ytmusic_client/core/ui/components/side_navigation.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_arrangement.dart';
@@ -38,7 +39,8 @@ class LibraryPage extends ConsumerWidget {
         appBar: AppBar(
           title: PageHeading(l10n.libraryTitle),
           actions: [
-            const CreatePlaylistButton(),
+            // Déjà dans la barre latérale sur un écran large.
+            if (!hasSideNavigation(context)) const CreatePlaylistButton(),
             AppIconButton(
               icon: Icons.sync,
               label: l10n.librarySyncButton,

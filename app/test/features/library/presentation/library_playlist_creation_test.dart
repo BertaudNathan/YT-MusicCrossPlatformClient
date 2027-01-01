@@ -39,7 +39,7 @@ Future<void> _openDialog(
 void main() {
   group('Creating a playlist from the library', () {
     testWidgets('should offer it in words when there is room', (tester) async {
-      _onScreen(tester, 1200);
+      _onScreen(tester, 830);
       await _harness().pump(tester);
 
       expect(find.text('Create a playlist'), findsOneWidget);
@@ -57,7 +57,7 @@ void main() {
     testWidgets('should create it from the dialog, which then closes', (
       tester,
     ) async {
-      _onScreen(tester, 1200);
+      _onScreen(tester, 830);
       final harness = _harness();
       await _openDialog(tester, harness);
 
@@ -76,7 +76,7 @@ void main() {
     testWidgets('should close the dialog on a tap outside, creating nothing', (
       tester,
     ) async {
-      _onScreen(tester, 1200);
+      _onScreen(tester, 830);
       final harness = _harness();
       await _openDialog(tester, harness);
 
@@ -116,7 +116,7 @@ void main() {
       ('dark', AppTheme.dark()),
     ]) {
       testWidgets('should keep the dialog accessible ($name)', (tester) async {
-        _onScreen(tester, 1200);
+        _onScreen(tester, 830);
         final harness = _harness();
         await harness.pump(tester, theme: theme);
         await tester.tap(find.text('Create a playlist'));

@@ -6,13 +6,13 @@ import 'package:ytmusic_client/core/routing/app_routes.dart';
 import 'package:ytmusic_client/core/routing/catalog_links.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
+import 'package:ytmusic_client/core/ui/components/tile_columns.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
 import 'package:ytmusic_client/features/library/domain/library.dart';
 import 'package:ytmusic_client/features/library/domain/library_id.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_creation.dart';
 import 'package:ytmusic_client/features/library/domain/playlist_image.dart';
 import 'package:ytmusic_client/features/library/presentation/library_liked_list.dart';
-import 'package:ytmusic_client/features/search/presentation/catalog_page_frame.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
 /// Playlists du compte : en tête celle des titres aimés ([likedCount] titres,
@@ -50,11 +50,11 @@ class LibraryPlaylistList extends StatelessWidget {
           message: context.l10n.libraryNoPlaylists,
         ),
     ];
-    return readableWidth(
-      ListView.builder(
-        itemCount: tiles.length,
-        itemBuilder: (context, index) => tiles[index](context),
-      ),
+    return TileColumnsList(
+      // Seul, le message d'une bibliothèque vide garde toute la largeur.
+      maxColumns: playlists.isEmpty && pending.isEmpty ? 1 : 3,
+      itemCount: tiles.length,
+      itemBuilder: (context, index) => tiles[index](context),
     );
   }
 }
@@ -156,16 +156,17 @@ class LibraryPlaylistTile extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
-        subtitle: Text(
-          [
-            l10n.libraryTrackCount(playlist.trackCount),
-            visibilityLabel(playlist.visibility, l10n),
-          ].join(l10n.searchDetailsSeparator),
-        ),
+        subtitle: Text(playlistDetails(playlist, l10n)),
       ),
     );
   }
 }
+
+/// Nombre de titres et visibilité d'une playlist.
+String playlistDetails(LibraryPlaylist playlist, AppLocalizations l10n) => [
+  l10n.libraryTrackCount(playlist.trackCount),
+  visibilityLabel(playlist.visibility, l10n),
+].join(l10n.searchDetailsSeparator);
 
 /// Libellé de la visibilité d'une playlist.
 String visibilityLabel(PlaylistVisibility visibility, AppLocalizations l10n) =>

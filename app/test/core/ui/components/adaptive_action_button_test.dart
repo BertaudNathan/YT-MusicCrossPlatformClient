@@ -67,6 +67,37 @@ void main() {
       expect(find.byTooltip('Create a playlist'), findsOneWidget);
     });
 
+    for (final on in [true, false]) {
+      testWidgets('should tell a switch ${on ? 'on' : 'off'}', (tester) async {
+        final handle = tester.ensureSemantics();
+        for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+          await pumpComponent(
+            tester,
+            AdaptiveActionButton(
+              icon: Icons.shuffle,
+              label: 'Shuffle',
+              toggled: on,
+              onPressed: () {},
+            ),
+            theme: theme,
+          );
+
+          expect(
+            tester.getSemantics(find.text('Shuffle')),
+            isSemantics(
+              label: 'Shuffle',
+              isButton: true,
+              hasToggledState: true,
+              isToggled: on,
+              hasTapAction: true,
+            ),
+          );
+          await expectAccessibleComponent(tester);
+        }
+        handle.dispose();
+      });
+    }
+
     for (final variant in AppButtonVariant.values) {
       for (final theme in [AppTheme.light(), AppTheme.dark()]) {
         testWidgets('should be accessible at any width '

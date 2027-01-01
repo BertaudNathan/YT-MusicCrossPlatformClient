@@ -1457,7 +1457,7 @@ abstract class AppLocalizations {
   /// **'Play'**
   String get playlistPlayButton;
 
-  /// Button that plays the whole open playlist in a random order.
+  /// Toggle button: when on, the playlist's Play button plays it in a random order. Saved for each playlist; its on/off state is read separately.
   ///
   /// In en, this message translates to:
   /// **'Shuffle'**
@@ -2884,6 +2884,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The radio couldn\'t start. Try again.'**
   String get radioUnexpected;
+
+  /// Name of the side bar read by screen readers: home, search, library, settings and playlists.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation'**
+  String get sideNavigationLabel;
 }
 
 class _AppLocalizationsDelegate
