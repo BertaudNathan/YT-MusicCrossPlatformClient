@@ -29,6 +29,13 @@ Client YouTube Music multiplateforme (web, Windows, macOS, Linux, Android, iOS).
    réutilisé et laissé actif. Le serveur lit sa configuration dans `server/.env` (voir
    [server/README.md](server/README.md)) et écrit son journal d'accès dans `server/logs/`.
 
+   **Installer sur un téléphone Android depuis plusieurs ordinateurs.** L'app est signée
+   avec la clé de développement de l'ordinateur, et Android refuse de remplacer une app
+   signée avec une autre clé. Copier le même `debug.keystore` dans le dossier `.android` de
+   son compte sur chaque ordinateur, jamais dans le dépôt. Utiliser `dev.ps1 -Android`
+   plutôt que `flutter run`, qui désinstalle l'app et efface ses données quand
+   l'installation échoue.
+
 4. Suivre le README de chaque projet. Les règles de travail sont dans [CLAUDE.md](CLAUDE.md)
    et [docs/conventions/](docs/conventions/) ; le flux Git dans
    [git.md](docs/conventions/git.md).
