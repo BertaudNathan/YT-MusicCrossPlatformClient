@@ -56,6 +56,7 @@ class FullPlayerPage extends ConsumerWidget {
             open: ref.watch(queuePanelOpenProvider),
             body: const _NowPlaying(),
             panel: const _QueuePanel(),
+            onFold: ref.read(queuePanelOpenProvider.notifier).toggle,
           ),
         ),
       ),
@@ -106,7 +107,7 @@ class _NowPlaying extends ConsumerWidget {
     );
   }
 
-  // Balayages de la pochette (US-QUEUE-06, US-PLAYER-09).
+  // Balayages du lecteur (US-QUEUE-06, US-PLAYER-09).
   static void _unfoldQueue(WidgetRef ref) {
     if (!ref.read(queuePanelOpenProvider)) {
       ref.read(queuePanelOpenProvider.notifier).toggle();

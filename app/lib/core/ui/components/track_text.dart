@@ -8,6 +8,7 @@ class TrackText extends StatelessWidget {
     required this.title,
     required this.credits,
     this.large = false,
+    this.centered = false,
     super.key,
   });
 
@@ -16,22 +17,25 @@ class TrackText extends StatelessWidget {
   /// Artistes et album, liés à leur page.
   final List<List<CreditLink>> credits;
 
-  /// Plus grand et centré : lecteur plein écran.
+  /// Plus grand : lecteur plein écran.
   final bool large;
+
+  /// Centré, le titre sur deux lignes au besoin.
+  final bool centered;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final align = large ? TextAlign.center : TextAlign.start;
+    final align = centered ? TextAlign.center : TextAlign.start;
     return Column(
-      crossAxisAlignment: large
+      crossAxisAlignment: centered
           ? CrossAxisAlignment.center
           : CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           title,
-          maxLines: large ? 2 : 1,
+          maxLines: centered ? 2 : 1,
           overflow: TextOverflow.ellipsis,
           textAlign: align,
           style: large ? text.headlineSmall : text.titleSmall,

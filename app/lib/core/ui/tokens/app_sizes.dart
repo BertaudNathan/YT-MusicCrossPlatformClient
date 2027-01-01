@@ -34,8 +34,14 @@ abstract final class AppSizes {
   /// Côté maximal de la pochette du lecteur plein écran.
   static const double artworkLg = 480;
 
+  /// Côté maximal de la même pochette sur un écran en paysage.
+  static const double artworkXl = 720;
+
   /// Pochette en tête d'une page d'album.
   static const double artworkMd = 192;
+
+  /// La même en tête de la colonne de gauche d'une page en deux colonnes.
+  static const double artworkWide = 272;
 
   /// Photo à côté du nom, en tête d'une page d'artiste.
   static const double artworkProfile = 128;
@@ -47,12 +53,35 @@ abstract final class AppSizes {
   /// (Material : « compact window size class »).
   static const double compactWidth = 600;
 
+  /// En deçà, un écran est trop bas pour la grande pochette du lecteur ou
+  /// une barre latérale (téléphone couché, moitié laissée par la file).
+  static const double shortHeight = 460;
+
   /// Au-delà, un panneau latéral se place à côté du contenu au lieu de le
   /// recouvrir (Material : « expanded window size class »).
   static const double expandedWidth = 840;
 
   /// Largeur d'un panneau latéral (file d'attente).
   static const double sidePanelWidth = 360;
+
+  /// Action principale ronde, au milieu des autres.
+  static const double primaryAction = 64;
+
+  /// Largeur de la colonne d'en-tête d'une page en deux colonnes.
+  static const double headerColumnWidth = 360;
+
+  /// Largeur maximale d'une liste à côté de son en-tête.
+  static const double maxListWidth = 960;
+
+  /// Largeur minimale d'une colonne de lignes : deux dès [expandedWidth].
+  static const double tileColumnWidth = expandedWidth / 2;
+
+  /// Largeur de la barre de navigation latérale.
+  static const double sideNavigationWidth = 264;
+
+  /// Hauteur gardée au lecteur quand la file le recouvre : titre, position et
+  /// commandes.
+  static const double coveredBodyHeight = 240;
 
   /// Largeur maximale du contenu textuel, pour la lisibilité sur grand écran.
   static const double maxContentWidth = 480;

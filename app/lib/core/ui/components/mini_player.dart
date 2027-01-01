@@ -1,4 +1,4 @@
-﻿import 'package:flutter/semantics.dart';
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/ui/components/app_icon_button.dart';
 import 'package:ytmusic_client/core/ui/components/artwork_image.dart';
@@ -34,7 +34,8 @@ class MiniPlayer extends StatelessWidget {
 
   final String title;
 
-  /// Artistes et album, liés à leur page.
+  /// Artistes et album, liés à leur page. Sur un écran étroit, simple texte :
+  /// le doigt qui vise le lecteur ouvrirait un artiste.
   final List<List<CreditLink>> credits;
   final Uri? artwork;
   final bool playing;
@@ -88,28 +89,29 @@ class MiniPlayer extends StatelessWidget {
   }
 
   // Balayer la zone change de titre ou ouvre le plein écran (US-PLAYER-10).
-  Widget _track(BuildContext context) => SwipeArea(
-    onSwipeNext: onNext,
-    onSwipePrevious: onPrevious,
-    onSwipeUp: onOpenPlayer,
-    child: _OpenPlayer(
-      onOpen: onOpenPlayer,
-      label: context.l10n.playerOpenFullScreen(
-        title,
-        creditsPlainText(credits, context.l10n.searchDetailsSeparator),
-      ),
-      actions: creditSemanticsActions(credits),
-      child: Row(
-        spacing: AppSizes.spaceMd,
-        children: [
-          ArtworkImage(uri: artwork, placeholder: Icons.music_note),
-          Expanded(
-            child: TrackText(title: title, credits: credits),
+  Widget _track(BuildContext context, List<List<CreditLink>> credits) =>
+      SwipeArea(
+        onSwipeNext: onNext,
+        onSwipePrevious: onPrevious,
+        onSwipeUp: onOpenPlayer,
+        child: _OpenPlayer(
+          onOpen: onOpenPlayer,
+          label: context.l10n.playerOpenFullScreen(
+            title,
+            creditsPlainText(credits, context.l10n.searchDetailsSeparator),
           ),
-        ],
-      ),
-    ),
-  );
+          actions: creditSemanticsActions(credits),
+          child: Row(
+            spacing: AppSizes.spaceMd,
+            children: [
+              ArtworkImage(uri: artwork, placeholder: Icons.music_note),
+              Expanded(
+                child: TrackText(title: title, credits: credits),
+              ),
+            ],
+          ),
+        ),
+      );
 
   List<Widget> _rows(BuildContext context, Widget controls, double width) {
     final compact = width < AppSizes.compactWidth;
@@ -118,7 +120,12 @@ class MiniPlayer extends StatelessWidget {
       Row(
         spacing: AppSizes.spaceMd,
         children: [
-          Expanded(child: _track(context)),
+          Expanded(
+            child: _track(
+              context,
+              compact ? creditsWithoutLinks(credits) : credits,
+            ),
+          ),
           if (!compact) controls,
           if (open != null)
             AppIconButton(
