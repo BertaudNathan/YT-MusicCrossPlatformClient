@@ -5,7 +5,7 @@ from ytmusicapi.exceptions import YTMusicServerError
 from ytmusicapi.models.lyrics import LyricLine
 
 from ytmusic_server.domain.catalog import CatalogItemNotFound
-from ytmusic_server.domain.lyrics import Lyrics, LyricsLine, NoLyrics, Song
+from ytmusic_server.domain.lyrics import Lyrics, LyricsLine, Song, TrackLyrics
 from ytmusic_server.domain.oauth import OAuthUnavailableError
 from ytmusic_server.infrastructure.ytmusic_lyrics import YTMusicLyrics
 
@@ -19,7 +19,8 @@ _TRACK = {
     "length": "4:40",
     "videoType": "MUSIC_VIDEO_TYPE_ATV",
 }
-_WATCH = {"tracks": [], "lyrics": _LYRICS_ID}
+_SONG = Song("Some Song", "Jane Doe", 280)
+_WATCH = {"tracks": [_TRACK], "lyrics": _LYRICS_ID}
 _NO_CONTENT = YTMusicServerError("No content returned by the server.\nEnsure you have access")
 _DOWN = YTMusicServerError("Server returned HTTP 503")
 # Paroles inventées : aucune œuvre n'entre dans le dépôt.
@@ -70,30 +71,42 @@ def _ask(
     return YTMusicLyrics(open_client).of_track(_VIDEO, "fr"), client, languages
 
 
-def test_should_read_timed_lyrics_in_one_request() -> None:
-    lyrics, client, languages = _ask()
+def _lyrics_of(outcome: object) -> Lyrics:
+    assert isinstance(outcome, TrackLyrics)
+    assert outcome.lyrics is not None
+    return outcome.lyrics
 
-    assert lyrics == Lyrics(
-        (LyricsLine("First made-up line", 0), LyricsLine("Second", 950)), "Source : Exemple"
+
+def test_should_read_timed_lyrics_in_one_request() -> None:
+    outcome, client, languages = _ask()
+
+    assert outcome == TrackLyrics(
+        Lyrics(
+            (LyricsLine("First made-up line", 0), LyricsLine("Second", 950)), "Source : Exemple"
+        ),
+        _SONG,
     )
     assert client.asked == [(_LYRICS_ID, True)]
     assert languages == ["fr"]
 
 
 def test_should_read_the_verses_of_lyrics_without_times() -> None:
-    lyrics, client, _ = _ask(mobile=_FLAT, text=_VERSES)
+    outcome, client, _ = _ask(mobile=_FLAT, text=_VERSES)
 
-    assert lyrics == Lyrics(
-        (LyricsLine("First"), LyricsLine(""), LyricsLine("Second")), "Source : Exemple"
+    assert outcome == TrackLyrics(
+        Lyrics((LyricsLine("First"), LyricsLine(""), LyricsLine("Second")), "Source : Exemple"),
+        _SONG,
     )
     assert client.asked == [(_LYRICS_ID, True), (_LYRICS_ID, False)]
 
 
 @pytest.mark.parametrize("text", [None, _DOWN, KeyError(), "x", {"lyrics": ""}])
 def test_should_do_without_the_verses_when_they_are_missing(text: object) -> None:
-    lyrics, _, _ = _ask(mobile=_FLAT, text=text)
+    outcome, _, _ = _ask(mobile=_FLAT, text=text)
 
-    assert lyrics == Lyrics((LyricsLine("First"), LyricsLine("Second")), "Source : Exemple")
+    assert outcome == TrackLyrics(
+        Lyrics((LyricsLine("First"), LyricsLine("Second")), "Source : Exemple"), _SONG
+    )
 
 
 @pytest.mark.parametrize("watch", [_NO_CONTENT, KeyError()])
@@ -105,7 +118,7 @@ def test_should_not_find_an_unknown_track(watch: object) -> None:
 def test_should_name_the_song_that_has_no_lyrics(lyrics_id: object) -> None:
     outcome, client, _ = _ask(watch={"tracks": [_TRACK], "lyrics": lyrics_id})
 
-    assert outcome == NoLyrics(Song("Some Song", "Jane Doe", 280))
+    assert outcome == TrackLyrics(None, Song("Some Song", "Jane Doe", 280))
     assert client.asked == []
 
 
@@ -121,7 +134,7 @@ def test_should_name_the_song_that_has_no_lyrics(lyrics_id: object) -> None:
     ],
 )
 def test_should_read_the_song_named_by_a_video(changes: dict[str, object], song: Song) -> None:
-    assert _ask(watch={"tracks": [{**_TRACK, **changes}]})[0] == NoLyrics(song)
+    assert _ask(watch={"tracks": [{**_TRACK, **changes}]})[0] == TrackLyrics(None, song)
 
 
 @pytest.mark.parametrize(
@@ -137,28 +150,28 @@ def test_should_read_the_song_named_by_a_video(changes: dict[str, object], song:
     ],
 )
 def test_should_name_no_song_it_cannot_read(tracks: object) -> None:
-    assert _ask(watch={"tracks": tracks, "lyrics": None})[0] == NoLyrics(None)
+    assert _ask(watch={"tracks": tracks, "lyrics": None})[0] == TrackLyrics(None, None)
 
 
 @pytest.mark.parametrize("mobile", [None, {"lyrics": ""}, {"lyrics": [LyricLine("♪", 0, 9, 1)]}])
 def test_should_find_no_lyrics_without_a_word(mobile: object) -> None:
-    assert _ask(mobile=mobile)[0] == NoLyrics(None)
+    assert _ask(mobile=mobile)[0] == TrackLyrics(None, _SONG)
 
 
 @pytest.mark.parametrize("source", [None, "", 3, "x" * 501])
 def test_should_forget_an_unreadable_source(source: object) -> None:
-    lyrics, _, _ = _ask(mobile={**_TIMED, "source": source})
+    outcome, _, _ = _ask(mobile={**_TIMED, "source": source})
 
-    assert isinstance(lyrics, Lyrics)
+    lyrics = _lyrics_of(outcome)
     assert lyrics.source is None
 
 
 def test_should_forget_times_that_make_no_sense() -> None:
     lines = [LyricLine("First", 900, 950, 1), LyricLine("Second", 10, 1800, 2)]
 
-    lyrics, _, _ = _ask(mobile={**_TIMED, "lyrics": lines})
+    outcome, _, _ = _ask(mobile={**_TIMED, "lyrics": lines})
 
-    assert isinstance(lyrics, Lyrics)
+    lyrics = _lyrics_of(outcome)
     assert lyrics.lines == (LyricsLine("First"), LyricsLine("Second"))
 
 

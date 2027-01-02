@@ -28,6 +28,10 @@ class Lyrics:
     source: str | None
     """Mention de la source, à afficher avec les paroles."""
 
+    @property
+    def timed(self) -> bool:
+        return self.lines[0].start_milliseconds is not None
+
     @classmethod
     def of(cls, lines: Iterable[LyricsLine], source: str | None) -> "Lyrics | None":
         """Lignes nettoyées, 1000 au plus ; `None` si aucune ne contient un mot."""
@@ -67,13 +71,15 @@ class Song:
 
 
 @dataclass(frozen=True, slots=True)
-class NoLyrics:
-    """Titre connu, sans paroles ; `song` est `None` s'il est illisible."""
+class TrackLyrics:
+    """Ce que YouTube Music sait d'un titre : ses paroles, s'il en a, et sa chanson, `None` si
+    elle est illisible."""
 
+    lyrics: Lyrics | None
     song: Song | None
 
 
-type LyricsLookup = Lyrics | NoLyrics | CatalogItemNotFound
+type LyricsLookup = TrackLyrics | CatalogItemNotFound
 type LyricsOutcome = Lyrics | CatalogItemNotFound | TokenRejected
 
 
@@ -86,9 +92,19 @@ class LyricsSource(Protocol):
 
 
 class LyricsArchive(Protocol):
-    """Autre collection de paroles, pour les titres que YouTube Music n'a pas (ADR 0039)."""
+    """Autre collection de paroles, pour celles que YouTube Music n'a pas ou ne minute pas
+    (ADR 0039)."""
 
     def find(self, song: Song, language: str) -> Lyrics | None:
         """Paroles de cette chanson et d'aucune autre ; `None` si elle manque ou si l'archive
         ne répond pas."""
         ...
+
+
+class LyricsCache(Protocol):
+    """Paroles minutées déjà lues, gardées par un serveur privé (ADR 0040), sans lien avec un
+    compte. Aucune panne n'empêche de lire des paroles."""
+
+    def find(self, video_id: str, language: str) -> Lyrics | None: ...
+
+    def keep(self, video_id: str, language: str, lyrics: Lyrics) -> None: ...

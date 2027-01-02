@@ -69,6 +69,7 @@ from ytmusic_server.domain.streams import StreamFetcher, StreamResolver, YouTube
 from ytmusic_server.domain.track_credits import ArtistPortraitSource, TrackCreditsSource
 from ytmusic_server.infrastructure.audio_cache_settings import audio_cache_from
 from ytmusic_server.infrastructure.cached_stream_resolver import CachedStreamResolver
+from ytmusic_server.infrastructure.file_lyrics_cache import FileLyricsCache
 from ytmusic_server.infrastructure.google_oauth_gateway import (
     GoogleOAuthGateway,
     OAuthClientCredentials,
@@ -150,7 +151,13 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     app.state.read_lyrics = (
         None
         if verifier is None
-        else ReadLyrics(verifier, lyrics or YTMusicLyrics(), lyrics_archive or LrclibArchive(http))
+        else ReadLyrics(
+            verifier,
+            lyrics or YTMusicLyrics(),
+            lyrics_archive or LrclibArchive(http),
+            # Gardées avec l'audio, par le même choix de l'hébergeur (ADR 0040).
+            None if audio_cache is None else FileLyricsCache(audio_cache.folder),
+        )
     )
     app.state.stream_track = _stream_track(verifier, stream_resolver, audio_cache)
     app.state.relay_audio = RelayAudio(stream_fetcher or GoogleVideoFetcher(http), audio_cache)

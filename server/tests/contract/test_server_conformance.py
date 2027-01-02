@@ -55,7 +55,7 @@ from ytmusic_server.domain.library import (
     PlaylistTrack,
     Rated,
 )
-from ytmusic_server.domain.lyrics import Lyrics, LyricsLine, LyricsLookup
+from ytmusic_server.domain.lyrics import Lyrics, LyricsLine, LyricsLookup, TrackLyrics
 from ytmusic_server.domain.oauth import Granted, PollStatus, RefreshRejected
 from ytmusic_server.domain.playlist_edits import (
     ImageRefused,
@@ -446,12 +446,12 @@ SCENARIOS = [
     *[
         Scenario("getTrackLyrics", status, app, headers=headers, path_params={"videoId": video_id})
         for status, app, headers, video_id in [
-            (200, _lyrics(_LYRICS), _BEARER, "khnokW3Mw24"),
-            (200, _lyrics(_VERSES), _BEARER, "khnokW3Mw24"),
-            (401, _lyrics(_LYRICS), {}, "khnokW3Mw24"),
-            (401, _lyrics(_LYRICS, accepted=False), _BEARER, "khnokW3Mw24"),
+            (200, _lyrics(TrackLyrics(_LYRICS, None)), _BEARER, "khnokW3Mw24"),
+            (200, _lyrics(TrackLyrics(_VERSES, None)), _BEARER, "khnokW3Mw24"),
+            (401, _lyrics(TrackLyrics(_LYRICS, None)), {}, "khnokW3Mw24"),
+            (401, _lyrics(TrackLyrics(_LYRICS, None), accepted=False), _BEARER, "khnokW3Mw24"),
             (404, _lyrics(CatalogItemNotFound()), _BEARER, "khnokW3Mw24"),
-            (422, _lyrics(_LYRICS), _BEARER, "x"),
+            (422, _lyrics(TrackLyrics(_LYRICS, None)), _BEARER, "x"),
             (502, _lyrics(None), _BEARER, "khnokW3Mw24"),
             (503, _UNCONFIGURED, _BEARER, "khnokW3Mw24"),
         ]

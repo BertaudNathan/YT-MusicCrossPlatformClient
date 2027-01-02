@@ -1381,7 +1381,7 @@
           "catalog"
         ],
         "summary": "Lire les paroles d'un titre",
-        "description": "Paroles ligne par ligne, avec leur source (US-LYRICS-01). Le jeton est vérifié auprès de Google puis les paroles sont demandées **sans** compte à YouTube Music (ADR 0010). Si YouTube Music n'en a pas, elles sont cherchées dans LRCLIB par titre, artiste et durée (ADR 0039). `404` si le titre est inconnu ou n'a de paroles nulle part.",
+        "description": "Paroles ligne par ligne, avec leur source (US-LYRICS-01). Le jeton est vérifié auprès de Google puis les paroles sont demandées **sans** compte à YouTube Music (ADR 0010). Si YouTube Music n'en a pas, ou sans minutage, elles sont cherchées dans LRCLIB par titre, artiste et durée (ADR 0039). `404` si le titre est inconnu ou n'a de paroles nulle part.",
         "security": [
           {
             "bearerAuth": []

@@ -13,7 +13,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationEr
 from ytmusicapi.exceptions import YTMusicServerError
 
 from ytmusic_server.domain.catalog import CatalogItemNotFound
-from ytmusic_server.domain.lyrics import Lyrics, LyricsLine, LyricsLookup, NoLyrics, Song
+from ytmusic_server.domain.lyrics import Lyrics, LyricsLine, LyricsLookup, Song, TrackLyrics
 from ytmusic_server.domain.oauth import OAuthUnavailableError
 from ytmusic_server.infrastructure.ytmusic_catalog import open_ytmusic, unavailable_on_error
 from ytmusic_server.infrastructure.ytmusic_models import Credit, Text, VideoId, or_none
@@ -88,7 +88,7 @@ class YTMusicLyrics:
             if watch is None:
                 return CatalogItemNotFound()
             lyrics = _lyrics(client, watch.get("lyrics"))
-        return lyrics or NoLyrics(_song(watch.get("tracks"), video_id))
+        return TrackLyrics(lyrics, _song(watch.get("tracks"), video_id))
 
 
 def _watch(client: LyricsClient, video_id: str) -> Mapping[str, object] | None:

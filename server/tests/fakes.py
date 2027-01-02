@@ -356,3 +356,16 @@ class FakeCredits:
     def credits(self, video_id: str) -> TrackCredits:
         self.asked.append(video_id)
         return self._known.get(video_id, TrackCredits())
+
+
+class FakeLyricsCache:
+    """Paroles gardées en mémoire."""
+
+    def __init__(self) -> None:
+        self.kept: dict[tuple[str, str], Lyrics] = {}
+
+    def find(self, video_id: str, language: str) -> Lyrics | None:
+        return self.kept.get((video_id, language))
+
+    def keep(self, video_id: str, language: str, lyrics: Lyrics) -> None:
+        self.kept[video_id, language] = lyrics
