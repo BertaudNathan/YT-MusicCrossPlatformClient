@@ -13,9 +13,9 @@ import '../lyrics_fakes.dart';
 String _body(List<Object?> lines, {Object? source = 'Source: Example'}) =>
     jsonEncode({'lines': lines, 'source': source});
 
-Map<String, Object?> _line(String text) => {
+Map<String, Object?> _line(String text, [Object? start]) => {
   'text': text,
-  'startMilliseconds': null,
+  'startMilliseconds': start,
 };
 
 Future<Result<Lyrics, LyricsFailure>> _ask(FakeServer server) =>
@@ -36,8 +36,35 @@ void main() {
     final sent = server.requests.single;
     expect(sent.path, '/v1/tracks/4D7u5KF7SP8/lyrics');
     expect(sent.headers['Accept-Language'], 'fr');
-    expect(lyrics?.lines, ['One', '', 'Two']);
-    expect(lyrics?.source, 'Source: Example');
+    expect([for (final line in lyrics!.lines) line.text], ['One', '', 'Two']);
+    expect(lyrics.timed, isFalse);
+    expect(lyrics.source, 'Source: Example');
+  });
+
+  test('should read when each line starts', () async {
+    final body = _body([_line('One', 0), _line('Two', 1500)]);
+
+    final lyrics = await _ask(FakeServer(200, body));
+
+    expect(
+      lyrics.fold((value) => [for (final l in value.lines) l.start], (_) => 0),
+      [Duration.zero, const Duration(milliseconds: 1500)],
+    );
+  });
+
+  test('should forget times that make no sense', () async {
+    for (final starts in [
+      [0, null],
+      [20, 10],
+      [-1, 10],
+      ['0', 10],
+    ]) {
+      final body = _body([_line('One', starts[0]), _line('Two', starts[1])]);
+
+      final lyrics = await _ask(FakeServer(200, body));
+
+      expect(lyrics.fold((value) => value.timed, (_) => null), isFalse);
+    }
   });
 
   test('should do without a source', () async {

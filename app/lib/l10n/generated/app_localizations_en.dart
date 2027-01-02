@@ -154,7 +154,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyDeviceBody =>
-      'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the tracks you downloaded, with the time you asked for them and the time you last played them, used to free up space; their audio is encrypted next to it;\n• your listening history, if you agreed to it, for your statistics: each track you played, its artists, when and for how long; neither the device nor the place; it is not sent anywhere;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added, removed or moved in them.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion), your audio quality on Wi-Fi and on mobile data, and your download choices (Wi-Fi, quality, storage limit), which say nothing about you.';
+      'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the tracks you downloaded, with the time you asked for them and the time you last played them, used to free up space; their lyrics, unless you choose otherwise; their audio is encrypted next to it;\n• your listening history, if you agreed to it, for your statistics: each track you played, its artists, when and for how long; neither the device nor the place; it is not sent anywhere;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added, removed or moved in them.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion), your audio quality on Wi-Fi and on mobile data, and your download choices (Wi-Fi, quality, lyrics, storage limit), which say nothing about you.';
 
   @override
   String get legalPrivacyServerHeading => 'The project server';
@@ -168,7 +168,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyRecipientsBody =>
-      'Google, under its own privacy policy: https://policies.google.com/privacy.\n• With your account: sign-in, your channel and your library, through the YouTube Data API.\n• Without your account: your searches, the album and artist pages, the audio and the lyrics of the songs, asked by the project server; the artwork, downloaded by your device.\n\nLRCLIB (https://lrclib.net), an open lyrics database: when YouTube Music does not have the lyrics you display, the project server asks it for that title and artist, with nothing that identifies you, not even your IP address.\n\nNothing is sold or shared with anyone else.';
+      'Google, under its own privacy policy: https://policies.google.com/privacy.\n• With your account: sign-in, your channel and your library, through the YouTube Data API.\n• Without your account: your searches, the album and artist pages, the audio and the lyrics of the songs, asked by the project server; the artwork, downloaded by your device.\n\nLRCLIB (https://lrclib.net), an open lyrics database: when YouTube Music does not have the lyrics you display, or not their timing, the project server asks it for that title and artist, with nothing that identifies you, not even your IP address.\n\nNothing is sold or shared with anyone else.';
 
   @override
   String get legalPrivacyRetentionHeading => 'Why, and for how long';
@@ -1286,6 +1286,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDownloadQuality => 'Download quality';
 
   @override
+  String get settingsDownloadLyrics => 'Download lyrics with songs';
+
+  @override
+  String get settingsDownloadLyricsDetail =>
+      'To read them without a network. Lyrics already downloaded stay with their songs.';
+
+  @override
   String get settingsDownloadQualityDetail =>
       'Applies to the next downloads, on any network.';
 
@@ -1829,6 +1836,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lyricsUnexpected => 'The lyrics could not be loaded. Try again.';
+
+  @override
+  String get lyricsFollow => 'Follow the music';
+
+  @override
+  String get lyricsPlayFromHere => 'play from here';
 
   @override
   String get radioStart => 'Start radio';

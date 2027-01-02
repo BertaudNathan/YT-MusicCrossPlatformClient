@@ -6,6 +6,7 @@ import 'package:ytmusic_client/features/auth/presentation/other_spaces_providers
 import 'package:ytmusic_client/features/downloads/presentation/download_notice_providers.dart';
 import 'package:ytmusic_client/features/downloads/presentation/download_providers.dart';
 import 'package:ytmusic_client/features/library/presentation/outbox_providers.dart';
+import 'package:ytmusic_client/features/lyrics/presentation/lyrics_keeper_provider.dart';
 import 'package:ytmusic_client/features/offline/presentation/offline_banner.dart';
 import 'package:ytmusic_client/features/offline/presentation/pending_changes_bar.dart';
 import 'package:ytmusic_client/features/player/presentation/playback_resume.dart';
@@ -67,6 +68,10 @@ class PlayerShell extends ConsumerWidget {
       // La file finie, une radio la prolonge.
       ..watch(
         queueContinuationProvider(Localizations.localeOf(context).languageCode),
+      )
+      // Les titres téléchargés gardent leurs paroles.
+      ..watch(
+        lyricsKeeperProvider(Localizations.localeOf(context).languageCode),
       )
       // Les données des sessions abandonnées ne restent pas sur l'appareil.
       ..watch(unusedSpacesPurgeProvider)

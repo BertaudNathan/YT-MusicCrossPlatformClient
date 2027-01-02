@@ -16,6 +16,9 @@ abstract final class AppDurations {
   /// Nombre qui monte jusqu'à sa valeur.
   static const countUp = Duration(milliseconds: 1400);
 
+  /// Répit laissé à qui vient de faire défiler, avant de reprendre le suivi.
+  static const handsOff = Duration(seconds: 4);
+
   /// [duration], ou rien si les animations sont réduites.
   static Duration of(BuildContext context, Duration duration) =>
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;

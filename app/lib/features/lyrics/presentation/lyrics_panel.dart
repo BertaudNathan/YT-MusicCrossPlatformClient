@@ -1,12 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ytmusic_client/core/domain/result.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
-import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
-import 'package:ytmusic_client/features/lyrics/domain/lyrics.dart';
 import 'package:ytmusic_client/features/lyrics/domain/lyrics_failure.dart';
 import 'package:ytmusic_client/features/lyrics/presentation/lyrics_providers.dart';
+import 'package:ytmusic_client/features/lyrics/presentation/lyrics_text.dart';
+import 'package:ytmusic_client/features/lyrics/presentation/synced_lyrics.dart';
+import 'package:ytmusic_client/features/settings/presentation/lyrics_follow_controller.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
 /// Paroles du titre en cours (US-LYRICS-01), dans le panneau du lecteur plein
@@ -33,59 +36,39 @@ class LyricsPanel extends ConsumerWidget {
         icon: Icons.lyrics_outlined,
         message: l10n.queueEmpty,
       ),
-      AsyncData(value: Success(value: final lyrics)) => _LyricsText(
-        lyrics,
+      AsyncData(value: Success(value: final lyrics)) =>
         // Un nouveau texte se lit depuis le début.
-        key: ObjectKey(lyrics),
-      ),
+        lyrics.timed
+            ? SyncedLyrics(lyrics, key: ObjectKey(lyrics))
+            : LyricsText(lyrics, key: ObjectKey(lyrics)),
       AsyncData(value: Err(:final failure)) => _Missing(failure, retry),
       _ => _Missing(LyricsFailure.unexpected, retry),
     };
   }
 }
 
-class _LyricsText extends StatelessWidget {
-  const new(this.lyrics, {super.key});
-
-  final Lyrics lyrics;
+/// « Suivre la musique », pour des paroles minutées seulement (US-LYRICS-02) ;
+/// l'état est annoncé « sélectionné ».
+class LyricsFollowButton extends ConsumerWidget {
+  const new({super.key});
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    primary: false,
-    // Atteint au clavier, le texte défile avec ses touches (WCAG 2.1.1).
-    child: Focus(
-      // Le lecteur d'écran lit ligne par ligne.
-      child: Semantics(
-        explicitChildNodes: true,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(AppSizes.spaceMd),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSizes.spaceSm,
-            children: [
-              for (final line in lyrics.lines) _line(context, line),
-              if (lyrics.source case final source?) _source(context, source),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-
-  Widget _line(BuildContext context, String line) => line.isEmpty
-      ? const SizedBox(height: AppSizes.spaceMd)
-      : Text(line, style: Theme.of(context).textTheme.titleMedium);
-
-  Widget _source(BuildContext context, String source) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(top: AppSizes.spaceMd),
-      child: Text(
-        source,
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final language = Localizations.localeOf(context).languageCode;
+    final current = ref.watch(currentLyricsProvider(language));
+    final timed = switch (current) {
+      AsyncData(value: Success(value: final lyrics)) => lyrics.timed,
+      _ => false,
+    };
+    if (!timed) return const SizedBox.shrink();
+    final on = ref.watch(lyricsFollowProvider);
+    return IconButton(
+      isSelected: on,
+      icon: const Icon(Icons.sync_disabled),
+      selectedIcon: const Icon(Icons.sync),
+      tooltip: context.l10n.lyricsFollow,
+      onPressed: () =>
+          unawaited(ref.read(lyricsFollowProvider.notifier).choose(on: !on)),
     );
   }
 }

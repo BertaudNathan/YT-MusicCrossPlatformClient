@@ -154,7 +154,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalPrivacyDeviceBody =>
-      'Pour chaque compte, dans une base chiffrée avec une clé qui lui est propre :\n• vos 10 recherches récentes (le texte seul), et leurs résultats pendant 30 minutes, pour les rouvrir sans réseau ;\n• les 10 dernières pages d\'album et d\'artiste ouvertes ;\n• la file d\'écoute et l\'endroit où la lecture s\'est arrêtée, pour la reprendre après un redémarrage ;\n• votre bibliothèque telle qu\'à sa dernière synchronisation : vos playlists (titre, nombre de titres, visibilité), vos titres aimés, la description et les titres des playlists ouvertes ;\n• les images choisies pour vos playlists ;\n• les titres téléchargés, avec l\'heure de leur demande et celle de leur dernière lecture, qui sert à libérer de la place ; leur audio est chiffré à côté ;\n• votre historique d\'écoute, si vous l\'avez accepté, pour vos statistiques : chaque titre écouté, ses artistes, quand et combien de temps ; ni l\'appareil, ni le lieu ; il n\'est envoyé nulle part ;\n• les modifications pas encore envoyées à votre compte, jusqu\'à leur envoi : titres aimés ou retirés des titres aimés, playlists créées, modifiées ou supprimées, titres ajoutés, retirés ou déplacés.\n\nCette base est illisible depuis un autre compte du même appareil. Elle est gardée à la déconnexion, pour que vous retrouviez tout, et supprimée si vous cochez « Supprimer aussi mes données de cet appareil ». Sur le web, rien n\'est écrit : ces données restent en mémoire jusqu\'à la fermeture de la page.\n\nPour tous les comptes de l\'appareil : vos réglages d\'affichage (langue, thème, animations réduites), la qualité audio en Wi-Fi et en données mobiles, et vos choix de téléchargement (Wi-Fi, qualité, limite de stockage), qui ne disent rien de vous.';
+      'Pour chaque compte, dans une base chiffrée avec une clé qui lui est propre :\n• vos 10 recherches récentes (le texte seul), et leurs résultats pendant 30 minutes, pour les rouvrir sans réseau ;\n• les 10 dernières pages d\'album et d\'artiste ouvertes ;\n• la file d\'écoute et l\'endroit où la lecture s\'est arrêtée, pour la reprendre après un redémarrage ;\n• votre bibliothèque telle qu\'à sa dernière synchronisation : vos playlists (titre, nombre de titres, visibilité), vos titres aimés, la description et les titres des playlists ouvertes ;\n• les images choisies pour vos playlists ;\n• les titres téléchargés, avec l\'heure de leur demande et celle de leur dernière lecture, qui sert à libérer de la place ; leurs paroles, sauf choix contraire ; leur audio est chiffré à côté ;\n• votre historique d\'écoute, si vous l\'avez accepté, pour vos statistiques : chaque titre écouté, ses artistes, quand et combien de temps ; ni l\'appareil, ni le lieu ; il n\'est envoyé nulle part ;\n• les modifications pas encore envoyées à votre compte, jusqu\'à leur envoi : titres aimés ou retirés des titres aimés, playlists créées, modifiées ou supprimées, titres ajoutés, retirés ou déplacés.\n\nCette base est illisible depuis un autre compte du même appareil. Elle est gardée à la déconnexion, pour que vous retrouviez tout, et supprimée si vous cochez « Supprimer aussi mes données de cet appareil ». Sur le web, rien n\'est écrit : ces données restent en mémoire jusqu\'à la fermeture de la page.\n\nPour tous les comptes de l\'appareil : vos réglages d\'affichage (langue, thème, animations réduites), la qualité audio en Wi-Fi et en données mobiles, et vos choix de téléchargement (Wi-Fi, qualité, paroles, limite de stockage), qui ne disent rien de vous.';
 
   @override
   String get legalPrivacyServerHeading => 'Le serveur du projet';
@@ -168,7 +168,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalPrivacyRecipientsBody =>
-      'Google, selon ses propres règles : https://policies.google.com/privacy.\n• Avec votre compte : la connexion, votre chaîne et votre bibliothèque, par l\'API YouTube Data.\n• Sans votre compte : vos recherches, les pages d\'album et d\'artiste, l\'audio et les paroles des titres, demandés par le serveur du projet ; les pochettes, téléchargées par votre appareil.\n\nLRCLIB (https://lrclib.net), une base de paroles ouverte : quand YouTube Music n\'a pas les paroles que vous affichez, le serveur du projet lui demande ce titre et son artiste, sans rien qui vous désigne, ni votre adresse IP.\n\nRien n\'est vendu ni transmis à qui que ce soit d\'autre.';
+      'Google, selon ses propres règles : https://policies.google.com/privacy.\n• Avec votre compte : la connexion, votre chaîne et votre bibliothèque, par l\'API YouTube Data.\n• Sans votre compte : vos recherches, les pages d\'album et d\'artiste, l\'audio et les paroles des titres, demandés par le serveur du projet ; les pochettes, téléchargées par votre appareil.\n\nLRCLIB (https://lrclib.net), une base de paroles ouverte : quand YouTube Music n\'a pas les paroles que vous affichez, ou pas leur minutage, le serveur du projet lui demande ce titre et son artiste, sans rien qui vous désigne, ni votre adresse IP.\n\nRien n\'est vendu ni transmis à qui que ce soit d\'autre.';
 
   @override
   String get legalPrivacyRetentionHeading => 'Pourquoi, et combien de temps';
@@ -1291,6 +1291,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsDownloadQuality => 'Qualité des téléchargements';
 
   @override
+  String get settingsDownloadLyrics =>
+      'Télécharger les paroles avec les titres';
+
+  @override
+  String get settingsDownloadLyricsDetail =>
+      'Pour les lire sans réseau. Les paroles déjà téléchargées restent avec leur titre.';
+
+  @override
   String get settingsDownloadQualityDetail =>
       'S\'applique aux prochains téléchargements, sur tout réseau.';
 
@@ -1842,6 +1850,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get lyricsUnexpected =>
       'Les paroles n\'ont pas pu être chargées. Réessayez.';
+
+  @override
+  String get lyricsFollow => 'Suivre la musique';
+
+  @override
+  String get lyricsPlayFromHere => 'écouter à partir d\'ici';
 
   @override
   String get radioStart => 'Lancer la radio';

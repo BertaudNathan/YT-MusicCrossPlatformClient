@@ -10,9 +10,9 @@ import 'package:ytmusic_client/features/downloads/presentation/download_storage_
 import 'package:ytmusic_client/features/settings/presentation/audio_quality_section.dart';
 import 'package:ytmusic_client/features/settings/presentation/download_settings_controller.dart';
 
-/// Réseau, qualité (US-OFFLINE-03) et place des téléchargements
-/// (US-OFFLINE-04). Absente là où rien
-/// ne se télécharge (web) ; « Wi-Fi uniquement » seulement là où le système
+/// Réseau, paroles (US-LYRICS-03), qualité (US-OFFLINE-03) et place des
+/// téléchargements (US-OFFLINE-04). Absente là où rien ne se télécharge
+/// (web) ; « Wi-Fi uniquement » seulement là où le système
 /// sait faire attendre les transferts (Android, iOS).
 class DownloadSettingsSection extends ConsumerWidget {
   const new({super.key});
@@ -36,6 +36,12 @@ class DownloadSettingsSection extends ConsumerWidget {
             title: Text(l10n.settingsDownloadWifiOnly),
             subtitle: Text(l10n.settingsDownloadWifiOnlyDetail),
           ),
+        SwitchListTile(
+          value: settings.lyrics,
+          onChanged: (on) => unawaited(controller.chooseLyrics(on: on)),
+          title: Text(l10n.settingsDownloadLyrics),
+          subtitle: Text(l10n.settingsDownloadLyricsDetail),
+        ),
         const _Quality(),
         const DownloadStorageChoices(),
       ],

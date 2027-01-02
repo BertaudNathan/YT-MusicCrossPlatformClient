@@ -86,13 +86,31 @@ void main() {
     expect(section.settings.quality, AudioQuality.low);
   });
 
+  testWidgets('should download the lyrics until told otherwise', (
+    tester,
+  ) async {
+    final section = _Section();
+    await section.pump(tester);
+
+    final lyrics = find.widgetWithText(
+      SwitchListTile,
+      'Download lyrics with songs',
+    );
+    expect(tester.widget<SwitchListTile>(lyrics).value, isTrue);
+    await tester.tap(lyrics);
+    await tester.pump();
+
+    expect(section.settings.lyrics, isFalse);
+    expect(section.store.savedDownloads.lyrics, isFalse);
+  });
+
   testWidgets('should not offer Wi-Fi only where the system cannot wait', (
     tester,
   ) async {
     await _Section(platform: FakeDownloadPlatform()..waitsForWifi = false)
         .pump(tester);
 
-    expect(find.byType(SwitchListTile), findsNothing);
+    expect(find.text('Download on Wi-Fi only'), findsNothing);
     expect(find.text('Download quality'), findsOneWidget);
   });
 

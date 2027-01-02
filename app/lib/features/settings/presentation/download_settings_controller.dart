@@ -35,6 +35,10 @@ class DownloadSettingsController extends Notifier<DownloadSettings> {
   Future<void> chooseQuota(DownloadQuota quota) =>
       _apply(state.withQuota(quota));
 
+  /// Télécharger les paroles avec les titres, ou non (US-LYRICS-03).
+  Future<void> chooseLyrics({required bool on}) =>
+      _apply(state.withLyrics(on: on));
+
   Future<void> _apply(DownloadSettings settings) async {
     state = settings;
     await ref.read(settingsStoreProvider).saveDownloadSettings(settings);

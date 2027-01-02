@@ -50,33 +50,45 @@ class _PlayerPanelViewState extends ConsumerState<PlayerPanelView> {
   Widget build(BuildContext context) {
     final opened = ref.watch(playerPanelProvider);
     _shown = opened ?? _shown;
-    return Semantics(
-      // Le titre et le contenu sont lus l'un après l'autre.
-      explicitChildNodes: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.all(AppSizes.spaceMd),
-            child: AppHeading(
-              child: Text(
-                _titleOf(_shown, context),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+    // Repliées, les paroles ne suivent plus la musique : Riverpod suspend ce
+    // que plus rien n'anime, et aucune n'est demandée.
+    return TickerMode(
+      enabled: opened != null || _shown != PlayerPanel.lyrics,
+      child: Semantics(
+        // Le titre et le contenu sont lus l'un après l'autre.
+        explicitChildNodes: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _header(),
+            Expanded(
+              child: switch (_shown) {
+                PlayerPanel.queue => const _QueuePanel(),
+                PlayerPanel.lyrics => const LyricsPanel(),
+              },
             ),
-          ),
-          Expanded(child: _content(open: opened != null)),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _content({required bool open}) => switch (_shown) {
-    PlayerPanel.queue => const _QueuePanel(),
-    // Repliées, les paroles ne suivent plus les titres : Riverpod suspend ce
-    // que plus rien n'anime, et aucune n'est demandée.
-    PlayerPanel.lyrics => TickerMode(enabled: open, child: const LyricsPanel()),
-  };
+  Widget _header() => Row(
+    children: [
+      Expanded(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.all(AppSizes.spaceMd),
+          child: AppHeading(
+            child: Text(
+              _titleOf(_shown, context),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+        ),
+      ),
+      if (_shown == PlayerPanel.lyrics) const LyricsFollowButton(),
+    ],
+  );
 }
 
 String _titleOf(PlayerPanel panel, BuildContext context) => switch (panel) {

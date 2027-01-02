@@ -5,6 +5,7 @@ import 'package:ytmusic_client/features/lyrics/domain/lyrics.dart';
 import 'package:ytmusic_client/features/lyrics/domain/lyrics_failure.dart';
 import 'package:ytmusic_client/features/lyrics/domain/lyrics_source.dart';
 import 'package:ytmusic_client/features/lyrics/domain/lyrics_track_id.dart';
+import 'package:ytmusic_client/features/lyrics/infrastructure/lyrics_json.dart';
 
 /// Paroles par `GET /v1/tracks/{videoId}/lyrics`, avec le client HTTP
 /// authentifié.
@@ -24,7 +25,7 @@ final class HttpLyrics implements LyricsSource {
         '/v1/tracks/${track.value}/lyrics',
         options: Options(headers: {'Accept-Language': languageCode}),
       );
-      final lyrics = _lyricsFrom(response.data);
+      final lyrics = lyricsFrom(response.data);
       return lyrics == null
           ? const Err(LyricsFailure.unexpected)
           : Success(lyrics);
@@ -32,21 +33,6 @@ final class HttpLyrics implements LyricsSource {
       return Err(_failureOf(error));
     }
   }
-}
-
-/// `Lyrics` du contrat (docs/api/openapi.json) ; `null` s'il n'est pas
-/// respecté.
-Lyrics? _lyricsFrom(Object? body) {
-  if (body
-      case {'lines': final List<Object?> raw, 'source': final String? source}
-      when raw.isNotEmpty) {
-    final lines = [
-      for (final line in raw)
-        if (line case {'text': final String text}) text,
-    ];
-    if (lines.length == raw.length) return Lyrics(lines: lines, source: source);
-  }
-  return null;
 }
 
 /// Selon docs/api/erreurs.md.

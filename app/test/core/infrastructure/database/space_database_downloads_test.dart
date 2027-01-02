@@ -15,6 +15,17 @@ void main() {
     expect(await db.select(db.downloadArtworkEntries).get(), isEmpty);
   });
 
+  test('should give a version 15 space room for lyrics', () async {
+    final db = SpaceDatabase(
+      NativeDatabase.memory(
+        setup: (raw) => raw.execute('PRAGMA user_version = 15'),
+      ),
+    );
+    addTearDown(db.close);
+
+    expect(await db.select(db.downloadLyricsEntries).get(), isEmpty);
+  });
+
   test('should keep the downloads of a version 13 space', () async {
     final db = SpaceDatabase(
       NativeDatabase.memory(

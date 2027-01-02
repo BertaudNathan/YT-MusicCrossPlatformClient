@@ -54,7 +54,15 @@ final class DriftDownloadStore implements DownloadStore {
       await (_db.delete(
         _table,
       )..where((row) => row.videoId.equals(id.value))).go();
+      // Ses paroles partent avec lui (US-LYRICS-03).
+      await (_db.delete(
+        _db.downloadLyricsEntries,
+      )..where((row) => row.videoId.equals(id.value))).go();
     }
+    await _forgetUnusedImages();
+  });
+
+  Future<void> _forgetUnusedImages() async {
     final shown = {
       for (final download in await all())
         for (final uri in download.track.images) '$uri',
@@ -66,7 +74,7 @@ final class DriftDownloadStore implements DownloadStore {
     for (final uri in kept.nonNulls.where((uri) => !shown.contains(uri))) {
       await (_db.delete(artworks)..where((row) => row.uri.equals(uri))).go();
     }
-  });
+  }
 
   static DownloadEntriesCompanion _rowOf(Download download) {
     final track = download.track;

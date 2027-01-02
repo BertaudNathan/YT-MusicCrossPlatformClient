@@ -25,11 +25,39 @@ void main() {
   });
 
   test('should not let its lines change', () {
-    final lines = ['A made-up line'];
+    final lines = [const LyricsLine('A made-up line')];
     final lyrics = Lyrics(lines: lines);
     lines.clear();
 
-    expect(lyrics.lines, ['A made-up line']);
-    expect(() => lyrics.lines.add('x'), throwsUnsupportedError);
+    expect(lyrics.lines.single.text, 'A made-up line');
+    expect(lyrics.lines.clear, throwsUnsupportedError);
+  });
+
+  test('should find the line sung at a position', () {
+    final lyrics = Lyrics(
+      lines: const [
+        LyricsLine('One', start: Duration(seconds: 10)),
+        LyricsLine('Two', start: Duration(seconds: 20)),
+        LyricsLine('Two again', start: Duration(seconds: 20)),
+      ],
+    );
+
+    expect(lyrics.timed, isTrue);
+    for (final (seconds, line) in [
+      (0, null),
+      (10, 0),
+      (19, 0),
+      (20, 2),
+      (99, 2),
+    ]) {
+      expect(lyrics.lineAt(Duration(seconds: seconds)), line);
+    }
+  });
+
+  test('should have no current line without times', () {
+    final lyrics = Lyrics(lines: const [LyricsLine('One')]);
+
+    expect(lyrics.timed, isFalse);
+    expect(lyrics.lineAt(const Duration(seconds: 9)), isNull);
   });
 }
