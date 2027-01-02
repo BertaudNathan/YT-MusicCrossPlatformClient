@@ -28,13 +28,15 @@ final class _SessionFailure extends Failure {
   const new() : super('session_network');
 }
 
-/// Faux serveur : répond [status] sans corps, ou coupe la connexion.
+/// Faux serveur : répond [status] sans corps, avec [headers], ou coupe la
+/// connexion.
 final class _Server implements HttpClientAdapter {
-  new([this.status = 200]) : error = null;
+  new([this.status = 200, this.headers = const {}]) : error = null;
 
-  new failing(DioExceptionType this.error) : status = 0;
+  new failing(DioExceptionType this.error) : status = 0, headers = const {};
 
   final int status;
+  final Map<String, List<String>> headers;
   final DioExceptionType? error;
   final requests = <RequestOptions>[];
 
@@ -48,7 +50,7 @@ final class _Server implements HttpClientAdapter {
     if (error case final DioExceptionType type) {
       throw DioException(requestOptions: options, type: type);
     }
-    return ResponseBody.fromString('', status);
+    return ResponseBody.fromString('', status, headers: headers);
   }
 
   @override
@@ -186,6 +188,16 @@ void main() {
       expect(_failureOf(outcome), PlaybackFailure.unexpected);
     });
   }
+
+  test('should tell when YouTube blocks the server', () async {
+    final outcome = await _resolve(
+      server: _Server(503, {
+        'retry-after': ['900'],
+      }),
+    );
+
+    expect(_failureOf(outcome), PlaybackFailure.blocked);
+  });
 
   for (final type in [
     DioExceptionType.connectionError,

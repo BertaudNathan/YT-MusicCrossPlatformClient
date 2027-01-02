@@ -581,6 +581,10 @@
   "@playerFailureOffline": {
     "description": "Shown when a track cannot be streamed without network."
   },
+  "playerFailureBlocked": "YouTube is limiting requests for now. Try again later.",
+  "@playerFailureBlocked": {
+    "description": "Shown when YouTube temporarily refuses the server because of too many requests; playback stops."
+  },
   "playerFailureUnsupported": "Playback is available in the installed app.",
   "@playerFailureUnsupported": {
     "description": "Shown on the web, where tracks cannot be played yet."

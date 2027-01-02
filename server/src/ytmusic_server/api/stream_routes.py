@@ -2,6 +2,7 @@
 gardé par un serveur privé (ADR 0033)."""
 
 import logging
+import math
 from typing import Annotated, Final
 
 from fastapi import APIRouter, Depends, Header, Path, Query, Request
@@ -21,6 +22,7 @@ from ytmusic_server.domain.streams import (
     StreamPlan,
     TrackUnavailable,
     VideoId,
+    YouTubeBlockedError,
 )
 
 router = APIRouter(prefix="/v1", tags=["playback"])
@@ -111,3 +113,11 @@ async def youtube_unavailable_handler(request: Request, error: Exception) -> JSO
     """Panne de YouTube : 502 sans détail ; le message journalisé ne contient aucune URL."""
     logger.warning("YouTube unavailable: %s", error)
     return problem_response(ProblemCode.YOUTUBE_UNAVAILABLE)
+
+
+async def youtube_blocked_handler(request: Request, error: Exception) -> JSONResponse:
+    """YouTube refuse ce serveur : 503, et quand redemander. Déjà journalisé une fois pour toute
+    la pause ; l'en-tête suffit à l'app, une réponse à `HEAD` n'ayant pas de corps."""
+    assert isinstance(error, YouTubeBlockedError)  # noqa: S101 — enregistré pour ce seul type
+    seconds = max(1, math.ceil(error.retry_after))
+    return problem_response(ProblemCode.YOUTUBE_BLOCKED, headers={"Retry-After": str(seconds)})

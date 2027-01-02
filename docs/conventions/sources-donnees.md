@@ -35,6 +35,9 @@ app/ (Flutter) ──HTTPS──► server/ (FastAPI)
   (Dependabot), et la résolution est couverte par des
   tests de contrat exécutés quotidiennement en CI, et toute erreur de lecture renvoie une
   `Failure` explicite, jamais un crash.
+- Quand YouTube bloque le serveur (trop de demandes), ne jamais insister ni contourner : la
+  résolution se met en pause et l'app s'arrête avec un message
+  ([ADR 0041](../adr/0041-pause-quand-youtube-bloque.md)).
 - Cadre pédagogique, API non officielle : respecter les CGU dans la mesure du possible.
   Pas d'export de fichiers audio : le hors-ligne est un **cache chiffré lisible uniquement par
   l'app** ([offline.md](offline.md)).

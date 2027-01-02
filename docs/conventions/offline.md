@@ -47,6 +47,8 @@ les données.
   une URL de flux**, seulement le fichier.
 - Fichiers chiffrés AES-256-GCM, clé dans `flutter_secure_storage`, stockés dans le dossier
   privé de l'app (exclu des sauvegardes cloud). Lisibles uniquement par l'app.
+- YouTube bloque le serveur (503) : les titres restent en attente et sont redemandés 15 minutes
+  plus tard, sans passer en échec (ADR 0041).
 - Transferts par `background_downloader`, en arrière-plan : l'audio attend en clair dans un
   dossier privé de l'app, le moins longtemps possible, avant d'être chiffré ; déconnexion et
   changement de compte arrêtent les transferts et effacent ce dossier (ADR 0028).

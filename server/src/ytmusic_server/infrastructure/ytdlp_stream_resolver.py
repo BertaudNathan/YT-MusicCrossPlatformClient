@@ -21,6 +21,7 @@ from ytmusic_server.domain.streams import (
     Resolution,
     TrackUnavailable,
     VideoId,
+    YouTubeBlockedError,
     YouTubeUnavailableError,
 )
 
@@ -47,7 +48,7 @@ _FORMATS: Final = {
 }
 _MIME_TYPES: Final = {"webm": "audio/webm", "m4a": "audio/mp4", "mp4": "audio/mp4"}
 # YouTube bloque le serveur, pas le titre : panne, pas titre indisponible.
-_BLOCKED: Final = ("not a bot",)
+_BLOCKED: Final = ("not a bot", "HTTP Error 429")
 
 
 class _SilentLogger:
@@ -104,6 +105,8 @@ class YtDlpStreamResolver:
         try:
             info = self._extract(_WATCH_URL + video_id.value, _FORMATS[audio_format])
         except DownloadError as error:
+            if any(marker in str(error) for marker in _BLOCKED):
+                raise YouTubeBlockedError from None
             if _track_unavailable(error):
                 return TrackUnavailable()
             raise YouTubeUnavailableError("yt-dlp could not resolve the stream") from None
@@ -114,13 +117,11 @@ class YtDlpStreamResolver:
 
 
 def _track_unavailable(error: DownloadError) -> bool:
-    """Refus de YouTube propre au titre, et non panne réseau ou blocage du serveur."""
+    """Refus de YouTube propre au titre, et non panne réseau."""
     cause = error.exc_info[1] if error.exc_info else None
     if not isinstance(cause, ExtractorError) or not cause.expected:
         return False
-    if isinstance(cause.exc_info[1], network_exceptions):
-        return False
-    return not any(marker in cause.orig_msg for marker in _BLOCKED)
+    return not isinstance(cause.exc_info[1], network_exceptions)
 
 
 def audio_stream_of(info: Mapping[str, Any], *, now: float) -> AudioStream | None:

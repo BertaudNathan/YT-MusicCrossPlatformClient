@@ -33,7 +33,7 @@ from ytmusic_server.api.routes import router
 from ytmusic_server.api.search_routes import router as search_router
 from ytmusic_server.api.security_headers import add_security_headers
 from ytmusic_server.api.stream_routes import router as stream_router
-from ytmusic_server.api.stream_routes import youtube_unavailable_handler
+from ytmusic_server.api.stream_routes import youtube_blocked_handler, youtube_unavailable_handler
 from ytmusic_server.application.arrange_playlist import (
     AddPlaylistTrack,
     MovePlaylistTrack,
@@ -65,7 +65,12 @@ from ytmusic_server.domain.oauth import OAuthGateway, OAuthUnavailableError
 from ytmusic_server.domain.playlist_edits import PlaylistTracks, PlaylistWriter
 from ytmusic_server.domain.radio import RadioSource
 from ytmusic_server.domain.service_info import VersionProvider
-from ytmusic_server.domain.streams import StreamFetcher, StreamResolver, YouTubeUnavailableError
+from ytmusic_server.domain.streams import (
+    StreamFetcher,
+    StreamResolver,
+    YouTubeBlockedError,
+    YouTubeUnavailableError,
+)
 from ytmusic_server.domain.track_credits import ArtistPortraitSource, TrackCreditsSource
 from ytmusic_server.infrastructure.audio_cache_settings import audio_cache_from
 from ytmusic_server.infrastructure.cached_stream_resolver import CachedStreamResolver
@@ -78,6 +83,7 @@ from ytmusic_server.infrastructure.google_token_verifier import GoogleTokenVerif
 from ytmusic_server.infrastructure.googlevideo_fetcher import GoogleVideoFetcher
 from ytmusic_server.infrastructure.lrclib_archive import LrclibArchive
 from ytmusic_server.infrastructure.package_version_provider import PackageVersionProvider
+from ytmusic_server.infrastructure.pausing_stream_resolver import PausingStreamResolver
 from ytmusic_server.infrastructure.youtube_account_directory import YouTubeAccountDirectory
 from ytmusic_server.infrastructure.youtube_library import YouTubeLibrary
 from ytmusic_server.infrastructure.youtube_playlist_tracks import YouTubePlaylistTracks
@@ -260,6 +266,7 @@ def _add_problem_handlers(app: FastAPI) -> None:
     """Toutes les erreurs deviennent des `application/problem+json` (RFC 9457)."""
     app.add_exception_handler(ApiProblemError, api_problem_handler)
     app.add_exception_handler(OAuthUnavailableError, oauth_unavailable_handler)
+    app.add_exception_handler(YouTubeBlockedError, youtube_blocked_handler)
     app.add_exception_handler(YouTubeUnavailableError, youtube_unavailable_handler)
     app.add_exception_handler(RequestValidationError, validation_error_handler)
     app.add_exception_handler(StarletteHTTPException, http_error_handler)
@@ -267,9 +274,14 @@ def _add_problem_handlers(app: FastAPI) -> None:
 
 
 def _resolver() -> StreamResolver:
-    """yt-dlp, résolutions gardées une heure au plus en mémoire (ADR 0011)."""
+    """yt-dlp, résolutions gardées une heure au plus en mémoire (ADR 0011), et en pause quand
+    YouTube bloque le serveur (ADR 0041) : les titres déjà résolus restent lisibles."""
     return CachedStreamResolver(
-        YtDlpStreamResolver(), time.time, lifetime=3600, margin=600, capacity=256
+        PausingStreamResolver(YtDlpStreamResolver(), time.time),
+        time.time,
+        lifetime=3600,
+        margin=600,
+        capacity=256,
     )
 
 

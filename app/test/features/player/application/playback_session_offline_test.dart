@@ -125,4 +125,45 @@ void main() {
     expect(s.engine.loaded, hasLength(3));
     expect(s.failures, hasLength(1));
   });
+
+  group('YouTube blocks the server', () {
+    _Offline blocked({Set<int> kept = const {}}) {
+      final s = _Offline(kept: kept);
+      s.resolver.unreachable.clear();
+      s.resolver.failing.updateAll((_, _) => PlaybackFailure.blocked);
+      return s;
+    }
+
+    test('should stop without trying the other tracks', () async {
+      final s = blocked();
+
+      await s.start(0);
+
+      expect(s.failures.single.failure, PlaybackFailure.blocked);
+      expect(s.resolver.asked, hasLength(1));
+      expect(s.session.state.status, PlaybackStatus.paused);
+    });
+
+    test('should say why it stops after an unavailable track', () async {
+      final s = blocked();
+      s.resolver.failing[trackOf('t0').id.value] = PlaybackFailure.unavailable;
+
+      await s.start(0);
+
+      expect(
+        [for (final event in s.failures) event.failure],
+        [PlaybackFailure.unavailable, PlaybackFailure.blocked],
+      );
+      expect(s.resolver.asked, hasLength(2));
+    });
+
+    test('should go on with the next downloaded track', () async {
+      final s = blocked(kept: {7});
+
+      await s.start(0);
+
+      expect(s.title, 't7');
+      expect(s.resolver.asked, hasLength(2));
+    });
+  });
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:ytmusic_client/core/domain/clock.dart';
+import 'package:ytmusic_client/features/downloads/application/download_images.dart';
 import 'package:ytmusic_client/features/downloads/application/download_progress.dart';
 import 'package:ytmusic_client/features/downloads/application/download_storage.dart';
 import 'package:ytmusic_client/features/downloads/domain/download.dart';
@@ -16,16 +17,20 @@ import 'package:ytmusic_client/features/downloads/domain/download_vault.dart';
 final class DownloadManager {
   new({
     required this._store,
-    required this._artworks,
+    required DownloadArtworks artworks,
     required this._transfers,
     required this._vault,
     required this.storage,
     required this._clock,
-    required this._fetchImage,
-  });
+    required Future<Uint8List?> Function(Uri uri) fetchImage,
+    this.postponement = const Duration(minutes: 15),
+  }) : _images = DownloadImages(_store, artworks, fetchImage);
+
+  /// Attente avant de redemander quand YouTube bloque le serveur.
+  final Duration postponement;
 
   final DownloadStore _store;
-  final DownloadArtworks _artworks;
+  final DownloadImages _images;
   final DownloadTransfers _transfers;
   final DownloadVault _vault;
   final Clock _clock;
@@ -33,11 +38,9 @@ final class DownloadManager {
   /// Place occupée, tenue sous la limite choisie.
   final DownloadStorage storage;
 
-  /// Image à cette adresse, ou `null` si elle est hors d'atteinte.
-  final Future<Uint8List?> Function(Uri uri) _fetchImage;
-
   final _progress = DownloadProgress();
   StreamSubscription<TransferEvent>? _events;
+  Timer? _retry;
 
   /// Titres reçus, en train d'être chiffrés : ni à redemander ni à chiffrer
   /// deux fois.
@@ -46,7 +49,6 @@ final class DownloadManager {
   /// Dernière opération de la file : une demande et une reprise simultanées
   /// demanderaient le même titre deux fois.
   Future<void> _last = Future.value();
-  Future<void> _lastImages = Future.value();
   bool _closed = false;
 
   /// Part reçue des titres en cours de téléchargement.
@@ -131,6 +133,8 @@ final class DownloadManager {
   /// Arrête le suivi ; les transferts continuent.
   Future<void> close() async {
     _closed = true;
+    _retry?.cancel();
+    _images.close();
     await _events?.cancel();
     await _transfers.close();
     await _progress.close();
@@ -150,10 +154,19 @@ final class DownloadManager {
         await _seal(id, path);
       case TransferInterrupted(:final id):
         _progress.forget({id});
+      case TransferPostponed(:final id):
+        _progress.forget({id});
+        _resumeLater();
       case TransferFailed(:final id):
         await _store.mark(id, DownloadStatus.failed);
         _progress.forget({id});
     }
+  }
+
+  /// Une seule reprise, pour tous les titres remis à plus tard.
+  void _resumeLater() {
+    if (_closed || (_retry?.isActive ?? false)) return;
+    _retry = Timer(postponement, () => unawaited(resume().onError((_, _) {})));
   }
 
   Future<void> _seal(DownloadId id, String path) async {
@@ -179,27 +192,8 @@ final class DownloadManager {
       if (download.status == DownloadStatus.waiting) download.id,
   ];
 
-  /// Garde les images des titres téléchargés qui n'en ont pas encore, un
-  /// passage à la fois ; ce qui manque encore le sera au suivant.
-  void keepImages() {
-    _lastImages = _lastImages
-        .then((_) => _closed ? null : _fetchImages())
-        .onError((_, _) {});
-  }
-
-  Future<void> _fetchImages() async {
-    final downloads = await _store.all();
-    final kept = await _artworks.watch().first;
-    final missing = {
-      for (final download in downloads)
-        if (download.status == DownloadStatus.done) ...download.track.images,
-    }.difference(kept);
-    for (final uri in missing) {
-      final image = await _fetchImage(uri);
-      if (_closed) return;
-      if (image != null) await _artworks.keep(uri, image);
-    }
-  }
+  /// Garde les images qui manquent encore aux titres téléchargés.
+  void keepImages() => _images.keep();
 
   Future<void> _inTurn(Future<void> Function() action) {
     final turn = _last.then((_) => _closed ? null : action());

@@ -14,6 +14,10 @@ final class PlaybackFailure extends Failure {
   /// Réseau absent : un titre non téléchargé exige le réseau (offline.md).
   static const offline = PlaybackFailure._('playback_offline');
 
+  /// YouTube refuse le serveur pour un moment : aucun titre ne passerait
+  /// (ADR 0041).
+  static const blocked = PlaybackFailure._('playback_blocked');
+
   /// Lecture impossible sur cette plateforme (web, ADR 0011).
   static const unsupported = PlaybackFailure._('playback_unsupported');
 

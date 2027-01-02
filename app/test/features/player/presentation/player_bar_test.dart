@@ -169,6 +169,10 @@ void main() {
       PlaybackFailure.unsupported,
       'Playback is available in the installed app.',
     ),
+    (
+      PlaybackFailure.blocked,
+      'YouTube is limiting requests for now. Try again later.',
+    ),
     (PlaybackFailure.unexpected, "This track couldn't be played."),
   ]) {
     testWidgets('should explain ${failure.code}', (tester) async {

@@ -33,6 +33,7 @@ class ProblemCode(StrEnum):
     METHOD_NOT_ALLOWED = "method_not_allowed"
     OAUTH_UNAVAILABLE = "oauth_unavailable"
     YOUTUBE_UNAVAILABLE = "youtube_unavailable"
+    YOUTUBE_BLOCKED = "youtube_blocked"
     OAUTH_NOT_CONFIGURED = "oauth_not_configured"
     PLAYLIST_REFUSED = "playlist_refused"
     IMAGE_REFUSED = "image_refused"
@@ -52,6 +53,7 @@ _PROBLEMS: Final[Mapping[ProblemCode, tuple[int, str]]] = {
     ProblemCode.METHOD_NOT_ALLOWED: (405, "Method not allowed"),
     ProblemCode.OAUTH_UNAVAILABLE: (502, "Google unavailable"),
     ProblemCode.YOUTUBE_UNAVAILABLE: (502, "YouTube unavailable"),
+    ProblemCode.YOUTUBE_BLOCKED: (503, "YouTube blocks the server"),
     ProblemCode.OAUTH_NOT_CONFIGURED: (503, "Sign-in not configured"),
     ProblemCode.PLAYLIST_REFUSED: (409, "Playlist refused"),
     ProblemCode.IMAGE_REFUSED: (409, "Image refused"),

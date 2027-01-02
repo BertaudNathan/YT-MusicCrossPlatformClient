@@ -12,6 +12,7 @@ from ytmusic_server.domain.streams import (
     ByteRange,
     Resolution,
     TrackUnavailable,
+    YouTubeBlockedError,
 )
 
 _BEARER = {"Authorization": "Bearer ya29.access"}
@@ -130,6 +131,22 @@ def test_should_report_an_upstream_failure(client: object, code: str) -> None:
 
     assert response.status_code == 502
     assert response.json()["code"] == code
+
+
+@pytest.mark.parametrize("method", ["GET", "HEAD"])
+def test_should_tell_when_to_ask_again_once_youtube_blocks_the_server(method: str) -> None:
+    client = _client(FakeStreamResolver(YouTubeBlockedError(retry_after=89.2)))
+
+    response = client.request(method, _PATH, headers=_BEARER)
+
+    assert response.status_code == 503
+    assert response.headers["retry-after"] == "90"
+
+
+def test_should_name_the_block_in_the_error() -> None:
+    response = _client(FakeStreamResolver(YouTubeBlockedError(60))).get(_PATH, headers=_BEARER)
+
+    assert response.json()["code"] == "youtube_blocked"
 
 
 def test_should_need_the_oauth_client_to_check_tokens() -> None:

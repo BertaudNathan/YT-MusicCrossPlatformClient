@@ -115,6 +115,10 @@ PlaybackFailure _failureOf(DioException error) => switch (error.type) {
   DioExceptionType.receiveTimeout => PlaybackFailure.offline,
   _ => switch (error.response?.statusCode) {
     404 => PlaybackFailure.unavailable,
+    // Sans cet en-tête, le serveur est mal configuré. Une réponse à `HEAD` n'a
+    // pas de corps où lire le code de l'erreur.
+    503 when error.response?.headers.value('retry-after') != null =>
+      PlaybackFailure.blocked,
     _ => PlaybackFailure.unexpected,
   },
 };

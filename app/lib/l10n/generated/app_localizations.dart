@@ -821,6 +821,12 @@ abstract class AppLocalizations {
   /// **'You\'re offline. This track needs a connection.'**
   String get playerFailureOffline;
 
+  /// Shown when YouTube temporarily refuses the server because of too many requests; playback stops.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube is limiting requests for now. Try again later.'**
+  String get playerFailureBlocked;
+
   /// Shown on the web, where tracks cannot be played yet.
   ///
   /// In en, this message translates to:

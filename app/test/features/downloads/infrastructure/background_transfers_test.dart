@@ -182,6 +182,14 @@ void main() {
     ]);
   });
 
+  test('should postpone a transfer while YouTube blocks the server', () async {
+    await h.transfers.enqueue([getLucky.id]);
+
+    await h.tell(getLucky.id, TaskStatus.failed, code: 503);
+
+    expect(h.events, [isA<TransferPostponed>()]);
+  });
+
   test('should ask again once with a new token when it expired', () async {
     await h.transfers.enqueue([getLucky.id]);
 

@@ -220,9 +220,9 @@ AUDIO = AudioStream(
 
 
 class FakeStreamResolver:
-    """Résolveur factice : renvoie `outcome`, ou lève si `outcome` vaut None."""
+    """Résolveur factice : renvoie `outcome`, ou lève s'il vaut None ou est une erreur."""
 
-    def __init__(self, outcome: Resolution | None = AUDIO) -> None:
+    def __init__(self, outcome: Resolution | Exception | None = AUDIO) -> None:
         self._outcome = outcome
         self.asked: list[tuple[str, AudioFormat]] = []
 
@@ -230,6 +230,8 @@ class FakeStreamResolver:
         self.asked.append((video_id.value, audio_format))
         if self._outcome is None:
             raise YouTubeUnavailableError("YouTube unreachable")
+        if isinstance(self._outcome, Exception):
+            raise self._outcome
         return self._outcome
 
 

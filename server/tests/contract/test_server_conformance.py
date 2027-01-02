@@ -64,7 +64,7 @@ from ytmusic_server.domain.playlist_edits import (
     PlaylistRefused,
 )
 from ytmusic_server.domain.radio import Radio, RadioLookup
-from ytmusic_server.domain.streams import Resolution, TrackUnavailable
+from ytmusic_server.domain.streams import Resolution, TrackUnavailable, YouTubeBlockedError
 
 _CREATED = LibraryPlaylist("PLGfGJFH5ltY8xQ3", "Road trip", 0, "private")
 _DRAFT = {"title": "Road trip", "description": "", "visibility": "private"}
@@ -175,7 +175,7 @@ def _lyrics(outcome: LyricsLookup | None, *, accepted: bool = True) -> Callable[
 
 
 def _streams(
-    outcome: Resolution | None = AUDIO,
+    outcome: Resolution | Exception | None = AUDIO,
     *,
     accepted: bool | None = True,
     available: bool = True,
@@ -511,6 +511,7 @@ SCENARIOS = [
         _STREAM, 416, _streams(), headers={**_BEARER, "Range": "bytes=5000-"}, path_params=_TRACK
     ),
     Scenario(_STREAM, 422, _streams(), headers=_BEARER, path_params={"videoId": "short"}),
+    Scenario(_STREAM, 503, _streams(YouTubeBlockedError(900)), headers=_BEARER, path_params=_TRACK),
     Scenario(_STREAM, 502, _streams(None), headers=_BEARER, path_params=_TRACK),
     Scenario(_STREAM, 502, _streams(available=False), headers=_BEARER, path_params=_TRACK),
     Scenario(_STREAM, 502, _streams(accepted=None), headers=_BEARER, path_params=_TRACK),
@@ -526,6 +527,9 @@ SCENARIOS = [
     Scenario(_PREPARE, 401, _streams(accepted=False), headers=_BEARER, path_params=_TRACK),
     Scenario(_PREPARE, 404, _streams(TrackUnavailable()), headers=_BEARER, path_params=_TRACK),
     Scenario(_PREPARE, 422, _streams(), headers=_BEARER, path_params={"videoId": "short"}),
+    Scenario(
+        _PREPARE, 503, _streams(YouTubeBlockedError(900)), headers=_BEARER, path_params=_TRACK
+    ),
     Scenario(_PREPARE, 502, _streams(None), headers=_BEARER, path_params=_TRACK),
     Scenario(_PREPARE, 502, _streams(accepted=None), headers=_BEARER, path_params=_TRACK),
     Scenario(
