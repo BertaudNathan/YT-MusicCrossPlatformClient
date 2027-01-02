@@ -5,7 +5,7 @@
     "title": "YT Music Cross-Platform API",
     "summary": "API du serveur du client YouTube Music multiplateforme.",
     "description": "Contrat entre l'app Flutter et le serveur FastAPI, écrit d'abord : c'est la source de vérité de l'API (ADR 0007). Le serveur relaie la connexion Google par code sans état (ADR 0003) et n'enregistre ni jeton ni identifiant de compte.\n\nToutes les erreurs sont des `application/problem+json` (RFC 9457) avec un `code` stable ; voir docs/api/erreurs.md. Toutes les réponses portent `Cache-Control: no-store` et les en-têtes de sécurité `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` et `Referrer-Policy: no-referrer`.",
-    "version": "1.4.0"
+    "version": "1.5.0"
   },
   "servers": [
     {
@@ -1579,7 +1579,7 @@
             "$ref": "#/components/responses/SourceUnavailable"
           },
           "503": {
-            "$ref": "#/components/responses/OAuthNotConfigured"
+            "$ref": "#/components/responses/StreamsSuspended"
           },
           "default": {
             "$ref": "#/components/responses/UnexpectedError"
@@ -1670,7 +1670,7 @@
             "$ref": "#/components/responses/SourceUnavailable"
           },
           "503": {
-            "$ref": "#/components/responses/OAuthNotConfigured"
+            "$ref": "#/components/responses/StreamsSuspended"
           },
           "default": {
             "$ref": "#/components/responses/UnexpectedError"
@@ -1885,6 +1885,15 @@
           "pattern": "^bytes \\*/[0-9]+$"
         },
         "example": "bytes */6126038"
+      },
+      "RetryAfter": {
+        "description": "Secondes à attendre avant de redemander. Présent quand YouTube bloque le serveur (`youtube_blocked`).",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "example": "900"
       }
     },
     "requestBodies": {
@@ -2446,6 +2455,50 @@
             }
           }
         }
+      },
+      "StreamsSuspended": {
+        "description": "YouTube bloque le serveur, qui ne lui demande plus rien pendant `Retry-After` secondes (ADR 0041), ou le client OAuth du serveur n'est pas configuré.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/RetryAfter"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": 503
+                    },
+                    "code": {
+                      "enum": [
+                        "youtube_blocked",
+                        "oauth_not_configured"
+                      ]
+                    }
+                  }
+                }
+              ],
+              "unevaluatedProperties": false
+            },
+            "examples": {
+              "YouTubeBlocked": {
+                "$ref": "#/components/examples/YouTubeBlocked"
+              },
+              "OAuthNotConfigured": {
+                "$ref": "#/components/examples/OAuthNotConfigured"
+              }
+            }
+          }
+        }
       }
     },
     "schemas": {
@@ -2696,7 +2749,8 @@
           "youtube_unavailable",
           "internal_error",
           "playlist_refused",
-          "image_refused"
+          "image_refused",
+          "youtube_blocked"
         ]
       },
       "Problem": {
@@ -4189,6 +4243,14 @@
             }
           ],
           "source": "Source : Exemple"
+        }
+      },
+      "YouTubeBlocked": {
+        "value": {
+          "type": "https://github.com/BertaudNathan/YT-MusicCrossPlatformClient/blob/develop/docs/api/erreurs.md#youtube_blocked",
+          "title": "YouTube blocks the server",
+          "status": 503,
+          "code": "youtube_blocked"
         }
       }
     }

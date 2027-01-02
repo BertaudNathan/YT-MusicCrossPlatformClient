@@ -12,6 +12,7 @@ from ytmusic_server.domain.streams import (
     AudioStream,
     TrackUnavailable,
     VideoId,
+    YouTubeBlockedError,
     YouTubeUnavailableError,
 )
 from ytmusic_server.infrastructure.ytdlp_stream_resolver import YtDlpStreamResolver
@@ -161,14 +162,27 @@ def test_should_report_a_track_youtube_will_not_serve(error: DownloadError) -> N
     "error",
     [
         _network_error(),
-        _download_error(ExtractorError("Sign in to confirm you're not a bot", expected=True)),
         _download_error(ExtractorError("unable to extract player response")),
         DownloadError("ERROR: unknown"),
     ],
 )
 def test_should_report_youtube_as_unavailable(error: DownloadError) -> None:
-    with pytest.raises(YouTubeUnavailableError):
+    with pytest.raises(YouTubeUnavailableError) as caught:
         _resolve(error)
+
+    assert not isinstance(caught.value, YouTubeBlockedError)
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Sign in to confirm you’re not a bot",  # noqa: RUF001 — texte exact de YouTube
+        "Unable to download API page: HTTP Error 429: Too Many Requests",
+    ],
+)
+def test_should_tell_when_youtube_blocks_the_server(message: str) -> None:
+    with pytest.raises(YouTubeBlockedError):
+        _resolve(_download_error(ExtractorError(message, expected=True)))
 
 
 @pytest.mark.parametrize(

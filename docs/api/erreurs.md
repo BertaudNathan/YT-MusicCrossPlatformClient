@@ -109,6 +109,13 @@ hors-ligne, la session reste valide.
 **502.** YouTube ne répond pas, refuse le flux, bloque le serveur ou répond de façon
 inattendue (yt-dlp à mettre à jour). Côté app : message, puis titre suivant.
 
+## youtube_blocked
+
+**503**, avec `Retry-After` (secondes). YouTube refuse ce serveur, qui lui a trop demandé : tous
+les titres échoueraient. Le serveur ne lui demande plus rien pendant cette durée (ADR 0041) ; les
+titres qu'il a déjà résolus ou gardés restent lisibles. Côté app : message, lecture arrêtée sans
+essayer les titres suivants, téléchargements remis à plus tard.
+
 ## oauth_not_configured
 
 **503.** Le client OAuth du serveur n'est pas configuré (variables `YTM_OAUTH_CLIENT_ID` et

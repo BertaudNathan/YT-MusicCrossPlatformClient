@@ -129,11 +129,21 @@ class YouTubeUnavailableError(Exception):
     """YouTube injoignable ou réponse inattendue : panne technique, pas un titre indisponible."""
 
 
+class YouTubeBlockedError(YouTubeUnavailableError):
+    """YouTube refuse ce serveur, qui lui a trop demandé : tous les titres échoueraient. Attendre
+    `retry_after` secondes avant de redemander (ADR 0041)."""
+
+    def __init__(self, retry_after: float = 0) -> None:
+        super().__init__("YouTube blocks this server")
+        self.retry_after = retry_after
+
+
 type Resolution = AudioStream | TrackUnavailable
 
 
 class StreamResolver(Protocol):
-    """Trouve le flux audio d'un titre. Lève `YouTubeUnavailableError` en cas de panne."""
+    """Trouve le flux audio d'un titre. Lève `YouTubeUnavailableError` en cas de panne,
+    `YouTubeBlockedError` s'il refuse le serveur."""
 
     def resolve(self, video_id: VideoId, audio_format: AudioFormat) -> Resolution: ...
 
