@@ -69,6 +69,8 @@ class YTMusicClient(Protocol):
         radio: bool = False,
     ) -> Mapping[str, object]: ...
 
+    def get_lyrics(self, browseId: str, timestamps: bool) -> Mapping[str, object] | None: ...  # noqa: N803
+
 
 type ClientFactory = Callable[[str], AbstractContextManager[YTMusicClient]]
 

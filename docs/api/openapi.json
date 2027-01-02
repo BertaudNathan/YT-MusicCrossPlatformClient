@@ -5,7 +5,7 @@
     "title": "YT Music Cross-Platform API",
     "summary": "API du serveur du client YouTube Music multiplateforme.",
     "description": "Contrat entre l'app Flutter et le serveur FastAPI, écrit d'abord : c'est la source de vérité de l'API (ADR 0007). Le serveur relaie la connexion Google par code sans état (ADR 0003) et n'enregistre ni jeton ni identifiant de compte.\n\nToutes les erreurs sont des `application/problem+json` (RFC 9457) avec un `code` stable ; voir docs/api/erreurs.md. Toutes les réponses portent `Cache-Control: no-store` et les en-têtes de sécurité `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` et `Referrer-Policy: no-referrer`.",
-    "version": "1.3.0"
+    "version": "1.4.0"
   },
   "servers": [
     {
@@ -1348,6 +1348,84 @@
                 "examples": {
                   "Radio": {
                     "$ref": "#/components/examples/Radio"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/CatalogItemNotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "502": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/OAuthNotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/UnexpectedError"
+          }
+        }
+      }
+    },
+    "/v1/tracks/{videoId}/lyrics": {
+      "get": {
+        "operationId": "getTrackLyrics",
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Lire les paroles d'un titre",
+        "description": "Paroles ligne par ligne, avec leur source (US-LYRICS-01). Le jeton est vérifié auprès de Google puis les paroles sont demandées **sans** compte à YouTube Music (ADR 0010). Si YouTube Music n'en a pas, elles sont cherchées dans LRCLIB par titre, artiste et durée (ADR 0039). `404` si le titre est inconnu ou n'a de paroles nulle part.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "in": "path",
+            "required": true,
+            "description": "Titre dont on veut les paroles.",
+            "schema": {
+              "$ref": "#/components/schemas/VideoId"
+            },
+            "example": "4D7u5KF7SP8"
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "Langue de la mention de la source (`fr` ou `en`, `en` par défaut).",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "example": "fr-FR,fr;q=0.9"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paroles du titre.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lyrics"
+                },
+                "examples": {
+                  "Lyrics": {
+                    "$ref": "#/components/examples/Lyrics"
                   }
                 }
               }
@@ -3595,6 +3673,57 @@
           }
         },
         "additionalProperties": false
+      },
+      "LyricsLine": {
+        "type": "object",
+        "description": "Ligne de paroles ; un texte vide sépare deux couplets.",
+        "required": [
+          "text",
+          "startMilliseconds"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "startMilliseconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Début de la ligne dans le titre ; `null` si les paroles ne sont pas minutées."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Lyrics": {
+        "type": "object",
+        "description": "Paroles d'un titre. Toutes les lignes sont minutées, ou aucune.",
+        "required": [
+          "lines",
+          "source"
+        ],
+        "properties": {
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/components/schemas/LyricsLine"
+            }
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Mention de la source, à afficher avec les paroles."
+          }
+        },
+        "additionalProperties": false
       }
     },
     "examples": {
@@ -4040,6 +4169,26 @@
               "artwork": "https://yt3.googleusercontent.com/N55arCGj=w1080-h1080-l90-rj"
             }
           ]
+        }
+      },
+      "Lyrics": {
+        "summary": "Paroles non minutées (texte inventé).",
+        "value": {
+          "lines": [
+            {
+              "text": "Une ligne inventée",
+              "startMilliseconds": null
+            },
+            {
+              "text": "",
+              "startMilliseconds": null
+            },
+            {
+              "text": "Puis une autre",
+              "startMilliseconds": null
+            }
+          ],
+          "source": "Source : Exemple"
         }
       }
     }

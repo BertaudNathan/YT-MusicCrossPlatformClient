@@ -40,7 +40,7 @@ class RadioClient(Protocol):
 type RadioClientFactory = Callable[[str], AbstractContextManager[RadioClient]]
 
 
-def _seconds(length: object) -> int | None:
+def seconds_of(length: object) -> int | None:
     """Durée affichée (« 6:10 », « 1:02:03 ») en secondes."""
     match = _LENGTH.fullmatch(length) if isinstance(length, str) else None
     if match is None:
@@ -53,7 +53,7 @@ class _RadioTrack(TrackItem):
     """Les mêmes champs que dans une liste, sous d'autres noms."""
 
     thumbnails: list[Thumbnail] | None = Field(default=None, validation_alias="thumbnail")
-    duration_seconds: Annotated[int | None, BeforeValidator(_seconds)] = Field(
+    duration_seconds: Annotated[int | None, BeforeValidator(seconds_of)] = Field(
         default=None, validation_alias="length"
     )
 

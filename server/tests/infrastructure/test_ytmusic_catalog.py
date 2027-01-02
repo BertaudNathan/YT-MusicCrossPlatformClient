@@ -62,6 +62,9 @@ class FakeClient:
     def get_watch_playlist(self, **_: object) -> dict[str, Any]:
         return cast("dict[str, Any]", self._answer())
 
+    def get_lyrics(self, browseId: str, timestamps: bool) -> dict[str, Any] | None:  # noqa: N803
+        raise NotImplementedError
+
     def _answer(self) -> object:
         if isinstance(self._outcome, Exception):
             raise self._outcome

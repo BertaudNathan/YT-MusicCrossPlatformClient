@@ -16,6 +16,7 @@ from ytmusic_server.api.access_log import log_access
 from ytmusic_server.api.auth_routes import OAuthRelay, oauth_unavailable_handler
 from ytmusic_server.api.auth_routes import router as auth_router
 from ytmusic_server.api.library_routes import router as library_router
+from ytmusic_server.api.lyrics_routes import router as lyrics_router
 from ytmusic_server.api.me_routes import router as me_router
 from ytmusic_server.api.page_routes import router as page_router
 from ytmusic_server.api.playlist_track_routes import router as playlist_track_router
@@ -48,6 +49,7 @@ from ytmusic_server.application.kept_lookup import KeptLookup
 from ytmusic_server.application.open_catalog_pages import OpenAlbum, OpenArtist
 from ytmusic_server.application.open_playlist import OpenPlaylist
 from ytmusic_server.application.rate_track import RateTrack
+from ytmusic_server.application.read_lyrics import ReadLyrics
 from ytmusic_server.application.relay_audio import RelayAudio
 from ytmusic_server.application.search_catalog import SearchCatalog
 from ytmusic_server.application.set_playlist_image import SetPlaylistImage
@@ -58,6 +60,7 @@ from ytmusic_server.domain.account import AccountDirectory, TokenVerifier
 from ytmusic_server.domain.audio_cache import AudioCache
 from ytmusic_server.domain.catalog import Catalog
 from ytmusic_server.domain.library import AccountLibrary, AccountPlaylists, AccountRatings
+from ytmusic_server.domain.lyrics import LyricsArchive, LyricsSource
 from ytmusic_server.domain.oauth import OAuthGateway, OAuthUnavailableError
 from ytmusic_server.domain.playlist_edits import PlaylistTracks, PlaylistWriter
 from ytmusic_server.domain.radio import RadioSource
@@ -72,6 +75,7 @@ from ytmusic_server.infrastructure.google_oauth_gateway import (
 )
 from ytmusic_server.infrastructure.google_token_verifier import GoogleTokenVerifier
 from ytmusic_server.infrastructure.googlevideo_fetcher import GoogleVideoFetcher
+from ytmusic_server.infrastructure.lrclib_archive import LrclibArchive
 from ytmusic_server.infrastructure.package_version_provider import PackageVersionProvider
 from ytmusic_server.infrastructure.youtube_account_directory import YouTubeAccountDirectory
 from ytmusic_server.infrastructure.youtube_library import YouTubeLibrary
@@ -82,6 +86,7 @@ from ytmusic_server.infrastructure.youtube_ratings import YouTubeRatings
 from ytmusic_server.infrastructure.ytdlp_stream_resolver import YtDlpStreamResolver
 from ytmusic_server.infrastructure.ytmusic_catalog import YTMusicCatalog
 from ytmusic_server.infrastructure.ytmusic_credits import YTMusicCredits
+from ytmusic_server.infrastructure.ytmusic_lyrics import YTMusicLyrics
 from ytmusic_server.infrastructure.ytmusic_portraits import YTMusicPortraits
 from ytmusic_server.infrastructure.ytmusic_radios import YTMusicRadios
 
@@ -100,6 +105,8 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     playlist_tracks: PlaylistTracks | None = None,
     catalog: Catalog | None = None,
     radios: RadioSource | None = None,
+    lyrics: LyricsSource | None = None,
+    lyrics_archive: LyricsArchive | None = None,
     track_credits: TrackCreditsSource | None = None,
     artist_portraits: ArtistPortraitSource | None = None,
     token_verifier: TokenVerifier | None = None,
@@ -140,6 +147,11 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
     app.state.set_playlist_image = SetPlaylistImage(writer)
     _add_track_use_cases(app, playlist_tracks or YouTubePlaylistTracks(http))
     _add_catalog_use_cases(app, verifier, catalog, radios)
+    app.state.read_lyrics = (
+        None
+        if verifier is None
+        else ReadLyrics(verifier, lyrics or YTMusicLyrics(), lyrics_archive or LrclibArchive(http))
+    )
     app.state.stream_track = _stream_track(verifier, stream_resolver, audio_cache)
     app.state.relay_audio = RelayAudio(stream_fetcher or GoogleVideoFetcher(http), audio_cache)
     app.middleware("http")(add_security_headers)
@@ -156,6 +168,7 @@ def create_app(  # noqa: PLR0913 — racine de composition : un port injectable 
         search_router,
         page_router,
         radio_router,
+        lyrics_router,
         stream_router,
     ):
         app.include_router(routes)
