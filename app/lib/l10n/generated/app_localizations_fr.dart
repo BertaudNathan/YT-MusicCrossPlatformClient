@@ -450,6 +450,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous êtes hors connexion. Ce titre nécessite une connexion.';
 
   @override
+  String get playerFailureBlocked =>
+      'YouTube limite les demandes pour le moment. Réessayez plus tard.';
+
+  @override
   String get playerFailureUnsupported =>
       'La lecture est disponible dans l\'app installée.';
 

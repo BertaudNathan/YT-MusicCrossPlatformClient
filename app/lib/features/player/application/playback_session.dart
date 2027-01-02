@@ -37,7 +37,7 @@ final class PlaybackSession {
   // Position où reprendre le titre restauré, pas encore chargé.
   Duration? _resumeAt;
 
-  // Un seul message pour une suite de titres illisibles.
+  // Un message par suite de titres illisibles ; un blocage se dit toujours.
   bool _told = false;
 
   PlaybackState get state => _state;
@@ -173,7 +173,8 @@ final class PlaybackSession {
   Future<void> _fail(PlaybackFailure failure) async {
     final queue = _state.queue;
     if (queue == null) return;
-    if (!_told) _events.add(TrackFailed(queue.current, failure));
+    final told = _told && failure != PlaybackFailure.blocked;
+    if (!told) _events.add(TrackFailed(queue.current, failure));
     _told = true;
     final next = _resolver.replacementIn(queue, failure);
     if (next != null) return await _open(next, skipping: true);

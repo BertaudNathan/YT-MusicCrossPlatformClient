@@ -449,6 +449,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'re offline. This track needs a connection.';
 
   @override
+  String get playerFailureBlocked =>
+      'YouTube is limiting requests for now. Try again later.';
+
+  @override
   String get playerFailureUnsupported =>
       'Playback is available in the installed app.';
 

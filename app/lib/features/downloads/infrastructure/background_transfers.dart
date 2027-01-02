@@ -68,6 +68,7 @@ final class BackgroundTransfers implements DownloadTransfers {
 
   static const _retries = 5;
   static const _unauthorized = 401;
+  static const _suspended = 503;
 
   final FileDownloader _downloader;
   final AccessTokenSource _tokens;
@@ -173,6 +174,7 @@ final class BackgroundTransfers implements DownloadTransfers {
       if (!await _enqueue([id], token)) _tell(TransferInterrupted(id));
       return;
     }
+    if (_codeOf(update) == _suspended) return _tell(TransferPostponed(id));
     final lost =
         update.exception is TaskConnectionException ||
         update.exception is TaskResumeException;

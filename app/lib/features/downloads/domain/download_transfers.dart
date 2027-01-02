@@ -28,6 +28,11 @@ final class TransferInterrupted extends TransferEvent {
   const new(super.id);
 }
 
+/// YouTube bloque le serveur pour un moment (ADR 0041) : à refaire plus tard.
+final class TransferPostponed extends TransferEvent {
+  const new(super.id);
+}
+
 /// Refusé pour de bon : titre indisponible, erreur du serveur, disque plein.
 final class TransferFailed extends TransferEvent {
   const new(super.id);

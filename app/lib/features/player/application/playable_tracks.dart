@@ -15,12 +15,14 @@ extension PlayableTracks on StreamResolver {
       queue?.previousWhere(canPlay) ?? queue?.previous();
 
   /// Titre qui remplace celui en cours, illisible à cause de [failure]. Sans
-  /// lecture sur la plateforme, les suivants échoueraient aussi ; après le
+  /// lecture sur la plateforme, les suivants échoueraient aussi ; hors
+  /// connexion ou si YouTube bloque, sauf ceux de l'appareil. Après le
   /// dernier, on ne recommence pas : tous pourraient échouer.
   PlaybackQueue? replacementIn(PlaybackQueue queue, PlaybackFailure failure) =>
       switch (failure) {
         PlaybackFailure.unsupported => null,
-        PlaybackFailure.offline => queue.nextWhere(isKept, wrap: false),
+        PlaybackFailure.offline ||
+        PlaybackFailure.blocked => queue.nextWhere(isKept, wrap: false),
         _ => queue.nextWhere(canPlay, wrap: false),
       };
 }

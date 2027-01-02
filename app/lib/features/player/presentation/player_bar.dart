@@ -82,6 +82,7 @@ String playbackFailureMessage(PlaybackFailure failure, AppLocalizations l10n) =>
     switch (failure) {
       PlaybackFailure.unavailable => l10n.playerFailureUnavailable,
       PlaybackFailure.offline => l10n.playerFailureOffline,
+      PlaybackFailure.blocked => l10n.playerFailureBlocked,
       PlaybackFailure.unsupported => l10n.playerFailureUnsupported,
       _ => l10n.playerFailureUnexpected,
     };
