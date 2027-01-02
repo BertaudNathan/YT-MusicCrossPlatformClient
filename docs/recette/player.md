@@ -364,3 +364,29 @@ Résultat attendu :
 - Étape 5 : le titre se lit avec l'attente habituelle ; le dossier ne change pas.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-PLAYER-012 — YouTube bloque le serveur
+
+Priorité : haute | Plateformes : toutes les apps installées | Test auto : server/tests/infrastructure/test_pausing_stream_resolver.py, app/test/features/player/application/playback_session_offline_test.dart, app/test/features/downloads/application/download_manager_test.dart
+
+Préconditions : app connectée à un serveur que YouTube bloque (réponse 503 `youtube_blocked`) ;
+une playlist dont aucun titre n'est téléchargé, une autre dont seul le cinquième l'est.
+
+Étapes :
+
+1. Lancer la première playlist.
+2. Lancer la deuxième playlist depuis son premier titre.
+3. Télécharger un titre.
+4. Attendre la fin du blocage et de la pause du serveur, puis relancer la première playlist.
+
+Résultat attendu :
+
+- Étape 1 : « YouTube limite les demandes pour le moment. Réessayez plus tard. » s'affiche une
+  fois ; la lecture s'arrête sur le premier titre, sans parcourir la playlist.
+- Étape 2 : le même message, puis le cinquième titre se lit.
+- Étape 3 : le titre reste en attente, sans passer en échec, et se télécharge plus tard.
+- Étape 4 : le titre se lit.
+
+Critères d'accessibilité : le message est lu par le lecteur d'écran.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
