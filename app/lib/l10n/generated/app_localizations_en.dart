@@ -161,14 +161,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyServerBody =>
-      'To sign you in with Google, and to reach YouTube, the app goes through a server run by the project. What you search for, the songs you play and your library go through it, but it keeps no account, no token, no search and no library: it only relays each request. To play a song, it asks YouTube for the audio without your account, and remembers where to fetch it for one hour at most, without knowing who asked. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token, search, song or account identifier. It will be hosted in the European Union.';
+      'To sign you in with Google, and to reach YouTube, the app goes through a server run by the project. What you search for, the songs you play and your library go through it, but it keeps no account, no token, no search and no library: it only relays each request. To play a song or show its lyrics, it asks YouTube for them without your account, and remembers where to fetch the audio for one hour at most, without knowing who asked. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token, search, song or account identifier. It will be hosted in the European Union.';
 
   @override
   String get legalPrivacyRecipientsHeading => 'Who receives your data';
 
   @override
   String get legalPrivacyRecipientsBody =>
-      'Only Google, under its own privacy policy: https://policies.google.com/privacy.\n• With your account: sign-in, your channel and your library, through the YouTube Data API.\n• Without your account: your searches, the album and artist pages and the audio of the songs, asked by the project server; the artwork, downloaded by your device.\n\nNothing is sold or shared with anyone else.';
+      'Google, under its own privacy policy: https://policies.google.com/privacy.\n• With your account: sign-in, your channel and your library, through the YouTube Data API.\n• Without your account: your searches, the album and artist pages, the audio and the lyrics of the songs, asked by the project server; the artwork, downloaded by your device.\n\nLRCLIB (https://lrclib.net), an open lyrics database: when YouTube Music does not have the lyrics you display, the project server asks it for that title and artist, with nothing that identifies you, not even your IP address.\n\nNothing is sold or shared with anyone else.';
 
   @override
   String get legalPrivacyRetentionHeading => 'Why, and for how long';
@@ -203,7 +203,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalNoticeTrademarksBody =>
-      'YouTube and YouTube Music are trademarks of Google LLC. This app is not affiliated with, endorsed or sponsored by Google. Music, videos, titles and artwork belong to their rights holders.';
+      'YouTube and YouTube Music are trademarks of Google LLC. This app is not affiliated with, endorsed or sponsored by Google. Music, videos, titles, lyrics and artwork belong to their rights holders.';
 
   @override
   String get legalNoticeDataHeading => 'Personal data';
@@ -1810,6 +1810,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String retrospectivePositionLabel(int card, int total, String title) {
     return 'Card $card of $total: $title';
   }
+
+  @override
+  String get lyricsTitle => 'Lyrics';
+
+  @override
+  String get lyricsLoading => 'Loading the lyrics';
+
+  @override
+  String get lyricsNone => 'No lyrics for this track.';
+
+  @override
+  String get lyricsOffline => 'You are offline. Lyrics need a connection.';
+
+  @override
+  String get lyricsSignedOut =>
+      'Your session has ended. Sign in again to read the lyrics.';
+
+  @override
+  String get lyricsUnexpected => 'The lyrics could not be loaded. Try again.';
 
   @override
   String get radioStart => 'Start radio';

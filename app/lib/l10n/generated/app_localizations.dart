@@ -344,7 +344,7 @@ abstract class AppLocalizations {
   /// Privacy policy: what the project server does and keeps.
   ///
   /// In en, this message translates to:
-  /// **'To sign you in with Google, and to reach YouTube, the app goes through a server run by the project. What you search for, the songs you play and your library go through it, but it keeps no account, no token, no search and no library: it only relays each request. To play a song, it asks YouTube for the audio without your account, and remembers where to fetch it for one hour at most, without knowing who asked. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token, search, song or account identifier. It will be hosted in the European Union.'**
+  /// **'To sign you in with Google, and to reach YouTube, the app goes through a server run by the project. What you search for, the songs you play and your library go through it, but it keeps no account, no token, no search and no library: it only relays each request. To play a song or show its lyrics, it asks YouTube for them without your account, and remembers where to fetch the audio for one hour at most, without knowing who asked. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token, search, song or account identifier. It will be hosted in the European Union.'**
   String get legalPrivacyServerBody;
 
   /// Privacy policy: heading of the recipients section.
@@ -356,7 +356,7 @@ abstract class AppLocalizations {
   /// Privacy policy: recipients of the data. Keep the URL unchanged.
   ///
   /// In en, this message translates to:
-  /// **'Only Google, under its own privacy policy: https://policies.google.com/privacy.\n• With your account: sign-in, your channel and your library, through the YouTube Data API.\n• Without your account: your searches, the album and artist pages and the audio of the songs, asked by the project server; the artwork, downloaded by your device.\n\nNothing is sold or shared with anyone else.'**
+  /// **'Google, under its own privacy policy: https://policies.google.com/privacy.\n• With your account: sign-in, your channel and your library, through the YouTube Data API.\n• Without your account: your searches, the album and artist pages, the audio and the lyrics of the songs, asked by the project server; the artwork, downloaded by your device.\n\nLRCLIB (https://lrclib.net), an open lyrics database: when YouTube Music does not have the lyrics you display, the project server asks it for that title and artist, with nothing that identifies you, not even your IP address.\n\nNothing is sold or shared with anyone else.'**
   String get legalPrivacyRecipientsBody;
 
   /// Privacy policy: heading of the legal basis and retention section.
@@ -416,7 +416,7 @@ abstract class AppLocalizations {
   /// Legal notice: trademark and non-affiliation statement.
   ///
   /// In en, this message translates to:
-  /// **'YouTube and YouTube Music are trademarks of Google LLC. This app is not affiliated with, endorsed or sponsored by Google. Music, videos, titles and artwork belong to their rights holders.'**
+  /// **'YouTube and YouTube Music are trademarks of Google LLC. This app is not affiliated with, endorsed or sponsored by Google. Music, videos, titles, lyrics and artwork belong to their rights holders.'**
   String get legalNoticeTrademarksBody;
 
   /// Legal notice: heading of the personal data section.
@@ -2860,6 +2860,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Card {card} of {total}: {title}'**
   String retrospectivePositionLabel(int card, int total, String title);
+
+  /// Full player: title of the lyrics panel, and the button that opens or closes it.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics'**
+  String get lyricsTitle;
+
+  /// Read by screen readers while the lyrics load.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the lyrics'**
+  String get lyricsLoading;
+
+  /// Lyrics panel: YouTube Music has no lyrics for the playing track.
+  ///
+  /// In en, this message translates to:
+  /// **'No lyrics for this track.'**
+  String get lyricsNone;
+
+  /// Lyrics panel, without a network.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Lyrics need a connection.'**
+  String get lyricsOffline;
+
+  /// Lyrics panel: the session was refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Sign in again to read the lyrics.'**
+  String get lyricsSignedOut;
+
+  /// Lyrics panel: unexpected failure.
+  ///
+  /// In en, this message translates to:
+  /// **'The lyrics could not be loaded. Try again.'**
+  String get lyricsUnexpected;
 
   /// Action on a track or an artist: plays similar tracks.
   ///

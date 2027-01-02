@@ -10,9 +10,9 @@ import 'package:ytmusic_client/features/offline/presentation/offline_banner.dart
 import 'package:ytmusic_client/features/offline/presentation/pending_changes_bar.dart';
 import 'package:ytmusic_client/features/player/presentation/playback_resume.dart';
 import 'package:ytmusic_client/features/player/presentation/player_bar.dart';
+import 'package:ytmusic_client/features/player/presentation/player_panel_controller.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
 import 'package:ytmusic_client/features/player/presentation/player_shortcuts.dart';
-import 'package:ytmusic_client/features/player/presentation/queue_panel_controller.dart';
 import 'package:ytmusic_client/features/search/presentation/queue_continuation_provider.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_providers.dart';
 
@@ -71,7 +71,7 @@ class PlayerShell extends ConsumerWidget {
       // Les données des sessions abandonnées ne restent pas sur l'appareil.
       ..watch(unusedSpacesPurgeProvider)
       // Lu dès l'accueil : le plein écran s'ouvre avec son panneau tel quel.
-      ..listen(queuePanelOpenProvider, (_, _) {})
+      ..listen(playerPanelProvider, (_, _) {})
       // Les modifications en attente partent dès que le serveur répond.
       ..listen(outboxReplayProvider, (_, _) {})
       // Et les téléchargements reprennent.

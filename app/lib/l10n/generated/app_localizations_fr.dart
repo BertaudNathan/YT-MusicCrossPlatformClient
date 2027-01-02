@@ -161,14 +161,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalPrivacyServerBody =>
-      'Pour vous connecter avec Google et accéder à YouTube, l\'app passe par un serveur du projet. Ce que vous cherchez, les titres que vous écoutez et votre bibliothèque y transitent, mais il ne garde ni compte, ni jeton, ni recherche, ni bibliothèque : il relaie seulement chaque requête. Pour lire un titre, il demande l\'audio à YouTube sans votre compte, et retient où le chercher pendant une heure au plus, sans savoir qui l\'a demandé. Ses journaux techniques sont conservés 30 jours au plus, avec une adresse IP raccourcie et sans jeton, recherche, titre ni identifiant de compte. Il sera hébergé dans l\'Union européenne.';
+      'Pour vous connecter avec Google et accéder à YouTube, l\'app passe par un serveur du projet. Ce que vous cherchez, les titres que vous écoutez et votre bibliothèque y transitent, mais il ne garde ni compte, ni jeton, ni recherche, ni bibliothèque : il relaie seulement chaque requête. Pour lire un titre ou afficher ses paroles, il les demande à YouTube sans votre compte, et retient où chercher l\'audio pendant une heure au plus, sans savoir qui l\'a demandé. Ses journaux techniques sont conservés 30 jours au plus, avec une adresse IP raccourcie et sans jeton, recherche, titre ni identifiant de compte. Il sera hébergé dans l\'Union européenne.';
 
   @override
   String get legalPrivacyRecipientsHeading => 'Qui reçoit vos données';
 
   @override
   String get legalPrivacyRecipientsBody =>
-      'Seulement Google, selon ses propres règles : https://policies.google.com/privacy.\n• Avec votre compte : la connexion, votre chaîne et votre bibliothèque, par l\'API YouTube Data.\n• Sans votre compte : vos recherches, les pages d\'album et d\'artiste et l\'audio des titres, demandés par le serveur du projet ; les pochettes, téléchargées par votre appareil.\n\nRien n\'est vendu ni transmis à qui que ce soit d\'autre.';
+      'Google, selon ses propres règles : https://policies.google.com/privacy.\n• Avec votre compte : la connexion, votre chaîne et votre bibliothèque, par l\'API YouTube Data.\n• Sans votre compte : vos recherches, les pages d\'album et d\'artiste, l\'audio et les paroles des titres, demandés par le serveur du projet ; les pochettes, téléchargées par votre appareil.\n\nLRCLIB (https://lrclib.net), une base de paroles ouverte : quand YouTube Music n\'a pas les paroles que vous affichez, le serveur du projet lui demande ce titre et son artiste, sans rien qui vous désigne, ni votre adresse IP.\n\nRien n\'est vendu ni transmis à qui que ce soit d\'autre.';
 
   @override
   String get legalPrivacyRetentionHeading => 'Pourquoi, et combien de temps';
@@ -203,7 +203,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalNoticeTrademarksBody =>
-      'YouTube et YouTube Music sont des marques de Google LLC. Cette app n\'est ni affiliée à Google, ni approuvée ou soutenue par Google. Musiques, vidéos, titres et pochettes appartiennent à leurs ayants droit.';
+      'YouTube et YouTube Music sont des marques de Google LLC. Cette app n\'est ni affiliée à Google, ni approuvée ou soutenue par Google. Musiques, vidéos, titres, paroles et pochettes appartiennent à leurs ayants droit.';
 
   @override
   String get legalNoticeDataHeading => 'Données personnelles';
@@ -1821,6 +1821,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String retrospectivePositionLabel(int card, int total, String title) {
     return 'Carte $card sur $total : $title';
   }
+
+  @override
+  String get lyricsTitle => 'Paroles';
+
+  @override
+  String get lyricsLoading => 'Chargement des paroles';
+
+  @override
+  String get lyricsNone => 'Pas de paroles pour ce titre.';
+
+  @override
+  String get lyricsOffline =>
+      'Vous êtes hors connexion. Les paroles nécessitent une connexion.';
+
+  @override
+  String get lyricsSignedOut =>
+      'Votre session a pris fin. Reconnectez-vous pour lire les paroles.';
+
+  @override
+  String get lyricsUnexpected =>
+      'Les paroles n\'ont pas pu être chargées. Réessayez.';
 
   @override
   String get radioStart => 'Lancer la radio';
