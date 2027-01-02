@@ -12,15 +12,16 @@ import 'package:ytmusic_client/features/downloads/presentation/download_settings
 import 'package:ytmusic_client/features/settings/domain/app_locale.dart';
 import 'package:ytmusic_client/features/settings/domain/display_settings.dart';
 import 'package:ytmusic_client/features/settings/presentation/audio_quality_section.dart';
+import 'package:ytmusic_client/features/settings/presentation/continue_with_radio_controller.dart';
 import 'package:ytmusic_client/features/settings/presentation/display_settings_controller.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_settings_section.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
 
-/// Réglages de l'appareil : affichage (US-SETTINGS-01 à 03), qualité audio
-/// (US-PLAYER-05) et téléchargements (US-OFFLINE-03), pour tous les comptes ;
-/// données des autres sessions (US-PRIVACY-07) ; historique d'écoute
-/// (US-PRIVACY-02), pour le compte connecté. Chaque choix
-/// s'applique tout de suite.
+/// Réglages de l'appareil : affichage (US-SETTINGS-01 à 03), suite de la
+/// file (US-QUEUE-05), qualité audio (US-PLAYER-05) et téléchargements
+/// (US-OFFLINE-03), pour tous les comptes ; données des autres sessions
+/// (US-PRIVACY-07) ; historique d'écoute (US-PRIVACY-02), pour le compte
+/// connecté. Chaque choix s'applique tout de suite.
 class SettingsPage extends StatelessWidget {
   const new({
     required this.onOpenStats,
@@ -53,6 +54,7 @@ class SettingsPage extends StatelessWidget {
                 const _ThemeChoices(),
                 const Divider(),
                 const _MotionSwitch(),
+                const _RadioSwitch(),
                 const AudioQualitySection(),
                 const DownloadSettingsSection(),
                 const OtherSpacesSection(),
@@ -142,6 +144,20 @@ class _ThemeChoices extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// La file finie, continuer avec une radio (US-QUEUE-05).
+class _RadioSwitch extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => SwitchListTile(
+    value: ref.watch(continueWithRadioProvider),
+    onChanged: (on) =>
+        unawaited(ref.read(continueWithRadioProvider.notifier).choose(on: on)),
+    title: Text(context.l10n.settingsContinueWithRadio),
+    subtitle: Text(context.l10n.settingsContinueWithRadioDetail),
+  );
 }
 
 class _MotionSwitch extends ConsumerWidget {

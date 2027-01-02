@@ -1,6 +1,6 @@
 # Cahier de recette — File d'attente
 
-Scénarios de US-QUEUE-01 à 04 ; les gestes de US-QUEUE-06 sont dans `REC-PLAYER-009` ([cahier des charges](../cahier-des-charges.md)). Format :
+Scénarios de US-QUEUE-01 à 05 ; les gestes de US-QUEUE-06 sont dans `REC-PLAYER-009` ([cahier des charges](../cahier-des-charges.md)). Format :
 [tests.md](../conventions/tests.md). La file vit en mémoire le temps de la session de lecture :
 elle n'est ni enregistrée ni envoyée, et disparaît à la déconnexion (`REC-PLAYER-003`).
 
@@ -112,5 +112,34 @@ Résultat attendu :
 - Étape 4 : la lecture s'arrête après le dernier titre.
 - Si tous les titres sont illisibles en répétition de la file, la lecture s'arrête au
   dernier au lieu de boucler.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-QUEUE-005 — Continuer avec une radio
+
+Priorité : moyenne | Plateformes : Windows, Android, iOS, macOS, Linux | Test auto : app/test/features/player/application/queue_continuation_test.dart, app/test/features/search/presentation/queue_continuation_provider_test.dart, app/test/core/routing/queue_continuation_route_test.dart, app/test/features/settings/presentation/settings_page_test.dart
+
+Préconditions : utilisateur connecté, réseau disponible, répétition désactivée, « Continuer avec
+une radio » activé dans les paramètres (par défaut).
+
+Étapes :
+
+1. Lire l'avant-dernier titre d'un album, passer au dernier et ouvrir la file d'attente.
+2. Laisser le dernier titre finir, sur un téléphone écran verrouillé.
+3. Lire le dernier titre d'un autre album avec la répétition de la file.
+4. Répétition désactivée, lire le dernier titre téléchargé d'un album en mode avion.
+5. Désactiver « Continuer avec une radio » et refaire l'étape 1, puis laisser le titre finir.
+
+Résultat attendu :
+
+- Étape 1 : des titres proches du dernier s'ajoutent à la fin de la file, sans ceux qu'elle a
+  déjà ; le titre en cours n'est pas interrompu.
+- Étape 2 : le premier titre ajouté s'enchaîne sans intervention.
+- Étape 3 : rien ne s'ajoute ; l'album recommence.
+- Étape 4 : la lecture s'arrête après le titre, sans message.
+- Étape 5 : rien ne s'ajoute ; la lecture s'arrête après le dernier titre.
+
+Critères d'accessibilité : le réglage est annoncé comme un interrupteur avec son état ; cible
+≥ 48 dp.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur

@@ -11,6 +11,7 @@ final class FakeSettingsStore implements SettingsStore {
   DisplaySettings saved;
   AudioQualityChoices savedAudioQuality = const AudioQualityChoices();
   DownloadSettings savedDownloads = const DownloadSettings();
+  bool savedContinueWithRadio = true;
   bool failing = false;
 
   @override
@@ -46,6 +47,18 @@ final class FakeSettingsStore implements SettingsStore {
   ) async {
     if (failing) return const Err(SettingsNotSavedFailure());
     savedDownloads = settings;
+    return const Success(null);
+  }
+
+  @override
+  Future<bool> loadContinueWithRadio() async => savedContinueWithRadio;
+
+  @override
+  Future<Result<void, SettingsNotSavedFailure>> saveContinueWithRadio({
+    required bool on,
+  }) async {
+    if (failing) return const Err(SettingsNotSavedFailure());
+    savedContinueWithRadio = on;
     return const Success(null);
   }
 }

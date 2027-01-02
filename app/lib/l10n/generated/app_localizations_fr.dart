@@ -593,6 +593,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les panneaux et les pages apparaissent sans mouvement, quel que soit le réglage de l\'appareil.';
 
   @override
+  String get settingsContinueWithRadio => 'Continuer avec une radio';
+
+  @override
+  String get settingsContinueWithRadioDetail =>
+      'Quand la file est finie, des titres proches du dernier s’enchaînent. Nécessite une connexion.';
+
+  @override
   String get settingsAudioQualityTitle => 'Qualité audio';
 
   @override

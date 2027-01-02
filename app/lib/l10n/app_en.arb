@@ -799,6 +799,14 @@
   "@settingsReduceMotionDetail": {
     "description": "Explanation under the Reduce animations switch."
   },
+  "settingsContinueWithRadio": "Keep playing with a radio",
+  "@settingsContinueWithRadio": {
+    "description": "Switch in the settings: when the queue ends, similar tracks are added."
+  },
+  "settingsContinueWithRadioDetail": "When the queue ends, tracks similar to the last one follow. Needs a connection.",
+  "@settingsContinueWithRadioDetail": {
+    "description": "Explanation under the Keep playing with a radio switch."
+  },
   "settingsAudioQualityTitle": "Audio quality",
   "@settingsAudioQualityTitle": {
     "description": "Settings section title: streaming quality, chosen separately on Wi-Fi and on mobile data."

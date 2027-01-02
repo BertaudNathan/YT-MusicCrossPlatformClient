@@ -13,6 +13,7 @@ import 'package:ytmusic_client/features/player/presentation/player_bar.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
 import 'package:ytmusic_client/features/player/presentation/player_shortcuts.dart';
 import 'package:ytmusic_client/features/player/presentation/queue_panel_controller.dart';
+import 'package:ytmusic_client/features/search/presentation/queue_continuation_provider.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_providers.dart';
 
 /// Pages du compte connecté, avec le mini-lecteur dessous : il reste visible
@@ -42,12 +43,31 @@ class PlayerShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    _keepRunning(context, ref);
+    return PlayerShortcuts(
+      child: Column(
+        children: [
+          Expanded(child: _pages(context)),
+          const OfflineBanner(),
+          const PendingChangesBar(),
+          PlayerBar(onOpenQueue: onOpenQueue, onOpenPlayer: onOpenPlayer),
+        ],
+      ),
+    );
+  }
+
+  /// Ce qui tourne tant que le compte est connecté, quelle que soit la page.
+  void _keepRunning(BuildContext context, WidgetRef ref) {
     ref
       ..watch(systemControlsLinkProvider)
       // Au lancement, le lecteur retrouve le titre d'avant la relance.
       ..watch(playbackResumeProvider)
       // Ce qui est écouté entre dans l'historique de l'appareil.
       ..watch(listeningRecorderProvider)
+      // La file finie, une radio la prolonge.
+      ..watch(
+        queueContinuationProvider(Localizations.localeOf(context).languageCode),
+      )
       // Les données des sessions abandonnées ne restent pas sur l'appareil.
       ..watch(unusedSpacesPurgeProvider)
       // Lu dès l'accueil : le plein écran s'ouvre avec son panneau tel quel.
@@ -62,16 +82,6 @@ class PlayerShell extends ConsumerWidget {
         (_, summary) =>
             ref.read(downloadNoticeLinkProvider).follow(summary, context.l10n),
       );
-    return PlayerShortcuts(
-      child: Column(
-        children: [
-          Expanded(child: _pages(context)),
-          const OfflineBanner(),
-          const PendingChangesBar(),
-          PlayerBar(onOpenQueue: onOpenQueue, onOpenPlayer: onOpenPlayer),
-        ],
-      ),
-    );
   }
 
   Widget _pages(BuildContext context) => Row(

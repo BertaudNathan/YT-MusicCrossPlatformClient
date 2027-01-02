@@ -163,6 +163,8 @@
   "settingsThemeHighContrast": "Contraste élevé",
   "settingsReduceMotion": "Réduire les animations",
   "settingsReduceMotionDetail": "Les panneaux et les pages apparaissent sans mouvement, quel que soit le réglage de l'appareil.",
+  "settingsContinueWithRadio": "Continuer avec une radio",
+  "settingsContinueWithRadioDetail": "Quand la file est finie, des titres proches du dernier s’enchaînent. Nécessite une connexion.",
   "settingsAudioQualityTitle": "Qualité audio",
   "settingsAudioQualityDetail": "S'applique à partir du titre suivant.",
   "settingsAudioQualityUnmetered": "En Wi-Fi",

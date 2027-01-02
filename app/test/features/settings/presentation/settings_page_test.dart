@@ -6,6 +6,7 @@ import 'package:ytmusic_client/features/settings/domain/app_locale.dart';
 import 'package:ytmusic_client/features/settings/domain/display_settings.dart';
 import 'package:ytmusic_client/features/settings/presentation/audio_quality_controller.dart';
 import 'package:ytmusic_client/features/settings/presentation/audio_quality_section.dart';
+import 'package:ytmusic_client/features/settings/presentation/continue_with_radio_controller.dart';
 import 'package:ytmusic_client/features/settings/presentation/display_settings_controller.dart';
 import 'package:ytmusic_client/features/settings/presentation/settings_page.dart';
 import 'package:ytmusic_client/l10n/generated/app_localizations.dart';
@@ -80,6 +81,20 @@ void main() {
     await tester.scrollUntilVisible(find.byType(AudioQualitySection), 200);
 
     expect(find.byType(AudioQualitySection), findsOneWidget);
+  });
+
+  testWidgets('should turn the radio after the queue off', (tester) async {
+    final page = _Page();
+    await page.pump(tester);
+    final title = find.text('Keep playing with a radio');
+    await tester.scrollUntilVisible(title, 200);
+
+    await tester.tap(title);
+    await tester.pumpAndSettle();
+
+    expect(page.container.read(continueWithRadioProvider), isFalse);
+    expect(page.store.savedContinueWithRadio, isFalse);
+    expect(tester.getSemantics(title), isSemantics(isToggled: false));
   });
 
   testWidgets('should list each language in its own language', (tester) async {
