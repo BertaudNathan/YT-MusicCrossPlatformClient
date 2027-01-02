@@ -592,6 +592,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Panels and pages appear without moving, whatever the device setting.';
 
   @override
+  String get settingsContinueWithRadio => 'Keep playing with a radio';
+
+  @override
+  String get settingsContinueWithRadioDetail =>
+      'When the queue ends, tracks similar to the last one follow. Needs a connection.';
+
+  @override
   String get settingsAudioQualityTitle => 'Audio quality';
 
   @override

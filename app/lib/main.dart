@@ -16,6 +16,7 @@ import 'package:ytmusic_client/features/player/presentation/system_control_texts
 import 'package:ytmusic_client/features/settings/domain/display_settings.dart';
 import 'package:ytmusic_client/features/settings/infrastructure/preferences_settings_store.dart';
 import 'package:ytmusic_client/features/settings/presentation/audio_quality_controller.dart';
+import 'package:ytmusic_client/features/settings/presentation/continue_with_radio_controller.dart';
 import 'package:ytmusic_client/features/settings/presentation/display_settings_controller.dart';
 import 'package:ytmusic_client/features/settings/presentation/download_settings_controller.dart';
 
@@ -28,6 +29,7 @@ Future<void> main() async {
   final settings = await settingsStore.load();
   final audioQuality = await settingsStore.loadAudioQuality();
   final downloadSettings = await settingsStore.loadDownloadSettings();
+  final continueWithRadio = await settingsStore.loadContinueWithRadio();
   final locales = _preferredLocales(settings);
   final controls = await openSystemControls(systemControlTextsFor(locales));
   runApp(
@@ -38,6 +40,7 @@ Future<void> main() async {
         initialDisplaySettingsProvider.overrideWithValue(settings),
         initialAudioQualityProvider.overrideWithValue(audioQuality),
         initialDownloadSettingsProvider.overrideWithValue(downloadSettings),
+        initialContinueWithRadioProvider.overrideWithValue(continueWithRadio),
         downloadPlatformProvider.overrideWithValue(platformDownloads()),
         downloadNotificationsProvider.overrideWithValue(
           downloadNotificationsFor(locales),

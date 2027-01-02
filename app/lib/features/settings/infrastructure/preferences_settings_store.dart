@@ -15,6 +15,7 @@ const _mobileQuality = 'playback.quality.mobile';
 const _downloadOnWifiOnly = 'downloads.wifiOnly';
 const _downloadQuality = 'downloads.quality';
 const _downloadQuota = 'downloads.quota';
+const _continueWithRadio = 'playback.continueWithRadio';
 
 /// Réglages de l'appareil dans les préférences de la plateforme (ADR 0014,
 /// 0016, 0029) :
@@ -97,6 +98,22 @@ final class PreferencesSettingsStore implements SettingsStore {
       await _preferences.setBool(_downloadOnWifiOnly, settings.wifiOnly);
       await _preferences.setString(_downloadQuality, settings.quality.name);
       await _preferences.setString(_downloadQuota, settings.quota.name);
+      return const Success(null);
+    } on Exception {
+      return const Err(SettingsNotSavedFailure());
+    }
+  }
+
+  @override
+  Future<bool> loadContinueWithRadio() async =>
+      await _read(_preferences.getBool, _continueWithRadio) ?? true;
+
+  @override
+  Future<Result<void, SettingsNotSavedFailure>> saveContinueWithRadio({
+    required bool on,
+  }) async {
+    try {
+      await _preferences.setBool(_continueWithRadio, on);
       return const Success(null);
     } on Exception {
       return const Err(SettingsNotSavedFailure());

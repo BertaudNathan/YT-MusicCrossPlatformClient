@@ -106,6 +106,17 @@ void main() {
     });
   });
 
+  test('should keep playing with a radio unless told otherwise', () async {
+    final store = _storeWith();
+    expect(await store.loadContinueWithRadio(), isTrue);
+
+    await store.saveContinueWithRadio(on: false);
+    expect(await store.loadContinueWithRadio(), isFalse);
+
+    final unreadable = _storeWith({'playback.continueWithRadio': 'no'});
+    expect(await unreadable.loadContinueWithRadio(), isTrue);
+  });
+
   group('downloads', () {
     test('should give the defaults when nothing is saved', () async {
       expect(

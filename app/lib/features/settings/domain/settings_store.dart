@@ -31,4 +31,11 @@ abstract interface class SettingsStore {
   Future<Result<void, SettingsNotSavedFailure>> saveDownloadSettings(
     DownloadSettings settings,
   );
+
+  /// Continuer avec une radio en fin de file (US-QUEUE-05) ; oui par défaut.
+  Future<bool> loadContinueWithRadio();
+
+  Future<Result<void, SettingsNotSavedFailure>> saveContinueWithRadio({
+    required bool on,
+  });
 }

@@ -1073,6 +1073,18 @@ abstract class AppLocalizations {
   /// **'Panels and pages appear without moving, whatever the device setting.'**
   String get settingsReduceMotionDetail;
 
+  /// Switch in the settings: when the queue ends, similar tracks are added.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep playing with a radio'**
+  String get settingsContinueWithRadio;
+
+  /// Explanation under the Keep playing with a radio switch.
+  ///
+  /// In en, this message translates to:
+  /// **'When the queue ends, tracks similar to the last one follow. Needs a connection.'**
+  String get settingsContinueWithRadioDetail;
+
   /// Settings section title: streaming quality, chosen separately on Wi-Fi and on mobile data.
   ///
   /// In en, this message translates to:
