@@ -507,6 +507,14 @@ Critères d'acceptation :
 
 Critères d'acceptation :
 
+- **US-LYRICS-01** : « Paroles », à côté de la file dans le lecteur plein écran, ouvre les
+  paroles dans le même panneau : un seul des deux est ouvert, et il le reste d'une visite à
+  l'autre. Le texte suit le titre en cours, couplet par couplet quand YouTube Music les
+  sépare, et finit par la mention de sa source. Si YouTube Music n'a pas les paroles, le
+  serveur les cherche dans LRCLIB, et n'accepte que celles du même titre, du même artiste et de
+  la même durée ([ADR 0039](adr/0039-paroles-lrclib-en-repli.md)). Un titre sans paroles le dit ; un échec en
+  donne la raison et propose de réessayer. Rien n'est demandé tant que le panneau est fermé.
+  Recette [REC-LYRICS-001](recette/lyrics.md).
 - **US-LYRICS-02** : défilement automatique désactivable et respectueux de la réduction des
   animations ; lecture d'écran des lignes sans annonces répétées à chaque changement de ligne.
 
