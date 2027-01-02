@@ -39,6 +39,8 @@ final class LoadingSignInController extends SignInController {
 Future<ProviderContainer> pumpApp(
   WidgetTester tester,
   AuthState initial, {
+  FakeEngine? engine,
+  FakeSettingsStore? settings,
   List<Override> overrides = const [],
 }) async {
   tester.platformDispatcher.localesTestValue = const [Locale('en')];
@@ -55,10 +57,10 @@ Future<ProviderContainer> pumpApp(
       signInControllerProvider.overrideWith(LoadingSignInController.new),
       // Ni YouTube ni moteur audio réels.
       playbackOpenerProvider.overrideWithValue(
-        (_, _) => (resolver: FakeResolver(), engine: FakeEngine()),
+        (_, _) => (resolver: FakeResolver(), engine: engine ?? FakeEngine()),
       ),
       // Réglages d'affichage en mémoire, sans préférences de la plateforme.
-      settingsStoreProvider.overrideWithValue(FakeSettingsStore()),
+      settingsStoreProvider.overrideWithValue(settings ?? FakeSettingsStore()),
       // Ni réseau réel : le réseau reste inconnu, compté comme le Wi-Fi.
       networkKindProvider.overrideWith((ref) => const Stream.empty()),
       networkPresenceProvider.overrideWithValue(const Stream.empty()),

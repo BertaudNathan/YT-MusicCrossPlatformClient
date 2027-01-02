@@ -10,26 +10,25 @@ import 'package:ytmusic_client/core/ui/components/full_player.dart';
 import 'package:ytmusic_client/core/ui/components/side_panel_layout.dart';
 import 'package:ytmusic_client/core/ui/components/state_message.dart';
 import 'package:ytmusic_client/core/ui/l10n_extension.dart';
-import 'package:ytmusic_client/core/ui/tokens/app_sizes.dart';
 import 'package:ytmusic_client/features/library/presentation/add_to_playlist.dart';
 import 'package:ytmusic_client/features/library/presentation/like_track_button.dart';
 import 'package:ytmusic_client/features/player/application/playback_session.dart';
+import 'package:ytmusic_client/features/player/domain/player_panel_store.dart';
 import 'package:ytmusic_client/features/player/presentation/playback_mode_buttons.dart';
 import 'package:ytmusic_client/features/player/presentation/playback_resume.dart';
 import 'package:ytmusic_client/features/player/presentation/player_controller.dart';
+import 'package:ytmusic_client/features/player/presentation/player_panel_controller.dart';
+import 'package:ytmusic_client/features/player/presentation/player_panels.dart';
 import 'package:ytmusic_client/features/player/presentation/player_providers.dart';
 import 'package:ytmusic_client/features/player/presentation/player_shortcuts.dart';
-import 'package:ytmusic_client/features/player/presentation/queue_list.dart';
-import 'package:ytmusic_client/features/player/presentation/queue_page.dart';
-import 'package:ytmusic_client/features/player/presentation/queue_panel_controller.dart';
 import 'package:ytmusic_client/features/player/presentation/queued_liked_track.dart';
 import 'package:ytmusic_client/features/player/presentation/track_credits.dart';
 import 'package:ytmusic_client/features/stats/presentation/listening_providers.dart';
 
 /// Lecteur plein écran (US-PLAYER-03), ouvert depuis le mini-lecteur. Il le
-/// remplace : « Réduire » y ramène. La file se déplie à droite (écran large)
-/// ou en dessous (téléphone) et reste ouverte ou fermée d'une visite à
-/// l'autre.
+/// remplace : « Réduire » y ramène. La file ou les paroles se déplient à
+/// droite (écran large) ou en dessous (téléphone) et restent ouvertes ou
+/// fermées d'une visite à l'autre.
 class FullPlayerPage extends ConsumerWidget {
   const new({super.key});
 
@@ -49,19 +48,26 @@ class FullPlayerPage extends ConsumerWidget {
             label: l10n.playerMinimize,
             onPressed: () => _minimize(context),
           ),
-          actions: const [_AddCurrent(), _LikeCurrent(), _QueueToggle()],
+          actions: _actions,
         ),
         body: SafeArea(
           child: SidePanelLayout(
-            open: ref.watch(queuePanelOpenProvider),
+            open: ref.watch(playerPanelProvider) != null,
             body: const _NowPlaying(),
-            panel: const _QueuePanel(),
-            onFold: ref.read(queuePanelOpenProvider.notifier).toggle,
+            panel: const PlayerPanelView(),
+            onFold: ref.read(playerPanelProvider.notifier).close,
           ),
         ),
       ),
     );
   }
+
+  static const List<Widget> _actions = [
+    _AddCurrent(),
+    _LikeCurrent(),
+    PlayerPanelToggle(PlayerPanel.lyrics),
+    PlayerPanelToggle(PlayerPanel.queue),
+  ];
 
   static void _minimize(BuildContext context) {
     if (context.canPop()) {
@@ -101,7 +107,7 @@ class _NowPlaying extends ConsumerWidget {
           : null,
       onSeek: (position) => unawaited(player.seek(position)),
       onSwipeUp: () => _unfoldQueue(ref),
-      onSwipeDown: () => _foldQueueOrMinimize(context, ref),
+      onSwipeDown: () => _foldPanelOrMinimize(context, ref),
       shuffleControl: shuffleControlOf(state.queue, player),
       repeatControl: repeatControlOf(state.queue, player),
     );
@@ -109,14 +115,14 @@ class _NowPlaying extends ConsumerWidget {
 
   // Balayages du lecteur (US-QUEUE-06, US-PLAYER-09).
   static void _unfoldQueue(WidgetRef ref) {
-    if (!ref.read(queuePanelOpenProvider)) {
-      ref.read(queuePanelOpenProvider.notifier).toggle();
+    if (ref.read(playerPanelProvider) == null) {
+      ref.read(playerPanelProvider.notifier).toggle(PlayerPanel.queue);
     }
   }
 
-  static void _foldQueueOrMinimize(BuildContext context, WidgetRef ref) {
-    if (ref.read(queuePanelOpenProvider)) {
-      ref.read(queuePanelOpenProvider.notifier).toggle();
+  static void _foldPanelOrMinimize(BuildContext context, WidgetRef ref) {
+    if (ref.read(playerPanelProvider) != null) {
+      ref.read(playerPanelProvider.notifier).close();
     } else {
       FullPlayerPage._minimize(context);
     }
@@ -164,51 +170,5 @@ class _LikeCurrent extends ConsumerWidget {
     return liked == null
         ? const SizedBox.shrink()
         : LikeTrackButton(track: liked);
-  }
-}
-
-/// Ouvre ou ferme le panneau de la file ; l'état est annoncé « sélectionné ».
-class _QueueToggle extends ConsumerWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => IconButton(
-    isSelected: ref.watch(queuePanelOpenProvider),
-    icon: const Icon(Icons.queue_music_outlined),
-    selectedIcon: const Icon(Icons.queue_music),
-    tooltip: context.l10n.playerQueueButtonLabel,
-    onPressed: ref.read(queuePanelOpenProvider.notifier).toggle,
-  );
-}
-
-class _QueuePanel extends ConsumerWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final queue = ref.watch(playerControllerProvider.select((s) => s.queue));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.all(AppSizes.spaceMd),
-          child: Text(
-            context.l10n.queueTitle,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-        Expanded(
-          child: queue == null
-              ? StateMessage(
-                  icon: Icons.queue_music,
-                  message: context.l10n.queueEmpty,
-                )
-              : QueueList(
-                  queue: queue,
-                  actions: queueListActions(context, ref, queue),
-                ),
-        ),
-      ],
-    );
   }
 }

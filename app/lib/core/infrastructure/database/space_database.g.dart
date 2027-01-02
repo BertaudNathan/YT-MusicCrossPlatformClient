@@ -5196,6 +5196,281 @@ class DownloadArtworkEntriesCompanion
   }
 }
 
+class $DownloadLyricsEntriesTable extends DownloadLyricsEntries
+    with TableInfo<$DownloadLyricsEntriesTable, DownloadLyricsRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DownloadLyricsEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _videoIdMeta = const VerificationMeta(
+    'videoId',
+  );
+  @override
+  late final GeneratedColumn<String> videoId = GeneratedColumn<String>(
+    'video_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lyricsMeta = const VerificationMeta('lyrics');
+  @override
+  late final GeneratedColumn<String> lyrics = GeneratedColumn<String>(
+    'lyrics',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _askedAtMeta = const VerificationMeta(
+    'askedAt',
+  );
+  @override
+  late final GeneratedColumn<String> askedAt = GeneratedColumn<String>(
+    'asked_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [videoId, lyrics, askedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'download_lyrics';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DownloadLyricsRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('video_id')) {
+      context.handle(
+        _videoIdMeta,
+        videoId.isAcceptableOrUnknown(data['video_id']!, _videoIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_videoIdMeta);
+    }
+    if (data.containsKey('lyrics')) {
+      context.handle(
+        _lyricsMeta,
+        lyrics.isAcceptableOrUnknown(data['lyrics']!, _lyricsMeta),
+      );
+    }
+    if (data.containsKey('asked_at')) {
+      context.handle(
+        _askedAtMeta,
+        askedAt.isAcceptableOrUnknown(data['asked_at']!, _askedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_askedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {videoId};
+  @override
+  DownloadLyricsRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DownloadLyricsRow(
+      videoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}video_id'],
+      )!,
+      lyrics: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lyrics'],
+      ),
+      askedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}asked_at'],
+      )!,
+    );
+  }
+
+  @override
+  $DownloadLyricsEntriesTable createAlias(String alias) {
+    return $DownloadLyricsEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class DownloadLyricsRow extends DataClass
+    implements Insertable<DownloadLyricsRow> {
+  final String videoId;
+
+  /// Paroles, en JSON comme dans le contrat d'API ; `null` : le titre n'en a
+  /// pas.
+  final String? lyrics;
+
+  /// Demande au serveur, ISO 8601 en UTC.
+  final String askedAt;
+  const DownloadLyricsRow({
+    required this.videoId,
+    this.lyrics,
+    required this.askedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['video_id'] = Variable<String>(videoId);
+    if (!nullToAbsent || lyrics != null) {
+      map['lyrics'] = Variable<String>(lyrics);
+    }
+    map['asked_at'] = Variable<String>(askedAt);
+    return map;
+  }
+
+  DownloadLyricsEntriesCompanion toCompanion(bool nullToAbsent) {
+    return DownloadLyricsEntriesCompanion(
+      videoId: Value(videoId),
+      lyrics: lyrics == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lyrics),
+      askedAt: Value(askedAt),
+    );
+  }
+
+  factory DownloadLyricsRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DownloadLyricsRow(
+      videoId: serializer.fromJson<String>(json['videoId']),
+      lyrics: serializer.fromJson<String?>(json['lyrics']),
+      askedAt: serializer.fromJson<String>(json['askedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'videoId': serializer.toJson<String>(videoId),
+      'lyrics': serializer.toJson<String?>(lyrics),
+      'askedAt': serializer.toJson<String>(askedAt),
+    };
+  }
+
+  DownloadLyricsRow copyWith({
+    String? videoId,
+    Value<String?> lyrics = const Value.absent(),
+    String? askedAt,
+  }) => DownloadLyricsRow(
+    videoId: videoId ?? this.videoId,
+    lyrics: lyrics.present ? lyrics.value : this.lyrics,
+    askedAt: askedAt ?? this.askedAt,
+  );
+  DownloadLyricsRow copyWithCompanion(DownloadLyricsEntriesCompanion data) {
+    return DownloadLyricsRow(
+      videoId: data.videoId.present ? data.videoId.value : this.videoId,
+      lyrics: data.lyrics.present ? data.lyrics.value : this.lyrics,
+      askedAt: data.askedAt.present ? data.askedAt.value : this.askedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DownloadLyricsRow(')
+          ..write('videoId: $videoId, ')
+          ..write('lyrics: $lyrics, ')
+          ..write('askedAt: $askedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(videoId, lyrics, askedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DownloadLyricsRow &&
+          other.videoId == this.videoId &&
+          other.lyrics == this.lyrics &&
+          other.askedAt == this.askedAt);
+}
+
+class DownloadLyricsEntriesCompanion
+    extends UpdateCompanion<DownloadLyricsRow> {
+  final Value<String> videoId;
+  final Value<String?> lyrics;
+  final Value<String> askedAt;
+  final Value<int> rowid;
+  const DownloadLyricsEntriesCompanion({
+    this.videoId = const Value.absent(),
+    this.lyrics = const Value.absent(),
+    this.askedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DownloadLyricsEntriesCompanion.insert({
+    required String videoId,
+    this.lyrics = const Value.absent(),
+    required String askedAt,
+    this.rowid = const Value.absent(),
+  }) : videoId = Value(videoId),
+       askedAt = Value(askedAt);
+  static Insertable<DownloadLyricsRow> custom({
+    Expression<String>? videoId,
+    Expression<String>? lyrics,
+    Expression<String>? askedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (videoId != null) 'video_id': videoId,
+      if (lyrics != null) 'lyrics': lyrics,
+      if (askedAt != null) 'asked_at': askedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DownloadLyricsEntriesCompanion copyWith({
+    Value<String>? videoId,
+    Value<String?>? lyrics,
+    Value<String>? askedAt,
+    Value<int>? rowid,
+  }) {
+    return DownloadLyricsEntriesCompanion(
+      videoId: videoId ?? this.videoId,
+      lyrics: lyrics ?? this.lyrics,
+      askedAt: askedAt ?? this.askedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (videoId.present) {
+      map['video_id'] = Variable<String>(videoId.value);
+    }
+    if (lyrics.present) {
+      map['lyrics'] = Variable<String>(lyrics.value);
+    }
+    if (askedAt.present) {
+      map['asked_at'] = Variable<String>(askedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DownloadLyricsEntriesCompanion(')
+          ..write('videoId: $videoId, ')
+          ..write('lyrics: $lyrics, ')
+          ..write('askedAt: $askedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $ListeningEventEntriesTable extends ListeningEventEntries
     with TableInfo<$ListeningEventEntriesTable, ListeningEventRow> {
   @override
@@ -5770,6 +6045,8 @@ abstract class _$SpaceDatabase extends GeneratedDatabase {
   );
   late final $DownloadArtworkEntriesTable downloadArtworkEntries =
       $DownloadArtworkEntriesTable(this);
+  late final $DownloadLyricsEntriesTable downloadLyricsEntries =
+      $DownloadLyricsEntriesTable(this);
   late final $ListeningEventEntriesTable listeningEventEntries =
       $ListeningEventEntriesTable(this);
   @override
@@ -5790,6 +6067,7 @@ abstract class _$SpaceDatabase extends GeneratedDatabase {
     savedItemEntries,
     downloadEntries,
     downloadArtworkEntries,
+    downloadLyricsEntries,
     listeningEventEntries,
   ];
 }
@@ -8861,6 +9139,198 @@ typedef $$DownloadArtworkEntriesTableProcessedTableManager =
       DownloadArtworkRow,
       PrefetchHooks Function()
     >;
+typedef $$DownloadLyricsEntriesTableCreateCompanionBuilder =
+    DownloadLyricsEntriesCompanion Function({
+      required String videoId,
+      Value<String?> lyrics,
+      required String askedAt,
+      Value<int> rowid,
+    });
+typedef $$DownloadLyricsEntriesTableUpdateCompanionBuilder =
+    DownloadLyricsEntriesCompanion Function({
+      Value<String> videoId,
+      Value<String?> lyrics,
+      Value<String> askedAt,
+      Value<int> rowid,
+    });
+
+class $$DownloadLyricsEntriesTableFilterComposer
+    extends Composer<_$SpaceDatabase, $DownloadLyricsEntriesTable> {
+  $$DownloadLyricsEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get videoId => $composableBuilder(
+    column: $table.videoId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lyrics => $composableBuilder(
+    column: $table.lyrics,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get askedAt => $composableBuilder(
+    column: $table.askedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DownloadLyricsEntriesTableOrderingComposer
+    extends Composer<_$SpaceDatabase, $DownloadLyricsEntriesTable> {
+  $$DownloadLyricsEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get videoId => $composableBuilder(
+    column: $table.videoId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lyrics => $composableBuilder(
+    column: $table.lyrics,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get askedAt => $composableBuilder(
+    column: $table.askedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DownloadLyricsEntriesTableAnnotationComposer
+    extends Composer<_$SpaceDatabase, $DownloadLyricsEntriesTable> {
+  $$DownloadLyricsEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get videoId =>
+      $composableBuilder(column: $table.videoId, builder: (column) => column);
+
+  GeneratedColumn<String> get lyrics =>
+      $composableBuilder(column: $table.lyrics, builder: (column) => column);
+
+  GeneratedColumn<String> get askedAt =>
+      $composableBuilder(column: $table.askedAt, builder: (column) => column);
+}
+
+class $$DownloadLyricsEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$SpaceDatabase,
+          $DownloadLyricsEntriesTable,
+          DownloadLyricsRow,
+          $$DownloadLyricsEntriesTableFilterComposer,
+          $$DownloadLyricsEntriesTableOrderingComposer,
+          $$DownloadLyricsEntriesTableAnnotationComposer,
+          $$DownloadLyricsEntriesTableCreateCompanionBuilder,
+          $$DownloadLyricsEntriesTableUpdateCompanionBuilder,
+          (
+            DownloadLyricsRow,
+            BaseReferences<
+              _$SpaceDatabase,
+              $DownloadLyricsEntriesTable,
+              DownloadLyricsRow
+            >,
+          ),
+          DownloadLyricsRow,
+          PrefetchHooks Function()
+        > {
+  $$DownloadLyricsEntriesTableTableManager(
+    _$SpaceDatabase db,
+    $DownloadLyricsEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DownloadLyricsEntriesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$DownloadLyricsEntriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$DownloadLyricsEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> videoId = const Value.absent(),
+                Value<String?> lyrics = const Value.absent(),
+                Value<String> askedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DownloadLyricsEntriesCompanion(
+                videoId: videoId,
+                lyrics: lyrics,
+                askedAt: askedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String videoId,
+                Value<String?> lyrics = const Value.absent(),
+                required String askedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => DownloadLyricsEntriesCompanion.insert(
+                videoId: videoId,
+                lyrics: lyrics,
+                askedAt: askedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DownloadLyricsEntriesTable, DownloadLyricsRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$SpaceDatabase,
+                    $DownloadLyricsEntriesTable,
+                    DownloadLyricsRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DownloadLyricsEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SpaceDatabase,
+      $DownloadLyricsEntriesTable,
+      DownloadLyricsRow,
+      $$DownloadLyricsEntriesTableFilterComposer,
+      $$DownloadLyricsEntriesTableOrderingComposer,
+      $$DownloadLyricsEntriesTableAnnotationComposer,
+      $$DownloadLyricsEntriesTableCreateCompanionBuilder,
+      $$DownloadLyricsEntriesTableUpdateCompanionBuilder,
+      (
+        DownloadLyricsRow,
+        BaseReferences<
+          _$SpaceDatabase,
+          $DownloadLyricsEntriesTable,
+          DownloadLyricsRow
+        >,
+      ),
+      DownloadLyricsRow,
+      PrefetchHooks Function()
+    >;
 typedef $$ListeningEventEntriesTableCreateCompanionBuilder =
     ListeningEventEntriesCompanion Function({
       required String eventId,
@@ -9196,6 +9666,8 @@ class $SpaceDatabaseManager {
         _db,
         _db.downloadArtworkEntries,
       );
+  $$DownloadLyricsEntriesTableTableManager get downloadLyricsEntries =>
+      $$DownloadLyricsEntriesTableTableManager(_db, _db.downloadLyricsEntries);
   $$ListeningEventEntriesTableTableManager get listeningEventEntries =>
       $$ListeningEventEntriesTableTableManager(_db, _db.listeningEventEntries);
 }

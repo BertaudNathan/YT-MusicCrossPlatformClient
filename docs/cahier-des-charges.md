@@ -507,8 +507,29 @@ Critères d'acceptation :
 
 Critères d'acceptation :
 
+- **US-LYRICS-01** : « Paroles », à côté de la file dans le lecteur plein écran, ouvre les
+  paroles dans le même panneau : un seul des deux est ouvert, et il le reste d'une visite à
+  l'autre. Le texte suit le titre en cours, couplet par couplet quand YouTube Music les
+  sépare, et finit par la mention de sa source. Si YouTube Music n'a pas les paroles, le
+  serveur les cherche dans LRCLIB, et n'accepte que celles du même titre, du même artiste et de
+  la même durée ([ADR 0039](adr/0039-paroles-lrclib-en-repli.md)). Un titre sans paroles le dit ; un échec en
+  donne la raison et propose de réessayer. Rien n'est demandé tant que le panneau est fermé.
+  Recette [REC-LYRICS-001](recette/lyrics.md).
 - **US-LYRICS-02** : défilement automatique désactivable et respectueux de la réduction des
   animations ; lecture d'écran des lignes sans annonces répétées à chaque changement de ligne.
+  La ligne chantée ressort, en gras, et reste en vue ; toucher une ligne y place la lecture.
+  Faire défiler soi-même suspend le suivi quelques secondes ; « Suivre la musique » le coupe,
+  choix gardé sur l'appareil. Avec un lecteur d'écran, rien ne défile seul. Des paroles sans
+  minutage sont cherchées minutées dans LRCLIB ; à défaut, elles restent un texte fixe.
+  Recette [REC-LYRICS-002](recette/lyrics.md).
+- **US-LYRICS-03** : les paroles d'un titre sont gardées avec son téléchargement, dans la base
+  chiffrée du compte, et s'affichent sans réseau ; elles partent avec lui. Les titres déjà
+  téléchargés reçoivent les leurs à la connexion suivante. « Télécharger les paroles avec les
+  titres », activé par défaut, permet de s'en passer : les paroles déjà gardées le restent. Un
+  titre sans paroles est vérifié à nouveau après 30 jours. Un serveur privé garde aussi les
+  paroles minutées dans le dossier de son cache audio
+  ([ADR 0040](adr/0040-paroles-gardees-avec-la-musique.md)).
+  Recette [REC-LYRICS-003](recette/lyrics.md).
 
 ### VIDEO — Clips
 

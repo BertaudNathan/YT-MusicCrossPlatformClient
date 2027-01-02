@@ -117,6 +117,14 @@ void main() {
     expect(await unreadable.loadContinueWithRadio(), isTrue);
   });
 
+  test('should follow the lyrics unless told otherwise', () async {
+    final store = _storeWith();
+    expect(await store.loadLyricsFollow(), isTrue);
+
+    await store.saveLyricsFollow(on: false);
+    expect(await store.loadLyricsFollow(), isFalse);
+  });
+
   group('downloads', () {
     test('should give the defaults when nothing is saved', () async {
       expect(
@@ -131,6 +139,7 @@ void main() {
         wifiOnly: false,
         quality: AudioQuality.normal,
         quota: DownloadQuota.gb5,
+        lyrics: false,
       );
 
       final saved = await store.saveDownloadSettings(settings);

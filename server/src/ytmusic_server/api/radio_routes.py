@@ -14,7 +14,7 @@ from ytmusic_server.application.start_radio import StartArtistRadio, StartTrackR
 from ytmusic_server.domain.radio import Radio
 
 router = APIRouter(prefix="/v1", tags=["catalog"])
-_VIDEO_ID: Final = r"^[A-Za-z0-9_-]{11}$"
+VIDEO_ID: Final = r"^[A-Za-z0-9_-]{11}$"
 
 
 class RadioBody(CamelModel):
@@ -32,7 +32,7 @@ def get_start_artist_radio(request: Request) -> StartArtistRadio:
 @router.get("/tracks/{videoId}/radio", response_model_by_alias=True)
 def get_track_radio(
     token: Annotated[str, Depends(access_token)],
-    video_id: Annotated[str, Path(alias="videoId", pattern=_VIDEO_ID)],
+    video_id: Annotated[str, Path(alias="videoId", pattern=VIDEO_ID)],
     use_case: Annotated[StartTrackRadio, Depends(get_start_track_radio)],
     accept_language: Annotated[str, Header(max_length=256)] = "",
 ) -> RadioBody:

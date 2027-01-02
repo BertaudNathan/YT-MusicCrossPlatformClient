@@ -38,4 +38,12 @@ abstract interface class SettingsStore {
   Future<Result<void, SettingsNotSavedFailure>> saveContinueWithRadio({
     required bool on,
   });
+
+  /// Les paroles minutées défilent avec la musique (US-LYRICS-02) ; oui par
+  /// défaut.
+  Future<bool> loadLyricsFollow();
+
+  Future<Result<void, SettingsNotSavedFailure>> saveLyricsFollow({
+    required bool on,
+  });
 }

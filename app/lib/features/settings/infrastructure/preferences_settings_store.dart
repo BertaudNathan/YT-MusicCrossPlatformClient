@@ -15,7 +15,9 @@ const _mobileQuality = 'playback.quality.mobile';
 const _downloadOnWifiOnly = 'downloads.wifiOnly';
 const _downloadQuality = 'downloads.quality';
 const _downloadQuota = 'downloads.quota';
+const _downloadLyrics = 'downloads.lyrics';
 const _continueWithRadio = 'playback.continueWithRadio';
+const _lyricsFollow = 'lyrics.follow';
 
 /// Réglages de l'appareil dans les préférences de la plateforme (ADR 0014,
 /// 0016, 0029) :
@@ -87,6 +89,8 @@ final class PreferencesSettingsStore implements SettingsStore {
             await _read(_preferences.getString, _downloadQuota) ?? '',
           ) ??
           defaults.quota,
+      lyrics:
+          await _read(_preferences.getBool, _downloadLyrics) ?? defaults.lyrics,
     );
   }
 
@@ -98,6 +102,7 @@ final class PreferencesSettingsStore implements SettingsStore {
       await _preferences.setBool(_downloadOnWifiOnly, settings.wifiOnly);
       await _preferences.setString(_downloadQuality, settings.quality.name);
       await _preferences.setString(_downloadQuota, settings.quota.name);
+      await _preferences.setBool(_downloadLyrics, settings.lyrics);
       return const Success(null);
     } on Exception {
       return const Err(SettingsNotSavedFailure());
@@ -111,9 +116,23 @@ final class PreferencesSettingsStore implements SettingsStore {
   @override
   Future<Result<void, SettingsNotSavedFailure>> saveContinueWithRadio({
     required bool on,
+  }) => _saveSwitch(_continueWithRadio, on: on);
+
+  @override
+  Future<bool> loadLyricsFollow() async =>
+      await _read(_preferences.getBool, _lyricsFollow) ?? true;
+
+  @override
+  Future<Result<void, SettingsNotSavedFailure>> saveLyricsFollow({
+    required bool on,
+  }) => _saveSwitch(_lyricsFollow, on: on);
+
+  Future<Result<void, SettingsNotSavedFailure>> _saveSwitch(
+    String name, {
+    required bool on,
   }) async {
     try {
-      await _preferences.setBool(_continueWithRadio, on);
+      await _preferences.setBool(name, on);
       return const Success(null);
     } on Exception {
       return const Err(SettingsNotSavedFailure());

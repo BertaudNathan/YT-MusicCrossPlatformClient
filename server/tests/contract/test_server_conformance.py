@@ -19,6 +19,7 @@ from tests.fakes import (
     FakeDirectory,
     FakeGateway,
     FakeLibrary,
+    FakeLyrics,
     FakePlaylists,
     FakePlaylistWriter,
     FakePortraits,
@@ -54,6 +55,7 @@ from ytmusic_server.domain.library import (
     PlaylistTrack,
     Rated,
 )
+from ytmusic_server.domain.lyrics import Lyrics, LyricsLine, LyricsLookup, TrackLyrics
 from ytmusic_server.domain.oauth import Granted, PollStatus, RefreshRejected
 from ytmusic_server.domain.playlist_edits import (
     ImageRefused,
@@ -166,6 +168,12 @@ def _radio(outcome: RadioLookup | None, *, accepted: bool | None = True) -> Call
     )
 
 
+def _lyrics(outcome: LyricsLookup | None, *, accepted: bool = True) -> Callable[[], FastAPI]:
+    return lambda: create_app(
+        lyrics=FakeLyrics(outcome), token_verifier=FakeVerifier(accepted=accepted), env={}
+    )
+
+
 def _streams(
     outcome: Resolution | None = AUDIO,
     *,
@@ -246,6 +254,8 @@ _ARTIST_PAGE = ArtistPage(
     albums=(AlbumResult(album_id="MPREb_K8qWMWVqXGi", title="RAM", year=2013, artwork=_ART),),
 )
 _RADIO = Radio((TrackResult(video_id="khnokW3Mw24", title="Instant Crush", type="song"),))
+_LYRICS = Lyrics((LyricsLine("A made-up line", 0), LyricsLine("Another", 950)), "Source: Example")
+_VERSES = Lyrics((LyricsLine("A made-up line"), LyricsLine(""), LyricsLine("Another")), None)
 _ALBUM = {"albumId": "MPREb_K8qWMWVqXGi"}
 _ARTIST = {"artistId": "UCRr1xG_2WIDs18a6cIiCxeA"}
 _SUGGEST = "suggestSearches"
@@ -431,6 +441,19 @@ SCENARIOS = [
             (422, _radio(_RADIO), _BEARER, "x"),
             (502, _radio(None), _BEARER, None),
             (503, _UNCONFIGURED, _BEARER, None),
+        ]
+    ],
+    *[
+        Scenario("getTrackLyrics", status, app, headers=headers, path_params={"videoId": video_id})
+        for status, app, headers, video_id in [
+            (200, _lyrics(TrackLyrics(_LYRICS, None)), _BEARER, "khnokW3Mw24"),
+            (200, _lyrics(TrackLyrics(_VERSES, None)), _BEARER, "khnokW3Mw24"),
+            (401, _lyrics(TrackLyrics(_LYRICS, None)), {}, "khnokW3Mw24"),
+            (401, _lyrics(TrackLyrics(_LYRICS, None), accepted=False), _BEARER, "khnokW3Mw24"),
+            (404, _lyrics(CatalogItemNotFound()), _BEARER, "khnokW3Mw24"),
+            (422, _lyrics(TrackLyrics(_LYRICS, None)), _BEARER, "x"),
+            (502, _lyrics(None), _BEARER, "khnokW3Mw24"),
+            (503, _UNCONFIGURED, _BEARER, "khnokW3Mw24"),
         ]
     ],
     Scenario("searchCatalog", 200, _catalog(_FOUND), headers=_BEARER, params=_Q),

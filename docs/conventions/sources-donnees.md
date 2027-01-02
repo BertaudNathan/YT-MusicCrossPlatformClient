@@ -12,8 +12,8 @@ app/ (Flutter) ──HTTPS──► server/ (FastAPI)
    │                    ├─ yt-dlp (+ Deno) : flux audio résolus et relayés par le serveur
    │                    │               (`/v1/streams`, ADR 0011) ; les URL googlevideo
    │                    │               sont liées à l'IP qui les demande
+   │                    ├─ LRCLIB     : paroles que YouTube Music n'a pas, ou pas minutées (ADR 0039)
    │                    └─ WebSocket  : synchronisation temps réel entre appareils
-   └─ LRCLIB : repli pour les paroles synchronisées
 ```
 
 - La source est isolée derrière des interfaces de repository : changer d'implémentation

@@ -14,6 +14,7 @@ from ytmusic_server.domain.catalog import (
     SearchSuggestions,
 )
 from ytmusic_server.domain.library import LibraryOutcome, PlaylistOutcome, RatingOutcome
+from ytmusic_server.domain.lyrics import Lyrics, LyricsLookup, Song
 from ytmusic_server.domain.oauth import (
     DeviceAuthorization,
     OAuthUnavailableError,
@@ -166,6 +167,32 @@ class FakeRadios:
         if self._outcome is None:
             raise OAuthUnavailableError("YouTube Music unreachable")
         return self._outcome
+
+
+class FakeLyrics:
+    """Paroles factices : les mêmes pour tous, ou YouTube Music injoignable (None)."""
+
+    def __init__(self, outcome: LyricsLookup | None) -> None:
+        self._outcome = outcome
+        self.asked: list[tuple[str, str]] = []
+
+    def of_track(self, video_id: str, language: str) -> LyricsLookup:
+        self.asked.append((video_id, language))
+        if self._outcome is None:
+            raise OAuthUnavailableError("YouTube Music unreachable")
+        return self._outcome
+
+
+class FakeLyricsArchive:
+    """Archive factice : les mêmes paroles pour toutes les chansons, ou aucune."""
+
+    def __init__(self, lyrics: Lyrics | None = None) -> None:
+        self._lyrics = lyrics
+        self.asked: list[tuple[Song, str]] = []
+
+    def find(self, song: Song, language: str) -> Lyrics | None:
+        self.asked.append((song, language))
+        return self._lyrics
 
 
 class FakeVerifier:
@@ -329,3 +356,16 @@ class FakeCredits:
     def credits(self, video_id: str) -> TrackCredits:
         self.asked.append(video_id)
         return self._known.get(video_id, TrackCredits())
+
+
+class FakeLyricsCache:
+    """Paroles gardées en mémoire."""
+
+    def __init__(self) -> None:
+        self.kept: dict[tuple[str, str], Lyrics] = {}
+
+    def find(self, video_id: str, language: str) -> Lyrics | None:
+        return self.kept.get((video_id, language))
+
+    def keep(self, video_id: str, language: str, lyrics: Lyrics) -> None:
+        self.kept[video_id, language] = lyrics

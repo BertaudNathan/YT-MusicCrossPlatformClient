@@ -33,6 +33,10 @@ Désactivé par défaut. Pour que les titres déjà lus démarrent sans attendre
 - `YTM_AUDIO_CACHE_MAX_GB` : taille maximale en Go (nombre entier, 0 = pas de cache) ;
 - `YTM_AUDIO_CACHE_DIR` : dossier réservé au cache, par exemple `audio-cache`.
 
+Les paroles minutées des titres sont gardées dans le même dossier
+([ADR 0040](../docs/adr/0040-paroles-gardees-avec-la-musique.md)) : 20 000 au plus, hors limite de
+taille (quelques Ko chacune).
+
 Les titres lus il y a le plus longtemps partent d'abord, et 1 Go reste toujours libre sur le
 disque. Le dossier montre quels titres ont été lus : ne pas activer le cache sur un serveur
 public. Pour l'effacer, arrêter le serveur et supprimer le dossier. Un seul processus par

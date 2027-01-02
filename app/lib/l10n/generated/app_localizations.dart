@@ -332,7 +332,7 @@ abstract class AppLocalizations {
   /// Privacy policy: list of the data kept on the device, per account (encrypted space) and for the whole device. Keep the quoted label identical to the sign-out checkbox.
   ///
   /// In en, this message translates to:
-  /// **'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the tracks you downloaded, with the time you asked for them and the time you last played them, used to free up space; their audio is encrypted next to it;\n• your listening history, if you agreed to it, for your statistics: each track you played, its artists, when and for how long; neither the device nor the place; it is not sent anywhere;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added, removed or moved in them.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion), your audio quality on Wi-Fi and on mobile data, and your download choices (Wi-Fi, quality, storage limit), which say nothing about you.'**
+  /// **'For each account, in a database encrypted with a key of its own:\n• your 10 recent searches (the text only), and their results for 30 minutes, to open them again without a network;\n• the last 10 album and artist pages you opened;\n• the queue and where playback stopped, to resume it after a restart;\n• your library as of its last sync: your playlists (title, number of tracks, visibility), your liked songs, and the description and tracks of the playlists you opened;\n• the images you chose for your playlists;\n• the tracks you downloaded, with the time you asked for them and the time you last played them, used to free up space; their lyrics, unless you choose otherwise; their audio is encrypted next to it;\n• your listening history, if you agreed to it, for your statistics: each track you played, its artists, when and for how long; neither the device nor the place; it is not sent anywhere;\n• the changes that are not sent to your account yet, until they are: songs liked or unliked, playlists created, edited or deleted, tracks added, removed or moved in them.\n\nThis database can\'t be read from another account on the same device. It is kept when you sign out, so you find everything again, and deleted if you tick \"Also delete my data from this device\". On the web, nothing is written: these data are kept in memory until the page is closed.\n\nFor every account on the device: your display settings (language, theme, reduced motion), your audio quality on Wi-Fi and on mobile data, and your download choices (Wi-Fi, quality, lyrics, storage limit), which say nothing about you.'**
   String get legalPrivacyDeviceBody;
 
   /// Privacy policy: heading of the section about the project's relay server.
@@ -344,7 +344,7 @@ abstract class AppLocalizations {
   /// Privacy policy: what the project server does and keeps.
   ///
   /// In en, this message translates to:
-  /// **'To sign you in with Google, and to reach YouTube, the app goes through a server run by the project. What you search for, the songs you play and your library go through it, but it keeps no account, no token, no search and no library: it only relays each request. To play a song, it asks YouTube for the audio without your account, and remembers where to fetch it for one hour at most, without knowing who asked. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token, search, song or account identifier. It will be hosted in the European Union.'**
+  /// **'To sign you in with Google, and to reach YouTube, the app goes through a server run by the project. What you search for, the songs you play and your library go through it, but it keeps no account, no token, no search and no library: it only relays each request. To play a song or show its lyrics, it asks YouTube for them without your account, and remembers where to fetch the audio for one hour at most, without knowing who asked. Its technical logs are kept for 30 days at most, with a shortened IP address and without any token, search, song or account identifier. It will be hosted in the European Union.'**
   String get legalPrivacyServerBody;
 
   /// Privacy policy: heading of the recipients section.
@@ -356,7 +356,7 @@ abstract class AppLocalizations {
   /// Privacy policy: recipients of the data. Keep the URL unchanged.
   ///
   /// In en, this message translates to:
-  /// **'Only Google, under its own privacy policy: https://policies.google.com/privacy.\n• With your account: sign-in, your channel and your library, through the YouTube Data API.\n• Without your account: your searches, the album and artist pages and the audio of the songs, asked by the project server; the artwork, downloaded by your device.\n\nNothing is sold or shared with anyone else.'**
+  /// **'Google, under its own privacy policy: https://policies.google.com/privacy.\n• With your account: sign-in, your channel and your library, through the YouTube Data API.\n• Without your account: your searches, the album and artist pages, the audio and the lyrics of the songs, asked by the project server; the artwork, downloaded by your device.\n\nLRCLIB (https://lrclib.net), an open lyrics database: when YouTube Music does not have the lyrics you display, or not their timing, the project server asks it for that title and artist, with nothing that identifies you, not even your IP address.\n\nNothing is sold or shared with anyone else.'**
   String get legalPrivacyRecipientsBody;
 
   /// Privacy policy: heading of the legal basis and retention section.
@@ -416,7 +416,7 @@ abstract class AppLocalizations {
   /// Legal notice: trademark and non-affiliation statement.
   ///
   /// In en, this message translates to:
-  /// **'YouTube and YouTube Music are trademarks of Google LLC. This app is not affiliated with, endorsed or sponsored by Google. Music, videos, titles and artwork belong to their rights holders.'**
+  /// **'YouTube and YouTube Music are trademarks of Google LLC. This app is not affiliated with, endorsed or sponsored by Google. Music, videos, titles, lyrics and artwork belong to their rights holders.'**
   String get legalNoticeTrademarksBody;
 
   /// Legal notice: heading of the personal data section.
@@ -2147,6 +2147,18 @@ abstract class AppLocalizations {
   /// **'Download quality'**
   String get settingsDownloadQuality;
 
+  /// Switch in the download settings: keeps the lyrics of each downloaded song.
+  ///
+  /// In en, this message translates to:
+  /// **'Download lyrics with songs'**
+  String get settingsDownloadLyrics;
+
+  /// Detail under the switch that downloads lyrics with songs.
+  ///
+  /// In en, this message translates to:
+  /// **'To read them without a network. Lyrics already downloaded stay with their songs.'**
+  String get settingsDownloadLyricsDetail;
+
   /// Detail under the download quality title.
   ///
   /// In en, this message translates to:
@@ -2860,6 +2872,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Card {card} of {total}: {title}'**
   String retrospectivePositionLabel(int card, int total, String title);
+
+  /// Full player: title of the lyrics panel, and the button that opens or closes it.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics'**
+  String get lyricsTitle;
+
+  /// Read by screen readers while the lyrics load.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the lyrics'**
+  String get lyricsLoading;
+
+  /// Lyrics panel: YouTube Music has no lyrics for the playing track.
+  ///
+  /// In en, this message translates to:
+  /// **'No lyrics for this track.'**
+  String get lyricsNone;
+
+  /// Lyrics panel, without a network.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Lyrics need a connection.'**
+  String get lyricsOffline;
+
+  /// Lyrics panel: the session was refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Sign in again to read the lyrics.'**
+  String get lyricsSignedOut;
+
+  /// Lyrics panel: unexpected failure.
+  ///
+  /// In en, this message translates to:
+  /// **'The lyrics could not be loaded. Try again.'**
+  String get lyricsUnexpected;
+
+  /// Lyrics panel: switch that scrolls the timed lyrics with the music.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the music'**
+  String get lyricsFollow;
+
+  /// Read by screen readers on a lyrics line, after 'double tap to': moves the music to that line.
+  ///
+  /// In en, this message translates to:
+  /// **'play from here'**
+  String get lyricsPlayFromHere;
 
   /// Action on a track or an artist: plays similar tracks.
   ///

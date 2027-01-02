@@ -124,7 +124,7 @@ void main() {
       );
 
       expect(find.text('Politique de confidentialité'), findsOneWidget);
-      expect(find.textContaining('30 décembre 2026'), findsOneWidget);
+      expect(find.textContaining('2 janvier 2027'), findsOneWidget);
     });
 
     testWidgets('should list every kind of data kept on the device', (

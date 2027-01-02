@@ -20,6 +20,11 @@ void main() {
       settings.withQuality(AudioQuality.low),
       const DownloadSettings(quality: AudioQuality.low),
     );
+    expect(settings.lyrics, isTrue);
+    expect(
+      settings.withLyrics(on: false),
+      const DownloadSettings(lyrics: false),
+    );
     expect(
       const DownloadSettings().hashCode,
       const DownloadSettings().hashCode,
