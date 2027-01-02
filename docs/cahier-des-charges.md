@@ -271,6 +271,13 @@ Critères d'acceptation :
 - **US-QUEUE-03** : le glisser-déposer a une alternative accessible (boutons « monter » /
   « descendre » ou actions du lecteur d'écran) ; hors-ligne, la file n'affiche que les titres
   disponibles (à venir avec les téléchargements et la sonde de connectivité).
+- **US-QUEUE-05** : dès que le dernier titre de la file commence, sa radio est demandée et ses
+  titres, sauf ceux que la file a déjà, s'ajoutent à la fin : la musique continue sans blanc, et
+  ainsi de suite. Rien ne s'ajoute si la file ou le titre se répète, ni avant que l'utilisateur
+  lance la lecture. Un titre ajouté à la main passe avant la radio. Sans réseau ou en cas
+  d'échec, la radio est redemandée à la fin du titre, puis la file finit comme avant, sans
+  message. Actif par défaut ; « Continuer avec une radio », dans les paramètres, l'arrête.
+  Recette : [REC-QUEUE-005](recette/queue.md).
 - **US-QUEUE-06** : mêmes règles de geste que US-PLAYER-09, partout sur le lecteur ; sur un
   téléphone, la file passe par-dessus le bas du lecteur, qui garde son titre, sa position et ses
   commandes ; la tirer vers le bas la replie ; la file dépliée au geste est

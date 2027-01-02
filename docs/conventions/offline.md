@@ -17,7 +17,7 @@ les données.
 | Recherche | Dans le contenu local uniquement (téléchargements, bibliothèque), avec mention explicite ; relancée vers le catalogue au retour du réseau |
 | Accueil / recommandations | Dernière version en cache, datée |
 | Historique d'écoute | Enregistré localement, envoyé au retour du réseau |
-| Indisponible | Recherche catalogue, radio, streaming non téléchargé, sync temps réel |
+| Indisponible | Recherche catalogue, radio (la file finie ne se prolonge pas), streaming non téléchargé, sync temps réel |
 
 **Crédits des titres gardés**
 
