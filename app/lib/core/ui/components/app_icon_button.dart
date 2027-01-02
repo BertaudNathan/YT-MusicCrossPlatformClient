@@ -24,7 +24,7 @@ class AppIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final icon = Icon(this.icon);
-    final style = _dangerStyle(Theme.of(context).colorScheme);
+    final style = _filledStyle(Theme.of(context).colorScheme);
     return switch (variant) {
       AppButtonVariant.primary || AppButtonVariant.danger => IconButton.filled(
         icon: icon,
@@ -36,6 +36,7 @@ class AppIconButton extends StatelessWidget {
         icon: icon,
         tooltip: label,
         onPressed: onPressed,
+        style: style,
       ),
       AppButtonVariant.secondary => IconButton.outlined(
         icon: icon,
@@ -51,8 +52,12 @@ class AppIconButton extends StatelessWidget {
     };
   }
 
-  /// Couleurs d'une corbeille ; `null` : celles du thème.
-  ButtonStyle? _dangerStyle(ColorScheme colors) => switch (variant) {
+  /// Couleur d'un pictogramme sur un fond plein ou d'une corbeille : dans une
+  /// barre du haut, celle de la barre la remplacerait, illisible. `null` :
+  /// celles du thème.
+  ButtonStyle? _filledStyle(ColorScheme colors) => switch (variant) {
+    AppButtonVariant.primary => _inked(colors.onPrimary, colors),
+    AppButtonVariant.tonal => _inked(colors.onSecondaryContainer, colors),
     AppButtonVariant.danger => IconButton.styleFrom(
       backgroundColor: colors.errorContainer,
       foregroundColor: colors.onErrorContainer,
@@ -62,4 +67,11 @@ class AppIconButton extends StatelessWidget {
     ),
     _ => null,
   };
+
+  /// Un bouton désactivé garde les couleurs atténuées de Material.
+  static ButtonStyle _inked(Color ink, ColorScheme colors) =>
+      IconButton.styleFrom(
+        foregroundColor: ink,
+        disabledForegroundColor: colors.onSurface.withValues(alpha: 0.38),
+      );
 }

@@ -67,6 +67,38 @@ void main() {
       expect(find.byTooltip('Create a playlist'), findsOneWidget);
     });
 
+    testWidgets('should keep a readable icon in an app bar', (tester) async {
+      tester.view
+        ..physicalSize = const Size(400, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+        for (final (variant, color) in [
+          (AppButtonVariant.primary, theme.colorScheme.onPrimary),
+          (AppButtonVariant.tonal, theme.colorScheme.onSecondaryContainer),
+        ]) {
+          await pumpComponent(
+            tester,
+            AppBar(
+              actions: [
+                AdaptiveActionButton(
+                  icon: Icons.add,
+                  label: 'Create a playlist',
+                  onPressed: () {},
+                  variant: variant,
+                ),
+              ],
+            ),
+            theme: theme,
+          );
+          await tester.pumpAndSettle();
+
+          final icon = tester.element(find.byIcon(Icons.add));
+          expect(IconTheme.of(icon).color, color);
+        }
+      }
+    });
+
     for (final on in [true, false]) {
       testWidgets('should tell a switch ${on ? 'on' : 'off'}', (tester) async {
         final handle = tester.ensureSemantics();
