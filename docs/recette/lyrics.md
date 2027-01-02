@@ -1,6 +1,6 @@
 # Cahier de recette — Paroles
 
-Scénarios de US-LYRICS-01 ([cahier des charges](../cahier-des-charges.md)). Format :
+Scénarios de US-LYRICS-01 à 03 ([cahier des charges](../cahier-des-charges.md)). Format :
 [tests.md](../conventions/tests.md).
 
 ## REC-LYRICS-001 — Lire les paroles du titre en cours
@@ -40,5 +40,67 @@ Résultat attendu :
 
 Critères d'accessibilité : cibles ≥ 48 dp, contraste ≥ 4,5:1 en clair et en sombre ; rien n'est
 coupé avec un texte agrandi à 200 % sur un petit téléphone.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LYRICS-002 — Suivre les paroles avec la musique
+
+Priorité : moyenne | Plateformes : toutes | Test auto : app/test/features/lyrics/presentation/synced_lyrics_test.dart, app/test/features/lyrics/domain/lyrics_test.dart, server/tests/application/test_read_lyrics.py
+
+Préconditions : utilisateur connecté, réseau disponible, une chanson connue en lecture, dont les
+paroles sont minutées ; lecteur d'écran actif pour l'étape 7 seulement.
+
+Étapes :
+
+1. Ouvrir « Paroles » au milieu de la chanson et écouter quelques lignes.
+2. Toucher une ligne plus loin ; sur ordinateur, aussi au clavier (Tab, puis Entrée).
+3. Faire défiler soi-même le texte, puis ne plus y toucher pendant cinq secondes.
+4. Toucher « Suivre la musique », écouter, relancer l'app, puis le toucher à nouveau.
+5. Mettre en pause, puis déplacer la barre de progression.
+6. Activer la réduction des animations et écouter quelques lignes.
+7. Avec le lecteur d'écran, parcourir les lignes pendant la lecture.
+
+Résultat attendu :
+
+- Étape 1 : la ligne chantée est en gras et reste en vue ; le texte avance avec la musique.
+- Étape 2 : la musique reprend au début de la ligne touchée.
+- Étape 3 : le texte reste où il a été laissé, puis revient à la ligne chantée.
+- Étape 4 : la ligne chantée change toujours mais rien ne défile ; le choix est gardé après le
+  relancement ; activé à nouveau, le texte revient aussitôt à la ligne chantée.
+- Étape 5 : la ligne en gras suit la nouvelle position.
+- Étape 6 : le texte passe d'une ligne à l'autre sans glisser.
+- Étape 7 : rien n'est annoncé quand la ligne change et le texte ne défile pas seul ; chaque
+  ligne est un bouton, la ligne chantée est « sélectionnée ».
+
+Critères d'accessibilité : lignes et bouton ≥ 48 dp, contraste ≥ 4,5:1 en clair et en sombre ; la
+ligne chantée ne se distingue pas par sa seule couleur.
+
+Statut : ☐ OK ☐ KO — Version / date / testeur
+
+## REC-LYRICS-003 — Lire les paroles des titres téléchargés sans réseau
+
+Priorité : moyenne | Plateformes : Android, iOS, Windows, macOS, Linux | Test auto : app/test/features/lyrics/application/keep_lyrics_test.dart, app/test/features/lyrics/infrastructure/drift_lyrics_store_test.dart, app/test/features/lyrics/presentation/kept_lyrics_test.dart, app/test/features/downloads/presentation/download_settings_section_test.dart
+
+Préconditions : utilisateur connecté, réseau disponible ; un titre téléchargé avant cette
+version et deux autres pas encore téléchargés, tous avec des paroles.
+
+Étapes :
+
+1. Ouvrir les réglages et lire la section « Téléchargements ».
+2. Télécharger un titre, attendre une minute, passer en mode avion, lire ce titre puis
+   l'ancien, paroles ouvertes.
+3. Rétablir le réseau, couper « Télécharger les paroles avec les titres », télécharger l'autre
+   titre, passer en mode avion et lire les deux titres, paroles ouvertes.
+4. Rétablir le réseau, supprimer le premier téléchargement, relire le titre en mode avion.
+
+Résultat attendu :
+
+- Étape 1 : « Télécharger les paroles avec les titres » est activé.
+- Étape 2 : les paroles des deux titres s'affichent et suivent la musique.
+- Étape 3 : le premier titre a toujours ses paroles ; l'autre indique « Vous êtes hors
+  connexion. Les paroles nécessitent une connexion. ».
+- Étape 4 : le titre ne se lit plus et ses paroles ne s'affichent pas.
+
+Critères d'accessibilité : l'interrupteur est annoncé avec son titre et son état.
 
 Statut : ☐ OK ☐ KO — Version / date / testeur

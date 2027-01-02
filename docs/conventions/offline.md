@@ -12,12 +12,12 @@ les données.
 | Lecture | Titres et playlists téléchargés ; file d'attente filtrée sur le contenu disponible |
 | Bibliothèque, playlists, albums, artistes | Consultation des dernières données synchronisées |
 | Créer/modifier une playlist, liker, ajouter à la bibliothèque | Appliqué localement tout de suite, mis en file d'envoi |
-| Paroles | Téléchargées avec le titre (synchronisées si disponibles) ; prévu par US-LYRICS-03 |
+| Paroles | Téléchargées avec le titre (synchronisées si disponibles), sauf réglage contraire (ADR 0040) |
 | Pochettes | Cache disque persistant |
 | Recherche | Dans le contenu local uniquement (téléchargements, bibliothèque), avec mention explicite ; relancée vers le catalogue au retour du réseau |
 | Accueil / recommandations | Dernière version en cache, datée |
 | Historique d'écoute | Enregistré localement, envoyé au retour du réseau |
-| Indisponible | Recherche catalogue, paroles des titres (jusqu'à US-LYRICS-03), radio (la file finie ne se prolonge pas), streaming non téléchargé, sync temps réel |
+| Indisponible | Recherche catalogue, paroles des titres non téléchargés, radio (la file finie ne se prolonge pas), streaming non téléchargé, sync temps réel |
 
 **Crédits des titres gardés**
 

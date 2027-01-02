@@ -35,7 +35,7 @@ Ni le serveur, ni les mainteneurs, ni un tiers ne doivent pouvoir le faire.
   l'enregistrement local propose de supprimer l'existant.
 - Information : écran « Politique de confidentialité » en langage clair (FR/EN), accessible
   sans être connecté (route publique), listant données, finalités, durées et destinataires
-  (Google pour YouTube ; LRCLIB pour les paroles absentes de YouTube Music, sans rien sur
+  (Google pour YouTube ; LRCLIB pour les paroles absentes ou non minutées de YouTube Music, sans rien sur
   l'utilisateur, ADR 0039 ; rien d'autre).
 
 **Documentation obligatoire** (`docs/rgpd/`)

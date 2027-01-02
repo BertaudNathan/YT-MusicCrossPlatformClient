@@ -13,7 +13,8 @@ Mais des artistes indépendants en manquent pour de vraies chansons, que
 ## Décision
 
 - **Seulement en repli** : LRCLIB n'est interrogé que si YouTube Music connaît le titre et n'a
-  pas ses paroles.
+  pas ses paroles, ou les a sans minutage (US-LYRICS-02). Dans ce second cas, seules des paroles
+  minutées remplacent les siennes.
 - **Par le serveur** : LRCLIB reçoit un titre et un artiste, et l'adresse IP du serveur ; ni
   compte, ni jeton, ni adresse de l'utilisateur, ni identifiant YouTube.
 - **Jamais les paroles d'une autre chanson** : ces textes viennent de bénévoles. On garde ceux
@@ -28,7 +29,7 @@ Mais des artistes indépendants en manquent pour de vraies chansons, que
 
 - LRCLIB est un nouveau destinataire : politique de confidentialité, registre et cartographie
   à jour. La source est citée sous les paroles.
-- Un titre sans paroles attend une requête de plus, 8 secondes au pire.
+- Un titre sans paroles, ou sans minutage, attend une requête de plus, 8 secondes au pire.
 - Limite de LRCLIB : environ 90 requêtes par minute pour tout le serveur, assez pour un serveur
   personnel. Au-delà, demander une clé de serveur.
 - Écarté : Musixmatch en direct (clé, offre payante, et déjà la source de YouTube Music) ;
